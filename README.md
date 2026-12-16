@@ -55,6 +55,9 @@ The walk rolls from heel to toe with both feet down during weight transfer. The 
 
 ## Start here
 
+- [Improvement backlog](docs/Development/improvements.md)
+- [Two towns and a crossing](docs/world/locations/README.md)
+
 - [AGENTS.md](./AGENTS.md) — instructions for coding agents working in this repository.
 - [Project context](./docs/PROJECT_CONTEXT.md) — current direction, known facts, open decisions, and guidance for future work.
 - [References and source notes](./docs/REFERENCES.md) — what the supplied screenshots and gameplay recording establish, and what they do not.
