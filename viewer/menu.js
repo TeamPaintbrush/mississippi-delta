@@ -70,6 +70,7 @@ el('landscape').style.backgroundImage='url('+art+')'
 picker.style.backgroundImage='radial-gradient(#16130ec9,#080808fa),url('+portrait+')'
 loading.style.backgroundImage='linear-gradient(transparent 56%,#080806e8),url('+portrait+')'
 el('characters').onclick=()=>location.hash='characters'
+el('townPreview').onclick=()=>location.href=location.protocol==='file:'?'Town.html':'town.html'
 
 export function startRoutes(openCharacter){
   let revision=0

@@ -6,7 +6,21 @@ The visual and production reference is Matt Wolfe's *Deadfall*. The project will
 
 ## Status
 
-This repository is in pre-production. The first PC character study is available below. There is no playable mission yet. The game engine, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.
+This repository is in pre-production. The first PC character study is available below. There is a walkable exterior block, with no playable mission yet. The game engine, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.
+
+## Walk the first block on PC
+
+![Main Street at sunset](art/town-sunset.jpg)
+
+[After dark](art/town-night.jpg) · [Block overview](art/town-overview.jpg)
+
+Download [Town.zip](Town.zip), extract it, then open Town.html in Chrome or Edge. Choose **Enter Main Street** to enable movement and audio. The full [Deputy.zip](Deputy.zip) package also includes this file and connects it to **Explore town** on the main menu.
+
+Walk with WASD or arrow keys, hold Shift to run, press E at a storefront and use the mouse wheel to zoom. Escape pauses. **Atmosphere** controls sunset into night, rain, sound volume, reduced motion and effect quality. Try the thunderstorm and the survey view.
+
+The block contains eight exterior buildings including the police station, general store, diner, garage, vacant businesses and porch homes. It includes moving Spanish moss, rain splashes, fog, insects and birds, delayed thunder, a passing car and a distant train. Sound is synthesized. This is a stylized environment study for judging scale and mood before building the larger town. Building interiors, missions and a mobile version are future work.
+
+See the [town study guide](viewer/town/README.md) for architecture, controls, limitations and repeatable checks. Build with `npm --prefix viewer run build:town`. After building both previews, run `python3 tools/package-previews.py` to refresh the two ZIPs.
 
 ## Main menu on PC
 

@@ -1,8 +1,8 @@
 # Mississippi Delta — game mechanics system
 
-**Working design, version 0.3. Planning only.** This document collects the game rules for discussion. The [project brief](PROJECT_CONTEXT.md) records decisions. The [improvement backlog](Development/improvements.md) tracks presentation and production work. The menu and character previews exist. The approved next implementation is the single-block atmosphere and movement study below.
+**Working design, version 0.3. Planning only.** This document collects the game rules for discussion. The [project brief](PROJECT_CONTEXT.md) records decisions. The [improvement backlog](Development/improvements.md) tracks presentation and production work. The menu, character previews and single-block PC atmosphere and movement study exist. The block is an early exterior prototype for review.
 
-## 0. Approved first town prototype
+## 0. Approved first town prototype — implemented for review
 
 Build one exterior, walkable block on PC before expanding the town. Use the existing Three.js preview project so the final engine decision remains open. Include a police station, a few working storefronts, older homes and a vacant property. Building interiors, the 75–120-building town and missions are later work.
 

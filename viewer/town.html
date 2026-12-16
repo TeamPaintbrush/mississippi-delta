@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Main Street · Mississippi Delta</title></head><body>
+<canvas id="townCanvas" aria-label="Walkable Mississippi Delta town"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<header><a id="homeLink" href="index.html">‹ MAIN MENU</a><span>MISSISSIPPI DELTA</span><small>01 / MAIN STREET</small></header>
+<section id="welcome">
+  <div class="eyebrow">BAYOU MAIN STREET · ENVIRONMENT STUDY</div>
+  <h1>Some roads<br>bring you home.</h1>
+  <p>One block. Eight buildings. An evening in the Delta.</p>
+  <button id="enter" disabled>Preparing Main Street…</button>
+  <small>WASD to walk · Shift to run · E at a door<br>Mouse wheel to zoom · Esc to pause</small>
+</section>
+<aside id="hud" hidden>
+ <div class="eyebrow">EXPLORING</div><h2 id="district">Bayou Main Street</h2>
+ <p>Follow the storefronts, cross the road,<br>and take the long way past the porches.</p>
+ <div id="status"><i></i><span id="clockLabel">Golden hour</span></div>
+</aside>
+<div id="interact" hidden><kbd>E</kbd><span id="placeName"></span></div>
+<div id="event" role="status" aria-live="polite"></div>
+<footer id="hints" hidden><span>W A S D <b>MOVE</b></span><span>SHIFT <b>RUN</b></span><span>E <b>LOOK</b></span><span>SCROLL <b>ZOOM</b></span><button id="pauseButton">ESC · PAUSE</button></footer>
+<details id="environment"><summary>☷ &nbsp; Atmosphere</summary>
+ <label>Time of day <output id="dayOutput">Sunset</output><input id="day" type="range" min="0" max="100" value="12"></label>
+ <label class="check"><input id="autoDay" type="checkbox" checked> Sunset into night</label>
+ <label>Rain <output id="rainOutput">45%</output><input id="rain" type="range" min="0" max="100" value="45"></label>
+ <label>Volume <output id="volumeOutput">38%</output><input id="volume" type="range" min="0" max="100" value="38"></label>
+ <label>Effects <select id="quality"><option value="high">Detailed</option><option value="low">Lightweight</option></select></label>
+ <label class="check"><input id="reduced" type="checkbox"> Reduced motion & flashes</label>
+ <button id="storm">Distant thunderstorm</button><button id="survey">Survey the block</button>
+ <small>Sound starts after entering.<br>All places and signs are fictional.</small>
+</details>
+<dialog id="pausePanel"><div class="eyebrow">TAKE A BREATH</div><h2>Main Street</h2><p>The town waits while you’re away.</p><button id="resume">Continue walking</button><button id="reset">Return to police station</button><a id="leave" href="index.html">Main menu</a></dialog>
+<dialog id="placePanel"><div class="eyebrow">BAYOU MAIN STREET</div><h2 id="placeTitle"></h2><p id="placeText"></p><button id="closePlace">Back to the street</button></dialog>
+<script type="module" src="./town/app.js"></script></body></html>

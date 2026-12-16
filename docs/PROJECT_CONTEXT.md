@@ -1,6 +1,6 @@
 # Mississippi Delta — project context
 
-**Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. The next authorized build is one exterior walkable town block with Mississippi atmosphere on PC. Mission work is deferred.
+**Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. One exterior walkable town block with Mississippi atmosphere is now available for PC review. Its input and movement rules are separated for later mobile adapters; mobile remains untested. Mission work is deferred.
 
 This brief consolidates the material available in the supplied project documents and conversation screenshots. It separates the user's direction from ideas and technical assumptions in older road-planning notes.
 

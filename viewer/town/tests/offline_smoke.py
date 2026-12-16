@@ -1,0 +1,53 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from shutil import which
+import os
+os.chdir(Path(__file__).resolve().parents[2])
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=which('chromium') or which('google-chrome'),args=['--no-sandbox','--enable-unsafe-swiftshader'])
+ p=b.new_page(viewport={'width':1280,'height':800},device_scale_factor=1)
+ errors=[]
+ p.on('pageerror',lambda e:(errors.append(str(e)),print('PAGE ERROR',e,flush=True)))
+ p.route('**/*',lambda r:r.fulfill(path='town-dist/Town.html',content_type='text/html') if r.request.url=='http://localhost:3456/' else r.abort())
+ p.goto('http://localhost:3456/')
+ p.wait_for_selector('body[data-ready=true]',timeout=45000)
+ p.click('#environment summary')
+ p.select_option('#quality',value='low')
+ p.fill('#rain','18')
+ p.click('#environment summary')
+ p.click('#enter')
+ p.wait_for_function("townStudy.getState().nearest==='BAYOU POLICE'",timeout=45000)
+ p.keyboard.press('KeyE')
+ p.wait_for_selector('#placePanel[open]')
+ assert 'police station' in p.inner_text('#placeText')
+ p.click('#closePlace')
+ start=p.evaluate('townStudy.getState()')
+ assert start['audio']=='running'
+ p.keyboard.down('KeyD')
+ p.wait_for_function(f"townStudy.getState().player.x>{start['player']['x']+.35}",timeout=45000)
+ p.keyboard.up('KeyD')
+ p.keyboard.press('Escape')
+ p.wait_for_selector('#pausePanel[open]')
+ stopped=p.evaluate('townStudy.getState()')
+ p.wait_for_timeout(700)
+ assert p.evaluate('townStudy.getState().time')==stopped['time']
+ p.click('#reset')
+ p.wait_for_function("Math.abs(townStudy.getState().player.x+30)<.001")
+ p.screenshot(path='/tmp/block-sunset.jpg',quality=94,timeout=60000)
+ p.click('#environment summary')
+ p.fill('#day','95')
+ p.fill('#rain','80')
+ p.click('#storm')
+ p.wait_for_function('townStudy.getState().environment.thunderCount>=1',timeout=90000)
+ print('After thunder',p.evaluate('townStudy.getState()'),flush=True)
+ p.click('#environment summary')
+ p.screenshot(path='/tmp/block-night.jpg',quality=94,timeout=60000)
+ p.click('#environment summary')
+ p.click('#survey')
+ p.fill('#day','22')
+ p.wait_for_timeout(1500)
+ p.click('#environment summary')
+ p.screenshot(path='/tmp/block-overview.jpg',quality=94,timeout=60000)
+ assert not errors,errors
+ print('Town offline smoke passed',flush=True)
+ b.close()

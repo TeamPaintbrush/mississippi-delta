@@ -1,0 +1,44 @@
+// Engine-independent movement and collision rules. All distances are meters.
+export const LIMITS={minX:-44,maxX:44,minZ:-9.4,maxZ:30}
+export const WALK=1.32, RUN=3
+export function blocked(x,z,obstacles,radius=.32){
+  if(x<LIMITS.minX+radius||x>LIMITS.maxX-radius||z<LIMITS.minZ+radius||z>LIMITS.maxZ-radius)return true
+  return obstacles.some(b=>x>b.x-b.w/2-radius&&x<b.x+b.w/2+radius&&z>b.z-b.d/2-radius&&z<b.z+b.d/2+radius)
+}
+export function advance(player,input,dt,obstacles){
+  let x=input.x,z=input.z
+  const n=Math.hypot(x,z)
+  if(!n)return 0
+  x/=n;z/=n
+  const speed=input.run?RUN:WALK
+  // Substeps keep collision behavior stable during occasional long frames.
+  const steps=Math.max(1,Math.ceil(speed*dt/.08))
+  let traveled=0
+  for(let i=0;i<steps;i++){
+    const dx=x*speed*dt/steps,dz=z*speed*dt/steps
+    if(!blocked(player.x+dx,player.z,obstacles)){player.x+=dx;traveled+=Math.abs(dx)}
+    if(!blocked(player.x,player.z+dz,obstacles)){player.z+=dz;traveled+=Math.abs(dz)}
+  }
+  if(traveled)player.heading=Math.atan2(x,z)
+  return traveled
+}
+export function surfaceAt(x,z){
+  return Math.abs(z)<5.45?'road':Math.abs(z)<9.6?'pavement':'ground'
+}
+export function nearestPlace(player,places){
+  let best=null,distance=2.8
+  for(const p of places){
+    const d=Math.hypot(p.x-player.x,p.z-player.z)
+    if(d<distance){best=p;distance=d}
+  }
+  return best
+}
+export function advanceVehicle(car,player,dt){
+  const ahead=(player.x-car.x)*car.direction
+  const yieldToPlayer=ahead>-.9&&ahead<7&&Math.abs(player.z-car.z)<1.45
+  const target=yieldToPlayer?0:4.2
+  car.speed+=Math.max(-9*dt,Math.min(2*dt,target-car.speed))
+  car.x+=car.speed*car.direction*dt
+  if(car.x*car.direction>68)car.x=-68*car.direction
+  return yieldToPlayer
+}
