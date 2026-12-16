@@ -2,9 +2,26 @@
 
 ## Agreed direction
 
-Town 1 mixes functioning businesses, older neighborhoods and forgotten areas. Leave noticeable distance between them. Include places where a local crew gathers, including drug houses and warehouses. Bayou Main Street is a working label.
+Town 1 is a medium town of **75–120 buildings, including a police station**. It mixes functioning businesses, older neighborhoods and forgotten areas. Leave noticeable distance between them. Include places where a local crew gathers, including drug houses and warehouses. Bayou Main Street is a working label.
 
 The [top panel of the concept sheet](README.md) gives us brick storefronts, a general merchandise store, pickups, a water tower and wetlands behind the buildings.
+
+## Example building count
+
+This 96-building example is for discussion. Count each freestanding building once, including vacant buildings. The police station is included in downtown. Roads, fields, parking lots and the bridge provide spacing without adding buildings.
+
+| District | Buildings | Example mix |
+| --- | ---: | --- |
+| Downtown | 20 | 1 police station, 13 shops and services, 3 other civic buildings, 3 vacant storefront buildings |
+| Old neighborhood | 34 | 30 homes, 1 church, 1 community hall, 2 neighborhood businesses |
+| Forgotten streets | 14 | 8 occupied homes, 4 vacant homes, 2 closed businesses |
+| Industrial district | 16 | 7 warehouses, 5 workshops, 4 storage buildings |
+| Outskirts | 12 | 6 houses, 1 motel building, 1 gas station, 4 farm buildings |
+| **Total** | **96** | **21 above the minimum and 24 below the maximum** |
+
+## Police station
+
+Proposed site — one block behind the general store, with the water tower visible from the front steps. The station would sit between the commercial street and the road to the older homes. The [mechanics draft](../../GAME_MECHANICS_SYSTEM.md) explores a front desk, briefing room and records room. Decide whether the station is a mandatory shift hub or a place the player visits by choice. Its agency, interiors and staffing remain open. No particular asset pack is required.
 
 ## Proposed layout
 
@@ -12,7 +29,8 @@ Give the town two roads out of downtown. One leads to homes and the swamp crossi
 
 ```mermaid
 flowchart TD
-    A[Main Street · general store and diner] --- B[Ball field and drainage canal]
+    P[Police station] --- A[Main Street · general store and diner]
+    A --- B[Ball field and drainage canal]
     B --- C[Old neighborhood · porches and church]
     C --- D[Last houses on the edge of town]
     D --- E[Open fields and the swamp road]

@@ -9,12 +9,12 @@ This brief consolidates the material available in the supplied project documents
 - Create an original game set in the Mississippi Delta, drawing on swamps, bayous, levees, farmland, rural roads, bridges, flooding, and small communities.
 - The desired presentation is an angled, top-down 3D game with expressive character animation, detailed environments, atmospheric lighting and effects, responsive and readable action, and polished interfaces.
 - The user referenced Matt Wolfe's *Deadfall* for its look, animation, polish, and iterative development approach. Build an original story, characters, places, and identity; do not reproduce the reference game's protected content.
-- Develop through small playable versions, repeated playtesting, and improvements to presentation and balance. The supplied reference footage includes an extraction objective and optional missions, but the project's final gameplay loop remains undecided.
+- Develop through small playable versions, repeated playtesting, and improvements to presentation and balance. The [game mechanics draft](GAME_MECHANICS_SYSTEM.md) collects open design questions. The reference notes describe an extraction objective and optional missions, but the project's final gameplay loop remains undecided.
 - A Synty Police Station asset pack was discussed as a possible starting point. It may be changed to fit the setting; it is not a requirement. Verify asset ownership, license, and technical compatibility before use.
 
 ## Town 1 direction
 
-[Bayou Main Street](world/locations/bayou-main-street.md) combines working businesses, older neighborhoods and forgotten areas with space between them. Include specific criminal hangouts, drug houses and warehouses. The town name, exact layout, distances and story connections remain open.
+[Bayou Main Street](world/locations/bayou-main-street.md) is a medium town with 75–120 buildings including a police station. It combines working businesses, older neighborhoods and forgotten areas with space between them. Include specific criminal hangouts, drug houses and warehouses. The town name, exact layout, distances and story connections remain open.
 
 ## Character and menu direction
 
@@ -32,7 +32,7 @@ These are observations about the reference, not confirmed feature requirements o
 
 ## Older planning material
 
-The supplied road documents propose a rural open world with five communities, a road hierarchy, waterways, levees, and a 5 km x 5 km map. They were written around an Unreal Engine 5 road-first workflow. These are useful environment concepts, but the latest conversation leaves the engine, release platform, final map size, and gameplay mechanics undecided.
+The supplied road documents propose a rural open world with five communities, a road hierarchy, waterways, levees, and a 5 km x 5 km map. They were written around an Unreal Engine 5 road-first workflow. These are useful environment concepts, but the latest conversation leaves the engine, final map size and detailed gameplay mechanics undecided.
 
 Five-town roles (industrial, farming, central hub, riverside, and abandoned community), map coordinates, road dimensions, and proposed C++ classes are drafts only. Do not build around them until the user approves them. The older `State of Decay 2` reference is also a broad design comparison, not approval of zombies or survival mechanics.
 

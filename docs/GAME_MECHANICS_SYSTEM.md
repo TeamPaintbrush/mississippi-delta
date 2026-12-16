@@ -1,0 +1,97 @@
+# Mississippi Delta — game mechanics system
+
+**Working design, version 0.1. Planning only.** This document collects the game rules for discussion. The [project brief](PROJECT_CONTEXT.md) records decisions. The [improvement backlog](Development/improvements.md) tracks presentation and production work. Only the menu and character previews exist today.
+
+## 1. Decisions and boundaries
+
+| Status | Direction |
+| --- | --- |
+| Confirmed | PC first. Original Mississippi Delta setting. Angled overhead 3D view. Small towns separated by wetlands. Town 1 has 75–120 buildings including a police station. |
+| Recorded in the [vision](vision.md) and [future ideas](Development/future-ideas.MD) | A corrupt officer is the main player character. Story activities include drug sales and runs, stealing from criminals, vehicle break-ins and stash-house events. |
+| Existing preview | The deputy and investigator have separate screens and share a motion library. Their story roles and playable status are open. |
+| Open | Central activity, session structure, character roles, engine, final map, driving, combat, multiplayer and progression. Play remains disabled during planning. |
+
+Everything below is proposed unless explicitly identified as a reference observation. No mission, map or engine choice is authorized by this draft.
+
+## 2. Reference review
+
+The [reference notes](REFERENCES.md) point to [9:20–11:30](https://www.youtube.com/watch?v=SNiOGPa752Q&t=560s). The local Deadfall folder and recording were unavailable for this pass. The following observations come from the written project summary. Verify them against the folder before settling the design.
+
+| Reported observation | Question for Mississippi Delta |
+| --- | --- |
+| Angled camera, readable groups and minimap | Can the player recognize the police station, a person and the open street without staring at a map? |
+| Primary extraction objective alongside optional tasks | Can a player weigh a detour against finishing a shift? Extraction remains open. |
+| Pickups and visible upgrade choices | Can a new contact or a changed location make progress visible between visits? |
+| Repeated automated playtests after balance changes | Can we replay the same decisions and identify where a route or objective becomes confusing? |
+
+During direct review, record timestamps for ordinary movement, camera behavior near walls, objective changes, how much control the player retains during choices, failure, restart and what carries forward. Keep observations separate from proposed original mechanics.
+
+## 3. What the player does
+
+**Recommended starting point for discussion — a shift with persistent consequences.** A player chooses a lead, travels to a place, learns something, makes a decision and sees the result on a later visit. The central tension is whether to honor a public responsibility or pursue a private interest.
+
+| Structure | How a session ends | Design tradeoff |
+| --- | --- | --- |
+| Shift | Resolve or defer a lead, then close the shift | Clear stopping point and recurring station visits. Needs a reason to return. |
+| Continuous town | Continue exploring as events change | More freedom. Requires rules for unresolved events and time passing. |
+| Separate outings | Reach a designated endpoint after an objective | Strong time pressure. Decide whether repeated departures fit a familiar hometown. |
+
+**Example for a paper walkthrough.** A store owner asks about a missing warehouse worker. A colleague wants the matter closed. The player can record the concern, follow up with the family or defer it. If the player defers, the owner remembers and the family can approach the station on the next visit. This example tests continuity without committing to a plot.
+
+## 4. Town, travel and police station
+
+Use the [Town 1 plan](world/locations/bayou-main-street.md) for building counts and district spacing. One proposed journey runs from the station through the storefronts, past the drainage canal and into the old neighborhood. Warehouse Row is a separate destination across the tracks. The [swamp road](world/locations/swamp-crossing.md) leads toward [Town 2](world/locations/town-at-the-water.md).
+
+- **Station as a hub.** A public desk introduces residents, a briefing room presents open leads, and a records room lets the player revisit decisions. A shift summary shows who was affected. Station ownership, staffing, interiors and compulsory visits are undecided.
+- **Building access.** Classify addresses as exterior scenery, doorstep interaction or enterable interior. Give each a readable cue. The town count includes all three types.
+- **Travel.** Start route discussions on foot. Decide on driving after comparing travel time, meaningful stops and the distance between districts. If a road closes, show the reason and an alternative or a way to defer the trip.
+- **Time and weather.** Start with authored daylight and night conditions. Decide separately whether clocks, flooding or weather affect access. Menu artwork does not establish a simulation.
+
+## 5. Player, camera and interaction
+
+| System | Proposed behavior | Check before approval |
+| --- | --- | --- |
+| Character | One active viewpoint per scene. Preserve the world when a viewpoint changes. | Which officer is the protagonist? Does the other have an independent story? |
+| Movement | Walk, run, crouch, turn and interact. Explore strafing, backward movement, shallow water and fatigue later. | Separate preview animations from playable controls. Decide free movement versus directed movement. |
+| Camera | Follow from above at an angle. Fade an obstructing roof and restore it on exit. | Can players read doors, signs and gestures through trees, rain and darkness? |
+| PC input | Candidate controls are WASD, Shift to run, E to interact, Tab for the journal and Esc to pause. | Remapping, controller support, hold/toggle options and camera rotation remain open. |
+| Interaction | Highlight one nearby person or object. Show a named action and allow cycling if targets overlap. | Canceling must preserve progress. Explain unavailable actions. |
+| Inventory | Separate story clues, personal equipment and money. Record source and status of unique items. | A full inventory must never strand a required clue. |
+| Conflict | Consider dialogue, withdrawal and consequences for injury or unresolved encounters. | Decide the role of action, health, recovery and failure before assigning values. |
+
+## 6. Events, residents and consequences
+
+A lead moves from **available → accepted → active → resolved or deferred → follow-up**. Optional leads can be declined. Show the player when an opportunity will expire. A required lead needs a recovery path if a resident leaves or an area becomes unavailable.
+
+| Fictional activity | Player-facing question | Persistent outcome to discuss |
+| --- | --- | --- |
+| Public call | Whose account does the officer record? | A changed report and a resident’s response |
+| Drug sale or run | Accept, refuse or abandon an illicit obligation? | Money, debt or a changed relationship |
+| Theft or vehicle break-in | Take a private benefit or walk away? | Lost trust or a later dispute |
+| Stash-house story event | Which account of the event becomes part of the story? | Conflicting testimony and a later conversation |
+| Optional favor | Give up time on the main lead to help someone? | A new contact or a missed appointment |
+
+Track what an individual actually knows, how they learned it and whether they trust the player. Keep public standing, pressure from colleagues and private obligations distinct. Start with named story flags. Add numeric meters only if players need them to predict consequences. A resident can refuse conversation without permanently blocking the main story.
+
+## 7. Progress, failure and saving
+
+- **Progress.** Start with new contacts, changed conversations and locations that evolve. Decide later whether experience points, perks or an economy add useful choices.
+- **Outcome.** Distinguish completing a task from earning trust. A resolved lead can still damage a relationship. A missed lead can generate a follow-up instead of a forced restart.
+- **Failure.** Decide which events end a shift. For a recoverable interruption, restore the last checkpoint. Preserve committed story outcomes and prevent duplicate rewards.
+- **Saves.** Proposed snapshot includes viewpoint, location, shift, lead states, choices, resident knowledge, inventory and completed rewards. Store display, audio and accessibility preferences separately. Define manual saves, autosaves and retry policy before production.
+
+## 8. Interface and feedback
+
+Keep the active objective, optional request and immediate interaction visually distinct. Show a local landmark in directions even if a minimap is enabled. The journal separates confirmed facts from rumors. At the end of a shift, show the decision, visible result and unresolved leads. Provide text alternatives for sound cues, scalable text, reduced motion and non-color status indicators.
+
+## 9. Planning checks and decision order
+
+Before building, walk through these on paper for each candidate session structure.
+
+1. From the station, choose a lead and identify the destination without a map marker.
+2. Decline an optional request. Confirm the main activity still has a clear next step.
+3. Return after a decision. Name the resident who reacts and the fact that changed.
+4. Interrupt the scene, resume it and account for each clue and reward exactly once.
+5. Close a shift away from the station. Decide whether the player must travel back, may close remotely or can continue exploring.
+
+Settle the session structure first, then the station’s role, playable viewpoints, travel, conflict and progression. Only after those decisions should we scope a playable area, choose a technical approach and define measurable playtest targets.
