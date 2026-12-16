@@ -17,3 +17,7 @@ The project brief summarizes relevant screenshot content so coding agents can un
 ## Rights and verification
 
 The road-planning notes identify concept images and third-party asset references, but their ownership and redistribution rights have not been independently verified. Confirm rights before public distribution or commercial use. Do not commit purchased asset-pack contents unless the license permits it.
+
+## GitHub screenshot reference
+
+The [deadfall folder](../deadfall/) contains 11 screenshots added in commit 035bea5. Reviewed as still images. See the [mechanics draft](GAME_MECHANICS_SYSTEM.md) for observations and open decisions. The actual game files and a playable Deadfall build were not reviewed.

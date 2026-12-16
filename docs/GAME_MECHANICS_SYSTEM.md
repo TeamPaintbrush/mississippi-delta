@@ -1,21 +1,21 @@
 # Mississippi Delta — game mechanics system
 
-**Working design, version 0.1. Planning only.** This document collects the game rules for discussion. The [project brief](PROJECT_CONTEXT.md) records decisions. The [improvement backlog](Development/improvements.md) tracks presentation and production work. Only the menu and character previews exist today.
+**Working design, version 0.2. Planning only.** This document collects the game rules for discussion. The [project brief](PROJECT_CONTEXT.md) records decisions. The [improvement backlog](Development/improvements.md) tracks presentation and production work. Only the menu and character previews exist today.
 
 ## 1. Decisions and boundaries
 
 | Status | Direction |
 | --- | --- |
-| Confirmed | PC first. Original Mississippi Delta setting. Angled overhead 3D view. Small towns separated by wetlands. Town 1 has 75–120 buildings including a police station. |
+| Confirmed | PC first. Original Mississippi Delta setting. Angled overhead 3D view. Small towns separated by wetlands. Town 1 has 75–120 buildings including a police station. Hybrid structure combining open-world exploration, police assignments, personal activities and persistent consequences. |
 | Recorded in the [vision](vision.md) and [future ideas](Development/future-ideas.MD) | A corrupt officer is the main player character. Story activities include drug sales and runs, stealing from criminals, vehicle break-ins and stash-house events. |
 | Existing preview | The deputy and investigator have separate screens and share a motion library. Their story roles and playable status are open. |
-| Open | Central activity, session structure, character roles, engine, final map, driving, combat, multiplayer and progression. Play remains disabled during planning. |
+| Open | Detailed central activity, character roles, engine, final map, driving, combat, multiplayer and progression. Play remains disabled during planning. |
 
-Everything below is proposed unless explicitly identified as a reference observation. No mission, map or engine choice is authorized by this draft.
+The hybrid structure is approved. Detailed mechanics below remain proposals unless explicitly identified as a decision or reference observation. No mission, map or engine choice is authorized by this draft.
 
 ## 2. Reference review
 
-The [reference notes](REFERENCES.md) point to [9:20–11:30](https://www.youtube.com/watch?v=SNiOGPa752Q&t=560s). The local Deadfall folder and recording were unavailable for this pass. The following observations come from the written project summary. Verify them against the folder before settling the design.
+The [reference notes](REFERENCES.md) point to [9:20–11:30](https://www.youtube.com/watch?v=SNiOGPa752Q&t=560s). The [Deadfall folder](../deadfall/) is now available on GitHub. Eleven screenshots were reviewed after fetching commit 035bea5. They show the reference game in a video player, including an overhead action scene, environment views, main menu, upgrade screens and character comparison renders. These still images establish composition and visual treatment. They do not verify control behavior, animation timing or the complete game plan. The earlier written summary supplies the reported extraction and automated-playtest observations.
 
 | Reported observation | Question for Mississippi Delta |
 | --- | --- |
@@ -26,12 +26,19 @@ The [reference notes](REFERENCES.md) point to [9:20–11:30](https://www.youtube
 
 During direct review, record timestamps for ordinary movement, camera behavior near walls, objective changes, how much control the player retains during choices, failure, restart and what carries forward. Keep observations separate from proposed original mechanics.
 
+### How the reference informs the plan
+
+Target the high-level presentation visible in the screenshots, with an angled overhead camera, readable character silhouettes, layered environment detail, clear objectives and polished menus. The character comparison images favor stylized proportions and costume detail. Revise the earlier recommendation to pursue photorealistic character rendering. Prioritize a cohesive, detailed stylized treatment that works at gameplay distance. The current procedural figures are preliminary studies.
+
+Build an original Mississippi crime story around these presentation principles. Whether our game uses automatic or manual aiming, upgrade cards, a minimap, enemy waves or timed exits requires explicit design decisions. The screenshots alone do not settle those choices. Do not interpret planning examples about leads or dialogue as a decision to make investigation the dominant activity.
+
 ## 3. What the player does
 
-**Recommended starting point for discussion — a shift with persistent consequences.** A player chooses a lead, travels to a place, learns something, makes a decision and sees the result on a later visit. The central tension is whether to honor a public responsibility or pursue a private interest.
+**Approved structure — hybrid open-world exploration with police assignments, personal activities and persistent consequences.** The player may explore between assignments. The police station is a recurring hub. Mandatory clocked shifts, compulsory returns and extraction are undecided. A player chooses a lead, travels to a place, learns something, makes a decision and sees the result on a later visit. The central tension is whether to honor a public responsibility or pursue a private interest.
 
 | Structure | How a session ends | Design tradeoff |
 | --- | --- | --- |
+| **Hybrid — approved** | Explore freely, pursue assignments and personal activities, retain consequences | Define optional versus mandatory tasks and how time advances. |
 | Shift | Resolve or defer a lead, then close the shift | Clear stopping point and recurring station visits. Needs a reason to return. |
 | Continuous town | Continue exploring as events change | More freedom. Requires rules for unresolved events and time passing. |
 | Separate outings | Reach a designated endpoint after an objective | Strong time pressure. Decide whether repeated departures fit a familiar hometown. |
@@ -94,4 +101,4 @@ Before building, walk through these on paper for each candidate session structur
 4. Interrupt the scene, resume it and account for each clue and reward exactly once.
 5. Close a shift away from the station. Decide whether the player must travel back, may close remotely or can continue exploring.
 
-Settle the session structure first, then the station’s role, playable viewpoints, travel, conflict and progression. Only after those decisions should we scope a playable area, choose a technical approach and define measurable playtest targets.
+The hybrid structure is settled. Next define the station’s role, playable viewpoints, travel, conflict and progression. Only after those decisions should we scope a playable area, choose a technical approach and define measurable playtest targets.

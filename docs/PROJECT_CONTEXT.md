@@ -9,7 +9,7 @@ This brief consolidates the material available in the supplied project documents
 - Create an original game set in the Mississippi Delta, drawing on swamps, bayous, levees, farmland, rural roads, bridges, flooding, and small communities.
 - The desired presentation is an angled, top-down 3D game with expressive character animation, detailed environments, atmospheric lighting and effects, responsive and readable action, and polished interfaces.
 - The user referenced Matt Wolfe's *Deadfall* for its look, animation, polish, and iterative development approach. Build an original story, characters, places, and identity; do not reproduce the reference game's protected content.
-- Develop through small playable versions, repeated playtesting, and improvements to presentation and balance. The [game mechanics draft](GAME_MECHANICS_SYSTEM.md) collects open design questions. The reference notes describe an extraction objective and optional missions, but the project's final gameplay loop remains undecided.
+- Develop through small playable versions, repeated playtesting, and improvements to presentation and balance. The [game mechanics draft](GAME_MECHANICS_SYSTEM.md) collects open design questions. The reference notes describe an extraction objective and optional missions, and the user has selected a hybrid structure combining open-world exploration, police assignments, personal activities and persistent consequences. Detailed controls and progression remain open.
 - A Synty Police Station asset pack was discussed as a possible starting point. It may be changed to fit the setting; it is not a requirement. Verify asset ownership, license, and technical compatibility before use.
 
 ## Town 1 direction
@@ -19,6 +19,10 @@ This brief consolidates the material available in the supplied project documents
 ## Character and menu direction
 
 The viewer includes the deputy and investigator as stylized models sharing a motion library. A joint portrait appears during the transition from the menu. Each character has a separate screen with independent viewing controls. The browser viewer and Blender files are tools for reviewing the characters. The game engine remains open. The PC prototype menu includes Play, Characters, Settings, Credits and Quit. Play is reserved for later mission development. Use the supplied golden-hour and rainy-night studies as visual direction.
+
+## Direct screenshot review
+
+The [Deadfall folder](../deadfall/) was added on GitHub and its 11 screenshots reviewed. They establish an angled overhead action presentation, layered environments, upgrade and objective interfaces, and detailed stylized characters. Use that as the high-level visual and gameplay reference. Screenshots do not establish animation timing or control feel. The earlier suggestion to prioritize photorealistic models was not a user decision.
 
 ## Reference-footage observations
 
@@ -42,7 +46,7 @@ Resolve these with the user before choosing architecture or building systems tha
 
 1. Whether to support mobile after PC.
 2. Engine and rendering/runtime approach.
-3. Core player activity and game loop, including whether extraction is part of the original game.
+3. Detailed activities within the approved hybrid structure, including whether extraction or clocked shifts belong in the game.
 4. Scope of the first playable slice and the desired camera/combat controls.
 5. Final map size, town count and placement, and which road concepts to keep.
 6. Which owned or licensed assets are available and suitable.
