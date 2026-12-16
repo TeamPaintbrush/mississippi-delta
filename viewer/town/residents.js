@@ -1,3 +1,4 @@
+import {optimizeActor} from './batch.js'
 import * as T from 'three'
 import {cast} from '../people/cast.js'
 import {dress,prepare} from '../people/models.js'
@@ -11,6 +12,7 @@ export function residentFactory(templates){
   return (index,parent)=>{
     const c=cast[index],g=templates[c.base]
     const model=dress(g.scene,c)
+    optimizeActor(model)
     parent.add(model)
     const mixer=new T.AnimationMixer(model)
     let action
@@ -37,9 +39,10 @@ export function neighborhood(scene,create){
     [[7,21,24],-23,-23,'bench'],[[6,20,23],-28,-27,'porch'],
     [[22,18,17],-26,-27,'porch'],[[12,10,11],-33,-33,'job']
   ]
-  let shift=-1,actors=[],startle=0,lastThunder=0
+  let travel=0,shift=-1,actors=[],startle=0,lastThunder=0
   const cache=new Map()
   return (dt,t,night,rain,thunder,player,low)=>{
+    travel+=dt*(rain>.68?1.95:1)
     const phase=night<.35?0:night<.75?1:2
     if(phase!==shift){
       shift=phase
@@ -57,7 +60,7 @@ export function neighborhood(scene,create){
       let x=a,z=-8.6,angle=0,name=c.routine[phase],inside=false
       if(kind==='shop'){
         const d=b-a+6,cycle=2*d+16
-        const u=(t*(1.12+c.index%4*.08)+i*7+4)%cycle
+        const u=(travel*(1.12+c.index%4*.08)+i*7+4)%cycle
         inside=u>d&&u<d+8||u>2*d+8
         const s=u<=d?u:2*d+8-u
         x=a+T.MathUtils.clamp(s-3,0,b-a)

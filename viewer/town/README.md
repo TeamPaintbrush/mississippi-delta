@@ -24,6 +24,19 @@ No runtime downloads, accounts or keys are required. The portable file includes 
 
 Capped pixel density, material batching, instanced moss and splash rings, and a lightweight quality option limit rendering cost. Real phone performance, touch controls, app lifecycle and platform packaging have not been validated. These interfaces reduce coupling, but do not promise an automatic mobile port.
 
+## Street rendering
+
+The town simplifies the character geometry for the overhead camera. `batch.js` combines colors into one skinned mesh per actor and clusters nearby vertices only within the same rigid joint and material. The character preview and cast review retain their full geometry. Vehicles and benches combine opaque parts with matching lighting needs. Window panes share a patterned glass texture. `finishes.js` paints gutter debris, light spill and wet-road highlights into reusable textures. Their brightness changes with rain and time of day. They do not reflect moving objects.
+
+Run `python3 viewer/town/tests/benchmark.py` for a stationary comparison using Town.zip, or pass another ZIP path as the first argument. Run one benchmark at a time. It saves sunset and rainy-night screenshots in viewer/town-dist. The script samples 16 animation-frame intervals per view in Chromium SwiftShader with a 1280 × 800 viewport, device scale 1, Lightweight effects, and three visible residents at the sheriff’s office.
+
+| Scene | Median frame time | Draw calls | Triangles |
+| --- | --- | --- | --- |
+| Sunset, 18% rain | 350 → 267 ms | 279 → 87 | 204,638 → 111,646 |
+| Night, 95% rain | 333 → 250 ms | 281 → 83 | 203,638 → 110,590 |
+
+The first measurement is from commit 4d06f33. The second uses the street rendering update. Cloud software rendering remains slow and timing varies. Test on a gaming PC before setting a hardware target.
+
 ## Checks
 
 Run `npm --prefix viewer run test:town` for movement, collision, prompt and vehicle checks.

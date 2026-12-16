@@ -99,3 +99,32 @@ test('both rigs support every shift gesture without changing their original clip
     assert.ok(Math.abs(sitting.values[1]-height+.42)<.001)
   }
 })
+
+import {optimizeActor} from './batch.js'
+import {AnimationMixer} from 'three'
+test('street meshes retain both skeletons, vertex colors and valid animated bounds',async()=>{
+  for(const file of ['officer','investigator']){
+    const data=await readFile(new URL('../public/'+file+'.glb',import.meta.url))
+    const {scene,animations}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')
+    let original=0
+    scene.traverse(n=>{if(n.isSkinnedMesh)original+=n.geometry.index.count})
+    optimizeActor(scene,true)
+    const parts=[]
+    scene.traverse(n=>{if(n.isSkinnedMesh)parts.push(n)})
+    assert.equal(parts.length,1)
+    const mesh=parts[0],g=mesh.geometry
+    assert.ok(g.index.count>0&&g.index.count<original)
+    assert.equal(g.attributes.position.count,g.attributes.color.count)
+    assert.ok(g.attributes.skinIndex.array.every(i=>i<mesh.skeleton.bones.length))
+    const mixer=new AnimationMixer(scene)
+    for(const name of ['Idle','Walk','Run']){
+      mixer.stopAllAction()
+      mixer.clipAction(animations.find(a=>a.name===name)).play()
+      mixer.update(.24)
+      scene.updateMatrixWorld(true)
+      mesh.computeBoundingBox()
+      const {min,max}=mesh.boundingBox
+      assert.ok(min.y<.25&&max.y>1.45&&max.y<2.2,name)
+    }
+  }
+})

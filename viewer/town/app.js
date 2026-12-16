@@ -1,3 +1,4 @@
+import {optimizeActor} from './batch.js'
 import {assignment,outcomes} from './delivery.js'
 import {makeStation} from './station.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
@@ -237,6 +238,7 @@ try{
   const kit=wardrobe(model,actor==='deputy'?'SHERIFF':'POLICE')
   kit.vest.visible=params.get('armor')==='vest'
   kit.pouch.visible=params.get('utility')==='pouch'
+  optimizeActor(model,true)
   torch=new T.SpotLight(params.get('lamp')==='cool'?0xc4dfff:0xffedbe,48,12,.38,.64,1.6)
   torch.position.set(.1,1.35,.23)
   torch.target.position.set(.1,.1,5)

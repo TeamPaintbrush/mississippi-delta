@@ -112,12 +112,14 @@ export function makeWeather(scene,renderer,world,audio,announce){
     sun.intensity=3.0*(1-night)+.32
     sun.color.set('#ffd0a0').lerp(new T.Color('#8bb8eb'),night)
     sun.position.set(-28,36-night*13,12)
-    hemi.intensity=1.35-night*.5
-    hemi.color.set('#c6cfbf').lerp(new T.Color('#7898bf'),night)
+    hemi.intensity=1.43-night*.18
+    hemi.color.set('#c6cfbf').lerp(new T.Color('#94b6dd'),night)
     fog.color.copy(warm).lerp(cool,night)
     fog.density=.008+rain*.004+.002*Math.sin(t*.045)
     scene.background.copy(fog.color)
     sky.material.uniforms.night.value=night
+    world.finish.update(night,rain)
+    world.road.roughness=.83-rain*.6
     world.windows.forEach(m=>m.emissiveIntensity=.25+night*1.7)
     let nearestLamp=1
     world.lamps.forEach((l,i)=>{
@@ -125,7 +127,7 @@ export function makeWeather(scene,renderer,world,audio,announce){
     })
     world.lamps.forEach((l,i)=>{
       l.visible=!low||i===0||i===nearestLamp
-      l.intensity=night*(i===0?14:24)
+      l.intensity=night*(i===0?14:36)
     })
     fogs.visible=!low
     const flicker=reduced?1:Math.sin(t*17)*Math.sin(t*3.9)>.56?.15:1

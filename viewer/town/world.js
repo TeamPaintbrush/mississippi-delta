@@ -1,3 +1,5 @@
+import {streetFinish} from './finishes.js'
+import {batchRigid} from './batch.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -110,13 +112,13 @@ export function makeWorld(scene){
     const ctx=c.getContext('2d')
     ctx.fillStyle=bg;ctx.fillRect(0,0,1024,256)
     ctx.strokeStyle=color;ctx.lineWidth=4;ctx.strokeRect(14,14,996,228)
-    ctx.fillStyle=color;ctx.font='bold '+size+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle'
+    ctx.fillStyle=color;ctx.font='bold '+size+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle'
     ctx.fillText(text,512,133,960)
     for(let i=0;i<1000;i++){
       ctx.fillStyle='rgba(0,0,0,'+random()*.18+')';ctx.fillRect(random()*1024,random()*256,1+random()*6,1)
     }
-    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace
-    const material=new T.MeshStandardMaterial({map:t,roughness:.6,emissive:lit?color:'#000000',emissiveMap:t,emissiveIntensity:lit?.8:0})
+    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
+    const material=new T.MeshStandardMaterial({map:t,roughness:.6,emissive:lit?color:'#ffdfa4',emissiveMap:t,emissiveIntensity:lit?.8:.48})
     const mesh=new T.Mesh(new T.PlaneGeometry(w,h),material)
     mesh.position.set(x,y,z);mesh.rotation.y=rotation
     root.add(mesh)
@@ -141,18 +143,22 @@ export function makeWorld(scene){
   }
   for(let i=0;i<6;i++)box(-17+i*6,.052,4.55,.12,.008,1.1,'concrete')
   // Warm windows use separate shared materials that fade into night.
+  const finish=streetFinish(root)
+  const pane=new T.MeshStandardMaterial({map:finish.glass,emissiveMap:finish.glass,emissive:'#ffdb9a',roughness:.45})
+  windows.push(pane)
   const glassWarm=new T.MeshStandardMaterial({color:'#ccbc8b',emissive:'#ffaf4d',emissiveIntensity:.5,roughness:.29,metalness:.1})
   windows.push(glassWarm)
   function windowUnit(x,y,z,w,h,rotation=0,closed=false){
     const sx=Math.cos(rotation),sz=Math.sin(rotation)
     box(x,y,z,w,h,.15,'dark',rotation)
-    const mesh=new T.Mesh(new T.PlaneGeometry(w-.16,h-.16),closed?mats.glass:glassWarm)
-    mesh.position.set(x+sz*.086,y,z+sx*.086);mesh.rotation.y=rotation;root.add(mesh)
+    const glass=new T.PlaneGeometry(w-.16,h-.16)
+    glass.rotateY(rotation).translate(x+sz*.086,y,z+sx*.086)
+    staticMesh(glass,closed?mats.glass:pane)
     box(x,y-h/2,z,w+.22,.1,.3,'trim',rotation)
     box(x,y,z,.075,h,.18,'trim',rotation)
     box(x,y,z,w,.065,.18,'trim',rotation)
     // Interior mullions and warm silhouettes avoid flat featureless panes.
-    box(x+sx*w*.27,y-h*.13,z+sx*.11,w*.055,h*.55,.025,'dark',rotation)
+    box(x+sx*w*.27+sz*.11,y-h*.13,z-sz*w*.27+sx*.11,w*.055,h*.55,.025,'dark',rotation)
   }
   function building({x,z,w=12,d=10,h=5,front=1,type='brick',sign,sub,closed=false,porch=false}){
     obstacle(x,z,w,d,h)
@@ -161,6 +167,19 @@ export function makeWorld(scene){
     box(x,.3,z,w+.3,.5,d+.3,'concrete')
     box(x,h+.12,z,w+.35,.3,d+.35,'trim')
     box(x,h+.4,z-front*d*.45,w,.6,.35,type)
+    // Parapet caps, pitched drain pipes and rooftop cooling units.
+    for(const side of [-1,1]){
+      box(x+side*w*.49,h+.32,z,.2,.36,d,'trim')
+      cylinder(x+side*(w/2-.24),h*.47,face+front*.17,.073,h*.94,'iron')
+    }
+    box(x,h+.34,face,w+.3,.24,.31,'trim')
+    for(let i=0;i<7;i++)box(x-w*.3-.54+i*.18,h+.425,z-.5,.086,.05,1.45,'dark')
+    if(!porch){
+      box(x,h*.61-.17,face+front*1.67,w+.36,.3,.16,closed?'rust':type==='brickDark'?'red':'trim')
+      for(const dx of [-w*.36,0,w*.36]){
+        box(x+dx,h*.61-.21,face+front*1.61,.7,.11,.17,glassWarm)
+      }
+    }
     box(x,h-.25,face,w+.25,.18,.3,'cream')
     if(porch){
       const roof=box(x,h-.7,face+front*1.6,w+.8,.17,3.7,'rust')
@@ -194,7 +213,7 @@ export function makeWorld(scene){
     if(h>6){
       for(const dx of [-w*.32,0,w*.32])windowUnit(x+dx,h-1.55,face,1.35,1.9,rot,closed)
     }
-    label(sign,x,h-.94,face+front*.18,w*.86,.85,{rotation:rot,bg:closed?'#43392b':'#26392e',color:'#ebd9aa',size:sign.length>18?62:78})
+    label(sign,x,h-1.04,face+front*.23,w*.88,1.08,{rotation:rot,bg:closed?'#43392b':'#26392e',color:'#ebd9aa',size:146})
     if(sub)label(sub,x,h-.15,face+front*.2,w*.6,.3,{rotation:rot,bg:'#6d5039',size:58})
     const px=x,pz=face+front*(porch?3.4:1.8)
     places.push({x:px,z:pz,title:sign,text:closed?'A faded sign and boarded windows. The old business is waiting for a new chapter.':
@@ -226,6 +245,7 @@ export function makeWorld(scene){
       box(side,.26,0,.1,.5,.5,'iron',0,g)
       box(side,.8,-.28,.08,.9,.08,'iron',0,g)
     }
+    batchRigid(g)
     obstacle(x,z,2,.72);return g
   }
   const sampleBench=bench(-23,-7.4);bench(-5,-7.5);bench(12,7.6,Math.PI)
@@ -241,8 +261,8 @@ export function makeWorld(scene){
   }
   // Police flag and front-door fixtures.
   cylinder(-35,4,-8.5,.055,8,'iron');obstacle(-35,-8.5,.2,.2)
-  for(let j=0;j<7;j++)box(-34.32,7-j*.14,-8.5,1.35,.12,.03,j%2?'cream':'red')
-  box(-34.65,6.84,-8.47,.65,.53,.04,'blue')
+  for(let j=0;j<7;j++)box(-35.68,7-j*.14,-8.5,1.35,.12,.03,j%2?'cream':'red')
+  box(-35.35,6.84,-8.47,.65,.53,.04,'blue')
   for(const x of [-37,-22,10,29]){
     cylinder(x,.5,-7.9,.27,1,'iron')
     cylinder(x,.98,-7.9,.31,.12,'iron')
@@ -284,7 +304,7 @@ export function makeWorld(scene){
   cylinder(-20,19,-30,3.35,1.3,'iron',.1)
   label('BAYOU',-20,16.8,-26.76,4.8,.9,{bg:'#aaa383',color:'#344132',size:92})
   // Telegraph poles, sagging wires and a cross street.
-  for(let x=-53;x<60;x+=24){
+  for(let x=-48;x<60;x+=24){
     cylinder(x,4.5,-8.3,.14,9,'bark')
     box(x,8.4,-8.3,2.5,.14,.17,'bark')
     for(const dx of [-1,1])cylinder(x+dx,8.65,-8.3,.07,.3,'glass')
@@ -358,6 +378,7 @@ export function makeWorld(scene){
       box(-.3,1.72,0,.47,.16,.29,'red',0,group)
       box(.3,1.72,0,.47,.16,.29,'blue',0,group)
     }
+    batchRigid(group)
     root.add(group);return group
   }
   const patrol=car('#364243',true);patrol.position.set(-30,.06,4.3);obstacle(-30,4.3,4.7,2)
@@ -378,6 +399,7 @@ export function makeWorld(scene){
     for(const x of [-2.5,2.5])box(i*8+x,.35,0,1,.6,2.7,'dark',0,train)
     for(let n=-2;n<3;n++)box(i*8+n,1.6,1.28,.03,2.3,.06,'iron',0,train)
   }
+  batchRigid(train)
   train.position.set(-90,0,-36)
   for(const z of [-37,-35])box(0,.06,z,240,.1,.09,'iron')
   // Flatten static geometry by material to keep the block inexpensive to render.
@@ -386,6 +408,6 @@ export function makeWorld(scene){
     const mesh=new T.Mesh(merged,material);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
     for(const g of geos)g.dispose()
   }
-  return {root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,train,waterMat,updateMoss}
+  return {finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,train,waterMat,updateMoss}
 }
 const pi2=Math.PI*2
