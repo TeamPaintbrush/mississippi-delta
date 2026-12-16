@@ -14,7 +14,8 @@ No runtime downloads, accounts or keys are required. The portable file includes 
 
 - WASD or arrow keys move relative to the fixed angled camera.
 - Shift runs. Mouse wheel adjusts camera distance.
-- E interacts at a door or room sign. Enter the office at the starting doorway. F toggles the light. Choose Play from Deputy.html to start the case.
+- T opens a nearby conversation. Ask about the weather or, during the case, Eli.
+- E interacts at doors, counters and room signs. Enter the sheriff’s office, Delta General Store or Magnolia Diner. To leave a shop, return to the front edge and choose Main Street. F toggles the light. Choose Play from Deputy.html to start the case.
 - Escape pauses. Resume or return to the police station from the pause screen.
 - Atmosphere controls include time of day, automatic sunset into night, rain, volume, effects quality, reduced motion, a storm preview and an overview.
 
@@ -49,4 +50,4 @@ Run `python3 viewer/town/tests/mission.py` after packaging to exercise the full 
 
 ## Current limits
 
-Eight buildings with a separate cutaway scene for the office. Door visits use timed disappearance and return. Pedestrians follow scripts and can overlap. Windows are shaded panes, not room interiors. Roofs use an occlusion aid to keep the character visible. Rain has animated drops and puddle rings, rather than a fluid simulation. Wet materials use lighting highlights, without real-time reflected buildings. The ambience is synthesized and represents the sound palette, rather than species-accurate field recordings. The passing vehicle yields to the player, but has no driving or traffic AI system. The distant freight train is scenery.
+Eight buildings with separate cutaway scenes for the office, store and diner. Door visits use timed disappearance and return. Pedestrians follow scripts and can overlap. Windows are shaded panes, not room interiors. Roofs use an occlusion aid to keep the character visible. Rain has animated drops and puddle rings, rather than a fluid simulation. Wet materials use lighting highlights, without real-time reflected buildings. The ambience is synthesized and represents the sound palette, rather than species-accurate field recordings. The pickup and wagon follow fixed lanes and yield to the player. Occupants are decorative. The distant freight train is scenery.

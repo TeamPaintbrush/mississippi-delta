@@ -10,7 +10,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {makeWorld} from './world.js'
 import {makeWeather} from './weather.js'
 import {KeyboardInput} from './input.js'
-import {advance,surfaceAt,nearestPlace,advanceVehicle} from './simulation.js'
+import {makeShop} from './shops.js'
+import {conversation,closestSpeaker} from './dialogue.js'
+import {RUN,WALK,advance,surfaceAt,nearestPlace,advanceVehicle} from './simulation.js'
 import {TownAudio} from './audio.js'
 
 const $=id=>document.getElementById(id)
@@ -22,26 +24,33 @@ renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.toneMappingExposure=1.17
 const scene=new T.Scene()
 const world=makeWorld(scene)
-const office=makeStation()
-let indoors=false,staff=[]
-function changeArea(inside){
+const interiors=[
+  {...makeStation(),title:'Sheriff’s Office',spawn:{x:-3,z:6.75,heading:Math.PI},
+    staff:[[9,-4.6,4.36,'Talk'],[8,-10,6.8,'Look around'],[11,4.75,5.7,'Work']]},
+  makeShop(false),makeShop(true)
+]
+let indoors=false,building=0,room=interiors[0]
+function changeArea(inside,index=0){
   indoors=inside
-  ;(inside?office.scene:scene).add(model,marker)
-  Object.assign(player,inside?{x:-3,z:6.75,heading:Math.PI}:{x:-30,z:-7.7,heading:0})
+  if(inside){building=index;room=interiors[index]}
+  nearby=[]
+  ;(inside?room.scene:scene).add(model,marker)
+  Object.assign(player,inside?room.spawn:{x:world.places[building].x,z:-7.7,heading:0})
   faceAngle=player.heading
   aim.set(player.x,0,player.z)
   survey=false;zoom=1
   $('survey').textContent='Survey the block'
   $('environment').hidden=inside
   nearest=null
-  announce(inside?'County office · E at room signs':'Main Street')
+  announce(inside?room.title:'Main Street')
   resume()
 }
-$('transfer').onclick=()=>changeArea(!indoors)
+$('transfer').onclick=()=>changeArea(!indoors,world.places.indexOf(nearest))
 const camera=new T.PerspectiveCamera(42,1,.1,450)
 const input=new KeyboardInput(),audio=new TownAudio()
 const player={x:-30,z:-7.7,heading:0}
-const car={x:-58,z:-2.7,speed:4.2,direction:1}
+const car={x:-58,z:1.65,speed:4.2,direction:1}
+const wagon={x:62,z:-1.9,speed:5.1,cruise:5.1,direction:-1}
 let dayClock=12
 let environmentState={}
 let entered=false,paused=true,time=0,zoom=1,survey=false,flashRequest=false,noticeUntil=0
@@ -98,7 +107,7 @@ function setPause(value){
   paused=value
   input.clear();input.disabled=value
   audio.level(paused)
-  if(value) $('interact').hidden=true
+  if(value) $('talkPrompt').hidden=$('interact').hidden=true
 }
 $('pauseButton').onclick=()=>{
   if(!entered)return
@@ -150,19 +159,21 @@ function briefing(){
   const beat=job.current
   if(!beat){
     waypoint.visible=false
-    objective.textContent=job.result?'Case closed · '+job.result[0]:indoors?'Use E at the room signs. Exit through reception.':'Use E at storefronts. F toggles your light.'
+    objective.textContent=job.result?'Case closed · '+job.result[0]:indoors?'E to inspect or leave · T to talk.':'Use E at storefronts. F toggles your light.'
     return
   }
-  const target=!!beat.inside===indoors?(indoors?office:world).places[beat.place]:indoors?office.places.at(-1):world.places[0]
+  const counter=indoors&&building>0&&!beat.inside&&beat.place===building
+  const here=indoors?building===0&&beat.inside:!beat.inside
+  const target=counter?room.places[0]:here?(indoors?room:world).places[beat.place]:indoors?room.places.at(-1):world.places[0]
   const dx=target.x-player.x,dz=target.z-player.z
   const distance=Math.hypot(dx,dz)
   const direction=Math.atan2(dz,dx)+cameraYaw
   const arrow=['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(direction*4/Math.PI)+8)%8]
-  const goal=!!beat.inside===indoors?beat.goal:indoors?'Exit to Main Street':'Enter the sheriff’s office'
-  objective.textContent=goal+' · '+(distance<2.8?'Press E':arrow+' '+Math.ceil(distance)+' m')
-  const parent=indoors?office.scene:scene
+  const goal=counter?'Check the counter':here?beat.goal:indoors?'Exit to Main Street':'Enter the sheriff’s office'
+  objective.textContent=goal+' · '+(target===nearest?'Press E':arrow+' '+Math.ceil(distance)+' m')
+  const parent=indoors?room.scene:scene
   if(waypoint.parent!==parent)parent.add(waypoint)
-  waypoint.visible=distance>=2.8
+  waypoint.visible=target!==nearest
   waypoint.position.set(target.x,2.15+(reduced.checked?0:.12*Math.sin(time*3)),target.z)
 }
 function describe(place){
@@ -170,20 +181,23 @@ function describe(place){
   choices.replaceChildren()
   $('placeTitle').textContent=place.title
   $('placeText').textContent=place.text
-  $('transfer').hidden=place!==(indoors?office.places.at(-1):world.places[0])
-  $('transfer').textContent=indoors?'Exit to Main Street':'Enter sheriff’s office'
+  const index=(indoors?room:world).places.indexOf(place)
+  const door=indoors?place===room.places.at(-1):!!interiors[index]
+  $('transfer').hidden=!door
+  $('transfer').textContent=indoors?'Exit to Main Street':'Enter '+interiors[index]?.title
   $('closePlace').textContent='Close'
-  const index=(indoors?office:world).places.indexOf(place)
   const beat=job.current
-  if(beat&&!!beat.inside===indoors&&beat.place===index){
-    $('transfer').hidden=true
+  const station=indoors&&building===0
+  const stop=indoors&&!station?(index===0?building:-1):index
+  if(beat&&!!beat.inside===station&&beat.place===stop){
+    $('transfer').hidden=indoors||!door||index===0
     $('placeText').textContent=beat.line
     const options=beat.action?[beat.action]:outcomes.map(o=>o[0])
     options.forEach((label,choice)=>{
       const button=document.createElement('button')
       button.textContent=label
       button.onclick=()=>{
-        if(!job.advance(indoors,index,choice))return
+        if(!job.advance(station,stop,choice))return
         choices.replaceChildren()
         if(job.result){
           $('placeTitle').textContent='Case closed'
@@ -195,12 +209,31 @@ function describe(place){
       }
       choices.append(button)
     })
-  }else if(indoors&&index===7){
+  }else if(station&&index===7){
     try{
       const last=localStorage.getItem('delta.lastDelivery.'+actor)
       if(last)$('placeText').textContent+=' Previous case · '+last
     }catch{}
   }
+  setPause(true)
+  placePanel.showModal()
+}
+function talk(person,night,wet){
+  const lines=conversation(person.id,night,wet,job.step)
+  $('placeTitle').textContent=person.role
+  $('placeText').textContent=lines.reply
+  $('transfer').hidden=true
+  $('closePlace').textContent='Say goodbye'
+  const choices=$('decisions')
+  choices.replaceChildren()
+  function ask(question,answer){
+    const button=document.createElement('button')
+    button.textContent=question
+    button.onclick=()=>{$('placeText').textContent=answer}
+    choices.append(button)
+  }
+  ask('How’s the weather?',lines.weather)
+  if(story)ask('Any news about Eli?',lines.lead)
   setPause(true)
   placePanel.showModal()
 }
@@ -246,9 +279,14 @@ try{
   model.add(torch,torch.target)
   createResident=residentFactory(both)
   residents=neighborhood(scene,createResident)
-  staff=[[9,-4.6,4.36,'Talk'],[8,-10,6.8,'Look around'],[11,4.75,5.7,'Work']].map(([id,x,z,name])=>{
-    const resident=createResident(id,office.scene)
-    return dt=>resident.update(dt,x,z,0,name,.025)
+  for(const area of interiors)area.updates=area.staff.map(([id,x,z,name])=>{
+    const resident=createResident(id,area.scene)
+    return dt=>{
+      const talking=Math.hypot(player.x-x,player.z-z)<2.55
+      const activity=talking?'Talk':name
+      resident.update(dt,x,z,talking?Math.atan2(player.x-x,player.z-z):0,activity,.025)
+      return {id,x,z,role:resident.c.name,activity}
+    }
   })
   model.traverse(node=>{if(node.isMesh){node.castShadow=node.receiveShadow=true}})
   mixer=new T.AnimationMixer(model)
@@ -290,13 +328,15 @@ function loop(now){
     if(input.consume('Escape')){$('pauseButton').click();return}
     if(input.consume('KeyF'))torch.visible=!torch.visible
     const intent=input.read(cameraYaw)
-    const distance=advance(player,intent,dt,indoors?office.obstacles:world.obstacles)
+    const distance=advance(player,intent,dt,indoors?room.obstacles:world.obstacles)
     if(distance>.001){
       let delta=T.MathUtils.euclideanModulo(player.heading-faceAngle+Math.PI,Math.PI*2)-Math.PI
       faceAngle+=delta*Math.min(1,dt*12)
       motion(intent.run?'Run':'Walk')
-      walkDistance+=(intent.run?2.8:2.1)*dt
-      if(walkDistance>1){audio.footstep(surfaceAt(player.x,player.z));walkDistance=0}
+      const strideTime=distance/(intent.run?RUN:WALK)
+      actions[activeMotion].timeScale=strideTime/dt
+      walkDistance+=(intent.run?2.8:2.1)*strideTime
+      if(walkDistance>1){audio.footstep(indoors?'pavement':surfaceAt(player.x,player.z));walkDistance%=1}
     }else motion('Idle')
     if(mixer)mixer.update(dt)
     fadeLeft-=dt
@@ -306,24 +346,31 @@ function loop(now){
       day.value=dayClock
     }else dayClock=Number(day.value)
     updateLabels()
-    nearest=nearestPlace(player,indoors?office.places:world.places)
+    nearest=nearestPlace(player,indoors?room.places:world.places)
     $('interact').hidden=!nearest
     if(nearest)$('placeName').textContent=nearest.title
     if(input.consume('KeyE')&&nearest){
       describe(nearest)
     }
     briefing()
-    advanceVehicle(car,player,dt)
+    const pedestrian=indoors?{x:0,z:100}:player
+    advanceVehicle(car,pedestrian,dt)
+    advanceVehicle(wagon,pedestrian,dt)
+    world.wagon.position.set(wagon.x,.04,wagon.z)
     world.pickup.position.set(car.x,.04,car.z)
     const night=Number(day.value)/100,wet=Number(rain.value)/100
     const atmosphere=weather.update(time,dt,player,night,wet,reduced.checked,quality.value==='low',flashRequest)
-    if(indoors)staff.forEach(update=>update(dt))
+    if(indoors)nearby=room.updates.map(update=>update(dt))
     else nearby=residents(dt,time,night,wet,atmosphere.thunderCount,player,quality.value==='low')
+    const speaker=closestSpeaker(player,nearby)
+    $('talkPrompt').hidden=paused||!speaker
+    if(speaker)$('speakerName').textContent=speaker.role
+    if(input.consume('KeyT')&&speaker&&!paused)talk(speaker,night,wet)
     environmentState=atmosphere
     flashRequest=false
-    audio.update(time,night,wet,Math.max(0,1-Math.abs(car.x-player.x)/22),atmosphere.train)
+    audio.update(time,night,wet,indoors?0:Math.max(0,1-Math.min(Math.abs(car.x-player.x),Math.abs(wagon.x-player.x))/22),atmosphere.train)
     if(time>noticeUntil)$('event').classList.remove('show')
-    $('district').textContent=indoors?'Sheriff’s Office':player.z>12?'The porches':player.x>24?'The quiet end of Main':'Bayou Main Street'
+    $('district').textContent=indoors?room.title:player.z>12?'The porches':player.x>24?'The quiet end of Main':'Bayou Main Street'
   }
   if(model){
     model.position.set(player.x,indoors?.025:Math.abs(player.z)>5.45&&Math.abs(player.z)<9.6?.22:.05,player.z)
@@ -336,7 +383,7 @@ function loop(now){
   camera.position.copy(aim).addScaledVector(offset,height)
   camera.lookAt(aim)
   keepCharacterVisible()
-  renderer.render(indoors?office.scene:scene,camera)
+  renderer.render(indoors?room.scene:scene,camera)
   fpsFrames++;fpsTime+=elapsed
   if(fpsTime>=1){lastFPS=Math.round(fpsFrames/fpsTime);fpsTime=fpsFrames=0}
 }
@@ -349,6 +396,6 @@ requestAnimationFrame(loop)
 window.townStudy={getState:()=>({
   ready:visible,step:job.step,result:job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
   motion:activeMotion,time,nearest:nearest?.title||null,
-  car:{...car},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+  building:indoors?room.title:null,wagon:{...wagon},car:{...car},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
   audio:audio.ctx?.state||"idle",night:Number(day.value)/100,rain:Number(rain.value)/100,environment:environmentState,fps:lastFPS,occluded,buildings:world.places.length,obstacleCount:world.obstacles.length
 })}

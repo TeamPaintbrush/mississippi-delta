@@ -128,3 +128,33 @@ test('street meshes retain both skeletons, vertex colors and valid animated boun
     }
   }
 })
+
+import {conversation,closestSpeaker} from './dialogue.js'
+
+test('conversations select the closest person in range and reflect the case and weather',()=>{
+  const player={x:0,z:0},a={x:2,z:0},b={x:-1,z:0}
+  assert.equal(closestSpeaker(player,[a,b]),b)
+  assert.equal(closestSpeaker(player,[{x:2,z:2}]),null)
+  const replies=cast.map(c=>conversation(c.index,.1,.2,0).reply)
+  assert.ok(replies.every(Boolean))
+  assert.equal(new Set(replies).size,cast.length)
+  assert.match(conversation(4,1,1,2).weather,/rain/)
+  assert.match(conversation(4,1,0,3).lead,/Moss Motor/)
+})
+
+test('westbound traffic yields and resumes at its own cruising speed',()=>{
+  const wagon={x:2,z:-1.9,speed:5.1,cruise:5.1,direction:-1}
+  assert.equal(advanceVehicle(wagon,{x:0,z:-1.9},.6),true)
+  assert.equal(wagon.speed,0)
+  advanceVehicle(wagon,{x:0,z:1.6},3)
+  assert.equal(wagon.speed,5.1)
+  assert.ok(wagon.x<0)
+})
+
+test('sliding beside a wall measures strides along the unblocked axis',()=>{
+  const p={x:0,z:0}
+  const distance=advance(p,{x:1,z:1},.5,[{x:.83,z:0,w:1,d:4}])
+  assert.equal(distance,p.z)
+  assert.equal(p.heading,0)
+  assert.ok(distance>0&&distance<.66)
+})

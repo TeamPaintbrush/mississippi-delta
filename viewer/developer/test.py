@@ -80,7 +80,10 @@ with sync_playwright() as pw:
         if i:
             page.wait_for_selector('#asset option',state='attached')
             if i==1:
-                page.select_option('#asset',index=3)
+                page.select_option('#asset',label='Station wagon')
+            if i==2:
+                page.select_option('#asset',label='Delta General Store')
+                page.select_option('#asset',label='Magnolia Diner')
             if i==3:
                 page.fill('#night','79')
                 page.fill('#rain','88')

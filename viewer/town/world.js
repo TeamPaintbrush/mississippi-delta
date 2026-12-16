@@ -218,6 +218,7 @@ export function makeWorld(scene){
     const px=x,pz=face+front*(porch?3.4:1.8)
     places.push({x:px,z:pz,title:sign,text:closed?'A faded sign and boarded windows. The old business is waiting for a new chapter.':
       sign.includes('SHERIFF')?'The county police station. Reception, briefing and dispatch are inside.':
+      sign.includes('GENERAL STORE')?'The grocer keeps a ledger beside the till. The counter is straight ahead.':
       sign.includes('DINER')?'Warm windows, coffee on the counter and a neon sign that needs attention.':
       porch?'A weathered porch under the trees. The neighborhood begins where Main Street ends.':
       'An open storefront on Bayou Main Street. You can explore the exterior in this first town study.'})
@@ -353,14 +354,36 @@ export function makeWorld(scene){
       const g=new T.ConeGeometry(.08,.8+random(),3);g.translate(x+random()*.3,.5,z);staticMesh(g,mats.leaf)
     }
   }
-  // Parked patrol car; one delivery pickup passes on the road.
-  function car(color,police=false){
+  const tint=new T.MeshBasicMaterial({color:0x89b4bb,transparent:true,opacity:.17,depthWrite:false})
+  function car(color,police=false,kind='parked'){
     const group=new T.Group()
     const body=mat(color,null,.36)
     box(0,.62,0,4.5,.65,1.8,body,0,group)
-    box(-.15,1.16,0,2.4,.7,1.65,body,0,group)
-    box(-.15,1.18,-.84,1.9,.45,.025,'glass',0,group)
-    box(-.15,1.18,.84,1.9,.45,.025,'glass',0,group)
+    const truck=kind==='pickup'
+    const rear=truck?-.39:kind==='wagon'?-1.97:-1.36
+    const length=1.12-rear,center=1.12-length/2
+    box(center,1.67,0,length,.1,1.75,body,0,group)
+    box(center,1.29,0,length,.72,1.66,tint,0,group)
+    for(const side of [-1,1]){
+      for(const col of [rear,1.08,-.22])box(col,1.3,.82*side,.09,.72,.09,body,0,group)
+      box(.45,.98,.97*side,.2,.14,.21,'iron',0,group)
+      if(truck)box(-1.27,1.045,.81*side,1.73,.23,.12,body,0,group)
+      box(.05,.8,.91*side,.23,.04,.03,'iron',0,group)
+    }
+    if(truck)box(-1.31,.96,0,1.68,.04,1.4,'dark',0,group)
+    for(const side of [-1,1]){
+      box(.04,1.08,.43*side,.17,.45,.54,'seat',0,group)
+      if(kind==='parked'||(side===1&&truck))continue
+      const skin=mat(side<0?'#b57a51':'#80563c')
+      const shirt=side<0?'blue':'red'
+      box(.29,1.115,.43*side,.3,.38,.41,shirt,0,group)
+      for(const [y,r,m] of [[1.42,.145,skin],[1.505,.13,mats.dark]]){
+        const head=new T.SphereGeometry(r,9,7)
+        head.scale(.86,1,.82).translate(.31,y,.43*side)
+        staticMesh(head,m,group)
+      }
+      for(const d of [-1,1])box(.49,1.16,.43*side+d*.18,.39,.113,.108,shirt,0,group)
+    }
     for(const x of [-1.65,1.65])for(const z of [-.88,.88]){
       const g=new T.CylinderGeometry(.38,.38,.22,12)
       g.rotateX(Math.PI/2);g.translate(x,.4,z);staticMesh(g,mats.dark,group)
@@ -374,9 +397,9 @@ export function makeWorld(scene){
     }
     if(police){
       box(-.2,.65,.918,2.4,.4,.025,'cream',0,group)
-      box(0,1.6,0,1.2,.16,.32,'iron',0,group)
-      box(-.3,1.72,0,.47,.16,.29,'red',0,group)
-      box(.3,1.72,0,.47,.16,.29,'blue',0,group)
+      box(0,1.77,0,1.2,.16,.32,'iron',0,group)
+      box(-.3,1.89,0,.47,.16,.29,'red',0,group)
+      box(.3,1.89,0,.47,.16,.29,'blue',0,group)
     }
     batchRigid(group)
     root.add(group);return group
@@ -386,7 +409,10 @@ export function makeWorld(scene){
   box(-40,.04,-15,7.8,.08,11,'road')
   for(const z of [-10.6,-13.45,-16.3,-19.15])box(-40,.09,z,5.7,.025,.09,'cream')
   car('#5a4740').position.set(-40,.09,-14.8)
-  const pickup=car('#8b6a43')
+  const pickup=car('#8b6a43',false,'pickup')
+  const wagon=car('#934a3b',false,'wagon')
+  wagon.rotation.y=Math.PI
+  wagon.position.set(62,.04,-1.9)
   for(const [x,color] of [[-21,'#826044'],[-10,'#385363'],[9,'#813f36'],[24,'#666452']]){
     car(color).position.set(x,.06,4.3)
     obstacle(x,4.3,4.7,2)
@@ -408,6 +434,6 @@ export function makeWorld(scene){
     const mesh=new T.Mesh(merged,material);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
     for(const g of geos)g.dispose()
   }
-  return {finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,train,waterMat,updateMoss}
+  return {finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,wagon,train,waterMat,updateMoss}
 }
 const pi2=Math.PI*2

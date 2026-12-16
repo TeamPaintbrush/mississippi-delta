@@ -1,6 +1,6 @@
 # Mississippi Delta — game mechanics system
 
-**Working design, version 0.4. Prototype and proposals.** This document collects the game rules for discussion. The [project brief](PROJECT_CONTEXT.md) records decisions. The [improvement backlog](Development/improvements.md) tracks presentation and production work. The menu, character previews and single-block PC atmosphere and movement study exist. The first mission and office interior are implemented for review.
+**Working design, version 0.4. Prototype and proposals.** This document collects the game rules for discussion. The [project brief](PROJECT_CONTEXT.md) records decisions. The [improvement backlog](Development/improvements.md) tracks presentation and production work. The menu, character previews and single-block PC atmosphere and movement study exist. The first mission and three interiors are implemented for review.
 
 ## 0. Approved first town prototype — implemented for review
 
@@ -10,9 +10,9 @@ The first playable case, **The Last Delivery**, starts at the sheriff’s office
 
 The cutaway station has reception, a detective workroom, an interview room, holding, evidence, briefing, records and dispatch. Pedestrians follow scripted paths, with doorway visits, simple social gestures, weather reactions and three evening shifts. The 30-person cast shares two base rigs. The development viewer is separate from the player build.
 
-The player walks and runs with WASD or arrow keys. Movement is camera-relative. Shift runs. Solid walls, street furniture and water edges block movement. E reads a short place description at marked doors. Escape pauses. A reset action returns the player to the start. Footstep sounds change between road, pavement and wet ground.
+The player walks and runs with WASD or arrow keys. Movement is camera-relative. Shift runs. Solid walls, street furniture and water edges block movement. E inspects doors and counters. Delta General Store and Magnolia Diner support the same clue at the door or counter. T starts a scripted conversation with the nearest visible resident within 2.55 meters. Weather and case replies reflect current conditions and mission progress. Conversations leave evidence collection to E. Escape pauses. A reset action returns the player to the start. Footstep sounds change between road, pavement and wet ground.
 
-The atmosphere study includes sunset into night, moving Spanish moss, rain with visible puddle rings, dynamic fog, lightning followed by delayed thunder, synthesized cicadas, frogs, birds and mosquito-like insects, a passing vehicle and a distant train. Audio begins on user input and can be muted. Daylight and rain controls make the same block easy to compare. Reduced motion stops lightning flashes and reduces animated weather.
+The atmosphere study includes sunset into night, moving Spanish moss, rain with visible puddle rings, dynamic fog, lightning followed by delayed thunder, synthesized cicadas, frogs, birds and mosquito-like insects, a pickup and a wagon that yield in opposite lanes and a distant train. Audio begins on user input and can be muted. Daylight and rain controls make the same block easy to compare. Reduced motion stops lightning flashes and reduces animated weather.
 
 ### Scope and readiness checks
 

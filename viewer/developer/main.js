@@ -180,7 +180,7 @@ $('workspace').onchange=()=>{
   $('sky').hidden=index!==3
   if(!index){exhibit=null;route();return}
   gallery??=studio(renderer,templates)
-  const [start,end]=[[0,0],[0,5],[5,14],[14]][index]
+  const [start,end]=[[0,0],[0,6],[6,17],[17]][index]
   $('asset').replaceChildren(...gallery.items.slice(start,end).map((item,i)=>new Option(item.name,start+i)))
   $('asset').onchange()
 }

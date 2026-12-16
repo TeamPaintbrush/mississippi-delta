@@ -15,15 +15,20 @@ export function residentFactory(templates){
     optimizeActor(model)
     parent.add(model)
     const mixer=new T.AnimationMixer(model)
-    let action
+    let action,previousX,previousZ
     function update(dt,x,z,rotation,name,y=.22){
       model.position.set(x,y,z)
-      model.rotation.y=rotation
+      const moved=Math.hypot(x-previousX,z-previousZ)
+      const turn=T.MathUtils.euclideanModulo(rotation-model.rotation.y+Math.PI,Math.PI*2)-Math.PI
+      model.rotation.y+=turn*(previousX===undefined||moved>1?1:1-Math.exp(-12*dt))
+      previousX=x;previousZ=z
       if(action?.getClip().name!==name){
         const next=mixer.clipAction(T.AnimationClip.findByName(g.animations,name)).reset().play()
         if(action)action.fadeOut(.18)
         action=next.setEffectiveWeight(1).fadeIn(.18)
       }
+      const stride=name==='Walk'?1.32:name==='Run'?3:0
+      if(stride&&dt>0&&moved<1)action.timeScale=T.MathUtils.clamp(moved/(dt*stride*c.height),.25,1.55)
       mixer.update(dt)
     }
     return {model,update,c}
@@ -89,10 +94,15 @@ export function neighborhood(scene,create){
         }
       }
       if(t<startle&&kind!=='bench')name='Startle'
-      model.visible=!inside&&Math.hypot(x-player.x,z-player.z)<(low?14:24)
+      const range=Math.hypot(x-player.x,z-player.z)
+      if(range<2.35&&kind!=='shop'&&kind!=='bench'&&name!=='Startle'){
+        angle=Math.atan2(player.x-x,player.z-z)
+        name='Talk'
+      }
+      model.visible=!inside&&range<(low?14:24)
       if(model.visible){
         update(dt,x,z,angle,name,kind==='porch'?.05:kind==='bench'?.11:.22)
-        visible.push({role:c.name,activity:name})
+        visible.push({role:c.name,activity:name,id:c.index,x,z})
       }
     })
     return visible

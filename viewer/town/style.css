@@ -33,8 +33,9 @@ select{background:#152e31;color:#e1d6bc;border:1px solid #6f715d;padding:5px;mar
 #environment small{font-size:9px;margin-top:12px;color:#a1b2a7}
 #event{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:#0b191bdc;border-bottom:1px solid #cba66899;font:11px monospace;letter-spacing:.04em;padding:9px 16px;opacity:0;transition:opacity .4s;pointer-events:none}
 #event.show{opacity:1}
-#interact{position:absolute;bottom:86px;left:50%;transform:translateX(-50%);padding:12px 18px;background:#0e2025dd;border-bottom:1px solid #c99f65;font:12px Delta;letter-spacing:.08em;display:flex;align-items:center;gap:15px}
-#interact[hidden],#hints[hidden]{display:none}
+#talkPrompt,#interact{position:absolute;bottom:86px;left:50%;transform:translateX(-50%);padding:12px 18px;background:#0e2025dd;border-bottom:1px solid #c99f65;font:12px Delta;letter-spacing:.08em;display:flex;align-items:center;gap:15px}
+#talkPrompt{bottom:144px}
+#talkPrompt[hidden],#interact[hidden],#hints[hidden]{display:none}
 kbd{padding:3px 8px;border:1px solid #c5b58c;color:#f1c67b;font:13px monospace}
 dialog{color:#eddec0;background:#122528f5;max-width:420px;border:1px solid #bc985e;padding:32px;box-shadow:0 20px 80px #000a}
 dialog::backdrop{background:#071015ad;backdrop-filter:blur(4px)}

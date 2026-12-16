@@ -13,13 +13,14 @@ export function advance(player,input,dt,obstacles){
   const speed=input.run?RUN:WALK
   // Substeps keep collision behavior stable during occasional long frames.
   const steps=Math.max(1,Math.ceil(speed*dt/.08))
-  let traveled=0
+  const startX=player.x,startZ=player.z
   for(let i=0;i<steps;i++){
     const dx=x*speed*dt/steps,dz=z*speed*dt/steps
-    if(!blocked(player.x+dx,player.z,obstacles)){player.x+=dx;traveled+=Math.abs(dx)}
-    if(!blocked(player.x,player.z+dz,obstacles)){player.z+=dz;traveled+=Math.abs(dz)}
+    if(!blocked(player.x+dx,player.z,obstacles)){player.x+=dx}
+    if(!blocked(player.x,player.z+dz,obstacles)){player.z+=dz}
   }
-  if(traveled)player.heading=Math.atan2(x,z)
+  const traveled=Math.hypot(player.x-startX,player.z-startZ)
+  if(traveled)player.heading=Math.atan2(player.x-startX,player.z-startZ)
   return traveled
 }
 export function surfaceAt(x,z){
@@ -36,7 +37,7 @@ export function nearestPlace(player,places){
 export function advanceVehicle(car,player,dt){
   const ahead=(player.x-car.x)*car.direction
   const yieldToPlayer=ahead>-.9&&ahead<7&&Math.abs(player.z-car.z)<1.45
-  const target=yieldToPlayer?0:4.2
+  const target=yieldToPlayer?0:(car.cruise??4.2)
   car.speed+=Math.max(-9*dt,Math.min(2*dt,target-car.speed))
   car.x+=car.speed*car.direction*dt
   if(car.x*car.direction>68)car.x=-68*car.direction

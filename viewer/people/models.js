@@ -43,10 +43,16 @@ export function dress(template,c){
       const geometry=src.clone(),points=geometry.attributes.position
       for(let i=0;i<points.count;i++){
         if(src.attributes.skinIndex.getX(i)!==face)continue
-        const lower=1-T.MathUtils.smoothstep(pos.getY(i),1.54,1.7)
-        points.setX(i,pos.getX(i)*(1+(c.index%5-2)*.06*lower))
+        const y=pos.getY(i),z=pos.getZ(i)
+        const lower=1-T.MathUtils.smoothstep(y,1.54,1.7)
+        const cheek=Math.exp(-((y-1.65)**2)/.0018)
+        const nose=Math.exp(-((y-1.635)**2)/.00055)*Math.max(0,1-Math.abs(pos.getX(i))/.024)
+        const profile=(c.index*7%11-5)/5
+        points.setZ(i,z+Math.max(0,z/.11)*(.011*profile*nose+.006*lower))
+        points.setX(i,pos.getX(i)*(1+(c.index%5-2)*.065*lower+.065*profile*cheek))
         points.setY(i,pos.getY(i)+lower*(c.index%3-1)*.008)
       }
+      geometry.computeVertexNormals()
       node.geometry=geometry
     }
     const key=node.material.name
@@ -72,13 +78,31 @@ export function dress(template,c){
   const {look,shirt,accent}=c
   const black='252623',cream='ddd1ae'
   oval(body,skin[0],0,.467,0,.067,.111,.071)
-  function layer(color,rings){
+  const build=[.95,1.08,1.02,1,.92,1.12][c.index%6]
+  function layer(color,rings,cloth=false){
     const points=rings.map(([y,r])=>new T.Vector2(r,y))
     const mesh=add(body,new T.LatheGeometry(points,16),color,0,0,0)
+    if(cloth){
+      const p=mesh.geometry.attributes.position
+      const colors=[]
+      for(let i=0;i<p.count;i++){
+        const y=p.getY(i),x=p.getX(i),z=p.getZ(i)
+        const waist=Math.exp(-((y-.04)**2)/.012)
+        const fold=Math.sin(131*y+12*x+4*z+c.index)*waist
+        const size=1+(build-1)*waist+.042*fold
+        p.setXYZ(i,x*size,y,z*size)
+        const dirt=.16*waist*(1+Math.sin(36*x+19*z+c.index))*.5
+        const light=1-dirt+.092*fold
+        colors.push(light,light,light-dirt*.35)
+      }
+      mesh.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+      mesh.material.vertexColors=true
+      mesh.geometry.computeVertexNormals()
+    }
     mesh.scale.z=.71
     mesh.material.side=T.DoubleSide
   }
-  layer(shirt,[[-.078,0],[-.078,.176],[-.035,.196],[.09,.175],[.27,.218],[.38,.225],[.407,.188],[.45,.075],[.45,0]])
+  layer(shirt,[[-.078,0],[-.078,.176],[-.035,.196],[-.015,.19],[.003,.191],[.018,.18],[.032,.181],[.048,.179],[.065,.176],[.09,.175],[.13,.183],[.27,.218],[.38,.225],[.407,.188],[.45,.075],[.45,0]],true)
   layer('49382c',[[-.095,.196],[-.055,.201]])
   box(body,'b49662',0,-.075,.144,.064,.034,.012)
   const vest=['vest','float','rescue'].includes(look)

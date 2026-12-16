@@ -24,9 +24,9 @@ To switch leads, open **Characters**, inspect the deputy or investigator and ret
 
 Download [Town.zip](Town.zip), extract it, then open Town.html in Chrome or Edge. Choose **Enter Main Street** to enable movement and audio. The full [Deputy.zip](Deputy.zip) package also includes this file and connects it to **Explore town** on the main menu.
 
-Walk with WASD or arrow keys, hold Shift to run, press E at a storefront and use the mouse wheel to zoom. Escape pauses. **Atmosphere** controls sunset into night, rain, sound volume, reduced motion and effect quality. Try the thunderstorm and the survey view.
+Walk with WASD or arrow keys, hold Shift to run, press **E** at doors and counters, use **T** to talk to nearby residents and use the mouse wheel to zoom. Escape pauses. **Atmosphere** controls sunset into night, rain, sound volume, reduced motion and effect quality. Try the thunderstorm and the survey view.
 
-The block contains eight exterior buildings including the police station, general store, diner, garage, vacant businesses and porch homes. It includes moving Spanish moss, rain splashes, fog, insects and birds, delayed thunder, a passing car and a distant train. Sound is synthesized. This is a stylized environment study for judging scale and mood before building the larger town. The sheriff’s office has eight walkable areas. Other interiors and mobile support remain future work.
+The block contains eight exterior buildings including the police station, general store, diner, garage, vacant businesses and porch homes. It includes moving Spanish moss, rain splashes, fog, insects and birds, delayed thunder, a pickup and wagon traveling in opposite directions and a distant train. Sound is synthesized. This is a stylized environment study for judging scale and mood before building the larger town. The sheriff’s office has eight walkable areas. [Delta General Store](art/store.jpg) and [Magnolia Diner](art/diner.jpg) have staffed interiors. During **The Last Delivery**, you can collect clues inside or use the storefront shortcut. Mobile support remains future work.
 
 See the [town study guide](viewer/town/README.md) for architecture, controls, limitations and repeatable checks. Build with `npm --prefix viewer run build:town`. After building both previews, run `python3 tools/package-previews.py` to refresh the two ZIPs.
 

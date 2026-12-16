@@ -12,6 +12,7 @@ Open Town.html in Chrome or Edge to walk the block.
 Open Deputy.html, if included, for the menu and character viewer.
 
 WASD / arrows: walk
+T: talk to a nearby resident or staff member
 Shift: run
 E: interact at a door or room sign
 F: toggle light
