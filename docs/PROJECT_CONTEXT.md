@@ -1,0 +1,52 @@
+# Mississippi Delta — project context
+
+**Status:** Pre-production; no playable game or game source project is included in this repository.
+
+This brief consolidates the material available in the supplied project documents and conversation screenshots. It separates the user's direction from ideas and technical assumptions in older road-planning notes.
+
+## Current direction
+
+- Create an original game set in the Mississippi Delta, drawing on swamps, bayous, levees, farmland, rural roads, bridges, flooding, and small communities.
+- The desired presentation is an angled, top-down 3D game with expressive character animation, detailed environments, atmospheric lighting and effects, responsive and readable action, and polished interfaces.
+- The user referenced Matt Wolfe's *Deadfall* for its look, animation, polish, and iterative development approach. Build an original story, characters, places, and identity; do not reproduce the reference game's protected content.
+- Develop through small playable versions, repeated playtesting, and improvements to presentation and balance. The supplied reference footage includes an extraction objective and optional missions, but the project's final gameplay loop remains undecided.
+- A Synty Police Station asset pack was discussed as a possible starting point. It may be changed to fit the setting; it is not a requirement. Verify asset ownership, license, and technical compatibility before use.
+
+## Reference-footage observations
+
+The supplied conversation describes a short segment of a gameplay reference (9:20–11:30) showing:
+
+- An angled, top-down 3D camera, enemy groups, bosses, pickups, and a minimap.
+- Weapon and ability level-up choices, a visible character improvement, and optional missions beside an extraction goal.
+- An on-screen automated-playtest report whose extraction count changed from 0/104 to 20/104 after a rebalance.
+
+These are observations about the reference, not confirmed feature requirements or performance targets for Mississippi Delta. The user's explicit direction was to use the game's look and animations as inspiration while creating a new storyline.
+
+## Older planning material
+
+The supplied road documents propose a rural open world with five communities, a road hierarchy, waterways, levees, and a 5 km x 5 km map. They were written around an Unreal Engine 5 road-first workflow. These are useful environment concepts, but the latest conversation leaves the engine, release platform, final map size, and gameplay mechanics undecided.
+
+Five-town roles (industrial, farming, central hub, riverside, and abandoned community), map coordinates, road dimensions, and proposed C++ classes are drafts only. Do not build around them until the user approves them. The older `State of Decay 2` reference is also a broad design comparison, not approval of zombies or survival mechanics.
+
+## Open decisions
+
+Resolve these with the user before choosing architecture or building systems that depend on them:
+
+1. Target platform and whether “mobile game” remains a firm requirement.
+2. Engine and rendering/runtime approach.
+3. Core player activity and game loop, including whether extraction is part of the original game.
+4. Scope of the first playable slice and the desired camera/combat controls.
+5. Final map size, town count and placement, and which road concepts to keep.
+6. Which owned or licensed assets are available and suitable.
+
+## Working principles
+
+- Keep the story and game identity original.
+- Treat the game footage as a visual and process reference, not a specification.
+- Start with a small playable slice after the technology and core loop are chosen; test it and iterate before expanding.
+- Label proposals, observations, and verified project behavior separately.
+- Verify asset-pack claims in the actual purchased files; old notes about versions, spline behavior, terrain conformity, or compatibility are unverified.
+
+## Source limitations
+
+The screenshots show three shared-chat links whose message contents were not available in the supplied material. The screenshots also do not include a complete transcript of the reference video's narration. Do not infer missing story, technical setup, engine choice, or decisions from those links. Ask the user for the missing notes if they become necessary.
