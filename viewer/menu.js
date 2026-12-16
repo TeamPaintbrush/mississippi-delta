@@ -58,37 +58,61 @@ function settings(){
 }
 el('brightness').oninput=el('interval').oninput=settings
 settings()
-function screen(showMenu){
-  home.hidden=!showMenu
-  ambience(index)
-  viewer.hidden=showMenu
-  el(showMenu?'characters':'return').focus()
-  window.dispatchEvent(new Event('resize'))
-  schedule()
-}
-for(const button of document.querySelectorAll('#cast button')){
-  button.style.backgroundImage='linear-gradient(transparent 45%,#070707f5),url('+portrait+')'
-}
+const picker=el('picker')
 const loading=el('loading')
-loading.style.backgroundImage='linear-gradient(transparent 56%,#080806e8),url('+portrait+')'
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-async function enter(){
-  if(!loading.hidden)return
-  loading.hidden=false
-  home.inert=true
-  const ready=new Promise(resolve=>window.addEventListener('characterframe',resolve,{once:true}))
-  const fade=(from,to)=>loading.animate([{opacity:from},{opacity:to}],{duration:reduced.matches?0:480,fill:'forwards'}).finished
-  await fade(0,1)
-  screen(false)
-  await Promise.all([ready,wait(reduced.matches?0:1700)])
-  await fade(1,0)
-  loading.hidden=true
-  loading.getAnimations().forEach(a=>a.cancel())
-  home.inert=false
+const roles=['investigator','deputy']
+const cards=[...picker.querySelectorAll('#cast a')]
+for(const card of [...cards,el('profile')]){
+  card.style.backgroundImage='linear-gradient(transparent 45%,#070707f5),url('+portrait+')'
 }
-el('characters').onclick=enter
-el('return').onclick=()=>screen(true)
+el('landscape').style.backgroundImage='url('+art+')'
+picker.style.backgroundImage='radial-gradient(#16130ec9,#080808fa),url('+portrait+')'
+loading.style.backgroundImage='linear-gradient(transparent 56%,#080806e8),url('+portrait+')'
+el('characters').onclick=()=>location.hash='characters'
+
+export function startRoutes(openCharacter){
+  let revision=0
+  async function route(){
+    const current=++revision
+    const page=location.hash.slice(1)
+    const actor=roles.indexOf(page)
+    const previous=viewer.dataset.actor
+    const choosing=page==='characters'
+    const transition=actor>=0||choosing&&!home.hidden
+    const duration=reduced.matches?0:360
+    loading.getAnimations().forEach(a=>a.cancel())
+    loading.hidden=!transition
+    if(transition){
+      loading.querySelector('span').textContent=choosing?'Loading characters':'Loading '+page
+      await loading.animate([{opacity:0},{opacity:1}],{duration}).finished.catch(()=>{})
+      if(current!==revision)return
+    }
+    home.hidden=choosing||actor>=0
+    picker.hidden=!choosing
+    viewer.hidden=actor<0
+    ambience(index)
+    schedule()
+    if(actor>=0){
+      viewer.dataset.actor=page
+      el('role').textContent=cards.find(card=>card.hash===location.hash).textContent
+      openCharacter(actor)
+      el('return').focus()
+    }else if(choosing){
+      const card=cards.find(item=>item.hash==='#'+previous)||cards[0]
+      card.focus()
+    }else if(previous||current>1)el('characters').focus()
+    document.title=(actor>=0?el('role').textContent:choosing?'Characters':'Main menu')+' · Mississippi Delta'
+    if(transition){
+      await new Promise(resolve=>setTimeout(resolve,reduced.matches?0:choosing?900:300))
+      if(current!==revision)return
+      await loading.animate([{opacity:1},{opacity:0}],{duration}).finished.catch(()=>{})
+      if(current===revision)loading.hidden=true
+    }
+  }
+  window.addEventListener('hashchange',route)
+  route()
+}
 function openPanel(title,description=''){
   el('heading').textContent=title
   el('options').hidden=!!description
@@ -104,7 +128,10 @@ panel.onclose=schedule
 document.addEventListener('keydown',event=>{
   if(panel.open||!loading.hidden)return
   if(home.hidden){
-    if(event.key==='Escape')screen(true)
+    if(event.key==='Escape')location.hash=viewer.hidden?'home':'characters'
+    if(!picker.hidden&&['ArrowRight','ArrowLeft'].includes(event.key)){
+      cards[document.activeElement===cards[0]?1:0].focus()
+    }
     return
   }
   const buttons=[...el('choices').querySelectorAll('button:enabled')]
@@ -113,5 +140,5 @@ document.addEventListener('keydown',event=>{
   else if(event.key==='ArrowDown'||event.key==='ArrowUp'){
     event.preventDefault()
     buttons[(current+(event.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()
-  }else if(event.key==='Enter'&&document.activeElement===document.body)enter()
+  }else if(event.key==='Enter'&&document.activeElement===document.body)el('characters').click()
 })

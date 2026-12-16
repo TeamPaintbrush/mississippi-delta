@@ -78,16 +78,21 @@ main{background:linear-gradient(110deg,#0a1015ea,#0a1015b8);padding:18px;top:3%;
     <button id="back">Back</button>
   </dialog>
 </section>
+<section id="picker" hidden aria-label="Choose a character">
+  <a href="#home">‹ Main menu</a>
+  <h1>Characters</h1>
+  <div id="cast">
+    <a href="#deputy"><span>The Deputy</span></a>
+    <a href="#investigator"><span>The Investigator</span></a>
+  </div>
+</section>
 <div id="loading" role="status" hidden><span>Loading characters</span></div>
 <div id="viewer" hidden>
+<div id="landscape"></div>
 <canvas aria-label="3D character. Drag to orbit and scroll to zoom."></canvas>
 <main>
-<div class="topline"><button id="return">‹ Main menu</button><small>Characters</small></div>
-<div id="cast" role="group" aria-label="Character">
-  <button aria-pressed="true"><span>Investigator</span></button>
-  <button aria-pressed="false"><span>Deputy</span></button>
-</div>
-<button id="compare" aria-pressed="false">Compare side by side</button>
+<div class="topline"><a id="return" href="#characters">‹ Characters</a><a href="#home">Main menu</a></div>
+<header id="profile"><h1 id="role"></h1></header>
 <div id="tools"><button>Movement</button><button>Equipment</button><button>Flashlight</button></div>
 <button id="beam">Switch light off</button>
 <label for="clip">Animation</label><select id="clip" disabled><option>Loading…</option></select>

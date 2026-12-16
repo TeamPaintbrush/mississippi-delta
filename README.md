@@ -12,13 +12,13 @@ This repository is in pre-production. The first PC character study is available 
 
 ![Golden Hour](art/golden-hour.jpg)
 
-The menu cycles through Golden Hour, [After Dark](art/after-dark.jpg) and [The Crossing](art/crossing.jpg). Use left and right arrows to switch scenes, or pause the slideshow. Settings adjusts brightness, slide duration and volume. Rain, fireflies and drifting fog follow the scenes. Synthesized ambient sound starts on keyboard or pointer input. Reduced motion disables weather animation and automatic cycling. Use up and down arrows and Enter to navigate. Characters fades through a shared portrait into the viewer. Escape returns to the menu. Play stays disabled until mission development begins.
+The menu cycles through Golden Hour, [After Dark](art/after-dark.jpg) and [The Crossing](art/crossing.jpg). Use left and right arrows to switch scenes, or pause the slideshow. Settings adjusts brightness, slide duration and volume. Rain, fireflies and drifting fog follow the scenes. Synthesized ambient sound starts on keyboard or pointer input. Reduced motion disables weather animation and automatic cycling. Use up and down arrows and Enter to navigate. Characters fades through a shared portrait into the selection screen. Escape goes back one screen. Play stays disabled until mission development begins.
 
 ## Inspect both characters on PC
 
-![Synchronized character comparison](art/compare.jpg)
+![Character selection](art/characters.jpg)
 
-Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Select a portrait to switch between the investigator and deputy. **Compare side by side** shows both on the same animation frame. Scrub the timeline to pause both figures. Switching portraits preserves the camera, clip and playback position. In flashlight mode the selected character casts the beam. **Show selected only** returns to a single figure. Drag to orbit, scroll to zoom, and right-drag to pan. Try three camera presets, four lighting setups and 15 motion clips. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
+Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Choose a portrait to open [The Deputy](art/deputy-screen.jpg) in Golden Hour or [The Investigator](art/investigator-screen.jpg) in After Dark. Each screen remembers its camera, lighting, animation, playback position, speed and flashlight switch while the file stays open. Use **Characters** or Escape to choose again. Drag to orbit, scroll to zoom, and right-drag to pan. Try three camera presets, four lighting setups and 15 motion clips. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
 
 - Investigator [Blender scene](art/investigator.blend) and [animated GLB](viewer/public/investigator.glb)
 - Deputy [editable Blender scene](art/officer.blend) and [animated GLB](viewer/public/officer.glb)
@@ -28,7 +28,7 @@ Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 
 
 ### Explore the bayou
 
-Choose **Characters**, then **Flashlight** to visit the nighttime boardwalk. Use the switch to compare the same pose with and without the beam. Choose scan, idle, walk, run, crouch or equip. The equip loop raises and lowers the flashlight in hand and switches the beam automatically while raised. The prop stays in the hand throughout the loop. Choose **Equipment** for the radio and watch.
+Choose a character, then **Flashlight** to visit the nighttime boardwalk. Use the switch to compare the same pose with and without the beam. Choose scan, idle, walk, run, crouch or equip. The equip loop raises and lowers the flashlight in hand and switches the beam automatically while raised. The prop stays in the hand throughout the loop. Choose **Equipment** for the radio and watch.
 
 The GLB contains the flashlight mesh, attachment and animated poses. The viewer adds the spotlight, mist, water highlights, shadows and boardwalk at runtime. The mist uses a translucent cone and can extend through scenery.
 
