@@ -20,6 +20,28 @@ git pull origin main
 
 Brings changes that Codex pushed to GitHub down into VS Code.
 
+## One command: git sync
+
+```
+git sync "what I changed"
+```
+
+Does the whole routine in one step:
+
+1. Commits your changes (adds everything not in `.gitignore`).
+2. Pulls Codex's changes from GitHub.
+3. Pushes to GitHub.
+
+Leave the message out and it uses "Update <date>". It stops and says why if the pull hits a conflict or the push fails. Your commits stay safe locally.
+
+It commits **every** untracked file that isn't ignored, so move anything that shouldn't go to a public repo into `local-only/` first.
+
+The script is `scripts/git-sync.sh`. The `git sync` alias lives in this repo's local git config, so on a fresh clone set it up once with:
+
+```
+git config alias.sync '!bash scripts/git-sync.sh'
+```
+
 ## Usual order
 
 1. `git pull origin main`: get Codex's latest work first.
