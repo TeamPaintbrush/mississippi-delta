@@ -6,7 +6,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 const byId = id => document.getElementById(id)
 const scene = new T.Scene()
-const renderer = new T.WebGLRenderer({canvas:document.querySelector('canvas'), antialias:true, alpha:true})
+const renderer = new T.WebGLRenderer({canvas:document.querySelector('#viewer canvas'), antialias:true, alpha:true})
 renderer.setPixelRatio(Math.min(devicePixelRatio,2))
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -26,7 +26,7 @@ function resize(){
 window.onresize = resize
 resize()
 function frame(close,side=false){
-  controls.target.set(0,close?1.56:.94,0)
+  controls.target.set(0,close?(byId("actor").selectedIndex===0?1.50:1.56):.94,0)
   camera.position.set(...(close?[.37,1.62,1.06]:[1.23,1.24,innerWidth<=760?4.95:3.88]))
   if(!side&&!close&&byId('light').selectedIndex===3){
     controls.target.set(0,.89,.85)
@@ -78,13 +78,27 @@ const shadow = new T.Mesh(new T.PlaneGeometry(1.5,.94),new T.ShaderMaterial({
 shadow.rotation.x=-Math.PI/2
 scene.add(shadow)
 const select=byId('clip')
-const model=await new GLTFLoader().loadAsync('./officer.glb').catch(error=>{
-  select.options[0].text='Could not load officer.glb'
+const loader=new GLTFLoader()
+const roster=await Promise.all(['./investigator.glb','./officer.glb'].map(path=>loader.loadAsync(path))).catch(error=>{
+  byId('loading').textContent='Character loading failed. Reload to retry.'
   throw error
 })
+let model=roster[0]
 scene.add(model.scene)
-const mixer=new T.AnimationMixer(model.scene)
-const setScene=bayou(scene,model.scene.getObjectByName('Torch'))
+let mixer=new T.AnimationMixer(model.scene)
+const torch=new T.Group()
+model.scene.getObjectByName('Torch').add(torch)
+const setScene=bayou(scene,torch)
+byId('actor').onchange=()=>{
+  mixer.stopAllAction()
+  scene.remove(model.scene)
+  model=roster[byId('actor').selectedIndex]
+  model.scene.getObjectByName('Torch').add(torch)
+  scene.add(model.scene)
+  mixer=new T.AnimationMixer(model.scene)
+  select.onchange()
+  invalidate()
+}
 const categories={
   Movement:['Idle','Look around','Selection','Walk','Run','Turn','Crouch'],
   Equipment:['Radio','Check watch'],
@@ -143,7 +157,7 @@ select.onchange=()=>{
     Math.round(120/action.getClip().duration)+' steps/min · '+rate+' m/s at 1×' : ''
   mixer.update(0)
 }
-showCategory('Flashlight')
+showCategory('Movement')
 byId('pause').onclick=()=>pause(!paused)
 const clock=new T.Clock()
 // A paused pose needs a redraw only when a control or the camera changes.
@@ -163,4 +177,5 @@ renderer.setAnimationLoop(()=>{
   byId('count').value=(frameIndex+1)+'/'+(Number(timeline.max)+1)
   updateScene()
   renderer.render(scene,camera)
+  if(!byId('loading').hidden) window.dispatchEvent(new Event('characterframe'))
 })

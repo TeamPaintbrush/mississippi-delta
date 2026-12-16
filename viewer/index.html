@@ -37,6 +37,7 @@ main{background:linear-gradient(110deg,#0a1015ea,#0a1015b8);padding:18px;top:3%;
 </head><body>
 <section id="home" aria-label="Main menu">
   <div id="views" aria-hidden="true"><i></i><i></i><i></i></div>
+  <canvas id="weather" aria-hidden="true"></canvas>
   <div id="front">
     <svg id="wordmark" viewBox="0 0 420 207" role="img" aria-label="Mississippi Delta">
       <defs>
@@ -69,6 +70,7 @@ main{background:linear-gradient(110deg,#0a1015ea,#0a1015b8);padding:18px;top:3%;
   <dialog id="panel">
     <h2 id="heading"></h2>
     <div id="options">
+      <label>Ambient sound <output id="level"></output><input id="volume" type="range" min="0" max="100" value="35"></label>
       <label>Brightness <output id="percent"></output><input id="brightness" type="range" min="50" max="130" value="100"></label>
       <label>Slide duration <output id="seconds"></output><input id="interval" type="range" min="5" max="30" value="12"></label>
     </div>
@@ -76,13 +78,15 @@ main{background:linear-gradient(110deg,#0a1015ea,#0a1015b8);padding:18px;top:3%;
     <button id="back">Back</button>
   </dialog>
 </section>
+<div id="loading" role="status" hidden><span>Loading characters</span></div>
 <div id="viewer" hidden>
-<canvas aria-label="3D deputy. Drag to orbit and scroll to zoom."></canvas>
+<canvas aria-label="3D character. Drag to orbit and scroll to zoom."></canvas>
 <main>
 <button id="return">‹ Main menu</button>
 <small>01 &nbsp; / &nbsp; Characters</small>
 <h1>Mississippi<br>Delta</h1>
-<h2>The Deputy</h2><p>County sheriff’s office</p>
+<label for="actor">Character</label>
+<select id="actor"><option>The Investigator</option><option>The Deputy</option></select>
 <div id="tools"><button>Movement</button><button>Equipment</button><button>Flashlight</button></div>
 <button id="beam">Switch light off</button>
 <label for="clip">Animation</label><select id="clip" disabled><option>Loading…</option></select>

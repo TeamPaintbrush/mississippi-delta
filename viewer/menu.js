@@ -1,3 +1,5 @@
+import portrait from './partners.png?inline'
+import {ambience} from './weather.js'
 import css from './menu.css?inline'
 import art from './delta.png?inline'
 import rye from '@fontsource/rye/files/rye-latin-400-normal.woff2?inline'
@@ -39,6 +41,7 @@ function slide(i){
     marks[n].setAttribute('aria-pressed',String(n===index))
   })
   el('place').textContent=names[index]
+  ambience(index)
   schedule()
 }
 el('prev').onclick=()=>slide(index-1)
@@ -57,12 +60,31 @@ el('brightness').oninput=el('interval').oninput=settings
 settings()
 function screen(showMenu){
   home.hidden=!showMenu
+  ambience(index)
   viewer.hidden=showMenu
   el(showMenu?'characters':'return').focus()
   window.dispatchEvent(new Event('resize'))
   schedule()
 }
-el('characters').onclick=()=>screen(false)
+const loading=el('loading')
+loading.style.backgroundImage='linear-gradient(transparent 56%,#080806e8),url('+portrait+')'
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+async function enter(){
+  if(!loading.hidden)return
+  loading.hidden=false
+  home.inert=true
+  const ready=new Promise(resolve=>window.addEventListener('characterframe',resolve,{once:true}))
+  const fade=(from,to)=>loading.animate([{opacity:from},{opacity:to}],{duration:reduced.matches?0:480,fill:'forwards'}).finished
+  await fade(0,1)
+  screen(false)
+  await Promise.all([ready,wait(reduced.matches?0:1700)])
+  await fade(1,0)
+  loading.hidden=true
+  loading.getAnimations().forEach(a=>a.cancel())
+  home.inert=false
+}
+el('characters').onclick=enter
 el('return').onclick=()=>screen(true)
 function openPanel(title,description=''){
   el('heading').textContent=title
@@ -77,7 +99,7 @@ el('quit').onclick=()=>openPanel('Quit','Close this browser tab to exit Mississi
 el('back').onclick=()=>panel.close()
 panel.onclose=schedule
 document.addEventListener('keydown',event=>{
-  if(panel.open)return
+  if(panel.open||!loading.hidden)return
   if(home.hidden){
     if(event.key==='Escape')screen(true)
     return
@@ -88,5 +110,5 @@ document.addEventListener('keydown',event=>{
   else if(event.key==='ArrowDown'||event.key==='ArrowUp'){
     event.preventDefault()
     buttons[(current+(event.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()
-  }else if(event.key==='Enter'&&document.activeElement===document.body)screen(false)
+  }else if(event.key==='Enter'&&document.activeElement===document.body)enter()
 })
