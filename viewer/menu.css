@@ -78,4 +78,4 @@
 
 #gestures{display:flex;gap:5px;margin:6px 0 12px}
 #gestures button{flex:1;padding:8px 0;text-align:center}
-#viewer main:has(#arcade:not([hidden])) #profile{height:clamp(72px,13vh,128px)}
+#viewer main:has(#propActions:not([hidden])) #profile{height:clamp(72px,13vh,128px)}

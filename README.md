@@ -26,9 +26,9 @@ Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 
 - Run `npm --prefix viewer run build` to create `viewer/dist/Deputy.html`. The bundle includes Three.js, Rye and Oswald with their licenses.
 - To regenerate the deputy files from [the procedural source](art/officer.py), run `blender -b --python-exit-code 1 -P art/officer.py` with Blender 4.3. Append `-- --investigator` to generate the investigator instead. Save manual edits separately before regenerating. Rebuild the viewer after changes.
 
-### Preview the Firefly
+### Preview the duty sidearm
 
-Choose **Weapons** on either character screen to preview the fictional Firefly arcade blaster. Choose **Draw**, **Put away** or **Fire**, then pick Idle, Walk, Run, Crouch or Turn. Draw and Put away use a materializing effect and pause at the end. Click **Replay** to repeat. Fire loops with a teal light pulse. Use the timeline or slow playback for a closer look.
+Choose **Weapons** on either character screen to preview the fictional matte-black duty sidearm. Choose **Draw**, **Put away** or **Fire**, then pick Idle, Walk, Run, Crouch or Turn. Draw and Put away use a materializing effect and pause at the end. Click **Replay** to repeat. Fire loops with a brief amber flash. Use the timeline or slow playback for a closer look.
 
 These are animation previews. The models include the animated prop and spark, and the viewer adds the glow. No mission or combat mechanics are included.
 
@@ -37,6 +37,10 @@ These are animation previews. The models include the animated prop and spark, an
 Choose a character, then **Flashlight** to visit the nighttime boardwalk. Use the switch to compare the same pose with and without the beam. Choose scan, idle, walk, run, crouch or equip. The equip loop raises and lowers the flashlight in hand and switches the beam automatically while raised. The prop stays in the hand throughout the loop. Choose **Equipment** for the radio and watch.
 
 The GLB contains the flashlight mesh, attachment and animated poses. The viewer adds the spotlight, mist, water highlights, shadows and boardwalk at runtime. The mist uses a translucent cone and can extend through scenery.
+
+### Review the motion pass
+
+Try **Movement → Turn** at ¼× to see eight alternating steps around a full circle. Walk and Run share a stride phase when switching during playback. The deputy has a heavier forward lean and wider arm swing. The investigator has a more compact stride. Playing clips blend over 0.22 seconds of animation time. Pausing and scrubbing lets you inspect exact poses.
 
 ### Compare walking and running
 
@@ -50,6 +54,11 @@ Choose **Movement**, then **Walk** or **Run**, then **Side**. Drag the timeline 
 The walk rolls from heel to toe with both feet down during weight transfer. The run uses a forward lean, bent elbows, higher knee lift and a short flight phase on frames 8 and 16. Both loop in place. The speeds describe how fast a future controller would move the character at normal playback.
 
 ## Start here
+
+- [Game mechanics system](docs/GAME_MECHANICS_SYSTEM.md) — working design and decisions for discussion.
+- [Improvement backlog](docs/Development/improvements.md)
+- [Two towns and a crossing](docs/world/locations/README.md)
+- [Bayou Main Street](docs/world/locations/bayou-main-street.md) — Town 1 has 75–120 planned buildings including a police station. It combines active shops, older neighborhoods and neglected outskirts separated by open stretches of road.
 
 - [AGENTS.md](./AGENTS.md) — instructions for coding agents working in this repository.
 - [Project context](./docs/PROJECT_CONTEXT.md) — current direction, known facts, open decisions, and guidance for future work.

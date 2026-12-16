@@ -54,7 +54,7 @@ function lamp(x,y,z){
 const key=lamp(-3,4,4), rim=lamp(2,2,-3), fill=lamp(4,1,2)
 const presets=[
   ['#94633f',0xffd5a4,3.2,0xffac55,5,0xb6daff,1],
-  ['#28455e',0x96caff,1.7,0xff9854,4,0x6185ff,.7],
+  ['#28455e',0x96caff,2.1,0xff9854,4,0x86acff,.95],
   ['#777773',0xfff6ea,2.7,0xffffff,2,0xe9f1ff,1.6],
   ["#223549",0xa9cfff,.86,0xffad61,2.15,0x5788ba,.42]
 ]
@@ -88,7 +88,7 @@ const mixers=roster.map(model=>new T.AnimationMixer(model.scene))
 const torch=new T.Group()
 const setScene=bayou(scene,torch)
 const states=[]
-const spark=new T.PointLight(0x66ffef,0,1.5)
+const spark=new T.PointLight(0xffb665,0,1.5)
 const gestures=[...document.querySelectorAll('#gestures button')]
 let verb='Draw'
 function pickVerb(value){
@@ -103,8 +103,15 @@ for(const button of gestures)button.onclick=()=>{
   pickVerb(button.dataset.verb)
   select.onchange()
 }
-let action
+let action, outgoing
+function finishBlend(){
+  if(!outgoing)return
+  outgoing.stop()
+  action.stopFading().setEffectiveWeight(1)
+  outgoing=null
+}
 function openCharacter(index){
+  finishBlend()
   if(action){
     states[selected]={
       category,verb,clip:select.value,time:action.time,paused,power,speed:speed.value,
@@ -112,6 +119,8 @@ function openCharacter(index){
       target:controls.target.clone(),view:document.querySelector('nav button.active').id
     }
     scene.remove(roster[selected].scene)
+    action.stop()
+    action=null
   }
   selected=index
   const figure=roster[index].scene
@@ -125,6 +134,8 @@ function openCharacter(index){
   speed.value=saved?.speed??'1'
   showCategory(saved?.category??'Movement')
   if(saved){
+    action.stop()
+    action=null
     select.value=saved.clip
     select.onchange()
     action.time=saved.time
@@ -148,7 +159,7 @@ const categories={
 let category, power=true
 const beam=byId('beam')
 function updateScene(){
-  const pulse=Math.max(0,1-Math.abs(action.time*24%24-8)/4)
+  const pulse=Math.max(0,1-Math.abs(action.time*24%24-8)/2)
   spark.intensity=category==='Weapons'&&verb==='Fire'?pulse**2*.85:0
   const equip=select.value==='Light equip'
   const raised=!equip || (action.time>.71 && action.time<3.29)
@@ -168,7 +179,7 @@ function showCategory(name){
     button.classList.toggle('active',button.textContent===name)
   }
   beam.hidden=name!=='Flashlight'
-  byId('arcade').hidden=name!=='Weapons'
+  byId('propActions').hidden=name!=='Weapons'
   byId('clipLabel').textContent=name==='Weapons'?'Movement':'Animation'
   select.replaceChildren(...categories[name].map(clip=>new Option(clip,clip)))
   byId('light').selectedIndex=name==='Flashlight'?3:selected===0?1:0
@@ -190,6 +201,7 @@ function pause(value){
   byId('pause').textContent=paused?(atEnd()?'Replay':'Resume'):'Pause'
 }
 timeline.oninput=()=>{
+  finishBlend()
   invalidate()
   action.time=Number(timeline.value)/24
   pause(true)
@@ -199,10 +211,19 @@ const pace={Walk:1.32,Run:3}
 select.disabled=false
 select.onchange=()=>{
   const mixer=mixers[selected]
-  mixer.stopAllAction()
+  finishBlend()
+  const previous=action
   const name=category==='Weapons'?verb+' · '+select.value:select.value
   const clip=T.AnimationClip.findByName(roster[selected].animations,name)
   action=mixer.clipAction(clip).reset().play()
+  if(previous && previous!==action && !paused){
+    const gait=/\b(walk|run)$/i
+    if(gait.test(previous.getClip().name)&&gait.test(name)&&category!=='Weapons'){
+      action.time=previous.time/previous.getClip().duration*clip.duration
+    }
+    outgoing=previous
+    action.crossFadeFrom(previous,.22,false)
+  }else if(previous && previous!==action)previous.stop()
   mixer.update(0)
   timeline.max=Math.round(action.getClip().duration*24)-1
   if(category==='Weapons')pause(false)
@@ -235,6 +256,7 @@ renderer.setAnimationLoop(()=>{
       mixers[selected].update(0)
       pause(true)
     }else mixers[selected].update(step)
+    if(outgoing && !outgoing.enabled)finishBlend()
   }
   const frameIndex=Math.min(Number(timeline.max), Math.floor(action.time*24+.00001))
   timeline.value=frameIndex
