@@ -1,3 +1,4 @@
+import './menu.js'
 import {bayou} from './bayou.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -152,6 +153,7 @@ controls.addEventListener('change',invalidate)
 for(const event of ['click','input','change','resize']) window.addEventListener(event,invalidate)
 renderer.setAnimationLoop(()=>{
   const delta=clock.getDelta()
+  if(byId("viewer").hidden)return
   controls.update()
   if(paused && !dirty) return
   dirty=false

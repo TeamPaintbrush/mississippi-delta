@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mississippi Delta · Character study</title>
+<title>Mississippi Delta · Main menu</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 69% 40%,var(--glow,#94633f),#24231f 45%,#0d100f 80%);color:#f5e7cb;font:14px Arial,sans-serif;height:100dvh;overflow:hidden}
@@ -34,8 +34,52 @@ main{background:linear-gradient(110deg,#0a1015ea,#0a1015b8);padding:18px;top:3%;
 @media(max-height:810px){h1{font-size:27px;margin:10px 0}h2,p{display:none}nav{margin-bottom:8px}}
 @media(max-width:760px){main{top:auto;max-height:47dvh;left:5%;padding:10px}nav{display:flex}small{display:none}}
 </style>
+</head><body>
+<section id="home" aria-label="Main menu">
+  <div id="views" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="front">
+    <svg id="wordmark" viewBox="0 0 420 207" role="img" aria-label="Mississippi Delta">
+      <defs>
+        <filter id="grain"><feTurbulence baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".54"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="multiply"/></filter>
+      </defs>
+      <g fill="currentColor" filter="url(#grain)">
+        <text x="4" y="71" font-size="80" textLength="412" lengthAdjust="spacingAndGlyphs">MISSISSIPPI</text>
+        <text x="60" y="167" font-size="108" textLength="302" lengthAdjust="spacingAndGlyphs">DELTA</text>
+      </g>
+      <g fill="#d5a460">
+        <path d="M0 179l113-4 101 2 83-2 123 4-177 3 20 2-62 1 27 3-52 2 19-4-41-3 24-2zM189 193h48l-25 2 7 3z"/>
+        <path id="grass" d="M30 179Q24 145 2 142Q23 144 35 173Q26 126 9 110Q30 127 37 162Q34 129 48 103Q39 128 40 171Q45 139 57 132Q47 145 44 178L55 161L49 178Z"/>
+        <use href="#grass" transform="translate(420 0) scale(-1 1)"/>
+      </g>
+    </svg>
+    <div id="choices">
+      <button disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg>Play <span>Coming soon</span></button>
+      <button id="characters"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2q0-6 9-6t9 6v2z"/></svg>Characters</button>
+      <button id="settings"><svg viewBox="0 0 24 24"><path d="M2 6h6m4 0h10M2 12h12m4 0h4M2 18h3m4 0h13"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg>Settings</button>
+      <button id="credits"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="1"/><path d="M6 4v16m12-16v16M2 9h4m12 0h4M2 15h4m12 0h4"/></svg>Credits</button>
+      <button id="quit"><svg viewBox="0 0 24 24"><path d="M12 2v10m-5-7a9 9 0 1 0 10 0"/></svg>Quit</button>
+    </div>
+  </div>
+  <div id="slides">
+    <button id="prev" aria-label="Previous background">‹</button>
+    <div><strong id="place"></strong><div id="marks"></div></div>
+    <button id="next" aria-label="Next background">›</button>
+    <button id="cycle" aria-label="Pause slideshow">Ⅱ</button>
+  </div>
+  <dialog id="panel">
+    <h2 id="heading"></h2>
+    <div id="options">
+      <label>Brightness <output id="percent"></output><input id="brightness" type="range" min="50" max="130" value="100"></label>
+      <label>Slide duration <output id="seconds"></output><input id="interval" type="range" min="5" max="30" value="12"></label>
+    </div>
+    <p id="notes"></p>
+    <button id="back">Back</button>
+  </dialog>
+</section>
+<div id="viewer" hidden>
 <canvas aria-label="3D deputy. Drag to orbit and scroll to zoom."></canvas>
 <main>
+<button id="return">‹ Main menu</button>
 <small>01 &nbsp; / &nbsp; Characters</small>
 <h1>Mississippi<br>Delta</h1>
 <h2>The Deputy</h2><p>County sheriff’s office</p>
@@ -53,5 +97,6 @@ main{background:linear-gradient(110deg,#0a1015ea,#0a1015b8);padding:18px;top:3%;
 <select id="light"><option>Golden hour</option><option>After dark</option><option>Studio</option><option>Bayou at night</option></select>
 </main>
 <footer>Drag to rotate &nbsp; · &nbsp; Scroll to zoom</footer>
+</div>
 <script type="module" src="./main.js"></script>
-</html>
+</body></html>
