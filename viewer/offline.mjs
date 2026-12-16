@@ -13,4 +13,4 @@ const output=html.replace(/<script type="module"[^>]*src="([^"]+)"><\/script>/,(
   return '<script type="module">/*'+license+'*/\n'+script+'</script>'
 })
 if(output===html) throw Error('Entry point missing')
-writeFileSync('dist/Deputy.html',output)
+writeFileSync('dist/Deputy.html',output.replace('<html ', '<html data-offline '))

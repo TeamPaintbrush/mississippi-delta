@@ -6,7 +6,7 @@ A small PC movement and atmosphere prototype built on the existing Three.js prev
 
 From the repository root, run `npm --prefix viewer ci`, then `npm --prefix viewer run dev`. Visit the Vite server’s `/town.html` route.
 
-Build the character menu with `npm --prefix viewer run build`. Build the town with `npm --prefix viewer run build:town`. These generate self-contained `viewer/dist/Deputy.html` and `viewer/town-dist/Town.html`. Put both files in the same directory for the menu links to work offline. The standalone Town.html can also be opened directly in a WebGL 2 browser.
+Build the character menu with `npm --prefix viewer run build`. Build the town with `npm --prefix viewer run build:town`. These generate self-contained `viewer/dist/Deputy.html` and `viewer/town-dist/Town.html`. Put both files in the same directory and open Deputy.html for round-trip menu navigation. Opening Town.html directly hides the links back to the menu. The standalone Town.html can also be opened directly in a WebGL 2 browser.
 
 No runtime downloads, accounts or keys are required. The portable file includes the GLB, bundled Three.js, embedded Oswald font and applicable licenses.
 
@@ -29,6 +29,8 @@ Capped pixel density, material batching, instanced moss and splash rings, and a 
 Run `npm --prefix viewer run test:town` for movement, collision, prompt and vehicle checks.
 
 The optional offline browser smoke test is `python3 viewer/town/tests/offline_smoke.py`. It requires Python Playwright and Chromium on PATH. Build the town first. It blocks external requests, checks the police station prompt, keyboard movement, pause/reset, sunset and night controls, delayed thunder, and records screenshots to /tmp.
+
+After building both previews, run `python3 tools/package-previews.py` and `python3 viewer/town/tests/packages.py`. The package test uses Playwright to extract both ZIPs and serve their contents through an isolated browser route. It checks the slideshow, dialogs, character selection and saved settings, menu navigation, and standalone town controls. Direct file launch on Windows needs a separate check.
 
 ## Current limits
 

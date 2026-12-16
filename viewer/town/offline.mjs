@@ -10,4 +10,5 @@ html=html.replace(/<script type="module"[^>]*src="([^"]+)"><\/script>/,(_,path)=
   return '<script type="module">/*'+license+'\n'+fonts+'*/\n'+js+'</script>'
 })
 html=html.replace(/<link rel="stylesheet"[^>]*href="([^"]+)">/g,(_,path)=>'<style>'+readFileSync('town-dist/'+path,'utf8')+'</style>')
-writeFileSync('town-dist/Town.html',html)
+if(!html.includes('data:model/gltf-binary;base64,')) throw Error('Entry point missing')
+writeFileSync('town-dist/Town.html',html.replace('<html ', '<html data-offline '))

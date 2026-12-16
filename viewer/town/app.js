@@ -33,7 +33,9 @@ const popup=$('pausePanel'),placePanel=$('placePanel')
 const rain=$('rain'),day=$('day'),quality=$('quality')
 let nearest=null,walkDistance=0,faceAngle=0,activeMotion='Idle',fadeLeft=0,previousAction=null,visible=false
 function announce(text){$('event').textContent=text;$('event').classList.add('show');noticeUntil=time+4}
+let redraw=true
 function resize(){
+  redraw=true
   renderer.setSize(innerWidth,innerHeight)
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
 }
@@ -44,7 +46,7 @@ function qualityChange(){
   renderer.shadowMap.enabled=!low;resize()
 }
 quality.onchange=qualityChange
-$('day').oninput=()=>{$('autoDay').checked=false;updateLabels()}
+$('day').oninput=()=>{dayClock=Number(day.value);$('autoDay').checked=false;updateLabels()}
 function updateLabels(){
   $('dayOutput').value=Number(day.value)<35?'Sunset':Number(day.value)<75?'Blue hour':'Night'
   $('rainOutput').value=rain.value+'%'
@@ -63,8 +65,12 @@ $('townCanvas').addEventListener('wheel',event=>{
   event.preventDefault()
   zoom=T.MathUtils.clamp(zoom+event.deltaY*.00065,.58,1.8)
 },{passive:false})
-if(location.protocol==='file:'){
-  $('homeLink').href=$('leave').href='Deputy.html'
+if(document.documentElement.hasAttribute('data-offline')){
+  if(new URLSearchParams(location.search).has('menu')){
+    $('homeLink').href=$('leave').href='Deputy.html'
+  }else{
+    $('homeLink').hidden=$('leave').hidden=true
+  }
 }
 function setPause(value){
   paused=value
@@ -95,6 +101,7 @@ window.addEventListener('blur',()=>{if(entered&&!paused){setPause(true);popup.sh
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&entered&&!paused){setPause(true);popup.showModal()}})
 $('enter').onclick=async()=>{
   audio.start().catch(()=>announce('Audio unavailable. You can still explore.'))
+  for(const id of ['storm','survey'])$(id).disabled=false
   entered=true;$('welcome').hidden=true;$('hud').hidden=false;$('hints').hidden=false
   setPause(false);$('townCanvas').tabIndex=0;$('townCanvas').focus()
   announce('Walk to a storefront. Press E to take a look.')
@@ -159,6 +166,11 @@ function loop(now){
   const elapsed=(now-last)/1000
   const dt=Math.min(elapsed,.05);last=now
   if(document.hidden)return
+  if(paused&&!redraw)return
+  redraw=false
+  if(!entered){
+    weather.update(0,0,player,Number(day.value)/100,Number(rain.value)/100,reduced.checked,quality.value==='low')
+  }
   if(!paused){
     time+=dt
     if(input.consume('Escape')){$('pauseButton').click();return}
@@ -186,7 +198,7 @@ function loop(now){
       $('placeTitle').textContent=nearest.title;$('placeText').textContent=nearest.text
       setPause(true);placePanel.showModal()
     }
-    const yielding=advanceVehicle(car,player,dt)
+    advanceVehicle(car,player,dt)
     world.pickup.position.set(car.x,.04,car.z)
     const night=Number(day.value)/100,wet=Number(rain.value)/100
     const atmosphere=weather.update(time,dt,player,night,wet,reduced.checked,quality.value==='low',flashRequest)
@@ -213,12 +225,13 @@ function loop(now){
 }
 updateLabels()
 world.pickup.position.set(car.x,.04,car.z)
-weather.update(0,0,player,.12,.45,reduced.checked,false)
+$('environment').addEventListener('input',()=>{redraw=true})
+for(const id of ['storm','survey'])$(id).disabled=true
 requestAnimationFrame(loop)
 // Read-only diagnostics used by the reproducible smoke test.
 window.townStudy={getState:()=>({
   ready:visible,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
   motion:activeMotion,time,nearest:nearest?.title||null,
   car:{...car},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
-  audio:audio.ctx?.state||"idle",night:Number(day.value)/100,rain:Number(rain.value)/100,environment:environmentState,fps:lastFPS,occluded,buildings:8,obstacleCount:world.obstacles.length
+  audio:audio.ctx?.state||"idle",night:Number(day.value)/100,rain:Number(rain.value)/100,environment:environmentState,fps:lastFPS,occluded,buildings:world.places.length,obstacleCount:world.obstacles.length
 })}

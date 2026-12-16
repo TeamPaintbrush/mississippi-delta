@@ -94,7 +94,7 @@ export function makeWeather(scene,renderer,world,audio,announce){
   const bugs=new T.Points(insectsGeo,new T.PointsMaterial({size:.045,color:'#f4df81',transparent:true,opacity:.7,depthWrite:false}))
   scene.add(bugs)
   let thunderCount=0
-  let nextStorm=14,flashAt=-100,thunderAt=Infinity,nextTrain=31,horn=false
+  let nextStorm=14,flashAt=-100,thunderAt=Infinity,horn=false
   let frame=0
   const warm=new T.Color('#a99e7f'),cool=new T.Color('#253c51')
   function update(t,dt,player,night,rain,reduced,low,request=false){
@@ -163,7 +163,6 @@ export function makeWeather(scene,renderer,world,audio,announce){
     arr.needsUpdate=true
     bugs.material.opacity=.15+night*.55
     if(++frame%(low?3:2)===0)world.updateMoss(reduced?0:t)
-    if(t>nextTrain){horn=false;nextTrain=t+74}
     const trainPhase=t%74
     world.train.visible=trainPhase>=31&&trainPhase<57
     if(world.train.visible){
