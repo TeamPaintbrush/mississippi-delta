@@ -8,16 +8,40 @@ The visual and production reference is Matt Wolfe's *Deadfall*. The project will
 
 This repository is in pre-production. The first PC character study is available below. There is no playable mission yet. The game engine, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.
 
-## Inspect the deputy on PC
+## Main menu on PC
 
-![Deputy preview](art/deputy.png)
+![Golden Hour](art/golden-hour.jpg)
 
-Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Drag to orbit, scroll to zoom, and right-drag to pan. Try both camera presets, three lighting setups and nine motion clips. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
+The menu cycles through Golden Hour, [After Dark](art/after-dark.jpg) and [The Crossing](art/crossing.jpg). Use left and right arrows to switch scenes, or pause the slideshow. Settings adjusts brightness, slide duration and volume. Rain, fireflies and drifting fog follow the scenes. Synthesized ambient sound starts on keyboard or pointer input. Reduced motion disables weather animation and automatic cycling. Use up and down arrows and Enter to navigate. Characters fades through a shared portrait into the selection screen. Escape goes back one screen. Play stays disabled until mission development begins.
 
-- [Editable Blender scene](art/officer.blend) and [animated GLB](viewer/public/officer.glb)
+## Inspect both characters on PC
+
+![Character selection](art/characters.jpg)
+
+Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Choose a portrait to open [The Deputy](art/deputy-screen.jpg) in Golden Hour or [The Investigator](art/investigator-screen.jpg) in After Dark. Each screen remembers its camera, lighting, animation, playback position, speed and flashlight switch while the file stays open. Use **Characters** or Escape to choose again. Drag to orbit, scroll to zoom, and right-drag to pan. Try three camera presets, four lighting setups and 15 motion clips. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
+
+- Investigator [Blender scene](art/investigator.blend) and [animated GLB](viewer/public/investigator.glb)
+- Deputy [editable Blender scene](art/officer.blend) and [animated GLB](viewer/public/officer.glb)
 - From the repository root, run `npm --prefix viewer ci` with Node 22.12+ and then `npm --prefix viewer run dev` for development.
-- Run `npm --prefix viewer run build` to create `viewer/dist/Deputy.html`. The bundle includes Three.js and its MIT license.
-- To regenerate both model files from [the procedural source](art/officer.py), run `blender -b --python-exit-code 1 -P art/officer.py` with Blender 4.3. Save manual edits separately before regenerating. Rebuild the viewer after changes.
+- Run `npm --prefix viewer run build` to create `viewer/dist/Deputy.html`. The bundle includes Three.js, Rye and Oswald with their licenses.
+- To regenerate the deputy files from [the procedural source](art/officer.py), run `blender -b --python-exit-code 1 -P art/officer.py` with Blender 4.3. Append `-- --investigator` to generate the investigator instead. Save manual edits separately before regenerating. Rebuild the viewer after changes.
+
+### Explore the bayou
+
+Choose a character, then **Flashlight** to visit the nighttime boardwalk. Use the switch to compare the same pose with and without the beam. Choose scan, idle, walk, run, crouch or equip. The equip loop raises and lowers the flashlight in hand and switches the beam automatically while raised. The prop stays in the hand throughout the loop. Choose **Equipment** for the radio and watch.
+
+The GLB contains the flashlight mesh, attachment and animated poses. The viewer adds the spotlight, mist, water highlights, shadows and boardwalk at runtime. The mist uses a translucent cone and can extend through scenery.
+
+### Compare walking and running
+
+Choose **Movement**, then **Walk** or **Run**, then **Side**. Drag the timeline to pause on a pose. Use the arrow keys with the timeline focused to step through frames. Select ¼×, ½× or 1× and press **Resume** to replay.
+
+| Cycle | Frames at 24 fps | Steps per minute | Intended travel speed |
+| --- | ---: | ---: | ---: |
+| Walk | 24 | 120 | 1.32 m/s |
+| Run | 16 | 180 | 3.00 m/s |
+
+The walk rolls from heel to toe with both feet down during weight transfer. The run uses a forward lean, bent elbows, higher knee lift and a short flight phase on frames 8 and 16. Both loop in place. The speeds describe how fast a future controller would move the character at normal playback.
 
 ## Start here
 

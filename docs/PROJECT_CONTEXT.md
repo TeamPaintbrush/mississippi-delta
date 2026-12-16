@@ -1,6 +1,6 @@
 # Mississippi Delta — project context
 
-**Status:** Pre-production. PC comes first. The standalone deputy character viewer is the first art prototype. Mission work is deferred.
+**Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. Mission work is deferred.
 
 This brief consolidates the material available in the supplied project documents and conversation screenshots. It separates the user's direction from ideas and technical assumptions in older road-planning notes.
 
@@ -14,7 +14,7 @@ This brief consolidates the material available in the supplied project documents
 
 ## Character and menu direction
 
-Review the male officer in 3D first, then develop the female investigator. The browser viewer and Blender files are tools for reviewing the characters. The game engine remains open. The planned menu includes Play, Characters, Settings, Credits and Quit. Play is reserved for later mission development. Use the supplied golden-hour and rainy-night studies as visual direction.
+The viewer includes the deputy and investigator as stylized models sharing a motion library. A joint portrait appears during the transition from the menu. Each character has a separate screen with independent viewing controls. The browser viewer and Blender files are tools for reviewing the characters. The game engine remains open. The PC prototype menu includes Play, Characters, Settings, Credits and Quit. Play is reserved for later mission development. Use the supplied golden-hour and rainy-night studies as visual direction.
 
 ## Reference-footage observations
 
