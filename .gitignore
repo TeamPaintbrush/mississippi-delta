@@ -4,3 +4,6 @@
 *.blend[0-9]
 
 /viewer/town-dist/
+
+# Licensed third-party asset packs (large, not redistributable)
+/syntystore/
