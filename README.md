@@ -73,6 +73,10 @@ Choose **Movement**, then **Walk** or **Run**, then **Side**. Drag the timeline 
 
 The walk rolls from heel to toe with both feet down during weight transfer. The run uses a forward lean, bent elbows, higher knee lift and a short flight phase on frames 8 and 16. Both loop in place. The speeds describe how fast a future controller would move the character at normal playback.
 
+## Developer tools
+
+[Cast review](viewer/developer/README.md) has separate 3D character and lineup pages for 12 NPC studies. Run `npm --prefix viewer run dev` and open `/developer/` on the local server. The player downloads exclude this tool.
+
 ## Start here
 
 - [Asset reference guide](docs/asset-reference-guide.md) and [detailed art guides](docs/reference/README.md) cover original characters, vehicles, environments and equipment. [Synty packs](docs/syntystore-assets.md) remain reference-only.

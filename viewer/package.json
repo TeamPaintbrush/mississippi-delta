@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build --base=./ && node offline.mjs",
     "build:town": "vite build --config town.vite.js && node town/offline.mjs",
-    "test:town": "node --test town/simulation.test.js"
+    "test:town": "node --test town/simulation.test.js",
+    "build:cast": "node developer/build.mjs"
   },
   "dependencies": {
     "@fontsource/oswald": "^5.3.1",
