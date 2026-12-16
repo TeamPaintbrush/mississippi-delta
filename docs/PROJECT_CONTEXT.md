@@ -1,6 +1,6 @@
 # Mississippi Delta — project context
 
-**Status:** Pre-production; no playable game or game source project is included in this repository.
+**Status:** Pre-production. PC comes first. The standalone deputy character viewer is the first art prototype. Mission work is deferred.
 
 This brief consolidates the material available in the supplied project documents and conversation screenshots. It separates the user's direction from ideas and technical assumptions in older road-planning notes.
 
@@ -11,6 +11,10 @@ This brief consolidates the material available in the supplied project documents
 - The user referenced Matt Wolfe's *Deadfall* for its look, animation, polish, and iterative development approach. Build an original story, characters, places, and identity; do not reproduce the reference game's protected content.
 - Develop through small playable versions, repeated playtesting, and improvements to presentation and balance. The supplied reference footage includes an extraction objective and optional missions, but the project's final gameplay loop remains undecided.
 - A Synty Police Station asset pack was discussed as a possible starting point. It may be changed to fit the setting; it is not a requirement. Verify asset ownership, license, and technical compatibility before use.
+
+## Character and menu direction
+
+Review the male officer in 3D first, then develop the female investigator. The browser viewer and Blender files are tools for reviewing the characters. The game engine remains open. The planned menu includes Play, Characters, Settings, Credits and Quit. Play is reserved for later mission development. Use the supplied golden-hour and rainy-night studies as visual direction.
 
 ## Reference-footage observations
 
@@ -32,7 +36,7 @@ Five-town roles (industrial, farming, central hub, riverside, and abandoned comm
 
 Resolve these with the user before choosing architecture or building systems that depend on them:
 
-1. Target platform and whether “mobile game” remains a firm requirement.
+1. Whether to support mobile after PC.
 2. Engine and rendering/runtime approach.
 3. Core player activity and game loop, including whether extraction is part of the original game.
 4. Scope of the first playable slice and the desired camera/combat controls.

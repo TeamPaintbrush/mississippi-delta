@@ -1,1 +1,4 @@
 /local-only/
+/viewer/node_modules/
+/viewer/dist/
+*.blend[0-9]

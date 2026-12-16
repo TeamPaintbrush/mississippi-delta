@@ -6,7 +6,18 @@ The visual and production reference is Matt Wolfe's *Deadfall*. The project will
 
 ## Status
 
-This repository is in pre-production. It currently contains design notes and road-layout concepts, not a playable game or source project. Engine, release platform, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.
+This repository is in pre-production. The first PC character study is available below. There is no playable mission yet. The game engine, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.
+
+## Inspect the deputy on PC
+
+![Deputy preview](art/deputy.png)
+
+Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Drag to orbit, scroll to zoom, and right-drag to pan. Try both camera presets, three lighting setups and nine motion clips. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
+
+- [Editable Blender scene](art/officer.blend) and [animated GLB](viewer/public/officer.glb)
+- From the repository root, run `npm --prefix viewer ci` with Node 22.12+ and then `npm --prefix viewer run dev` for development.
+- Run `npm --prefix viewer run build` to create `viewer/dist/Deputy.html`. The bundle includes Three.js and its MIT license.
+- To regenerate both model files from [the procedural source](art/officer.py), run `blender -b --python-exit-code 1 -P art/officer.py` with Blender 4.3. Save manual edits separately before regenerating. Rebuild the viewer after changes.
 
 ## Start here
 

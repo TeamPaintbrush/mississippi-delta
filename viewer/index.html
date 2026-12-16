@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mississippi Delta · Character study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 69% 40%,var(--glow,#94633f),#24231f 45%,#0d100f 80%);color:#f5e7cb;font:14px Arial,sans-serif;height:100dvh;overflow:hidden}
+canvas{position:absolute;inset:0;cursor:grab}
+canvas:active{cursor:grabbing}
+main{position:absolute;left:5%;top:6%;width:min(28%,330px);pointer-events:none}
+small,label,footer{font: bold 11px monospace;letter-spacing:.2em;text-transform:uppercase;color:#e4b56e}
+h1{font: bold clamp(30px,4vw,68px)/.9 Georgia;letter-spacing:-.06em;margin:20px 0;text-transform:uppercase}
+h2{font:normal 26px Georgia;border-top:1px solid #99836380;padding-top:18px;margin:22px 0 8px}
+p{color:#c4baa8;margin:0 0 28px}
+button,select{pointer-events:auto;cursor:pointer;color:inherit;font:inherit;background:#15161396;border:1px solid #ddc69d47;padding:11px 14px;text-align:left}
+select{width:100%;margin:8px 0 14px;background:#22231f}
+nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:18px}
+button:hover,button.active{background:#edaa48;color:#191512}
+footer{position:absolute;bottom:5%;right:4%;color:#e2d4bc;pointer-events:none}
+@media(max-height:650px){main{top:3%}h1{font-size:30px;margin:10px 0}h2{margin:8px 0;padding-top:6px}p{display:none}button,select{padding:6px}}
+@media(max-width:760px){main{width:90%;top:auto;bottom:1%}h1,h2,p,footer{display:none}nav{display:inline-flex;margin:4px 0}button,select{padding:7px}small{display:block;margin-bottom:5px}}
+</style>
+<canvas aria-label="3D deputy. Drag to orbit and scroll to zoom."></canvas>
+<main>
+<small>01 &nbsp; / &nbsp; Characters</small>
+<h1>Mississippi<br>Delta</h1>
+<h2>The Deputy</h2><p>County sheriff’s office</p>
+<label for="clip">Animation</label><select id="clip" disabled><option>Loading…</option></select>
+<nav><button id="pause">Pause</button><button id="full" class="active">Full body</button><button id="face">Portrait</button></nav>
+<label for="light">Lighting</label>
+<select id="light"><option>Golden hour</option><option>After dark</option><option>Studio</option></select>
+</main>
+<footer>Drag to rotate &nbsp; · &nbsp; Scroll to zoom</footer>
+<script type="module" src="./main.js"></script>
+</html>
