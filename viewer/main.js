@@ -17,16 +17,18 @@ controls.enableDamping = true
 controls.minDistance = .42
 controls.maxDistance = 6
 controls.maxPolarAngle = Math.PI*.57
+let selected=0, comparing=false
 function resize(){
   renderer.setSize(innerWidth,innerHeight)
   camera.aspect = innerWidth/innerHeight
+  camera.zoom=comparing ? Math.min(.85,camera.aspect*.62) : 1
   const small = innerWidth<=760
   camera.setViewOffset(innerWidth,innerHeight,small?0:-innerWidth*.16,small?innerHeight*.13:0,innerWidth,innerHeight)
 }
 window.onresize = resize
 resize()
 function frame(close,side=false){
-  controls.target.set(0,close?(byId("actor").selectedIndex===0?1.50:1.56):.94,0)
+  controls.target.set(0,close?1.55:.94,0)
   camera.position.set(...(close?[.37,1.62,1.06]:[1.23,1.24,innerWidth<=760?4.95:3.88]))
   if(!side&&!close&&byId('light').selectedIndex===3){
     controls.target.set(0,.89,.85)
@@ -83,22 +85,50 @@ const roster=await Promise.all(['./investigator.glb','./officer.glb'].map(path=>
   byId('loading').textContent='Character loading failed. Reload to retry.'
   throw error
 })
-let model=roster[0]
-scene.add(model.scene)
-let mixer=new T.AnimationMixer(model.scene)
+const cards=[...document.querySelectorAll('#cast button')]
+const compare=byId('compare')
+const mixers=roster.map(({scene:figure},i)=>{
+  figure.visible=i===selected
+  scene.add(figure)
+  return new T.AnimationMixer(figure)
+})
 const torch=new T.Group()
-model.scene.getObjectByName('Torch').add(torch)
+roster[selected].scene.getObjectByName('Torch').add(torch)
 const setScene=bayou(scene,torch)
-byId('actor').onchange=()=>{
-  mixer.stopAllAction()
-  scene.remove(model.scene)
-  model=roster[byId('actor').selectedIndex]
-  model.scene.getObjectByName('Torch').add(torch)
-  scene.add(model.scene)
-  mixer=new T.AnimationMixer(model.scene)
-  select.onchange()
+const secondShadow=shadow.clone()
+scene.add(secondShadow)
+
+// Separate figures along the camera's horizontal axis even in side view.
+const across=new T.Vector3()
+function layout(){
+  across.setFromMatrixColumn(camera.matrixWorld,0)
+  const gap=comparing ? Math.min(.53,controls.getDistance()*.19) : 0
+  for(const [i,figure] of roster.entries()){
+    figure.scene.visible=comparing||selected===i
+    figure.scene.position.copy(across).multiplyScalar(i===0?-gap:gap)
+    const ground=i===0?shadow:secondShadow
+    ground.visible=figure.scene.visible&&byId('light').selectedIndex!==3
+    ground.position.copy(figure.scene.position)
+  }
+}
+
+function changeCast(index,both){
+  if(selected===index&&comparing===both)return
+  selected=index
+  comparing=both
+  cards.forEach((card,i)=>card.setAttribute('aria-pressed',String(selected===i)))
+  compare.setAttribute('aria-pressed',String(comparing))
+  compare.textContent=comparing?'Show selected only':'Compare side by side'
+  roster[selected].scene.getObjectByName('Torch').add(torch)
+  camera.zoom=comparing ? Math.min(.85,camera.aspect*.62) : 1
+  camera.updateProjectionMatrix()
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    renderer.domElement.animate([{opacity:.08},{opacity:1}],{duration:350,easing:'ease-out'})
+  }
   invalidate()
 }
+cards.forEach((card,i)=>card.onclick=()=>changeCast(i,comparing))
+compare.onclick=()=>changeCast(selected,!comparing)
 const categories={
   Movement:['Idle','Look around','Selection','Walk','Run','Turn','Crouch'],
   Equipment:['Radio','Check watch'],
@@ -107,6 +137,7 @@ const categories={
 let category, power=true
 const beam=byId('beam')
 function updateScene(){
+  const action=actions[selected]
   const equip=select.value==='Light equip'
   const raised=!equip || (action.time>.71 && action.time<3.29)
   setScene(byId('light').selectedIndex===3,category==='Flashlight'&&power&&raised)
@@ -135,7 +166,7 @@ for(const button of document.querySelectorAll('#tools button')){
 }
 const timeline=byId('timeline')
 const speed=byId('speed')
-let action, paused=false
+let actions, paused=false
 function pause(value){
   paused=value
   byId('pause').textContent=paused?'Resume':'Pause'
@@ -143,19 +174,26 @@ function pause(value){
 timeline.oninput=()=>{
   invalidate()
   pause(true)
-  action.time=Number(timeline.value)/24
-  mixer.update(0)
+  actions.forEach((action,i)=>{
+    action.time=Number(timeline.value)/24
+    mixers[i].update(0)
+  })
 }
 const pace={Walk:1.32,Run:3}
 select.disabled=false
 select.onchange=()=>{
-  mixer.stopAllAction()
-  action=mixer.clipAction(T.AnimationClip.findByName(model.animations,select.value)).reset().play()
+  actions=mixers.map((mixer,i)=>{
+    mixer.stopAllAction()
+    const clip=T.AnimationClip.findByName(roster[i].animations,select.value)
+    const action=mixer.clipAction(clip).reset().play()
+    mixer.update(0)
+    return action
+  })
+  const action=actions[selected]
   timeline.max=Math.round(action.getClip().duration*24)-1
   const rate=pace[select.value.replace('Light walk','Walk').replace('Light run','Run')]
   byId('pace').textContent=rate ?
     Math.round(120/action.getClip().duration)+' steps/min · '+rate+' m/s at 1×' : ''
-  mixer.update(0)
 }
 showCategory('Movement')
 byId('pause').onclick=()=>pause(!paused)
@@ -171,7 +209,9 @@ renderer.setAnimationLoop(()=>{
   controls.update()
   if(paused && !dirty) return
   dirty=false
-  if(!paused) mixer.update(Math.min(delta,.2)*Number(speed.value))
+  if(!paused) for(const mixer of mixers)mixer.update(Math.min(delta,.2)*Number(speed.value))
+  layout()
+  const action=actions[selected]
   const frameIndex=Math.min(Number(timeline.max), Math.floor(action.time*24+.00001))
   timeline.value=frameIndex
   byId('count').value=(frameIndex+1)+'/'+(Number(timeline.max)+1)

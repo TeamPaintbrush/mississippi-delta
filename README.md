@@ -16,11 +16,9 @@ The menu cycles through Golden Hour, [After Dark](art/after-dark.jpg) and [The C
 
 ## Inspect both characters on PC
 
-![Investigator preview](art/investigator.jpg)
+![Synchronized character comparison](art/compare.jpg)
 
-![Deputy preview](art/deputy.png)
-
-Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Choose The Investigator or The Deputy from the Character list. Drag to orbit, scroll to zoom, and right-drag to pan. Try three camera presets, four lighting setups and 15 motion clips. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
+Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Select a portrait to switch between the investigator and deputy. **Compare side by side** shows both on the same animation frame. Scrub the timeline to pause both figures. Switching portraits preserves the camera, clip and playback position. In flashlight mode the selected character casts the beam. **Show selected only** returns to a single figure. Drag to orbit, scroll to zoom, and right-drag to pan. Try three camera presets, four lighting setups and 15 motion clips. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
 
 - Investigator [Blender scene](art/investigator.blend) and [animated GLB](viewer/public/investigator.glb)
 - Deputy [editable Blender scene](art/officer.blend) and [animated GLB](viewer/public/officer.glb)

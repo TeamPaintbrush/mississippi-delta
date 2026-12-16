@@ -66,6 +66,9 @@ function screen(showMenu){
   window.dispatchEvent(new Event('resize'))
   schedule()
 }
+for(const button of document.querySelectorAll('#cast button')){
+  button.style.backgroundImage='linear-gradient(transparent 45%,#070707f5),url('+portrait+')'
+}
 const loading=el('loading')
 loading.style.backgroundImage='linear-gradient(transparent 56%,#080806e8),url('+portrait+')'
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))

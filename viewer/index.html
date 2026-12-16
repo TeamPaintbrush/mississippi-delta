@@ -82,11 +82,12 @@ main{background:linear-gradient(110deg,#0a1015ea,#0a1015b8);padding:18px;top:3%;
 <div id="viewer" hidden>
 <canvas aria-label="3D character. Drag to orbit and scroll to zoom."></canvas>
 <main>
-<button id="return">‹ Main menu</button>
-<small>01 &nbsp; / &nbsp; Characters</small>
-<h1>Mississippi<br>Delta</h1>
-<label for="actor">Character</label>
-<select id="actor"><option>The Investigator</option><option>The Deputy</option></select>
+<div class="topline"><button id="return">‹ Main menu</button><small>Characters</small></div>
+<div id="cast" role="group" aria-label="Character">
+  <button aria-pressed="true"><span>Investigator</span></button>
+  <button aria-pressed="false"><span>Deputy</span></button>
+</div>
+<button id="compare" aria-pressed="false">Compare side by side</button>
 <div id="tools"><button>Movement</button><button>Equipment</button><button>Flashlight</button></div>
 <button id="beam">Switch light off</button>
 <label for="clip">Animation</label><select id="clip" disabled><option>Loading…</option></select>
@@ -100,7 +101,7 @@ main{background:linear-gradient(110deg,#0a1015ea,#0a1015b8);padding:18px;top:3%;
 <label for="light">Lighting</label>
 <select id="light"><option>Golden hour</option><option>After dark</option><option>Studio</option><option>Bayou at night</option></select>
 </main>
-<footer>Drag to rotate &nbsp; · &nbsp; Scroll to zoom</footer>
+<footer>Drag to rotate &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Esc to return</footer>
 </div>
 <script type="module" src="./main.js"></script>
 </body></html>
