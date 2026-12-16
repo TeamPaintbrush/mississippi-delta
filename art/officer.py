@@ -4,7 +4,7 @@ import sys
 investigator = "--investigator" in sys.argv
 asset = "investigator" if investigator else "officer"
 from math import acos, atan2, degrees, hypot, sqrt, sin, cos, pi, radians, copysign
-from mathutils import Vector
+from mathutils import Vector, Quaternion
 from pathlib import Path
 
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -239,10 +239,11 @@ for s in [-1,1]:
         line(gold,.14,(32,-4,91),(32,-2.6,91),(32,-2,92))
     limb('Hand','Forearm',(27*s,-3,88),(27*s,-3,74))
     oval(skin,27*s,-3,84,3.1,4.4,6)
+    oval(light,s*25,-6.6,82,1.6,1.55,4,s*.35)
     for j in range(4):
         y=-6+j*2
+        limb('Finger'+str(j),'Hand',(27*s,y,82),(25*s,y,74))
         line(skin,[1.29,1.11,.8],(s*27,y,82),(s*27,y,77),(s*25,y,74+abs(j-1)))
-    oval(light,s*25,-6.6,82,1.6,1.55,4,s*.35)
     limb('Thigh','Pelvis',(10*s,0,94),(11*s,-1,52))
     loft(pant,[(49,6.8,7,-1,s),(55,7,8,-1,s),(59,7.8,8.4,0,s),(62,7.5,8,0,s),
         (77,9,10),(88,9.6,10.7),(94,8,9)],10*s)
@@ -345,8 +346,8 @@ def stride(run_cycle, frame, phase):
     rest=degrees(atan2(.01,.42))
     for y,z,_ in targets:
         hip=min(hip,z+sqrt((2*length-.004)**2-y*y))
-    lean=12 if run_cycle else 3
-    twist=(11 if run_cycle else 6)*cos(phase-.3)
+    lean=(10 if investigator else 13) if run_cycle else (2 if investigator else 4)
+    twist=(11 if run_cycle else 6)*cos(phase-.3)*(.8 if investigator else 1.1)
     angles={'Spine':(lean+1.5*sin(2*phase),2*sin(phase),twist),
             'Head':(-lean*.83,-1.5*sin(phase),-.85*twist)}
     for sign,side,(y,z,pitch) in zip((1,-1),('.L','.R'),targets):
@@ -356,10 +357,41 @@ def stride(run_cycle, frame, phase):
         angles['Thigh'+side]=(thigh,0,0)
         angles['Shin'+side]=(shin,0,0)
         angles['Boot'+side]=(pitch-thigh-shin,0,0)
-        swing=sign*cos(phase-.27)
+        swing=sign*cos(phase-(.18 if investigator else .34))*(.88 if investigator else 1)
+        trailing=sign*cos(phase-.62)
+        angles['Hand'+side]=(5*trailing,sign*3,3*swing)
         angles['Arm'+side]=((29+36*swing if run_cycle else 9+20*swing)-lean,-sign*4,0)
-        angles['Forearm'+side]=(-76+13*swing if run_cycle else -21+8*swing,0,0)
+        angles['Forearm'+side]=(-76+13*trailing if run_cycle else -21+8*trailing,0,0)
     return angles, hip-.94
+
+def pivot(phase):
+    """Alternate planted feet. Solve the knees in the pelvis coordinate frame."""
+    cycles=phase*4/(2*pi)
+    height=-.028+.009*cos(4*pi*cycles)
+    sway=-.026*sin(2*pi*cycles)
+    angles={'Pelvis':(0,0,degrees(phase)), 'Spine':(4,2*sin(2*pi*cycles),6),
+            'Head':(-3,0,10+5*cos(4*pi*cycles))}
+    for sign,side in [(1,'.L'),(-1,'.R')]:
+        u=(cycles+(0 if sign==1 else .5))%1
+        progress=min(1,2*u)
+        yaw=(progress**2*(3-2*progress)-u-.25)*pi/2
+        lift=(.077 if investigator else .09)*sin(pi*progress)**2
+        target=Vector((sign*.11*cos(yaw)-sign*.10-sway,sign*.11*sin(yaw),lift-.84-height))
+        upper=Vector((sign*.01,-.01,-.42))
+        lower=Vector((0,.01,-.42))
+        axis=target.normalized()
+        forward=Vector((0,-1,0))
+        bend=(forward-axis*forward.dot(axis)).normalized()
+        along=(upper.length_squared-lower.length_squared+target.length_squared)/(2*target.length)
+        knee=along*axis+sqrt(max(0,upper.length_squared-along**2))*bend
+        thigh=upper.rotation_difference(knee)
+        shin=lower.rotation_difference(target-knee)
+        for part,q in [('Thigh',thigh),('Shin',thigh.inverted()@shin),
+                       ('Boot',shin.inverted()@Quaternion((0,0,1),yaw))]:
+            angles[part+side]=tuple(map(degrees,q.to_euler()))
+        angles['Arm'+side]=(6+sign*10*sin(2*pi*cycles),-sign*5,0)
+        angles['Forearm'+side]=(-18,0,0)
+    return angles,height,sway
 
 if investigator:
     rig.scale=(.87,.93,.95)
@@ -380,14 +412,21 @@ for label,duration in clips:
     verb,separator,base=label.partition(' · ')
     if separator:
         motion=base
-    for f in range(0,duration+1,1 if separator or motion in ("Walk","Run") else 2):
+    for f in range(0,duration+1,1 if separator or motion in ("Walk","Run","Turn") else 2):
         t=f*2*pi/duration
         a=sin(t)
         k=(1-cos(t))/2
         rotations={'Spine':(1+a,0,0),'Head':(-2,1,5*a)}
-        height=0
+        height=sway=0
+        if motion in ('Idle','Look around','Selection'):
+            breath=sin(t+.22*sin(t))
+            rotations['Spine']=(2+1.5*breath,1.8*a,2*sin(t+.3))
+            rotations['Head']=(-2-breath,1.4*cos(t),(8 if investigator else 4)*sin(t-.45))
+            for sign,side in [(1,'.L'),(-1,'.R')]:
+                rotations['Arm'+side]=(2+sign*2*a,-sign*(4+breath),0)
+                rotations['Forearm'+side]=(-8+2*breath,0,0)
         if label=='Look around': rotations['Head']=(3*sin(2*t),-4*a,52*a)
-        if motion=='Turn': rotations['Pelvis']=(0,0,360*f/duration)
+        if motion=='Turn': rotations,height,sway=pivot(t)
         if label=='Selection':
             rotations.update(Spine=(1,3,14*k),Head=(-8*k,-5,-32*k))
         if label=='Radio':
@@ -441,6 +480,11 @@ for label,duration in clips:
             rotations['Arm.R']=(upper-lean,5,0)
             rotations['Forearm.R']=((pitch-upper)*lift,0,sway-turn*.65)
             rotations['Hand.R']=(0,0,0)
+        for sign,side in [(1,'.L'),(-1,'.R')]:
+            if sign==-1 and (flashlight or separator): continue
+            for j in range(4):
+                curl=8+3*j+(14 if motion=='Run' else 0)+3*sin(t+j*.25)
+                rotations['Finger'+str(j)+side]=(0,sign*curl,0)
         for joint in rig.pose.bones:
             basis=joint.bone.matrix_local.to_quaternion()
             joint.rotation_quaternion=basis.inverted() @ Euler(tuple(map(radians,rotations.get(joint.name,(0,0,0))))).to_quaternion() @ basis
@@ -453,7 +497,7 @@ for label,duration in clips:
                 joint.scale=(1,)*3 if flashlight else (.00001,)*3
                 joint.keyframe_insert('scale',frame=f+1)
             if joint.name=='Pelvis':
-                joint.location=basis.inverted() @ Vector((0,0,height))
+                joint.location=basis.inverted() @ Vector((sway*cos(t),sway*sin(t),height))
                 joint.keyframe_insert('location',frame=f+1)
 rig.animation_data.action=b.data.actions['Idle']
 scene.frame_set(1)

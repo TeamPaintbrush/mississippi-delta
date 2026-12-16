@@ -38,6 +38,10 @@ Choose a character, then **Flashlight** to visit the nighttime boardwalk. Use th
 
 The GLB contains the flashlight mesh, attachment and animated poses. The viewer adds the spotlight, mist, water highlights, shadows and boardwalk at runtime. The mist uses a translucent cone and can extend through scenery.
 
+### Review the motion pass
+
+Try **Movement → Turn** at ¼× to see eight alternating steps around a full circle. Walk and Run share a stride phase when switching during playback. The deputy has a heavier forward lean and wider arm swing. The investigator has a more compact stride. Playing clips blend over 0.22 seconds of animation time. Pausing and scrubbing lets you inspect exact poses.
+
 ### Compare walking and running
 
 Choose **Movement**, then **Walk** or **Run**, then **Side**. Drag the timeline to pause on a pose. Use the arrow keys with the timeline focused to step through frames. Select ¼×, ½× or 1× and press **Resume** to replay.
