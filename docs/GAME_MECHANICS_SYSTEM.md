@@ -1,6 +1,25 @@
 # Mississippi Delta — game mechanics system
 
-**Working design, version 0.2. Planning only.** This document collects the game rules for discussion. The [project brief](PROJECT_CONTEXT.md) records decisions. The [improvement backlog](Development/improvements.md) tracks presentation and production work. Only the menu and character previews exist today.
+**Working design, version 0.3. Planning only.** This document collects the game rules for discussion. The [project brief](PROJECT_CONTEXT.md) records decisions. The [improvement backlog](Development/improvements.md) tracks presentation and production work. The menu and character previews exist. The approved next implementation is the single-block atmosphere and movement study below.
+
+## 0. Approved first town prototype
+
+Build one exterior, walkable block on PC before expanding the town. Use the existing Three.js preview project so the final engine decision remains open. Include a police station, a few working storefronts, older homes and a vacant property. Building interiors, the 75–120-building town and missions are later work.
+
+The player walks and runs with WASD or arrow keys. Movement is camera-relative. Shift runs. Solid walls, street furniture and water edges block movement. E reads a short place description at marked doors. Escape pauses. A reset action returns the player to the start. Footstep sounds change between road, pavement and wet ground.
+
+The atmosphere study includes sunset into night, moving Spanish moss, rain with visible puddle rings, dynamic fog, lightning followed by delayed thunder, synthesized cicadas, frogs, birds and mosquito-like insects, a passing vehicle and a distant train. Audio begins on user input and can be muted. Daylight and rain controls make the same block easy to compare. Reduced motion stops lightning flashes and reduces animated weather.
+
+### Scope and readiness checks
+
+- Walk the same route around storefronts, across the road and past a porch.
+- Confirm both diagonals move at the same speed as straight movement.
+- Confirm walls, water and benches prevent passage at both movement speeds.
+- Pause, switch tabs and resume without jumps or stuck keys.
+- Compare sunset, night and rainy conditions. Hear thunder after lightning.
+- Confirm a vehicle stops for the player in its path.
+- Observe render cost and provide a low-quality option. PC is the tested platform.
+- Keep input adapters separate from movement, collisions, world data and rendering. Touch input can feed the same normalized action values later. Use capped pixel density, instancing, procedural textures and adjustable effects. Mobile performance, UI, packaging and touch testing remain future work.
 
 ## 1. Decisions and boundaries
 

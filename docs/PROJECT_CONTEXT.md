@@ -1,6 +1,6 @@
 # Mississippi Delta — project context
 
-**Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. Mission work is deferred.
+**Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. The next authorized build is one exterior walkable town block with Mississippi atmosphere on PC. Mission work is deferred.
 
 This brief consolidates the material available in the supplied project documents and conversation screenshots. It separates the user's direction from ideas and technical assumptions in older road-planning notes.
 
@@ -44,10 +44,10 @@ Five-town roles (industrial, farming, central hub, riverside, and abandoned comm
 
 Resolve these with the user before choosing architecture or building systems that depend on them:
 
-1. Whether to support mobile after PC.
+1. Mobile comes after PC. Keep input and movement logic portable, then validate touch and device performance separately.
 2. Engine and rendering/runtime approach.
 3. Detailed activities within the approved hybrid structure, including whether extraction or clocked shifts belong in the game.
-4. Scope of the first playable slice and the desired camera/combat controls.
+4. Evaluate the approved single-block movement and atmosphere study before expanding the playable scope. Combat controls remain open.
 5. Final map size, town count and placement, and which road concepts to keep.
 6. Which owned or licensed assets are available and suitable.
 
