@@ -21,14 +21,17 @@ function resize(){
 }
 window.onresize = resize
 resize()
-function frame(close){
+function frame(close,side=false){
   controls.target.set(0,close?1.56:.94,0)
   camera.position.set(...(close?[.37,1.62,1.06]:[1.23,1.24,innerWidth<=760?4.95:3.88]))
+  if(side) camera.position.set(innerWidth<=760?5:4.1, .94, 0)
   controls.update()
-  byId('full').classList.toggle('active',!close)
+  byId('side').classList.toggle('active',side)
+  byId('full').classList.toggle('active',!close&&!side)
   byId('face').classList.toggle('active',close)
 }
 byId('full').onclick = ()=>frame(false)
+byId('side').onclick = ()=>frame(false,true)
 byId('face').onclick = ()=>frame(true)
 frame(false)
 const sky = new T.HemisphereLight(0xffefde,0x887463,1.25)
@@ -72,20 +75,38 @@ select.replaceChildren()
 for(const name of ['Idle','Look around','Selection','Walk','Run','Turn','Crouch','Radio','Check watch']){
   select.add(new Option(name))
 }
+const timeline=byId('timeline')
+const speed=byId('speed')
+let action, paused=false
+function pause(value){
+  paused=value
+  byId('pause').textContent=paused?'Resume':'Pause'
+}
+timeline.oninput=()=>{
+  pause(true)
+  action.time=Number(timeline.value)/24
+  mixer.update(0)
+}
+const pace={Walk:1.32,Run:3}
 select.disabled=false
 select.onchange=()=>{
   mixer.stopAllAction()
-  mixer.clipAction(T.AnimationClip.findByName(model.animations,select.value)).reset().play()
+  action=mixer.clipAction(T.AnimationClip.findByName(model.animations,select.value)).reset().play()
+  timeline.max=Math.round(action.getClip().duration*24)-1
+  const rate=pace[select.value]
+  byId('pace').textContent=rate ?
+    Math.round(120/action.getClip().duration)+' steps/min · '+rate+' m/s at 1×' : ''
   mixer.update(0)
 }
 select.onchange()
-byId('pause').onclick=()=>{
-  mixer.timeScale=1-mixer.timeScale
-  byId('pause').textContent=mixer.timeScale?'Pause':'Resume'
-}
+byId('pause').onclick=()=>pause(!paused)
 const clock=new T.Clock()
 renderer.setAnimationLoop(()=>{
-  mixer.update(Math.min(clock.getDelta(),.1))
+  const delta=clock.getDelta()
+  if(!paused) mixer.update(Math.min(delta,.2)*Number(speed.value))
+  const frameIndex=Math.min(Number(timeline.max), Math.floor(action.time*24+.00001))
+  timeline.value=frameIndex
+  byId('count').value=(frameIndex+1)+'/'+(Number(timeline.max)+1)
   controls.update()
   renderer.render(scene,camera)
 })

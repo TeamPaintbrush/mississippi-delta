@@ -1,6 +1,6 @@
 """Rebuild the officer from the repository root with Blender 4.3."""
 import bpy as b
-from math import sin, cos, pi, radians, copysign
+from math import acos, atan2, degrees, hypot, sqrt, sin, cos, pi, radians, copysign
 from mathutils import Vector
 from pathlib import Path
 
@@ -220,12 +220,58 @@ for name,ids in groups.items(): obj.vertex_groups.new(name=name).add(ids,1,'REPL
 obj.parent=rig
 obj.modifiers.new('Skeleton','ARMATURE').object=rig
 scene.render.fps=24
+# Each row is one 24 fps sample. A planted sole travels backward at the
+# intended ground speed, rolling about the heel (-) or toe (+).
+# Airborne targets are (ankle depth in m, ankle height in m, pitch in degrees).
+walk = (1.32, -.345, [-14,-7,-2,0,0,0,0,0,0,0,0,2,7,17,32], [
+    (.335,.226,40),(.305,.246,38),(.216,.233,31),(.084,.192,20),
+    (-.064,.15,9),(-.203,.127,0),(-.31,.129,-7),(-.366,.139,-13),(-.375,.135,-16)])
+run = (3.0, -.285, [-6,0,0,0,5,21,44], [
+    (.447,.321,62),(.409,.445,73),(.286,.525,68),(.103,.538,53),
+    (-.091,.462,35),(-.267,.342,14),(-.354,.25,-1),(-.38,.191,-10),(-.356,.153,-12)])
+
+def ankle(gait, frame):
+    speed, start, planted, swing = gait
+    if frame >= len(planted):
+        return swing[frame-len(planted)]
+    pitch=planted[frame]
+    angle=radians(pitch)
+    pivot=.08 if pitch<0 else -.20
+    depth=start+speed*frame/24 + pivot*(1-cos(angle))-.10*sin(angle)
+    return depth, .10*cos(angle)-pivot*sin(angle), pitch
+
+def stride(run_cycle, frame, phase):
+    # Solve both legs together so the same hip height can reach both targets.
+    gait=run if run_cycle else walk
+    period=len(gait[2])+len(gait[3])
+    targets=[ankle(gait,(frame+offset)%period) for offset in (0,period//2)]
+    hip=.862-.05*cos(2*phase-.75*pi) if run_cycle else .905-.024*cos(2*phase-.24*pi)
+    length=hypot(.42,.01)
+    rest=degrees(atan2(.01,.42))
+    for y,z,_ in targets:
+        hip=min(hip,z+sqrt((2*length-.004)**2-y*y))
+    lean=12 if run_cycle else 3
+    twist=(11 if run_cycle else 6)*cos(phase-.3)
+    angles={'Spine':(lean+1.5*sin(2*phase),2*sin(phase),twist),
+            'Head':(-lean*.83,-1.5*sin(phase),-.85*twist)}
+    for sign,side,(y,z,pitch) in zip((1,-1),('.L','.R'),targets):
+        half=degrees(acos(hypot(y,hip-z)/(2*length)))
+        thigh=degrees(atan2(y,hip-z))-half+rest
+        shin=2*(half-rest)
+        angles['Thigh'+side]=(thigh,0,0)
+        angles['Shin'+side]=(shin,0,0)
+        angles['Boot'+side]=(pitch-thigh-shin,0,0)
+        swing=sign*cos(phase-.27)
+        angles['Arm'+side]=((29+36*swing if run_cycle else 9+20*swing)-lean,-sign*4,0)
+        angles['Forearm'+side]=(-76+13*swing if run_cycle else -21+8*swing,0,0)
+    return angles, hip-.94
+
 rig.animation_data_create()
 for label,duration in [('Idle',96),('Look around',144),('Walk',24),('Run',16),('Crouch',72),('Turn',96),('Radio',96),('Selection',120),('Check watch',96)]:
     act=b.data.actions.new(label)
     act.use_fake_user=True
     rig.animation_data.action=act
-    for f in range(0,duration+1,2):
+    for f in range(0,duration+1,1 if label in ("Walk","Run") else 2):
         t=f*2*pi/duration
         a=sin(t)
         k=(1-cos(t))/2
@@ -249,19 +295,7 @@ for label,duration in [('Idle',96),('Look around',144),('Walk',24),('Run',16),('
                 rotations['Boot'+side]=(-angle,0,0)
                 rotations['Forearm'+side]=(-55*k,0,0)
         if label in ('Walk','Run'):
-            run=label=='Run'
-            height=-.035+( .05 if run else .02)*cos(2*t)
-            rotations['Spine']=(13 if run else 3,0,-9*a)
-            rotations['Head']=(-8 if run else -2,0,8*a)
-            for s,side in [(1,'.L'),(-1,'.R')]:
-                swing=a*s
-                bend=(85 if run else 48)*max(0,s*cos(t))**2
-                thigh=-(42 if run else 25)*swing-(18 if run else 6)
-                rotations['Thigh'+side]=(thigh,0,0)
-                rotations['Shin'+side]=(bend+7,0,0)
-                rotations['Boot'+side]=(-thigh-bend*.55-7,0,0)
-                rotations['Arm'+side]=((42 if run else 24)*swing+12,0,0)
-                rotations['Forearm'+side]=(-78 if run else -19,0,0)
+            rotations,height=stride(label=='Run',f,t)
         for joint in rig.pose.bones:
             basis=joint.bone.matrix_local.to_quaternion()
             joint.rotation_quaternion=basis.inverted() @ Euler(tuple(map(radians,rotations.get(joint.name,(0,0,0))))).to_quaternion() @ basis
@@ -272,4 +306,4 @@ for label,duration in [('Idle',96),('Look around',144),('Walk',24),('Run',16),('
 rig.animation_data.action=b.data.actions['Idle']
 scene.frame_set(1)
 b.ops.wm.save_as_mainfile(filepath=str(root/'art/officer.blend'),compress=True)
-b.ops.export_scene.gltf(filepath=str(root/'viewer/public/officer.glb'),export_animation_mode='ACTIONS',export_frame_range=False)
+b.ops.export_scene.gltf(filepath=str(root/'viewer/public/officer.glb'),export_animation_mode='ACTIONS',export_frame_range=False,export_anim_slide_to_zero=True)

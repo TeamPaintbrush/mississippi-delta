@@ -19,6 +19,14 @@ button:hover,button.active{background:#edaa48;color:#191512}
 footer{position:absolute;bottom:5%;right:4%;color:#e2d4bc;pointer-events:none}
 @media(max-height:650px){main{top:3%}h1{font-size:30px;margin:10px 0}h2{margin:8px 0;padding-top:6px}p{display:none}button,select{padding:6px}}
 @media(max-width:760px){main{width:90%;top:auto;bottom:1%}h1,h2,p,footer{display:none}nav{display:inline-flex;margin:4px 0}button,select{padding:7px}small{display:block;margin-bottom:5px}}
+nav button{padding:9px 10px;flex:auto;text-align:center}
+#review{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+#review select{width:auto;margin:0;padding:7px}
+input{accent-color:#edaa48;min-width:0;flex:1;cursor:pointer;pointer-events:auto}
+output{font:13px monospace;color:#edc790}
+#pace{margin:0 0 12px;color:#ded0b9}
+main{max-height:94dvh;overflow:auto;pointer-events:auto}
+@media(min-width:761px) and (max-height:760px){h1{font-size:30px;margin:10px 0}h2{margin:10px 0;padding-top:10px}p{display:none}nav{margin-bottom:10px}}
 </style>
 <canvas aria-label="3D deputy. Drag to orbit and scroll to zoom."></canvas>
 <main>
@@ -26,7 +34,13 @@ footer{position:absolute;bottom:5%;right:4%;color:#e2d4bc;pointer-events:none}
 <h1>Mississippi<br>Delta</h1>
 <h2>The Deputy</h2><p>County sheriff’s office</p>
 <label for="clip">Animation</label><select id="clip" disabled><option>Loading…</option></select>
-<nav><button id="pause">Pause</button><button id="full" class="active">Full body</button><button id="face">Portrait</button></nav>
+<nav><button id="pause">Pause</button><button id="full" class="active">Full body</button><button id="side">Side</button><button id="face">Portrait</button></nav>
+<div id="review">
+<select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+<input id="timeline" type="range" min="0" value="0" aria-label="Animation frame">
+<output id="count" for="timeline"></output>
+</div>
+<div id="pace"></div>
 <label for="light">Lighting</label>
 <select id="light"><option>Golden hour</option><option>After dark</option><option>Studio</option></select>
 </main>

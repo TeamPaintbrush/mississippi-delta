@@ -19,6 +19,17 @@ Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 
 - Run `npm --prefix viewer run build` to create `viewer/dist/Deputy.html`. The bundle includes Three.js and its MIT license.
 - To regenerate both model files from [the procedural source](art/officer.py), run `blender -b --python-exit-code 1 -P art/officer.py` with Blender 4.3. Save manual edits separately before regenerating. Rebuild the viewer after changes.
 
+### Compare walking and running
+
+Choose **Walk** or **Run**, then **Side**. Drag the timeline to pause on a pose. Use the arrow keys with the timeline focused to step through frames. Select ¼×, ½× or 1× and press **Resume** to replay.
+
+| Cycle | Frames at 24 fps | Steps per minute | Intended travel speed |
+| --- | ---: | ---: | ---: |
+| Walk | 24 | 120 | 1.32 m/s |
+| Run | 16 | 180 | 3.00 m/s |
+
+The walk rolls from heel to toe with both feet down during weight transfer. The run uses a forward lean, bent elbows, higher knee lift and a short flight phase on frames 8 and 16. Both loop in place. The speeds describe how fast a future controller would move the character at normal playback.
+
 ## Start here
 
 - [AGENTS.md](./AGENTS.md) — instructions for coding agents working in this repository.
