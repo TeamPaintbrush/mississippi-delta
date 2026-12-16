@@ -88,7 +88,7 @@ const mixers=roster.map(model=>new T.AnimationMixer(model.scene))
 const torch=new T.Group()
 const setScene=bayou(scene,torch)
 const states=[]
-const spark=new T.PointLight(0x66ffef,0,1.5)
+const spark=new T.PointLight(0xffb665,0,1.5)
 const gestures=[...document.querySelectorAll('#gestures button')]
 let verb='Draw'
 function pickVerb(value){
@@ -148,7 +148,7 @@ const categories={
 let category, power=true
 const beam=byId('beam')
 function updateScene(){
-  const pulse=Math.max(0,1-Math.abs(action.time*24%24-8)/4)
+  const pulse=Math.max(0,1-Math.abs(action.time*24%24-8)/2)
   spark.intensity=category==='Weapons'&&verb==='Fire'?pulse**2*.85:0
   const equip=select.value==='Light equip'
   const raised=!equip || (action.time>.71 && action.time<3.29)
@@ -168,7 +168,7 @@ function showCategory(name){
     button.classList.toggle('active',button.textContent===name)
   }
   beam.hidden=name!=='Flashlight'
-  byId('arcade').hidden=name!=='Weapons'
+  byId('propActions').hidden=name!=='Weapons'
   byId('clipLabel').textContent=name==='Weapons'?'Movement':'Animation'
   select.replaceChildren(...categories[name].map(clip=>new Option(clip,clip)))
   byId('light').selectedIndex=name==='Flashlight'?3:selected===0?1:0

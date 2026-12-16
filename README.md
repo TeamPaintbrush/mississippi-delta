@@ -26,9 +26,9 @@ Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 
 - Run `npm --prefix viewer run build` to create `viewer/dist/Deputy.html`. The bundle includes Three.js, Rye and Oswald with their licenses.
 - To regenerate the deputy files from [the procedural source](art/officer.py), run `blender -b --python-exit-code 1 -P art/officer.py` with Blender 4.3. Append `-- --investigator` to generate the investigator instead. Save manual edits separately before regenerating. Rebuild the viewer after changes.
 
-### Preview the Firefly
+### Preview the duty sidearm
 
-Choose **Weapons** on either character screen to preview the fictional Firefly arcade blaster. Choose **Draw**, **Put away** or **Fire**, then pick Idle, Walk, Run, Crouch or Turn. Draw and Put away use a materializing effect and pause at the end. Click **Replay** to repeat. Fire loops with a teal light pulse. Use the timeline or slow playback for a closer look.
+Choose **Weapons** on either character screen to preview the fictional matte-black duty sidearm. Choose **Draw**, **Put away** or **Fire**, then pick Idle, Walk, Run, Crouch or Turn. Draw and Put away use a materializing effect and pause at the end. Click **Replay** to repeat. Fire loops with a brief amber flash. Use the timeline or slow playback for a closer look.
 
 These are animation previews. The models include the animated prop and spark, and the viewer adds the glow. No mission or combat mechanics are included.
 

@@ -272,22 +272,23 @@ ring(brass,70.5,3.2,.7)
 for z in range(72,85,2): ring(crease,z,2.36,.5)
 ring(dark,84,2.5,1.5)
 
-# Original firefly-themed arcade prop. The crystal and its two floating
-# halos materialize with the character gesture.
-bone('Firefly','Hand.R',(-23,-3,81),(-23,-3,57))
-aqua='46e5cd'
-oval('183c46',-23,-3,76,4.5,5.6,9)
-oval(brass,-23,-3,81,4.7,5.8,2)
-oval(aqua,-23,-3,67,3.6,3.6,6)
-for z,r in [(71,6),(65,4.6)]:
-    line(gold,.72,*[(-23+r*cos(i*pi/12),-3+r*sin(i*pi/12),z) for i in range(25)])
-for side in [-1,1]:
-    oval('297e82',-23+side*4,-3,75,1.5,3,6,-side*.38)
-    oval(aqua,-23+side*5,-3,75,1,2,3)
-bone('Spark','Firefly',(-23,-3,59),(-23,-3,54))
-oval('bffff6',-23,-3,59,5,5,5)
-for i in range(6):
-    line(aqua,[1.6,.1],(-23,-3,59),(-23+10*cos(i*pi/3),-3+10*sin(i*pi/3),55))
+# Fictional solid costume prop with a charcoal silhouette and edge highlights.
+bone('DutyProp','Hand.R',(-26,-3,81),(-26,-3,60))
+graphite='333940'
+box(graphite,-26,-9.4,73.7,1.95,1.8,10.6)
+box('202328',-26,-7.05,74,1.79,.92,9.8)
+loft('1c2024',[(76.4,1.65,1.8,-1.4),(78,1.8,5.2),
+    (81,1.78,6.6,1),(83.7,1.68,6.1,1.4),(84.5,1.4,4.5,2)],-26,-3,.28,16)
+box('191c20',-26,4.5,82,1.96,.6,3.25)
+for side in (-1,1):
+    box('515861',-26+side*1.94,-10.52,73.6,.065,.09,9.8)
+    for j in range(5):
+        box('21262b',-26+side*1.95,-9.3,79+j*.76,.09,1.02,.13)
+    oval(brass,-26+side*1.98,-9.4,76,.09,.52,.52)
+bone('Spark','DutyProp',(-26,-9.5,62),(-26,-9.5,58))
+oval('ffe1a3',-26,-9.5,61,1.7,1.7,3)
+for i in range(5):
+    line('ffb35b',[.88,.03],(-26,-9.5,62),(-26+4*cos(i*2*pi/5),-9.5+4*sin(i*2*pi/5),58))
 
 mesh=b.data.meshes.new('Uniform and figure')
 mesh.from_pydata(verts,[],faces)
@@ -417,7 +418,7 @@ for label,duration in clips:
             lift=1 if verb=='Fire' else ease((progress-.16)/.63)
             reveal=1 if verb=='Fire' else ease((progress-.07)/.22)
             if verb=='Fire':
-                pulse=max(0,1-abs(f%24-8)/4)**2
+                pulse=max(0,1-abs(f%24-8)/2)**2
             lean,_,turn=rotations['Spine']
             bob=sin(4*pi*f/period) if motion in ('Walk','Run') else a
             arc=sin(pi*lift)
@@ -444,8 +445,8 @@ for label,duration in clips:
             basis=joint.bone.matrix_local.to_quaternion()
             joint.rotation_quaternion=basis.inverted() @ Euler(tuple(map(radians,rotations.get(joint.name,(0,0,0))))).to_quaternion() @ basis
             joint.keyframe_insert('rotation_quaternion',frame=f+1)
-            if joint.name in ('Firefly','Spark'):
-                size=reveal if joint.name=='Firefly' else pulse
+            if joint.name in ('DutyProp','Spark'):
+                size=reveal if joint.name=='DutyProp' else pulse
                 joint.scale=(max(.00001,size),)*3
                 joint.keyframe_insert('scale',frame=f+1)
             if joint.name=='Torch':
