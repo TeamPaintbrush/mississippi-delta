@@ -1,3 +1,4 @@
+import {bayou} from './bayou.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -6,6 +7,8 @@ const byId = id => document.getElementById(id)
 const scene = new T.Scene()
 const renderer = new T.WebGLRenderer({canvas:document.querySelector('canvas'), antialias:true, alpha:true})
 renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.toneMapping = T.ACESFilmicToneMapping
 const camera = new T.PerspectiveCamera(32,1,.02,30)
 const controls = new OrbitControls(camera,renderer.domElement)
@@ -24,6 +27,10 @@ resize()
 function frame(close,side=false){
   controls.target.set(0,close?1.56:.94,0)
   camera.position.set(...(close?[.37,1.62,1.06]:[1.23,1.24,innerWidth<=760?4.95:3.88]))
+  if(!side&&!close&&byId('light').selectedIndex===3){
+    controls.target.set(0,.89,.85)
+    camera.position.set(-2.85,1.86,-2.62)
+  }
   if(side) camera.position.set(innerWidth<=760?5:4.1, .94, 0)
   controls.update()
   byId('side').classList.toggle('active',side)
@@ -46,9 +53,14 @@ const key=lamp(-3,4,4), rim=lamp(2,2,-3), fill=lamp(4,1,2)
 const presets=[
   ['#94633f',0xffd5a4,3.2,0xffac55,5,0xb6daff,1],
   ['#28455e',0x96caff,1.7,0xff9854,4,0x6185ff,.7],
-  ['#777773',0xfff6ea,2.7,0xffffff,2,0xe9f1ff,1.6]
+  ['#777773',0xfff6ea,2.7,0xffffff,2,0xe9f1ff,1.6],
+  ["#223549",0xa9cfff,.86,0xffad61,2.15,0x5788ba,.42]
 ]
-byId('light').onchange=()=>{
+function lighting(){
+  const night=byId('light').selectedIndex===3
+  sky.intensity=night ? .36 : 1.25
+  controls.maxPolarAngle=night?Math.PI*.53:Math.PI*.57
+  shadow.visible=!night
   const [bg,k,a,r,b,f,c]=presets[byId('light').selectedIndex]
   document.body.style.setProperty('--glow',bg)
   for(const [light,color,value] of [[key,k,a],[rim,r,b],[fill,f,c]]){
@@ -56,7 +68,7 @@ byId('light').onchange=()=>{
     light.intensity=value
   }
 }
-byId('light').onchange()
+
 const shadow = new T.Mesh(new T.PlaneGeometry(1.5,.94),new T.ShaderMaterial({
   transparent:true,depthWrite:false,
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -71,9 +83,40 @@ const model=await new GLTFLoader().loadAsync('./officer.glb').catch(error=>{
 })
 scene.add(model.scene)
 const mixer=new T.AnimationMixer(model.scene)
-select.replaceChildren()
-for(const name of ['Idle','Look around','Selection','Walk','Run','Turn','Crouch','Radio','Check watch']){
-  select.add(new Option(name))
+const setScene=bayou(scene,model.scene.getObjectByName('Torch'))
+const categories={
+  Movement:['Idle','Look around','Selection','Walk','Run','Turn','Crouch'],
+  Equipment:['Radio','Check watch'],
+  Flashlight:['Light scan','Light idle','Light walk','Light run','Light crouch','Light equip']
+}
+let category, power=true
+const beam=byId('beam')
+function updateScene(){
+  const equip=select.value==='Light equip'
+  const raised=!equip || (action.time>.71 && action.time<3.29)
+  setScene(byId('light').selectedIndex===3,category==='Flashlight'&&power&&raised)
+}
+beam.onclick=()=>{
+  power=!power
+  beam.textContent=power?'Switch light off':'Switch light on'
+}
+byId('light').onchange=()=>{
+  lighting()
+  frame(false)
+}
+function showCategory(name){
+  category=name
+  for(const button of document.querySelectorAll('#tools button')){
+    button.classList.toggle('active',button.textContent===name)
+  }
+  beam.hidden=name!=='Flashlight'
+  select.replaceChildren(...categories[name].map(clip=>new Option(clip,clip)))
+  byId('light').selectedIndex=name==='Flashlight'?3:0
+  byId('light').onchange()
+  select.onchange()
+}
+for(const button of document.querySelectorAll('#tools button')){
+  button.onclick=()=>showCategory(button.textContent)
 }
 const timeline=byId('timeline')
 const speed=byId('speed')
@@ -83,6 +126,7 @@ function pause(value){
   byId('pause').textContent=paused?'Resume':'Pause'
 }
 timeline.oninput=()=>{
+  invalidate()
   pause(true)
   action.time=Number(timeline.value)/24
   mixer.update(0)
@@ -93,20 +137,28 @@ select.onchange=()=>{
   mixer.stopAllAction()
   action=mixer.clipAction(T.AnimationClip.findByName(model.animations,select.value)).reset().play()
   timeline.max=Math.round(action.getClip().duration*24)-1
-  const rate=pace[select.value]
+  const rate=pace[select.value.replace('Light walk','Walk').replace('Light run','Run')]
   byId('pace').textContent=rate ?
     Math.round(120/action.getClip().duration)+' steps/min · '+rate+' m/s at 1×' : ''
   mixer.update(0)
 }
-select.onchange()
+showCategory('Flashlight')
 byId('pause').onclick=()=>pause(!paused)
 const clock=new T.Clock()
+// A paused pose needs a redraw only when a control or the camera changes.
+let dirty=true
+function invalidate(){ dirty=true }
+controls.addEventListener('change',invalidate)
+for(const event of ['click','input','change','resize']) window.addEventListener(event,invalidate)
 renderer.setAnimationLoop(()=>{
   const delta=clock.getDelta()
+  controls.update()
+  if(paused && !dirty) return
+  dirty=false
   if(!paused) mixer.update(Math.min(delta,.2)*Number(speed.value))
   const frameIndex=Math.min(Number(timeline.max), Math.floor(action.time*24+.00001))
   timeline.value=frameIndex
   byId('count').value=(frameIndex+1)+'/'+(Number(timeline.max)+1)
-  controls.update()
+  updateScene()
   renderer.render(scene,camera)
 })

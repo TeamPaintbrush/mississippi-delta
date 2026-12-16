@@ -195,6 +195,17 @@ for s in [-1,1]:
     loft(dark,[(0,7.3,14,-6),(3,7.6,14.3,-6)],11*s,p=.52)
     loft(leather,[(3,7.3,14,-6),(6,7.2,13.6,-6),(8,7,13,-5.8),(10,6.6,9,-2),(13,6,6)],11*s,p=.61)
 from mathutils import Euler
+# The local +Y axis of the attachment runs from grip to lens.
+bone('Torch','Hand.R',(-23.6,-3,81),(-23.6,-3,65))
+def ring(color,z,r,h):
+    loft(color,[(z,r,r),(z+h,r,r)],-23.6,-3,1)
+ring(dark,66,2.2,19)
+ring(crease,65.5,3.7,5)
+ring(silver,65.4,3.3,.3)
+ring(brass,70.5,3.2,.7)
+for z in range(72,85,2): ring(crease,z,2.36,.5)
+ring(dark,84,2.5,1.5)
+
 mesh=b.data.meshes.new('Uniform and figure')
 mesh.from_pydata(verts,[],faces)
 mesh.update()
@@ -267,11 +278,15 @@ def stride(run_cycle, frame, phase):
     return angles, hip-.94
 
 rig.animation_data_create()
-for label,duration in [('Idle',96),('Look around',144),('Walk',24),('Run',16),('Crouch',72),('Turn',96),('Radio',96),('Selection',120),('Check watch',96)]:
+for label,duration in [('Idle',96),('Look around',144),('Walk',24),('Run',16),('Crouch',72),('Turn',96),('Radio',96),('Selection',120),('Check watch',96),
+                       ('Light scan',144),('Light idle',96),('Light walk',24),
+                       ('Light run',16),('Light crouch',72),('Light equip',96)]:
     act=b.data.actions.new(label)
     act.use_fake_user=True
     rig.animation_data.action=act
-    for f in range(0,duration+1,1 if label in ("Walk","Run") else 2):
+    flashlight=label.startswith('Light ')
+    motion=label.removeprefix('Light ').capitalize() if flashlight else label
+    for f in range(0,duration+1,1 if motion in ("Walk","Run") else 2):
         t=f*2*pi/duration
         a=sin(t)
         k=(1-cos(t))/2
@@ -285,7 +300,7 @@ for label,duration in [('Idle',96),('Look around',144),('Walk',24),('Run',16),('
             rotations.update({'Arm.R':(-24*k,0,-5*k),'Forearm.R':(-139*k,25*k,0),'Head':(14*k,0,-33*k)})
         if label=='Check watch':
             rotations.update({'Arm.L':(-42*k,4*k,0),'Forearm.L':(-56*k,0,-64*k),'Head':(28*k,0,9*k)})
-        if label=='Crouch':
+        if motion=='Crouch':
             height=-.38*k
             angle=__import__('math').acos(1+height/.84)*180/pi
             rotations.update(Spine=(32*k,0,0),Head=(-22*k,0,0))
@@ -294,12 +309,30 @@ for label,duration in [('Idle',96),('Look around',144),('Walk',24),('Run',16),('
                 rotations['Shin'+side]=(2*angle,0,0)
                 rotations['Boot'+side]=(-angle,0,0)
                 rotations['Forearm'+side]=(-55*k,0,0)
-        if label in ('Walk','Run'):
-            rotations,height=stride(label=='Run',f,t)
+        if motion in ('Walk','Run'):
+            rotations,height=stride(motion=='Run',f,t)
+        if flashlight:
+            scan=motion=='Scan'
+            lift=min(1,max(0,(k-.06)*2.3)) if motion=='Equip' else 1
+            lift=lift*lift*(3-2*lift)
+            sway=32*a if scan else 0
+            if scan:
+                rotations['Spine']=(4,0,10*a)
+                rotations['Head']=(8+4*cos(2*t),0,25*sin(t+.18))
+            lean,_,turn=rotations['Spine']
+            bounce={'Walk':3,'Run':6}.get(motion,1.5)
+            pitch=-72+bounce*sin(2*t)+(5*cos(t) if scan else 0)
+            upper=-16*lift+3*sin(t)*lift
+            rotations['Arm.R']=(upper-lean,5,0)
+            rotations['Forearm.R']=((pitch-upper)*lift,0,sway-turn*.65)
+            rotations['Hand.R']=(0,0,0)
         for joint in rig.pose.bones:
             basis=joint.bone.matrix_local.to_quaternion()
             joint.rotation_quaternion=basis.inverted() @ Euler(tuple(map(radians,rotations.get(joint.name,(0,0,0))))).to_quaternion() @ basis
             joint.keyframe_insert('rotation_quaternion',frame=f+1)
+            if joint.name=='Torch':
+                joint.scale=(1,)*3 if flashlight else (.00001,)*3
+                joint.keyframe_insert('scale',frame=f+1)
             if joint.name=='Pelvis':
                 joint.location=basis.inverted() @ Vector((0,0,height))
                 joint.keyframe_insert('location',frame=f+1)

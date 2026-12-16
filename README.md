@@ -12,16 +12,22 @@ This repository is in pre-production. The first PC character study is available 
 
 ![Deputy preview](art/deputy.png)
 
-Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Drag to orbit, scroll to zoom, and right-drag to pan. Try both camera presets, three lighting setups and nine motion clips. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
+Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Drag to orbit, scroll to zoom, and right-drag to pan. Try three camera presets, four lighting setups and 15 motion clips. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
 
 - [Editable Blender scene](art/officer.blend) and [animated GLB](viewer/public/officer.glb)
 - From the repository root, run `npm --prefix viewer ci` with Node 22.12+ and then `npm --prefix viewer run dev` for development.
 - Run `npm --prefix viewer run build` to create `viewer/dist/Deputy.html`. The bundle includes Three.js and its MIT license.
 - To regenerate both model files from [the procedural source](art/officer.py), run `blender -b --python-exit-code 1 -P art/officer.py` with Blender 4.3. Save manual edits separately before regenerating. Rebuild the viewer after changes.
 
+### Explore the bayou
+
+The viewer opens in **Flashlight** on a nighttime boardwalk. Use the switch to compare the same pose with and without the beam. Choose scan, idle, walk, run, crouch or equip. The equip loop raises and lowers the flashlight in hand and switches the beam automatically while raised. The prop stays in the hand throughout the loop. Choose **Equipment** for the radio and watch.
+
+The GLB contains the flashlight mesh, attachment and animated poses. The viewer adds the spotlight, mist, water highlights, shadows and boardwalk at runtime. The mist uses a translucent cone and can extend through scenery.
+
 ### Compare walking and running
 
-Choose **Walk** or **Run**, then **Side**. Drag the timeline to pause on a pose. Use the arrow keys with the timeline focused to step through frames. Select ¼×, ½× or 1× and press **Resume** to replay.
+Choose **Movement**, then **Walk** or **Run**, then **Side**. Drag the timeline to pause on a pose. Use the arrow keys with the timeline focused to step through frames. Select ¼×, ½× or 1× and press **Resume** to replay.
 
 | Cycle | Frames at 24 fps | Steps per minute | Intended travel speed |
 | --- | ---: | ---: | ---: |
