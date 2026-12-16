@@ -6,16 +6,22 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[2]
 viewer=root/'viewer'
 out=viewer/'cast-dist'
+def check_player(data):
+    for marker in [b'DEVELOPMENT ONLY', b'developerTools', b'Cast.html']:
+        assert marker not in data, marker
+
 for name in ['Deputy','Town']:
     with ZipFile(root/(name+'.zip')) as archive:
         for path in archive.namelist():
-            assert 'Cast.html' not in path and b'DEVELOPMENT ONLY' not in archive.read(path)
+            assert 'Cast.html' not in path
+            check_player(archive.read(path))
 for target in ['dist','town-dist']:
     files=list((viewer/target).rglob('*'))
     assert files
     for file in files:
         if file.is_file():
-            assert 'developer' not in file.parts and b'DEVELOPMENT ONLY' not in file.read_bytes()
+            assert 'developer' not in file.parts
+            check_player(file.read_bytes())
 
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=which('chromium'),args=['--enable-unsafe-swiftshader'])
@@ -23,10 +29,23 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda m: print(m.text[:200],flush=True) if m.type=='error' else None)
-    url='http://localhost:3456/Cast.html'
-    page.route('**/*',lambda r:r.fulfill(path=out/'Cast.html',content_type='text/html') if r.request.url==url else r.abort())
-    page.goto(url)
+    base='http://localhost:3456/'
+    with ZipFile(viewer/'developer/Developer-Cast.zip') as bundle:
+        files={base+name:bundle.read(name) for name in ('Deputy.html','Cast.html','Town.html')}
+    def serve(route):
+        path=route.request.url.split('?')[0]
+        if path in files:
+            route.fulfill(body=files[path],content_type='text/html')
+        else:
+            route.abort()
+    page.route('**/*',serve)
+    page.goto(base+'Deputy.html')
+    page.wait_for_selector('#developerTools')
+    page.screenshot(path=out/'menu.jpg')
+    page.click('#developerTools')
+    page.wait_for_selector('#backToMenu')
     page.wait_for_selector('#status',state='hidden')
+    url=page.url
     page.click('#pause')
     assert page.locator('#list a').count()==12
     page.screenshot(path=out/'individual.jpg')
@@ -53,6 +72,9 @@ with sync_playwright() as pw:
     page.click('#front')
     page.goto(url+'#character/diner-server')
     page.wait_for_function("document.querySelector('#role').textContent==='Diner server'")
+    page.click('#backToMenu')
+    page.wait_for_selector('#developerTools')
+    assert page.url==base+'Deputy.html'
     assert not errors,errors
     print('Cast and player isolation checks passed')
     b.close()

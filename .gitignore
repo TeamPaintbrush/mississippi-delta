@@ -8,3 +8,4 @@
 # Licensed third-party asset packs (large, not redistributable)
 /syntystore/
 /viewer/cast-dist/
+/viewer/dev-dist/

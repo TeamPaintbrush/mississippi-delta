@@ -69,6 +69,14 @@ for(const card of [...cards,el('profile')]){
 el('landscape').style.backgroundImage='url('+art+')'
 picker.style.backgroundImage='radial-gradient(#16130ec9,#080808fa),url('+portrait+')'
 loading.style.backgroundImage='linear-gradient(transparent 56%,#080806e8),url('+portrait+')'
+// Vite removes this branch entirely from the player bundle.
+if(import.meta.env.DEV || import.meta.env.MODE==='developer'){
+  const tools=document.createElement('button')
+  tools.id='developerTools'
+  tools.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg>Developer Tools'
+  tools.onclick=()=>location.href=document.documentElement.hasAttribute('data-offline')?'Cast.html?menu':'./developer/'
+  el('characters').after(tools)
+}
 el('characters').onclick=()=>location.hash='characters'
 el('townPreview').onclick=()=>location.href=document.documentElement.hasAttribute('data-offline')?'Town.html?menu':'town.html'
 

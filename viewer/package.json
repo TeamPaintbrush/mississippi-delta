@@ -7,7 +7,8 @@
     "build": "vite build --base=./ && node offline.mjs",
     "build:town": "vite build --config town.vite.js && node town/offline.mjs",
     "test:town": "node --test town/simulation.test.js",
-    "build:cast": "node developer/build.mjs"
+    "build:cast": "node developer/build.mjs",
+    "build:developer": "vite build --base=./ --mode developer --outDir dev-dist && node offline.mjs --developer && npm run build:cast && npm run build:town && python3 developer/package-dev.py"
   },
   "dependencies": {
     "@fontsource/oswald": "^5.3.1",

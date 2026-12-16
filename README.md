@@ -75,7 +75,7 @@ The walk rolls from heel to toe with both feet down during weight transfer. The 
 
 ## Developer tools
 
-[Cast review](viewer/developer/README.md) has separate 3D character and lineup pages for 12 NPC studies. Run `npm --prefix viewer run dev` and open `/developer/` on the local server. The player downloads exclude this tool.
+[Cast review](viewer/developer/README.md) has separate 3D character and lineup pages for 12 NPC studies. [Download the development build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/viewer/developer/Developer-Cast.zip), extract everything, open **Deputy.html** and choose **Developer Tools**. The local Vite menu also includes this link. The player downloads exclude this tool.
 
 ## Start here
 

@@ -9,6 +9,13 @@ const style=document.createElement('style')
 style.textContent=css
 document.head.append(style)
 const $=id=>document.getElementById(id)
+if(import.meta.env.DEV || new URLSearchParams(location.search).has('menu')){
+  const back=document.createElement('a')
+  back.id='backToMenu'
+  back.href=import.meta.env.DEV?'../':'Deputy.html'
+  back.textContent='‹ Main menu'
+  document.querySelector('nav').prepend(back)
+}
 const canvas=document.querySelector('canvas')
 const scene=new T.Scene()
 const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
