@@ -57,6 +57,7 @@ The walk rolls from heel to toe with both feet down during weight transfer. The 
 
 - [Improvement backlog](docs/Development/improvements.md)
 - [Two towns and a crossing](docs/world/locations/README.md)
+- [Bayou Main Street](docs/world/locations/bayou-main-street.md) — Town 1 combines active shops, older neighborhoods and neglected outskirts separated by open stretches of road.
 
 - [AGENTS.md](./AGENTS.md) — instructions for coding agents working in this repository.
 - [Project context](./docs/PROJECT_CONTEXT.md) — current direction, known facts, open decisions, and guidance for future work.

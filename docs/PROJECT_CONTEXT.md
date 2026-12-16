@@ -12,6 +12,10 @@ This brief consolidates the material available in the supplied project documents
 - Develop through small playable versions, repeated playtesting, and improvements to presentation and balance. The supplied reference footage includes an extraction objective and optional missions, but the project's final gameplay loop remains undecided.
 - A Synty Police Station asset pack was discussed as a possible starting point. It may be changed to fit the setting; it is not a requirement. Verify asset ownership, license, and technical compatibility before use.
 
+## Town 1 direction
+
+[Bayou Main Street](world/locations/bayou-main-street.md) combines working businesses, older neighborhoods and forgotten areas with space between them. Include specific criminal hangouts, drug houses and warehouses. The town name, exact layout, distances and story connections remain open.
+
 ## Character and menu direction
 
 The viewer includes the deputy and investigator as stylized models sharing a motion library. A joint portrait appears during the transition from the menu. Each character has a separate screen with independent viewing controls. The browser viewer and Blender files are tools for reviewing the characters. The game engine remains open. The PC prototype menu includes Play, Characters, Settings, Credits and Quit. Play is reserved for later mission development. Use the supplied golden-hour and rainy-night studies as visual direction.
