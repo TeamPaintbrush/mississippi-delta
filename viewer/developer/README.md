@@ -1,5 +1,7 @@
 # Developer cast review
 
+[Download the standalone developer tool](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/viewer/developer/Developer-Cast.zip). Extract the archive and open Cast.html in Chrome or Edge.
+
 Run `npm --prefix viewer run dev` from the repository root and open `/developer/` on the printed local URL. The character and lineup pages support direct links such as `/developer/#character/medic` and `/developer/#lineup/biker`.
 
 Select a role in the sidebar. **Character** shows one model. **Lineup** shows that role's group at a shared scale. Click a label beneath a model to inspect it. Front and side lineups show a meter chart. Overhead uses the Main Street viewing angle. Rotate, zoom, change lighting, and preview six movements. Pause and restart apply to the whole lineup.
