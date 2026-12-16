@@ -272,6 +272,23 @@ ring(brass,70.5,3.2,.7)
 for z in range(72,85,2): ring(crease,z,2.36,.5)
 ring(dark,84,2.5,1.5)
 
+# Original firefly-themed arcade prop. The crystal and its two floating
+# halos materialize with the character gesture.
+bone('Firefly','Hand.R',(-23,-3,81),(-23,-3,57))
+aqua='46e5cd'
+oval('183c46',-23,-3,76,4.5,5.6,9)
+oval(brass,-23,-3,81,4.7,5.8,2)
+oval(aqua,-23,-3,67,3.6,3.6,6)
+for z,r in [(71,6),(65,4.6)]:
+    line(gold,.72,*[(-23+r*cos(i*pi/12),-3+r*sin(i*pi/12),z) for i in range(25)])
+for side in [-1,1]:
+    oval('297e82',-23+side*4,-3,75,1.5,3,6,-side*.38)
+    oval(aqua,-23+side*5,-3,75,1,2,3)
+bone('Spark','Firefly',(-23,-3,59),(-23,-3,54))
+oval('bffff6',-23,-3,59,5,5,5)
+for i in range(6):
+    line(aqua,[1.6,.1],(-23,-3,59),(-23+10*cos(i*pi/3),-3+10*sin(i*pi/3),55))
+
 mesh=b.data.meshes.new('Uniform and figure')
 mesh.from_pydata(verts,[],faces)
 mesh.update()
@@ -346,22 +363,30 @@ def stride(run_cycle, frame, phase):
 if investigator:
     rig.scale=(.87,.93,.95)
 rig.animation_data_create()
-for label,duration in [('Idle',96),('Look around',144),('Walk',24),('Run',16),('Crouch',72),('Turn',96),('Radio',96),('Selection',120),('Check watch',96),
+clips=[('Idle',96),('Look around',144),('Walk',24),('Run',16),('Crouch',72),('Turn',96),('Radio',96),('Selection',120),('Check watch',96),
                        ('Light scan',144),('Light idle',96),('Light walk',24),
-                       ('Light run',16),('Light crouch',72),('Light equip',96)]:
+                       ('Light run',16),('Light crouch',72),('Light equip',96)]
+for verb in ('Draw','Stow','Fire'):
+    for movement in ('Idle','Walk','Run','Crouch','Turn'):
+        clips.append((verb+' · '+movement, 96 if verb=='Fire' else 48))
+
+for label,duration in clips:
     act=b.data.actions.new(label)
     act.use_fake_user=True
     rig.animation_data.action=act
     flashlight=label.startswith('Light ')
     motion=label.removeprefix('Light ').capitalize() if flashlight else label
-    for f in range(0,duration+1,1 if motion in ("Walk","Run") else 2):
+    verb,separator,base=label.partition(' · ')
+    if separator:
+        motion=base
+    for f in range(0,duration+1,1 if separator or motion in ("Walk","Run") else 2):
         t=f*2*pi/duration
         a=sin(t)
         k=(1-cos(t))/2
         rotations={'Spine':(1+a,0,0),'Head':(-2,1,5*a)}
         height=0
         if label=='Look around': rotations['Head']=(3*sin(2*t),-4*a,52*a)
-        if label=='Turn': rotations['Pelvis']=(0,0,360*f/duration)
+        if motion=='Turn': rotations['Pelvis']=(0,0,360*f/duration)
         if label=='Selection':
             rotations.update(Spine=(1,3,14*k),Head=(-8*k,-5,-32*k))
         if label=='Radio':
@@ -369,6 +394,7 @@ for label,duration in [('Idle',96),('Look around',144),('Walk',24),('Run',16),('
         if label=='Check watch':
             rotations.update({'Arm.L':(-42*k,4*k,0),'Forearm.L':(-56*k,0,-64*k),'Head':(28*k,0,9*k)})
         if motion=='Crouch':
+            if separator: k=.9+.04*a
             height=-.38*k
             angle=__import__('math').acos(1+height/.84)*180/pi
             rotations.update(Spine=(32*k,0,0),Head=(-22*k,0,0))
@@ -378,7 +404,27 @@ for label,duration in [('Idle',96),('Look around',144),('Walk',24),('Run',16),('
                 rotations['Boot'+side]=(-angle,0,0)
                 rotations['Forearm'+side]=(-55*k,0,0)
         if motion in ('Walk','Run'):
-            rotations,height=stride(motion=='Run',f,t)
+            period=16 if motion=='Run' else 24
+            rotations,height=stride(motion=='Run',f,2*pi*f/period)
+        pulse=0
+        reveal=0
+        if separator:
+            # Each gesture runs over the existing lower-body cycle.
+            progress=f/duration if verb=='Draw' else 1-f/duration
+            def ease(x):
+                x=min(1,max(0,x))
+                return x*x*(3-2*x)
+            lift=1 if verb=='Fire' else ease((progress-.16)/.63)
+            reveal=1 if verb=='Fire' else ease((progress-.07)/.22)
+            if verb=='Fire':
+                pulse=max(0,1-abs(f%24-8)/4)**2
+            lean,_,turn=rotations['Spine']
+            bob=sin(4*pi*f/period) if motion in ('Walk','Run') else a
+            arc=sin(pi*lift)
+            rotations['Arm.R']=(-lean*lift-38*lift+5*bob*lift,6+18*arc,0)
+            rotations['Forearm.R']=(-47*lift-16*arc-8*pulse,0,-turn*.7*lift)
+            rotations['Hand.R']=(-5*lift+4*bob*lift-6*pulse,0,0)
+            rotations['Head']=(-lean*.8+2*bob,0,-turn*.8)
         if flashlight:
             scan=motion=='Scan'
             lift=min(1,max(0,(k-.06)*2.3)) if motion=='Equip' else 1
@@ -398,6 +444,10 @@ for label,duration in [('Idle',96),('Look around',144),('Walk',24),('Run',16),('
             basis=joint.bone.matrix_local.to_quaternion()
             joint.rotation_quaternion=basis.inverted() @ Euler(tuple(map(radians,rotations.get(joint.name,(0,0,0))))).to_quaternion() @ basis
             joint.keyframe_insert('rotation_quaternion',frame=f+1)
+            if joint.name in ('Firefly','Spark'):
+                size=reveal if joint.name=='Firefly' else pulse
+                joint.scale=(max(.00001,size),)*3
+                joint.keyframe_insert('scale',frame=f+1)
             if joint.name=='Torch':
                 joint.scale=(1,)*3 if flashlight else (.00001,)*3
                 joint.keyframe_insert('scale',frame=f+1)

@@ -75,3 +75,7 @@
 @media(max-height:720px){#viewer main{padding:12px}.topline,#profile,#viewer nav,#review,#tools{margin-bottom:8px}#viewer select{margin-bottom:8px}}
 @media(max-width:760px){#viewer main{width:90%}#picker h1{margin-top:15vh}#cast a{width:44vw;height:50vh}}
 @media(prefers-reduced-motion:reduce){#cast a{transition:none}}
+
+#gestures{display:flex;gap:5px;margin:6px 0 12px}
+#gestures button{flex:1;padding:8px 0;text-align:center}
+#viewer main:has(#arcade:not([hidden])) #profile{height:clamp(72px,13vh,128px)}

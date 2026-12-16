@@ -18,13 +18,19 @@ The menu cycles through Golden Hour, [After Dark](art/after-dark.jpg) and [The C
 
 ![Character selection](art/characters.jpg)
 
-Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Choose a portrait to open [The Deputy](art/deputy-screen.jpg) in Golden Hour or [The Investigator](art/investigator-screen.jpg) in After Dark. Each screen remembers its camera, lighting, animation, playback position, speed and flashlight switch while the file stays open. Use **Characters** or Escape to choose again. Drag to orbit, scroll to zoom, and right-drag to pan. Try three camera presets, four lighting setups and 15 motion clips. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
+Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Choose a portrait to open [The Deputy](art/deputy-screen.jpg) in Golden Hour or [The Investigator](art/investigator-screen.jpg) in After Dark. Each screen remembers its camera, lighting, animation, playback position, speed and flashlight switch while the file stays open. Use **Characters** or Escape to choose again. Drag to orbit, scroll to zoom, and right-drag to pan. Try three camera presets, four lighting setups and 30 motion clips per character. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
 
 - Investigator [Blender scene](art/investigator.blend) and [animated GLB](viewer/public/investigator.glb)
 - Deputy [editable Blender scene](art/officer.blend) and [animated GLB](viewer/public/officer.glb)
 - From the repository root, run `npm --prefix viewer ci` with Node 22.12+ and then `npm --prefix viewer run dev` for development.
 - Run `npm --prefix viewer run build` to create `viewer/dist/Deputy.html`. The bundle includes Three.js, Rye and Oswald with their licenses.
 - To regenerate the deputy files from [the procedural source](art/officer.py), run `blender -b --python-exit-code 1 -P art/officer.py` with Blender 4.3. Append `-- --investigator` to generate the investigator instead. Save manual edits separately before regenerating. Rebuild the viewer after changes.
+
+### Preview the Firefly
+
+Choose **Weapons** on either character screen to preview the fictional Firefly arcade blaster. Choose **Draw**, **Put away** or **Fire**, then pick Idle, Walk, Run, Crouch or Turn. Draw and Put away use a materializing effect and pause at the end. Click **Replay** to repeat. Fire loops with a teal light pulse. Use the timeline or slow playback for a closer look.
+
+These are animation previews. The models include the animated prop and spark, and the viewer adds the glow. No mission or combat mechanics are included.
 
 ### Explore the bayou
 
