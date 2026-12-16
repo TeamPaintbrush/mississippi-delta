@@ -106,3 +106,6 @@ export function ambience(index){
 }
 volume.oninput=()=>ambience(scene)
 document.addEventListener('visibilitychange',()=>ambience(scene))
+
+// Share the context opened by the first user gesture with the character viewer.
+export function previewAudio(){return audio}

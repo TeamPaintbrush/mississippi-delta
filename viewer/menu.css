@@ -79,3 +79,18 @@
 #gestures{display:flex;gap:5px;margin:6px 0 12px}
 #gestures button{flex:1;padding:8px 0;text-align:center}
 #viewer main:has(#propActions:not([hidden])) #profile{height:clamp(72px,13vh,128px)}
+
+#kitToggle{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font:16px DeltaSans;text-transform:uppercase;letter-spacing:.06em}
+#kitToggle span{font:11px monospace;color:var(--accent)}
+#kitToggle:hover span{color:inherit}
+#kit{position:absolute;right:3%;top:3%;width:min(23%,278px);max-height:88dvh;overflow:auto;padding:18px;background:#111513f5;border-top:2px solid var(--accent);box-shadow:0 8px 40px #0007}
+#kit h2{display:block;margin:0 0 20px;padding:0;border:0}
+#kitClose{float:right;padding:0 8px;font-size:22px}
+#kitStatus{font:12px/1.5 Arial;color:#d1c8b5;margin-top:10px}
+#effects{width:100%;margin:12px 0 0}
+#effectsLevel{float:right}
+.repeat{display:flex;align-items:center;gap:6px;cursor:pointer}
+#repeat{flex:none}
+#viewer:has(#kit:not([hidden])) footer{display:none}
+@media(max-width:760px){#kit{width:94%;max-height:90dvh}}
+#overhead{display:block;width:100%;margin-bottom:16px;text-align:center}

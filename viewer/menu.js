@@ -128,6 +128,10 @@ el('back').onclick=()=>panel.close()
 panel.onclose=schedule
 document.addEventListener('keydown',event=>{
   if(panel.open||!loading.hidden)return
+  if(!viewer.hidden&&!el('kit').hidden&&event.key==='Escape'){
+    el('kitClose').click()
+    return
+  }
   if(home.hidden){
     if(event.key==='Escape')location.hash=viewer.hidden?'home':'characters'
     if(!picker.hidden&&['ArrowRight','ArrowLeft'].includes(event.key)){

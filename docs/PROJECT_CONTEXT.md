@@ -13,13 +13,15 @@ This brief consolidates the material available in the supplied project documents
 - **Decision (2026-12-16): Synty packs are reference only.** The Synty packs the user owns (including the Police Station pack) are used only to study how things are built (kit structure, scale, proportions, interior layout). They are not imported, modified, or shipped, and nothing from them goes into the repo. All game art is built from scratch. See [Synty asset notes](syntystore-assets.md).
 - **Look target: the *Deadfall* look** (gritty, hand-textured, dramatic lighting, layered environments), not the clean low-poly Synty look. Deadfall remains a high-level look reference only. The setting is a Mississippi swamp police drama, so references must match that tone: grounded, rural Southern law enforcement, not sci-fi. (An early generated weapon came out sci-fi and was corrected.)
 
+Use the [asset overview](asset-reference-guide.md) and [detailed reference guides](reference/README.md) for visual work. The county sheriff’s office and municipal department have separate identities. County and town names remain open.
+
 ## Town 1 direction
 
 [Bayou Main Street](world/locations/bayou-main-street.md) is a medium town with 75–120 buildings including a police station. It combines working businesses, older neighborhoods and forgotten areas with space between them. Include specific criminal hangouts, drug houses and warehouses. The town name, exact layout, distances and story connections remain open.
 
 ## Character and menu direction
 
-The viewer includes the deputy and investigator as stylized models sharing a motion library. A joint portrait appears during the transition from the menu. Each character has a separate screen with independent viewing controls. The browser viewer and Blender files are tools for reviewing the characters. The game engine remains open. The PC prototype menu includes Play, Characters, Settings, Credits and Quit. Play is reserved for later mission development. Use the supplied golden-hour and rainy-night studies as visual direction.
+The viewer includes the deputy and investigator as stylized models sharing a motion library. A joint portrait appears during the transition from the menu. Each character has a separate screen with independent viewing controls. The viewer previews cosmetic loadouts and synchronized sound, with an overhead camera for checking silhouettes. Town movement still uses the original deputy model. The browser viewer and Blender files are tools for reviewing the characters. The game engine remains open. The PC prototype menu includes Play, Characters, Settings, Credits and Quit. Play is reserved for later mission development. Use the supplied golden-hour and rainy-night studies as visual direction.
 
 ## Direct screenshot review
 

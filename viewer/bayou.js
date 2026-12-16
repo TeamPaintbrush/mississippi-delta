@@ -89,19 +89,23 @@ export function bayou(scene, grip) {
   // Fade the mist away from the center line and lens.
   const haze=new T.Mesh(new T.ConeGeometry(1.35,5,40,1,true),new T.ShaderMaterial({
     transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
+    uniforms:{tint:{value:new T.Color()}},
     vertexShader:`varying float fade;
       void main(){
         vec4 p=modelViewMatrix*vec4(position,1.);
         fade=uv.y*uv.y*abs(dot(normalize(normalMatrix*normal), normalize(p.xyz)));
         gl_Position=projectionMatrix*p;
       }`,
-    fragmentShader:`varying float fade;void main(){gl_FragColor=vec4(1.,.88,.62,.135*fade);}`
+    fragmentShader:`uniform vec3 tint; varying float fade;void main(){gl_FragColor=vec4(tint,.135*fade);}`
   }))
   haze.rotation.z=Math.PI
   haze.position.y=2.66
   grip.add(light,light.target,lens,haze)
   const fog=new T.FogExp2(0x20374a,.102)
-  return (night,on)=>{
+  return (night,on,cool)=>{
+    light.color.setHex(cool?0xc4dfff:0xffedbe)
+    lens.material.color.setHex(cool?0xe3f2ff:0xfff3c9)
+    haze.material.uniforms.tint.value.setHex(cool?0xc4dfff:0xffedbe)
     marsh.visible=night
     scene.background=night?fog.color:null
     scene.fog=night?fog:null

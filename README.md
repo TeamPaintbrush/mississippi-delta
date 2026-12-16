@@ -32,7 +32,7 @@ The menu cycles through Golden Hour, [After Dark](art/after-dark.jpg) and [The C
 
 ![Character selection](art/characters.jpg)
 
-Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Choose a portrait to open [The Deputy](art/deputy-screen.jpg) in Golden Hour or [The Investigator](art/investigator-screen.jpg) in After Dark. Each screen remembers its camera, lighting, animation, playback position, speed and flashlight switch while the file stays open. Use **Characters** or Escape to choose again. Drag to orbit, scroll to zoom, and right-drag to pan. Try three camera presets, four lighting setups and 30 motion clips per character. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
+Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 2 browser. Choose a portrait to open [The Deputy](art/deputy-screen.jpg) in Golden Hour or [The Investigator](art/investigator-screen.jpg) in After Dark. Each screen remembers its camera, lighting, animation, playback position, speed and flashlight switch while the file stays open. Use **Characters** or Escape to choose again. Drag to orbit, scroll to zoom, and right-drag to pan. Try four camera presets, four lighting setups and 30 motion clips per character. The preview is a stylized first pass with solid materials and a segmented rig. The walk and run are in place. Hand contacts and foot placement are approximate.
 
 - Investigator [Blender scene](art/investigator.blend) and [animated GLB](viewer/public/investigator.glb)
 - Deputy [editable Blender scene](art/officer.blend) and [animated GLB](viewer/public/officer.glb)
@@ -40,11 +40,17 @@ Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 
 - Run `npm --prefix viewer run build` to create `viewer/dist/Deputy.html`. The bundle includes Three.js, Rye and Oswald with their licenses.
 - To regenerate the deputy files from [the procedural source](art/officer.py), run `blender -b --python-exit-code 1 -P art/officer.py` with Blender 4.3. Append `-- --investigator` to generate the investigator instead. Save manual edits separately before regenerating. Rebuild the viewer after changes.
 
-### Preview the duty sidearm
+### Character loadouts and action previews
 
-Choose **Weapons** on either character screen to preview the fictional matte-black duty sidearm. Choose **Draw**, **Put away** or **Fire**, then pick Idle, Walk, Run, Crouch or Turn. Draw and Put away use a materializing effect and pause at the end. Click **Replay** to repeat. Fire loops with a brief amber flash. Use the timeline or slow playback for a closer look.
+Open **Characters**, choose the deputy or investigator, then select [**Loadout**](art/loadout.jpg). Each character can wear a patrol vest and field pouch, choose warm or cool flashlight lighting, and preview three fictional sidearm variants. Delta, Reed and Levee share the existing rig with different proportions, finishes and sound profiles. Drag the character to rotate the view. **Overhead view** uses the Main Street camera angle for a closer silhouette check. Escape closes the panel first.
 
-These are animation previews. The models include the animated prop and spark, and the viewer adds the glow. No mission or combat mechanics are included.
+The viewer saves each outfit separately in browser storage when available. With storage blocked, keep the page open to retain selections. The preview sound slider is shared and zero mutes the effects. Ambient sound in menu settings is separate.
+
+**Weapons** offers Draw, Put away and Fire animations for Idle, Walk, Run, Crouch and Turn. Fire plays one cycle by default. Choose **Replay** for another cycle or **Loop fire preview** for continuous playback. The viewer schedules a short layered sound at each animation accent and varies its pitch and echo. Scrubbing is silent. The system reduced-motion preference suppresses flashes.
+
+These are cosmetic character previews. Town exploration, missions and gameplay stats are unaffected.
+
+After packaging, run `python3 viewer/town/tests/loadout.py` with Chromium and Playwright to check independent loadouts, reload persistence, single and repeating audio events, timeline scrubbing and mute.
 
 ### Explore the bayou
 
@@ -68,6 +74,8 @@ Choose **Movement**, then **Walk** or **Run**, then **Side**. Drag the timeline 
 The walk rolls from heel to toe with both feet down during weight transfer. The run uses a forward lean, bent elbows, higher knee lift and a short flight phase on frames 8 and 16. Both loop in place. The speeds describe how fast a future controller would move the character at normal playback.
 
 ## Start here
+
+- [Asset reference guide](docs/asset-reference-guide.md) and [detailed art guides](docs/reference/README.md) cover original characters, vehicles, environments and equipment. [Synty packs](docs/syntystore-assets.md) remain reference-only.
 
 - [Game mechanics system](docs/GAME_MECHANICS_SYSTEM.md) — working design and decisions for discussion.
 - [Improvement backlog](docs/Development/improvements.md)

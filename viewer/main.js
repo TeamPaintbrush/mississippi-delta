@@ -1,3 +1,4 @@
+import {setupLoadouts} from './loadout.js'
 import {startRoutes} from './menu.js'
 import {bayou} from './bayou.js'
 import * as T from 'three'
@@ -19,26 +20,35 @@ controls.maxDistance = 6
 controls.maxPolarAngle = Math.PI*.57
 let selected=0
 function resize(){
-  renderer.setSize(innerWidth,innerHeight)
+  if(renderer.domElement.clientWidth!==innerWidth||renderer.domElement.clientHeight!==innerHeight)renderer.setSize(innerWidth,innerHeight)
   camera.aspect = innerWidth/innerHeight
   const small = innerWidth<=760
-  camera.setViewOffset(innerWidth,innerHeight,small?0:-innerWidth*.16,small?innerHeight*.13:0,innerWidth,innerHeight)
+  const side=byId('side').classList.contains('active')
+  const offset=byId('kit').hidden ? .16 : side ? -.055 : .035
+  camera.setViewOffset(innerWidth,innerHeight,small?0:-innerWidth*offset,small?innerHeight*.13:0,innerWidth,innerHeight)
 }
 window.onresize = resize
 resize()
-function frame(close,side=false){
+function frame(close,side=false,overhead=false){
   controls.target.set(0,close?1.55:.94,0)
   camera.position.set(...(close?[.37,1.62,1.06]:[1.23,1.24,innerWidth<=760?4.95:3.88]))
   if(!side&&!close&&byId('light').selectedIndex===3){
     controls.target.set(0,.89,.85)
     camera.position.set(-2.85,1.86,-2.62)
   }
+  if(overhead){
+    controls.target.set(0,.94,0)
+    camera.position.copy(controls.target).add(new T.Vector3(13.5,23,24).setLength(3.9))
+  }
   if(side) camera.position.set(innerWidth<=760?-5:-4.1, .94, 0)
   controls.update()
+  byId('overhead').classList.toggle('active',overhead)
   byId('side').classList.toggle('active',side)
-  byId('full').classList.toggle('active',!close&&!side)
+  byId('full').classList.toggle('active',!close&&!side&&!overhead)
   byId('face').classList.toggle('active',close)
+  resize()
 }
+byId('overhead').onclick = ()=>frame(false,false,true)
 byId('full').onclick = ()=>frame(false)
 byId('side').onclick = ()=>frame(false,true)
 byId('face').onclick = ()=>frame(true)
@@ -88,6 +98,26 @@ const mixers=roster.map(model=>new T.AnimationMixer(model.scene))
 const torch=new T.Group()
 const setScene=bayou(scene,torch)
 const states=[]
+const loadouts=setupLoadouts(roster,id=>{
+  if(id==='sidearm'){
+    pickVerb('Draw')
+    showCategory('Weapons')
+  }else if(id==='lamp'){
+    power=true
+    beam.textContent='Switch light off'
+    showCategory('Flashlight')
+  }else{
+    showCategory('Movement')
+    byId('light').selectedIndex=2
+    lighting()
+    frame(false)
+  }
+  invalidate()
+})
+new MutationObserver(()=>{resize();invalidate()}).observe(byId('kit'),{attributes:true,attributeFilter:['hidden']})
+const repeat=byId('repeat')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let flashUntil=0
 const spark=new T.PointLight(0xffb665,0,1.5)
 const gestures=[...document.querySelectorAll('#gestures button')]
 let verb='Draw'
@@ -114,9 +144,9 @@ function openCharacter(index){
   finishBlend()
   if(action){
     states[selected]={
-      category,verb,clip:select.value,time:action.time,paused,power,speed:speed.value,
+      category,verb,repeat:repeat.checked,clip:select.value,time:action.time,paused,power,speed:speed.value,
       light:byId('light').selectedIndex,position:camera.position.clone(),
-      target:controls.target.clone(),view:document.querySelector('nav button.active').id
+      target:controls.target.clone(),view:document.querySelector('nav button.active,#overhead.active').id
     }
     scene.remove(roster[selected].scene)
     action.stop()
@@ -128,6 +158,8 @@ function openCharacter(index){
   figure.getObjectByName('Torch').add(torch)
   figure.getObjectByName('Spark').add(spark)
   const saved=states[index]
+  loadouts.select(index)
+  repeat.checked=saved?.repeat??false
   pickVerb(saved?.verb??'Draw')
   power=saved?.power??true
   beam.textContent=power?'Switch light off':'Switch light on'
@@ -144,8 +176,9 @@ function openCharacter(index){
     lighting()
     camera.position.copy(saved.position)
     controls.target.copy(saved.target)
-    for(const id of ['full','side','face'])byId(id).classList.toggle('active',id===saved.view)
+    for(const id of ['full','side','face','overhead'])byId(id).classList.toggle('active',id===saved.view)
     controls.update()
+    resize()
   }
   pause(saved?.paused??false)
   invalidate()
@@ -159,11 +192,12 @@ const categories={
 let category, power=true
 const beam=byId('beam')
 function updateScene(){
-  const pulse=Math.max(0,1-Math.abs(action.time*24%24-8)/2)
+  loadouts.pose()
+  const pulse=reduced.matches?0:Math.max(0,1-Math.abs(action.time*24%24-8)/2,(!paused&&performance.now()<flashUntil)?1:0)
   spark.intensity=category==='Weapons'&&verb==='Fire'?pulse**2*.85:0
   const equip=select.value==='Light equip'
   const raised=!equip || (action.time>.71 && action.time<3.29)
-  setScene(byId('light').selectedIndex===3,category==='Flashlight'&&power&&raised)
+  setScene(byId('light').selectedIndex===3,category==='Flashlight'&&power&&raised,byId('lamp').value==='cool')
 }
 beam.onclick=()=>{
   power=!power
@@ -193,8 +227,14 @@ for(const button of document.querySelectorAll('#tools button')){
 const timeline=byId('timeline')
 const speed=byId('speed')
 let paused=false
+repeat.onchange=()=>{
+  if(verb==='Fire')select.onchange()
+}
+function oneShot(){
+  return category==='Weapons'&&(verb!=='Fire'||!repeat.checked)
+}
 function atEnd(){
-  return category==='Weapons' && verb!=='Fire' && action.time>=Number(timeline.max)/24
+  return oneShot() && action.time>=Number(timeline.max)/24
 }
 function pause(value){
   paused=value
@@ -210,6 +250,7 @@ timeline.oninput=()=>{
 const pace={Walk:1.32,Run:3}
 select.disabled=false
 select.onchange=()=>{
+  flashUntil=0
   const mixer=mixers[selected]
   finishBlend()
   const previous=action
@@ -225,7 +266,7 @@ select.onchange=()=>{
     action.crossFadeFrom(previous,.22,false)
   }else if(previous && previous!==action)previous.stop()
   mixer.update(0)
-  timeline.max=Math.round(action.getClip().duration*24)-1
+  timeline.max=category==='Weapons'&&verb==='Fire'&&!repeat.checked?23:Math.round(action.getClip().duration*24)-1
   if(category==='Weapons')pause(false)
   const rate=pace[select.value.replace('Light walk','Walk').replace('Light run','Run')]
   byId('pace').textContent=rate ?
@@ -244,14 +285,23 @@ for(const event of ['click','input','change','resize']) window.addEventListener(
 startRoutes(openCharacter)
 renderer.setAnimationLoop(()=>{
   const delta=clock.getDelta()
-  if(byId("viewer").hidden)return
+  if(byId("viewer").hidden||document.hidden)return
   controls.update()
   if(paused && !dirty) return
   dirty=false
   if(!paused){
     const step=Math.min(delta,.2)*Number(speed.value)
     const end=Number(timeline.max)/24
-    if(category==='Weapons'&&verb!=='Fire'&&action.time+step>=end){
+    // Frame 8 is the accent in each 24-frame cycle. Crossing detection
+    // also catches it when the renderer skips a frame or the clip wraps.
+    const before=action.time*24
+    const after=(oneShot()?Math.min(end,action.time+step):action.time+step)*24
+    if(category==='Weapons'&&verb==='Fire'&&
+       Math.floor((before-8)/24)<Math.floor((after-8)/24)){
+      flashUntil=performance.now()+55
+      loadouts.sound([1,3].includes(byId('light').selectedIndex))
+    }
+    if(oneShot()&&action.time+step>=end){
       action.time=end
       mixers[selected].update(0)
       pause(true)
