@@ -7,7 +7,7 @@
 ## Detailed guides
 
 This page is the overview. For full specs, see [docs/reference/](reference/README.md):
-[style bible](reference/style-bible.md), [characters](reference/characters.md), [vehicles](reference/vehicles.md), [weapons and equipment](reference/weapons-equipment.md), [interiors](reference/interiors.md), [exterior and props](reference/exterior-and-props.md), and [signage and graphics](reference/signage-and-graphics.md).
+[style bible](reference/style-bible.md), [characters](reference/characters.md), [vehicles](reference/vehicles.md), [weapons and equipment](reference/weapons-equipment.md), [interiors](reference/interiors.md), [exterior and props](reference/exterior-and-props.md), [signage and graphics](reference/signage-and-graphics.md), and [scene breakdowns](reference/scene-breakdowns.md) (one entry for each of the 25 images).
 
 ## 0. Rules for every asset
 

@@ -118,6 +118,38 @@ Rules: wide mix of age, body type and dress. Work clothes and church clothes. He
 | Interviewed | Sit, slump, cover face, lean forward |
 | Wounded | Limp, sit propped, lying |
 
+### 3.10 K9 unit
+
+| Character | Look |
+|---|---|
+| **K9 handler** | Utility uniform, gloves, leash, treat pouch, a vest with a patch |
+| **Police dog** | Shepherd-type or hound. Vest with a fictional patch. Muddy, panting, alert |
+| **Hound for tracking** | A swamp-tracking dog. Optional |
+
+Dog animations: idle, walk, run, sit, sniff, track, bark, attack-hold, drink, shake off water, swim. Design a companion or tracking role only if the project chooses to.
+
+### 3.11 Station and support staff
+
+| Character | Look |
+|---|---|
+| **Front-desk clerk** | Seated behind glass, headset, phone, a mug |
+| **Cadet / rookie** | Plain uniform, no rank, a stiff posture |
+| **Security guard** | Gate or booth, flashlight, a thermos |
+| **Search and rescue / traffic officer** | **High-visibility vest with a unit number**, rope coil on the belt, flashlight wand. Good for flood work |
+| **Press / reporter** | Camera, notebook, a bag |
+| **Public defender or lawyer** | Rumpled suit, a briefcase |
+| **Complainants** | A mix of ages and moods, for the lobby |
+
+## 3.12 Variety lessons from the line-up images
+
+The store line-ups show why variety works. Copy the principles, not the characters:
+
+- **Headwear is the main silhouette tool:** wide brim, ball cap, helmet, hood, hair shapes. Give every character a different top shape.
+- **Mix uniform and non-uniform.** The cast should include people who are not in uniform at all.
+- **Scale differences:** tall, short, heavy and lean in one group.
+- **One signature prop each** (a coffee cup, a notebook, a spray can, a badge wallet, a flashlight).
+- **A few characters with attitude in the pose.** Leaning, arms crossed, hand on the belt. Posture tells the story.
+
 ## 4. Costume details to design (original, no real insignia)
 
 | Part | Design notes |

@@ -109,6 +109,27 @@ Build buildings from reusable pieces so many looks come from few parts:
 | Flood markers | Water-level poles |
 | Sandbags | Flood scenes |
 
+### A7. Station grounds and building add-ons (from the modular sheet)
+
+| Item | Notes |
+|---|---|
+| **Guard booth / gatehouse** | Small booth with a door and a window at the impound or parking gate |
+| **Service window with blinds** | Counter window for the booking desk or a store |
+| **Barrier arm gate** | Striped arm at the lot entrance |
+| **Fire escape** | Metal stairs and landing on an older building |
+| **Roof access and vents** | Roof hatch, rooftop AC units, exhaust fans |
+| **Bike rack** | Metal hoops at the entrance |
+| **Planter boxes and flower beds** | Brick planters with a few flowers or weeds |
+| **Manhole and drain covers** | Round and rectangular, rusted |
+| **Utility cabinets** | Green or gray boxes, graffiti-tagged |
+| **Wall AC units and condensers** | Dripping, with stains below |
+| **Security cameras and floodlights** | On poles and corners |
+| **Parking lot markings** | Faded stall lines, arrows, hatched no-park zones, an accessible space |
+| **Hazard markings** | Yellow X boxes, yellow edge paint |
+| **Pillars and bollards** | Brick pillars, painted posts, reflective-stripe bollards |
+| **Rooftop pad** | **Skip the helipad** unless a hospital or a rescue scene needs one |
+| **Station front** | Brick facade, large block-letter sign, a flower bed, a bench, a flagpole |
+
 ## Part B: Props catalog
 
 Each prop needs a **real-world size**, a **wear state**, and at least one **story hint**. Aim for 10 to 20 unique props per room (see [interiors.md](interiors.md)).
@@ -167,6 +188,23 @@ Gurney, medical bag, church pews, hymnals, pulpit, cross, funeral flowers, caske
 ### B10. Swamp life
 
 Boat anchor, rope coil, nets, crab traps, fish stringer, cooler, tackle box, rod rack, lantern, bug zapper, hammock, tarp, camp stove, firewood, bait bucket, deer stand, trail camera.
+
+### B11. Extra props seen in the prop sheets (adapt, do not copy)
+
+| Group | Items |
+|---|---|
+| **Recording and surveillance** | Handheld audio recorder, cassette recorder, polygraph machine with a paper roll, video camera on a tripod, security dome camera, wall camera, megaphone |
+| **Traffic and field** | Handheld radar speed gun, traffic cones, striped poles, wet-floor sign, parking meter, barrier arm, road flares, a reflective vest |
+| **Forensic extras** | UV or black light, a flask and dropper, a syringe (evidence), pill bottles, a sample fridge, a centrifuge, a microscope, a magnifier lamp, a swab tray, a sample rack |
+| **Cases and containers** | Hard equipment cases, rugged laptop, pelican-style crates, a briefcase, a duffel bag, pallets wrapped in tape, sealed barrels |
+| **Furniture extras** | Examining bed or cot, coat hooks, floor lamp, side tables, a copier, a rolling TV stand, a gym bench |
+| **Decor and identity** | Framed certificates, medals in a display, trophies, a plaque, a large wall emblem, a flagpole, a personnel wall of portraits, memorial board |
+| **Mannequins** | Training torsos for gym and training areas |
+| **Office humor to avoid or rework** | A screen showing an error message, a toy in a box, a sandwich on a desk. Use only if it fits the drama |
+| **Hazard (rare)** | A suspicious package or device prop for a rare bomb-threat set-piece. Keep fictional and low-detail |
+| **Money and drugs** | Cash stacks and bundles, drug bags, a scale. Varied sizes for the evidence room |
+| **Desk clutter** | Pens, notepads, an open book, a calendar, a clock, a desk bell, sticky notes |
+| **Kitchen** | Kettle, coffee maker, microwave, mini fridge, plates, mugs, a cutting board |
 
 ## Part C: Build order for props
 

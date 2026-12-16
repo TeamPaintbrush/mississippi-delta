@@ -81,6 +81,23 @@ Skip: decorative round shields, armored suits.
 | Metal detector (wand) | Station |
 | Tow strap, chain, jack | Vehicles |
 
+## 5b. Duty gear detail (from the equipment sheet, adapt)
+
+| Item | Notes |
+|---|---|
+| **Weapon light** | Small rail light, plain, no glow effects beyond a normal beam |
+| **Simple optic** | A basic red-dot or iron sights. No holographic or glowing designs |
+| **Foregrip and sling** | Plain, canvas or nylon |
+| **Magazine pouches** | Belt and vest, worn nylon |
+| **Smoke and flash grenades** | Tactical scenes only, plain cylinders |
+| **Tear gas canister** | Riot scenes only |
+| **Door ram (grounded)** | Plain steel ram, not the novelty red one. Tactical scenes only |
+| **Tourniquet and medical pouch** | A tactical medic detail |
+| **Radar speed gun** | Handheld, plain, for traffic stops |
+| **Megaphone** | Hand-held, dented |
+| **Stun device** | Several plain handheld types are fine. No glowing parts |
+| **Holster types** | Duty holster, shoulder holster, ankle holster, concealed carry |
+
 ## 6. Hunting and swamp gear (Delta flavor)
 
 | Item | Notes |

@@ -27,7 +27,13 @@ Open question for the project owner: the county and town names are not decided y
 
 Lobby, Information, Booking, Cells, Interview, Evidence, Records, Dispatch, Sheriff, Briefing, Break Room, Locker Room, Gym, Armory, Garage, Restrooms, Exit, Stairs, Authorized Personnel Only, Visitors Check In.
 
+Also needed: Conference, Training Area, Lineup, Kennels, Weapons Room, Crime Lab, Chief's Office, Records, Parking, a set of **numbered placards (1 to 10)** for lineups and evidence markers, restroom icons (including an accessible symbol), arrows and "Police Station" directional signs, a Wi-Fi or "Visitors" notice, a "No unauthorized weapons permitted" sign, "Firearms: keep out" and a barcode label for evidence.
+
 Style: older office. Some are plastic plaques, some are **hand-lettered or taped paper**.
+
+### Posters and notices seen in the sign sheet (build original versions)
+
+Wanted, Missing, Suspect, Public Notice, Recruiting, a "Bureau" or detective-division poster, a news clipping, a floor-plan sheet, a crime-scene map, a mugshot and evidence photo set, a fingerprint card, case-file labels. **Do not copy the pack's slogans or jokes.** Write our own.
 
 ### 2.2 Warnings
 

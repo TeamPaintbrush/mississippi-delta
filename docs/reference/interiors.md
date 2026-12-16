@@ -169,6 +169,50 @@ The Town 1 police station as a set of **modular rooms** that cut away for the ov
 | **Props** | Sink, toilet, stall, mirror, paper towel dispenser, mop closet |
 | **Notes** | Do not over-build |
 
+### 2.15 Conference room
+
+| | |
+|---|---|
+| **Size** | about 5 x 6 m |
+| **Purpose** | Multi-agency meetings, press, long planning sessions. Separate from the briefing room because it is for people from outside the office |
+| **Light** | Overhead fluorescent, blinds, a screen |
+| **Props** | Long table, mismatched chairs, whiteboard, wall map, coffee urn, speakerphone, flag, binders, a bad projector |
+| **Gameplay** | Dialogue with the mayor, state investigators, the press |
+
+### 2.16 Training area and range
+
+| | |
+|---|---|
+| **Size** | classroom about 5 x 7 m, range outdoors |
+| **Purpose** | Qualifications, upgrades, rookies |
+| **Light** | Fluorescent indoors, open sky outdoors |
+| **Props** | Rows of chairs, whiteboard, training manuals (a shelf of numbered volumes), mannequin torsos, targets, hearing protection, ammo crates, a bench, a safety flag. Outdoors: berm, target stands, shell casings in the dirt |
+| **Gameplay** | Skill upgrades, minigames |
+
+### 2.17 Lineup and observation room
+
+| | |
+|---|---|
+| **Size** | lineup 3 x 4 m, observation 2 x 3 m |
+| **Purpose** | Witness identification |
+| **Light** | Bright lineup side, dark observation side |
+| **Props** | Wall with painted height marks, a numbered placard set (1 to 10), a bench, one-way glass, a speaker, a stool |
+| **Gameplay** | Witness scenes, suspect choice |
+
+### 2.18 Kennels (K9 unit)
+
+| | |
+|---|---|
+| **Size** | about 4 x 5 m, with an outdoor run |
+| **Purpose** | The K9 unit: the dog, handler, supplies |
+| **Light** | Bare bulb inside, sun in the run |
+| **Props** | Kennel cages, water bowls, leashes, a dog bed, chew toys, a training dummy, a vest, a food bin, a hose |
+| **Gameplay** | A K9 handler and dog as a companion or tracking helper in the swamp (a design option, not decided) |
+
+### 2.19 Reception and personnel wall
+
+A **board of framed officer portraits** hangs in the lobby or hall (the images show a wall of about 20 portraits, including a dog). Use it for story: the sheriff, deputies, the dead and missing, empty frames. Add a **memorial section** for officers lost in the line of duty, with hand-lettered names and dates.
+
 ## 3. Station-wide atmosphere
 
 | Element | Notes |

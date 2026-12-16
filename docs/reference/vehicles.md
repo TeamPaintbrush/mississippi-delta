@@ -68,6 +68,9 @@ Mismatched, aging, repaired. No two the same.
 | Vehicle | Notes |
 |---|---|
 | **Helicopter** | One only, for flood rescue or a pursuit. No sci-fi. Plain white or dark |
+| **Criminal getaway SUV** | Mid-size SUV, dark red or black, dented, tinted windows, for chase scenes. Mismatched replacement panel |
+| **Muscle car** | Old two-door, loud paint, a suspect's car for garage and crime-scene sets. Fictional model |
+| **Impounded car** | Dusty and tagged, in the garage or lot. A tow tag on the mirror |
 | **Armored vehicle** | Skip unless the story needs it |
 | **Bomb robot, drone** | Skip |
 
