@@ -1,0 +1,79 @@
+"""Drive the packaged mission with keyboard input. Skip GPU draws during long walks."""
+from pathlib import Path
+from zipfile import ZipFile
+from shutil import which
+from playwright.sync_api import sync_playwright
+
+root=Path(__file__).resolve().parents[3]
+with ZipFile(root/'Deputy.zip') as bundle:
+    files={name:bundle.read(name) for name in ('Deputy.html','Town.html')}
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=which('chromium'),args=['--enable-unsafe-swiftshader'])
+    page=b.new_page(offline=True,viewport={'width':1056,'height':688},reduced_motion='reduce')
+    page.set_default_timeout(65000)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.route('**/*',lambda r:r.fulfill(body=files[r.request.url.split('?')[0].split('/')[-1]],content_type='text/html'))
+    page.add_init_script("""for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
+      const original=WebGL2RenderingContext.prototype[name]
+      WebGL2RenderingContext.prototype[name]=function(...args){
+        if(!window.walking)return original.apply(this,args)
+      }
+    }""")
+    page.goto('http://localhost:3456/Deputy.html#investigator')
+    page.click('#kitToggle')
+    page.select_option('#armor','vest')
+    page.click('#kitClose')
+    page.click('.topline a[href="#home"]')
+    page.click('#play')
+    page.wait_for_selector('body[data-ready=true]')
+    assert 'armor=vest' in page.url and 'mission=delivery' in page.url
+    assert page.evaluate("townStudy.getState().actor==='investigator'")
+    page.click('#environment summary')
+    page.select_option('#quality','low')
+    page.click('#environment summary')
+    page.click('#enter')
+    page.wait_for_function("townStudy.getState().nearest")
+    page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
+    def action(choice=0):
+        page.keyboard.press('KeyE')
+        page.locator('#decisions button').nth(choice).click()
+    def walk(x,z):
+        page.evaluate("""async ([x,z])=>{
+          window.walking=true
+          const held=new Set()
+          function input(list){
+            for(const code of held)if(!list.includes(code)){
+              window.dispatchEvent(new KeyboardEvent('keyup',{code})); held.delete(code)
+            }
+            for(const code of list)if(!held.has(code)){
+              window.dispatchEvent(new KeyboardEvent('keydown',{code}));held.add(code)
+            }
+          }
+          try{
+            for(let k=0;k<2400;k++){
+              const p=townStudy.getState().player
+              const dx=x-p.x,dz=z-p.z
+              if(Math.hypot(dx,dz)<.17)return
+              const dir=Math.round((Math.atan2(dz,Math.max(-.32,Math.min(.32,dx)))+Math.atan2(13.5,24))*4/Math.PI)
+              const codes=['D','DS','S','AS','A','AW','W','DW'][(dir+8)%8]
+              input(['ShiftLeft',...Array.from(codes,a=>'Key'+a)])
+              await new Promise(requestAnimationFrame)
+            }
+            throw Error(JSON.stringify(townStudy.getState()))
+          }finally{input([]);window.walking=false}
+        }""",[x,z])
+    action()
+    for x in [-14,3,20,-30]:
+        walk(page.evaluate('townStudy.getState().player.x'),-6.66)
+        walk(x,-6.66)
+        print('At',page.evaluate('townStudy.getState().nearest'),flush=True)
+        action()
+    page.wait_for_function('townStudy.getState().indoors')
+    walk(-3,4)
+    action(1)
+    assert page.evaluate('townStudy.getState().step===6')
+    assert page.inner_text('#placeTitle')=='Case closed'
+    assert not errors,errors
+    print('Mission completed from Play through Reception')
+    b.close()

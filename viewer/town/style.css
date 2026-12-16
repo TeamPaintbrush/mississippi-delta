@@ -44,3 +44,10 @@ dialog a{font:12px Delta;padding:10px}
 @media(prefers-reduced-motion:reduce){#event{transition:none}}
 
 #leave[hidden]{display:none}
+
+dialog button[hidden],#environment[hidden]{display:none}
+
+#objective{max-width:265px;font-size:14px!important;display:block!important;line-height:1.5}
+#hud{padding:12px 16px;background:linear-gradient(90deg,#0c1416cc,#0c14166b);border-left:2px solid #dca050}
+#decisions button:first-child{background:#edb563;color:#171815}
+#placeText{white-space:pre-line}

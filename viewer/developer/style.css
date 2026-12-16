@@ -41,3 +41,8 @@ button[aria-pressed=true]{color:var(--gold);border-color:#a68552}
 p{font-size:12px;margin-top:20px}
 @media(max-width:1080px){main{grid-template-columns:185px 1fr 200px}aside,article{padding:15px 10px}header span{display:none}.toolbar{flex-wrap:wrap}button,select{padding:8px}}
 @media(max-width:820px){main{grid-template-columns:170px 1fr;grid-template-rows:65vh auto}article{grid-column:1/-1}header{padding:0 10px}strong{font-size:14px}small{display:none}}
+
+#stats{display:block;font:11px monospace;color:var(--gold);margin-bottom:20px}
+aside select,article select,aside input{width:100%;margin:8px 0 16px}
+label{color:var(--dim);font:12px monospace}
+[hidden]{display:none!important}

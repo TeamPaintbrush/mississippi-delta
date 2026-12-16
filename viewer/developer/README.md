@@ -4,9 +4,11 @@
 
 Run `npm --prefix viewer run dev` from the repository root and select **Developer Tools** on the local main menu. The character and lineup pages support direct links such as `/developer/#character/medic` and `/developer/#lineup/biker`.
 
-Select a role in the sidebar. **Character** shows one model. **Lineup** shows that role's group at a shared scale. Click a label beneath a model to inspect it. Front and side lineups show a meter chart. Overhead uses the Main Street viewing angle. Rotate, zoom, change lighting, and preview six movements. Pause and restart apply to the whole lineup.
+Select a role in the sidebar. **Character** shows one model. **Lineup** shows that role's group at a shared scale. Click a label beneath a model to inspect it. Front and side lineups show a meter chart. Overhead uses the Main Street viewing angle. Rotate, zoom, change lighting, and preview ten movements. Pause and restart apply to the whole lineup.
 
-These adult NPCs are development studies. They share the two existing rigs, faces, and motion clips. Clothing, proportions, colors and accessories vary by role. The location notes are suggestions. There is no NPC spawning, behavior or mission integration here.
+These adult NPCs are development studies. They share the two existing rigs, faces, and motion clips. Clothing, proportions, colors and accessories vary by role. The location notes are suggestions. The 30 roles have suggested locations, temperaments and three routine previews. The town uses a subset in scripted slots. The routine selector previews gestures without moving residents along their town paths.
+
+The workspace selector also opens vehicle and prop inspection, the office floor plan and rooms, and storefront weather previews. Street previews use reduced effects. The sidebar shows observed frame rate, draw calls and approximate triangle count.
 
 ## Distribution
 

@@ -198,14 +198,14 @@ export function makeWorld(scene){
     if(sub)label(sub,x,h-.15,face+front*.2,w*.6,.3,{rotation:rot,bg:'#6d5039',size:58})
     const px=x,pz=face+front*(porch?3.4:1.8)
     places.push({x:px,z:pz,title:sign,text:closed?'A faded sign and boarded windows. The old business is waiting for a new chapter.':
-      sign.includes('POLICE')?'The police station. A front desk, briefing room and records office are planned for a later build.':
+      sign.includes('SHERIFF')?'The county police station. Reception, briefing and dispatch are inside.':
       sign.includes('DINER')?'Warm windows, coffee on the counter and a neon sign that needs attention.':
       porch?'A weathered porch under the trees. The neighborhood begins where Main Street ends.':
       'An open storefront on Bayou Main Street. You can explore the exterior in this first town study.'})
     box(x+w*.3,h+.65,z,.8,1.2,.8,type)
     box(x-w*.3,h+.25,z-.5,1.4,.3,1.6,'iron')
   }
-  building({x:-30,z:-15,w:12,d:10,h:6.7,sign:'BAYOU POLICE',sub:'TOWN OF BAYOU · PUBLIC ENTRANCE',type:'cream'})
+  building({x:-30,z:-15,w:12,d:10,h:6.7,sign:"SHERIFF'S OFFICE",sub:'COUNTY · PUBLIC ENTRANCE' ,type:'cream'})
   building({x:-14,z:-15.8,w:14,d:11.6,h:7.4,sign:'DELTA GENERAL STORE',sub:'HARDWARE · GROCERIES · SUPPLIES'})
   building({x:3,z:-15,w:12,d:10,h:5.2,sign:'MAGNOLIA DINER',sub:'BREAKFAST · COFFEE · SUPPER',type:'brickDark'})
   building({x:20,z:-16,w:13,d:12,h:5.9,sign:'MOSS MOTOR CO.',sub:'SERVICE · REPAIRS',type:'brick'})
@@ -226,9 +226,9 @@ export function makeWorld(scene){
       box(side,.26,0,.1,.5,.5,'iron',0,g)
       box(side,.8,-.28,.08,.9,.08,'iron',0,g)
     }
-    obstacle(x,z,2,.72)
+    obstacle(x,z,2,.72);return g
   }
-  bench(-23,-7.4);bench(-5,-7.5);bench(12,7.6,Math.PI)
+  const sampleBench=bench(-23,-7.4);bench(-5,-7.5);bench(12,7.6,Math.PI)
   for(const x of [-35,-19,-1,16,33]){
     const z=-6.15
     cylinder(x,2.9,z,.09,5.8,'iron')
@@ -361,7 +361,15 @@ export function makeWorld(scene){
     root.add(group);return group
   }
   const patrol=car('#364243',true);patrol.position.set(-30,.06,4.3);obstacle(-30,4.3,4.7,2)
+  // Small visitor lot beside the office.
+  box(-40,.04,-15,7.8,.08,11,'road')
+  for(const z of [-10.6,-13.45,-16.3,-19.15])box(-40,.09,z,5.7,.025,.09,'cream')
+  car('#5a4740').position.set(-40,.09,-14.8)
   const pickup=car('#8b6a43')
+  for(const [x,color] of [[-21,'#826044'],[-10,'#385363'],[9,'#813f36'],[24,'#666452']]){
+    car(color).position.set(x,.06,4.3)
+    obstacle(x,4.3,4.7,2)
+  }
   // Far freight train, simplified but visibly articulated.
   const train=new T.Group();root.add(train)
   for(let i=0;i<6;i++){
@@ -378,6 +386,6 @@ export function makeWorld(scene){
     const mesh=new T.Mesh(merged,material);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
     for(const g of geos)g.dispose()
   }
-  return {obstacles,places,windows,lamps,signLights,pickup,train,waterMat,updateMoss}
+  return {root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,train,waterMat,updateMoss}
 }
 const pi2=Math.PI*2

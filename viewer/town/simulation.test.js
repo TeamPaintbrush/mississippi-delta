@@ -52,3 +52,50 @@ test('camera-relative direction sets the character heading consistently',()=>{
   advance(p,{x:1,z:0,run:false},.1,[])
   assert.equal(p.heading,Math.PI/2)
 })
+
+import {assignment,delivery,outcomes} from './delivery.js'
+import {cast} from '../people/cast.js'
+test('30 roles have distinct links and three shift entries',()=>{
+  assert.equal(new Set(cast.map(c=>c.id)).size,30)
+  for(const c of cast)assert.equal(c.routine.length,3)
+})
+test('free exploration and out-of-order visits cannot progress a case',()=>{
+  assert.equal(assignment(false).advance(false,0),false)
+  const job=assignment(true)
+  assert.equal(job.advance(true,0),false)
+  assert.equal(job.advance(false,2),false)
+  assert.equal(job.step,0)
+})
+test('all three endings finish only at reception and cannot be changed',()=>{
+  outcomes.forEach((ending,choice)=>{
+    const job=assignment(true)
+    for(const beat of delivery.slice(0,-1))assert.ok(job.advance(false,beat.place))
+    assert.equal(job.advance(true,5),false)
+    assert.ok(job.advance(true,5,choice))
+    assert.equal(job.result,ending)
+    assert.equal(job.current,null)
+    assert.equal(job.advance(true,5,0),false)
+  })
+})
+
+import {readFile} from 'node:fs/promises'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {socialClips} from '../people/social.js'
+test('both rigs support every shift gesture without changing their original clips',async()=>{
+  for(const file of ['officer','investigator']){
+    const data=await readFile(new URL('../public/'+file+'.glb',import.meta.url))
+    const {animations}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')
+    const idle=animations.find(clip=>clip.name==='Idle')
+    const original=idle.tracks.find(track=>track.name==='Pelvis.position')
+    const height=original.values[1]
+    const all=socialClips(animations)
+    assert.equal(all.length,animations.length+4)
+    for(const name of new Set(['Startle',...cast.flatMap(c=>c.routine)])){
+      const clip=all.find(c=>c.name===name)
+      assert.ok(clip.validate(),name)
+    }
+    assert.equal(original.values[1],height)
+    const sitting=all.find(c=>c.name==='Sit').tracks.find(track=>track.name==='Pelvis.position')
+    assert.ok(Math.abs(sitting.values[1]-height+.42)<.001)
+  }
+})

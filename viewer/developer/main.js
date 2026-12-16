@@ -1,8 +1,10 @@
+import {studio} from './inspect.js'
+import {socialClips} from '../people/social.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {cast,groups} from './cast.js'
-import {prepare,dress} from './models.js'
+import {cast,groups} from '../people/cast.js'
+import {prepare,dress} from '../people/models.js'
 import css from './style.css?inline'
 
 const style=document.createElement('style')
@@ -61,7 +63,7 @@ ctx.fillStyle=grad;ctx.fillRect(0,0,128,128)
 const shadowMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false,side:T.DoubleSide})
 const loader=new GLTFLoader()
 const cache=new Map()
-let templates,active=[],lineup=false,paused=false,view='front'
+let gallery,exhibit,templates,active=[],lineup=false,paused=false,view='front'
 const labelPoint=new T.Vector3()
 function labelPositions(){
   if(!lineup)return
@@ -81,24 +83,37 @@ function actor(c){
   shadow.rotation.x=-Math.PI/2+.15
   const root=new T.Group()
   root.add(shadow,model)
-  const item={model,root,mixer:new T.AnimationMixer(model),clips:templates[c.base].animations}
+  const seat=new T.Mesh(new T.BoxGeometry(.47,.49*c.height,.41),new T.MeshStandardMaterial({color:0x614739}))
+  seat.position.set(0,.245*c.height,-.08)
+  root.add(seat)
+  const item={c,model,root,seat,mixer:new T.AnimationMixer(model),clips:templates[c.base].animations}
   cache.set(c.id,item)
   return item
 }
 function motion(){
-  for(const {mixer,clips} of active){
+  for(const {mixer,clips,seat} of active){
+    seat.visible=$('motion').value==='Sit'
     mixer.stopAllAction()
     mixer.clipAction(T.AnimationClip.findByName(clips,$('motion').value)).reset().play()
     mixer.update(0)
   }
 }
-$('motion').onchange=motion
+$('motion').onchange=()=>{$('routine').selectedIndex=0;motion()}
+$('routine').onchange=()=>{
+  for(const {mixer,clips,seat,c} of active){
+    const name=c.routine[$('routine').selectedIndex-1]||$('motion').value
+    seat.visible=name==='Sit'
+    mixer.stopAllAction()
+    mixer.clipAction(T.AnimationClip.findByName(clips,name)).reset().play()
+    mixer.update(0)
+  }
+}
 $('reset').onclick=motion
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause'}
 function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight
   renderer.setSize(w,h,false)
-  const height=Math.max(2.85,(lineup?4.3:1.65)*h/w)
+  const height=exhibit?exhibit.size*Math.max(1,h/w):Math.max(2.85,(lineup?4.3:1.65)*h/w)
   camera.top=height/2;camera.bottom=-height/2
   camera.right=height*w/h/2;camera.left=-camera.right
   camera.updateProjectionMatrix()
@@ -136,28 +151,59 @@ function route(){
   $('tag').textContent=lineup?'GROUP 0'+(selected.group+1)+' / HEIGHT IN METERS':'NPC '+selected.number+' / '+groups[selected.group].toUpperCase()
   $('role').textContent=lineup?groups[selected.group]:selected.name
   $('title').textContent=selected.name
-  $('notes').innerHTML=selected.note+'<b>Suggested location</b>'+selected.location+'<b>Base rig</b>'+(selected.base?'Investigator':'Deputy')+' · '+Math.round(selected.height*100)+'% height<b>Stage</b>Costume study'
+  $('notes').innerHTML=selected.note+'<b>Temperament</b>'+selected.personality+'<b>Sunset · Dusk · Night</b>'+selected.routine.join(' / ')+'<b>Suggested location</b>'+selected.location+'<b>Base rig</b>'+(selected.base?'Investigator':'Deputy')+' · '+Math.round(selected.height*100)+'% height<b>Stage</b>Costume study'
   $('labels').innerHTML=lineup?entries.map(c=>'<a href="#character/'+c.id+'">'+c.name+'</a>').join(''):''
   for(const item of active)scene.remove(item.root)
   active=entries.map(actor)
-  active.forEach(({root},i)=>{root.position.x=lineup?(i-1.5)*.89:0;scene.add(root)})
+  active.forEach(({root},i)=>{root.position.x=lineup?(i-(active.length-1)/2)*.89:0;scene.add(root)})
   chart.visible=lineup
-  motion()
+  $('routine').onchange()
   frame(lineup?'front':view)
   camera.updateMatrixWorld()
   labelPositions()
 }
+$('asset').onchange=()=>{
+  exhibit=gallery.items[Number($('asset').value)]
+  $('role').textContent=exhibit.name
+  $('tag').textContent='ASSET INSPECTION'
+  orbit.target.set(exhibit.x,exhibit.y,exhibit.z)
+  camera.zoom=1
+  const az=exhibit.z>8?-1:1
+  camera.position.copy(orbit.target).add(new T.Vector3(7,exhibit.size>=10?19:6,13*az))
+  orbit.update()
+  resize()
+}
+$('workspace').onchange=()=>{
+  const index=$('workspace').selectedIndex
+  for(const el of [$('roster'),$('details'),$('compare'),$('single'),$('labels'),document.querySelector('.toolbar')])el.hidden=!!index
+  $('help').hidden=$('catalog').hidden=!index
+  $('sky').hidden=index!==3
+  if(!index){exhibit=null;route();return}
+  gallery??=studio(renderer,templates)
+  const [start,end]=[[0,0],[0,5],[5,14],[14]][index]
+  $('asset').replaceChildren(...gallery.items.slice(start,end).map((item,i)=>new Option(item.name,start+i)))
+  $('asset').onchange()
+}
 async function start(){
+  $('workspace').disabled=true
   templates=await Promise.all(['/officer.glb','/investigator.glb'].map(path=>loader.loadAsync(path)))
-  templates.forEach(g=>prepare(g.scene))
-  window.addEventListener('hashchange',route)
+  templates.forEach(g=>{prepare(g.scene);g.animations=socialClips(g.animations)})
+  $('workspace').disabled=false
+  window.addEventListener('hashchange',()=>{if(!exhibit)route()})
   route()
   $('status').hidden=true
   const clock=new T.Clock()
-  renderer.setAnimationLoop(()=>{
+  let frames=0,since=performance.now()
+  renderer.setAnimationLoop(now=>{
     const dt=Math.min(clock.getDelta(),.1)
-    if(!paused)for(const {mixer} of active)mixer.update(dt)
-    renderer.render(scene,camera)
+    if(exhibit)gallery.update(exhibit,dt,Number($('night').value)/100,Number($('rain').value)/100)
+    else if(!paused)for(const {mixer} of active)mixer.update(dt)
+    renderer.render(exhibit?.scene||scene,camera)
+    frames++
+    if(now-since>1000){
+      $('stats').textContent=Math.round(frames*1000/(now-since))+' FPS · '+renderer.info.render.calls+' calls · '+Math.round(renderer.info.render.triangles/1000)+'k tris'
+      since=now;frames=0
+    }
   })
 }
 start().catch(error=>{$('status').textContent='Cast review could not load. See the console.';console.error(error)})

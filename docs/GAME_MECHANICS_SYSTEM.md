@@ -1,10 +1,14 @@
 # Mississippi Delta — game mechanics system
 
-**Working design, version 0.3. Planning only.** This document collects the game rules for discussion. The [project brief](PROJECT_CONTEXT.md) records decisions. The [improvement backlog](Development/improvements.md) tracks presentation and production work. The menu, character previews and single-block PC atmosphere and movement study exist. The block is an early exterior prototype for review.
+**Working design, version 0.4. Prototype and proposals.** This document collects the game rules for discussion. The [project brief](PROJECT_CONTEXT.md) records decisions. The [improvement backlog](Development/improvements.md) tracks presentation and production work. The menu, character previews and single-block PC atmosphere and movement study exist. The first mission and office interior are implemented for review.
 
 ## 0. Approved first town prototype — implemented for review
 
-Build one exterior, walkable block on PC before expanding the town. Use the existing Three.js preview project so the final engine decision remains open. Include a police station, a few working storefronts, older homes and a vacant property. Building interiors, the 75–120-building town and missions are later work.
+Build one exterior, walkable block on PC before expanding the town. Use the existing Three.js preview project so the final engine decision remains open. Include a police station, a few working storefronts, older homes and a vacant property. The larger 75–120-building town remains future work.
+
+The first playable case, **The Last Delivery**, starts at the sheriff’s office. Follow the store ledger to the diner and find Eli at the garage. Return to reception and log the invoices, hand them to the supervisor or keep them. Each choice has an immediate narrative ending. Records can display the most recent decision per lead on the device. There is no campaign progression or mid-case save yet.
+
+The cutaway station has reception, a detective workroom, an interview room, holding, evidence, briefing, records and dispatch. Pedestrians follow scripted paths, with doorway visits, simple social gestures, weather reactions and three evening shifts. The 30-person cast shares two base rigs. The development viewer is separate from the player build.
 
 The player walks and runs with WASD or arrow keys. Movement is camera-relative. Shift runs. Solid walls, street furniture and water edges block movement. E reads a short place description at marked doors. Escape pauses. A reset action returns the player to the start. Footstep sounds change between road, pavement and wet ground.
 
@@ -27,8 +31,8 @@ The atmosphere study includes sunset into night, moving Spanish moss, rain with 
 | --- | --- |
 | Confirmed | PC first. Original Mississippi Delta setting. Angled overhead 3D view. Small towns separated by wetlands. Town 1 has 75–120 buildings including a police station. Hybrid structure combining open-world exploration, police assignments, personal activities and persistent consequences. |
 | Recorded in the [vision](vision.md) and [future ideas](Development/future-ideas.MD) | A corrupt officer is the main player character. Story activities include drug sales and runs, stealing from criminals, vehicle break-ins and stash-house events. |
-| Existing preview | The deputy and investigator have separate screens and share a motion library. Their story roles and playable status are open. |
-| Open | Detailed central activity, character roles, engine, final map, driving, combat, multiplayer and progression. Play remains disabled during planning. |
+| Existing preview | The deputy and investigator have separate screens and share a motion library. Both can explore the prototype and take the case. |
+| Open | Detailed central activity, character roles, engine, final map, driving, combat, multiplayer and progression. Later cases are open. |
 
 The hybrid structure is approved. Detailed mechanics below remain proposals unless explicitly identified as a decision or reference observation. No mission, map or engine choice is authorized by this draft.
 

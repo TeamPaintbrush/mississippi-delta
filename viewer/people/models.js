@@ -1,3 +1,4 @@
+import {fabric} from './clothing.js'
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -35,6 +36,19 @@ export function dress(template,c){
   model.traverse(node=>{
     if(!node.isSkinnedMesh||!node.visible)return
     node.material=node.material.clone()
+    // Vary jaw width and cheek height without scaling the shared skeleton.
+    const src=node.geometry, pos=src.attributes.position
+    const face=node.skeleton.bones.findIndex(b=>b.name==='Head')
+    if(src.index.array.some(v=>src.attributes.skinIndex.getX(v)===face)){
+      const geometry=src.clone(),points=geometry.attributes.position
+      for(let i=0;i<points.count;i++){
+        if(src.attributes.skinIndex.getX(i)!==face)continue
+        const lower=1-T.MathUtils.smoothstep(pos.getY(i),1.54,1.7)
+        points.setX(i,pos.getX(i)*(1+(c.index%5-2)*.06*lower))
+        points.setY(i,pos.getY(i)+lower*(c.index%3-1)*.008)
+      }
+      node.geometry=geometry
+    }
     const key=node.material.name
     const tone=skinKeys[c.base].indexOf(key)
     if(tone>=0)node.material.color.set('#'+skin[tone])
@@ -44,7 +58,7 @@ export function dress(template,c){
   })
   const body=model.getObjectByName('Spine'),head=model.getObjectByName('Head')
   const add=(parent,geo,color,x,y,z)=>{
-    const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#'+color,roughness:.88,flatShading:true}))
+    const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#'+color,map:[c.accent,c.shirt,c.pants].includes(color)?fabric:null,roughness:.88,flatShading:true}))
     mesh.position.set(x,y,z)
     parent.add(mesh)
     return mesh
@@ -108,6 +122,15 @@ export function dress(template,c){
     box(body,'503729',0,.205,.173,.043,.582,.019).rotation.z=-.61
     box(body,accent,-.149,-.04,.174,.205,.178,.096)
     box(body,'802e24',-.149,.006,.224,.199,.056,.014)
+  }
+  if(['bag','apron','vest','clerk','shades'].includes(look)){
+    if(c.index%3===0){
+      for(let j=-3;j<=3;j++)oval(head,c.hair,j*.028,.25+.03*Math.cos(j*.5),-.02,.038,.054,.104)
+    }else if(c.index%3===1){
+      oval(head,c.hair,0,.12,-.136,.079,.145,.058)
+    }else{
+      for(const side of [-1,1])oval(head,c.hair,side*.089,.17,-.054,.035,.116,.061)
+    }
   }
   return model
 }

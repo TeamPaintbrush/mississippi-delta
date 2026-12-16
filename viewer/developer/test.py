@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     page.wait_for_selector('#status',state='hidden')
     url=page.url
     page.click('#pause')
-    assert page.locator('#list a').count()==12
+    assert page.locator('#list a').count()==30
     page.screenshot(path=out/'individual.jpg')
     page.click('#compare')
     for i in range(3):
@@ -72,6 +72,19 @@ with sync_playwright() as pw:
     page.click('#front')
     page.goto(url+'#character/diner-server')
     page.wait_for_function("document.querySelector('#role').textContent==='Diner server'")
+    for motion in ['Sit','Talk','Startle','Work']:
+        page.select_option('#motion',motion)
+    page.select_option('#routine',label='Night')
+    for i in [1,2,3,0]:
+        page.select_option('#workspace',index=i)
+        if i:
+            page.wait_for_selector('#asset option',state='attached')
+            if i==1:
+                page.select_option('#asset',index=3)
+            if i==3:
+                page.fill('#night','79')
+                page.fill('#rain','88')
+            page.screenshot(path=out/f'catalog{i}.jpg')
     page.click('#backToMenu')
     page.wait_for_selector('#developerTools')
     assert page.url==base+'Deputy.html'

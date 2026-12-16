@@ -1,6 +1,6 @@
 # Mississippi Delta — project context
 
-**Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. One exterior walkable town block with Mississippi atmosphere is now available for PC review. Its input and movement rules are separated for later mobile adapters; mobile remains untested. Mission work is deferred.
+**Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. One exterior walkable town block with Mississippi atmosphere is now available for PC review. Its input and movement rules are separated for later mobile adapters; mobile remains untested. The Last Delivery is the first playable mission prototype.
 
 This brief consolidates the material available in the supplied project documents and conversation screenshots. It separates the user's direction from ideas and technical assumptions in older road-planning notes.
 
@@ -21,7 +21,7 @@ Use the [asset overview](asset-reference-guide.md) and [detailed reference guide
 
 ## Character and menu direction
 
-The viewer includes the deputy and investigator as stylized models sharing a motion library. A joint portrait appears during the transition from the menu. Each character has a separate screen with independent viewing controls. The viewer previews cosmetic loadouts and synchronized sound, with an overhead camera for checking silhouettes. Town movement still uses the original deputy model. The browser viewer and Blender files are tools for reviewing the characters. The game engine remains open. The PC prototype menu includes Play, Characters, Settings, Credits and Quit. Play is reserved for later mission development. Use the supplied golden-hour and rainy-night studies as visual direction.
+The viewer includes the deputy and investigator as stylized models sharing a motion library. A joint portrait appears during the transition from the menu. Each character has a separate screen with independent viewing controls. The viewer previews cosmetic loadouts and synchronized sound, with an overhead camera for checking silhouettes. Main Street uses either lead and carries over the selected vest, pouch and flashlight color. A rotating subset of the 30 adult NPC studies appears on the block. The browser viewer and Blender files are tools for reviewing the characters. The game engine remains open. The PC prototype menu includes Play, Characters, Settings, Credits and Quit. Play starts the missing-driver case. Explore town keeps free exploration separate. Use the supplied golden-hour and rainy-night studies as visual direction.
 
 ## Direct screenshot review
 

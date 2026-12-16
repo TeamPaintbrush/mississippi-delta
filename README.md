@@ -6,7 +6,15 @@ The visual and production reference is Matt Wolfe's *Deadfall*. The project will
 
 ## Status
 
-This repository is in pre-production. The first PC character study is available below. There is a walkable exterior block, with no playable mission yet. The game engine, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.
+This repository is in pre-production. The first PC character study is available below. The PC prototype includes one walkable block, a cutaway sheriff’s office and a first mission. The game engine, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.
+
+## The Last Delivery
+
+[First objective](art/delivery.jpg) · [Reception](art/office.jpg) · [Office floor plan](art/office-overview.jpg)
+
+Extract [Deputy.zip](Deputy.zip) and open Deputy.html. Choose **Play** to start a new missing-driver case. Press **E** outside the sheriff’s office, take the call and follow the gold marker. This short investigation uses text encounters at existing doors. At reception, choose one of three outcomes. Visit Records to see the last decision for that officer when browser storage is available. Leaving before completion discards progress.
+
+To switch leads, open **Characters**, inspect the deputy or investigator and return to the menu. **Explore town** skips the assignment. Both modes use the most recently viewed lead in that menu session.
 
 ## Walk the first block on PC
 
@@ -18,7 +26,7 @@ Download [Town.zip](Town.zip), extract it, then open Town.html in Chrome or Edge
 
 Walk with WASD or arrow keys, hold Shift to run, press E at a storefront and use the mouse wheel to zoom. Escape pauses. **Atmosphere** controls sunset into night, rain, sound volume, reduced motion and effect quality. Try the thunderstorm and the survey view.
 
-The block contains eight exterior buildings including the police station, general store, diner, garage, vacant businesses and porch homes. It includes moving Spanish moss, rain splashes, fog, insects and birds, delayed thunder, a passing car and a distant train. Sound is synthesized. This is a stylized environment study for judging scale and mood before building the larger town. Building interiors, missions and a mobile version are future work.
+The block contains eight exterior buildings including the police station, general store, diner, garage, vacant businesses and porch homes. It includes moving Spanish moss, rain splashes, fog, insects and birds, delayed thunder, a passing car and a distant train. Sound is synthesized. This is a stylized environment study for judging scale and mood before building the larger town. The sheriff’s office has eight walkable areas. Other interiors and mobile support remain future work.
 
 See the [town study guide](viewer/town/README.md) for architecture, controls, limitations and repeatable checks. Build with `npm --prefix viewer run build:town`. After building both previews, run `python3 tools/package-previews.py` to refresh the two ZIPs.
 
@@ -26,7 +34,7 @@ See the [town study guide](viewer/town/README.md) for architecture, controls, li
 
 ![Golden Hour](art/golden-hour.jpg)
 
-The menu cycles through Golden Hour, [After Dark](art/after-dark.jpg) and [The Crossing](art/crossing.jpg). Use left and right arrows to switch scenes, or pause the slideshow. Settings adjusts brightness, slide duration and volume. Rain, fireflies and drifting fog follow the scenes. Synthesized ambient sound starts on keyboard or pointer input. Reduced motion disables weather animation and automatic cycling. Use up and down arrows and Enter to navigate. Characters fades through a shared portrait into the selection screen. Escape goes back one screen. Play stays disabled until mission development begins.
+The menu cycles through Golden Hour, [After Dark](art/after-dark.jpg) and [The Crossing](art/crossing.jpg). Use left and right arrows to switch scenes, or pause the slideshow. Settings adjusts brightness, slide duration and volume. Rain, fireflies and drifting fog follow the scenes. Synthesized ambient sound starts on keyboard or pointer input. Reduced motion disables weather animation and automatic cycling. Use up and down arrows and Enter to navigate. Characters fades through a shared portrait into the selection screen. Escape goes back one screen. Play starts The Last Delivery.
 
 ## Inspect both characters on PC
 
@@ -48,7 +56,7 @@ The viewer saves each outfit separately in browser storage when available. With 
 
 **Weapons** offers Draw, Put away and Fire animations for Idle, Walk, Run, Crouch and Turn. Fire plays one cycle by default. Choose **Replay** for another cycle or **Loop fire preview** for continuous playback. The viewer schedules a short layered sound at each animation accent and varies its pitch and echo. Scrubbing is silent. The system reduced-motion preference suppresses flashes.
 
-These are cosmetic character previews. Town exploration, missions and gameplay stats are unaffected.
+The vest, pouch and flashlight color carry into town when browser storage is available. Press **F** for light. Sidearm previews stay in the viewer.
 
 After packaging, run `python3 viewer/town/tests/loadout.py` with Chromium and Playwright to check independent loadouts, reload persistence, single and repeating audio events, timeline scrubbing and mute.
 
@@ -75,7 +83,7 @@ The walk rolls from heel to toe with both feet down during weight transfer. The 
 
 ## Developer tools
 
-[Cast review](viewer/developer/README.md) has separate 3D character and lineup pages for 12 NPC studies. [Download the development build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/viewer/developer/Developer-Cast.zip), extract everything, open **Deputy.html** and choose **Developer Tools**. The local Vite menu also includes this link. The player downloads exclude this tool.
+[Cast review](viewer/developer/README.md) has separate 3D character and lineup pages for 30 NPC studies, plus inspectors for vehicles, props, interiors, and weather. [Download the development build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/viewer/developer/Developer-Cast.zip), extract everything, open **Deputy.html** and choose **Developer Tools**. The local Vite menu also includes this link. The player downloads exclude this tool.
 
 ## Start here
 

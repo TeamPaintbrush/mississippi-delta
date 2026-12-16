@@ -1,4 +1,4 @@
-# Main Street exterior study
+# Main Street and The Last Delivery
 
 A small PC movement and atmosphere prototype built on the existing Three.js preview. All scenery and ambient audio are generated locally. This is a reference for evaluating scale and mood before choosing the final game engine and expanding the town.
 
@@ -14,7 +14,7 @@ No runtime downloads, accounts or keys are required. The portable file includes 
 
 - WASD or arrow keys move relative to the fixed angled camera.
 - Shift runs. Mouse wheel adjusts camera distance.
-- E near a door opens a description. No interiors or missions are included.
+- E interacts at a door or room sign. Enter the office at the starting doorway. F toggles the light. Choose Play from Deputy.html to start the case.
 - Escape pauses. Resume or return to the police station from the pause screen.
 - Atmosphere controls include time of day, automatic sunset into night, rain, volume, effects quality, reduced motion, a storm preview and an overview.
 
@@ -32,6 +32,8 @@ The optional offline browser smoke test is `python3 viewer/town/tests/offline_sm
 
 After building both previews, run `python3 tools/package-previews.py` and `python3 viewer/town/tests/packages.py`. The package test uses Playwright to extract both ZIPs and serve their contents through an isolated browser route. It checks the slideshow, dialogs, character selection and saved settings, menu navigation, and standalone town controls. Direct file launch on Windows needs a separate check.
 
+Run `python3 viewer/town/tests/mission.py` after packaging to exercise the full mission with keyboard input in Chromium. This test skips GPU draw calls while walking between stops. Use the smoke test for rendering checks.
+
 ## Current limits
 
-Eight exterior buildings. Windows are shaded panes, not room interiors. Roofs use an occlusion aid to keep the character visible. Rain has animated drops and puddle rings, rather than a fluid simulation. Wet materials use lighting highlights, without real-time reflected buildings. The ambience is synthesized and represents the sound palette, rather than species-accurate field recordings. The passing vehicle yields to the player, but has no driving or traffic AI system. The distant freight train is scenery.
+Eight buildings with a separate cutaway scene for the office. Door visits use timed disappearance and return. Pedestrians follow scripts and can overlap. Windows are shaded panes, not room interiors. Roofs use an occlusion aid to keep the character visible. Rain has animated drops and puddle rings, rather than a fluid simulation. Wet materials use lighting highlights, without real-time reflected buildings. The ambience is synthesized and represents the sound palette, rather than species-accurate field recordings. The passing vehicle yields to the player, but has no driving or traffic AI system. The distant freight train is scenery.

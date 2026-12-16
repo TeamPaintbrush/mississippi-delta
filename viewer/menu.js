@@ -78,7 +78,18 @@ if(import.meta.env.DEV || import.meta.env.MODE==='developer'){
   el('characters').after(tools)
 }
 el('characters').onclick=()=>location.hash='characters'
-el('townPreview').onclick=()=>location.href=document.documentElement.hasAttribute('data-offline')?'Town.html?menu':'town.html'
+function visitTown(mission=false){
+  const params=new URLSearchParams({menu:'1',actor:viewer.dataset.actor||'deputy'})
+  // File URLs can have separate browser storage. Carry the selected outfit explicitly.
+  try{
+    const kit=JSON.parse(localStorage.getItem('delta.kit.'+params.get('actor')))
+    if(kit)for(const key of ['armor','utility','lamp','sidearm'])params.set(key,kit[key])
+  }catch{}
+  if(mission)params.set('mission','delivery')
+  location.href=(document.documentElement.hasAttribute('data-offline')?'Town.html':'town.html')+'?'+params
+}
+el('play').onclick=()=>visitTown(true)
+el('townPreview').onclick=()=>visitTown()
 
 export function startRoutes(openCharacter){
   let revision=0

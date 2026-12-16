@@ -13,14 +13,16 @@ Open Deputy.html, if included, for the menu and character viewer.
 
 WASD / arrows: walk
 Shift: run
-E: look at a nearby doorway
+E: interact at a door or room sign
+F: toggle light
 Mouse wheel: zoom
 Escape: pause
 
 Atmosphere controls: sunset/night, rain, sound volume, quality,
 reduced motion, thunderstorm and an overview.
 
-This study contains eight building exteriors and no mission.
+Choose Play in Deputy.html for The Last Delivery or Explore town for free roam.
+Town.html opens directly in free roam.
 Mobile controls and hardware performance have not been validated.
 """
 for name, files in [("Town.zip", [town]), ("Deputy.zip", [menu, town])]:

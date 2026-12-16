@@ -1,0 +1,97 @@
+import * as T from 'three'
+import {cast} from '../people/cast.js'
+import {dress,prepare} from '../people/models.js'
+import {socialClips} from '../people/social.js'
+
+export function residentFactory(templates){
+  for(const g of templates){
+    prepare(g.scene)
+    g.animations=socialClips(g.animations)
+  }
+  return (index,parent)=>{
+    const c=cast[index],g=templates[c.base]
+    const model=dress(g.scene,c)
+    parent.add(model)
+    const mixer=new T.AnimationMixer(model)
+    let action
+    function update(dt,x,z,rotation,name,y=.22){
+      model.position.set(x,y,z)
+      model.rotation.y=rotation
+      if(action?.getClip().name!==name){
+        const next=mixer.clipAction(T.AnimationClip.findByName(g.animations,name)).reset().play()
+        if(action)action.fadeOut(.18)
+        action=next.setEffectiveWeight(1).fadeIn(.18)
+      }
+      mixer.update(dt)
+    }
+    return {model,update,c}
+  }
+}
+
+// Each slot has a sunset, dusk and night shift. Door visits include a stay inside.
+export function neighborhood(scene,create){
+  const slots=[
+    [[15,28,29],-30,-14,'shop'],[[14,16,25],-14,3,'shop'],
+    [[4,13,27],3,20,'shop'],[[5,19,26],20,20,'job'],
+    [[0,2,0],34,34,'meet'],[[3,1,3],36,36,'meet'],
+    [[7,21,24],-23,-23,'bench'],[[6,20,23],-28,-27,'porch'],
+    [[22,18,17],-26,-27,'porch'],[[12,10,11],-33,-33,'job']
+  ]
+  let shift=-1,actors=[],startle=0,lastThunder=0
+  const cache=new Map()
+  return (dt,t,night,rain,thunder,player,low)=>{
+    const phase=night<.35?0:night<.75?1:2
+    if(phase!==shift){
+      shift=phase
+      for(const a of actors)a.model.visible=false
+      actors=slots.map(([ids])=>{
+        const id=ids[shift]
+        if(!cache.has(id))cache.set(id,create(id,scene))
+        return cache.get(id)
+      })
+    }
+    if(thunder!==lastThunder){lastThunder=thunder;startle=t+1.85}
+    const visible=[]
+    actors.forEach(({c,model,update},i)=>{
+      const [,a,b,kind]=slots[i]
+      let x=a,z=-8.6,angle=0,name=c.routine[phase],inside=false
+      if(kind==='shop'){
+        const d=b-a+6,cycle=2*d+16
+        const u=(t*(1.12+c.index%4*.08)+i*7+4)%cycle
+        inside=u>d&&u<d+8||u>2*d+8
+        const s=u<=d?u:2*d+8-u
+        x=a+T.MathUtils.clamp(s-3,0,b-a)
+        z=-6.72-Math.max(0,3-s,s-d+3)
+        angle=(s<3?0:s>d-3?Math.PI:Math.PI/2)+(u>d?Math.PI:0)
+        name='Walk'
+      }else if(kind==='bench'){
+        z=-7.29;name='Sit'
+      }else if(kind==='porch'||kind==='meet'){
+        z=kind==='porch'?11.7:-8.1
+        angle=i%2===0&&kind==='meet'||i===7?Math.PI/2:-Math.PI/2
+        name=Math.floor(t/4+i)%2?'Talk':'Look around'
+      }else{
+        x=a+Math.sin(t*.52)*1.4
+        name=name==='Sit'?'Look around':name
+        if(name==='Walk')angle=Math.cos(t*.52)>0?Math.PI/2:-Math.PI/2
+        else x=a
+      }
+      if(rain>.68&&kind!=='bench'){
+        if(kind==='shop'&&!inside){
+          // Keep door visitors on the sidewalk and hurry them out of the rain.
+          name='Run'
+        }else if(kind!=='shop'){
+          z+=kind==='porch'?.7:-.6
+          name='Look around'
+        }
+      }
+      if(t<startle&&kind!=='bench')name='Startle'
+      model.visible=!inside&&Math.hypot(x-player.x,z-player.z)<(low?14:24)
+      if(model.visible){
+        update(dt,x,z,angle,name,kind==='porch'?.05:kind==='bench'?.11:.22)
+        visible.push({role:c.name,activity:name})
+      }
+    })
+    return visible
+  }
+}
