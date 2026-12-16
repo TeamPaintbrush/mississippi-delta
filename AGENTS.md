@@ -14,3 +14,13 @@ Before planning or changing the project, read [docs/PROJECT_CONTEXT.md](./docs/P
 ## Source of truth
 
 `docs/PROJECT_CONTEXT.md` is the current project brief. When it conflicts with older road-planning material, follow the project brief and preserve the older material as a historical proposal. If new user decisions change the brief, update it and the README.
+
+## Pushing to GitHub
+
+Remote `origin` is `https://github.com/TeamPaintbrush/mississippi-delta.git`. Pushing to GitHub is expected for this project. Push `main` only; never force-push, rewrite history, change repo settings or visibility, or add collaborators.
+
+- **A push from the agent terminal will hang or fail.** Git has no way to show the Git Credential Manager sign-in there, so it stops with `could not read Username for 'https://github.com'`. Test safely with `GIT_TERMINAL_PROMPT=0 git push --dry-run origin main`.
+- **Fix:** the user runs `git push origin main` once from a normal VS Code terminal and finishes the browser sign-in as the account that owns `TeamPaintbrush`. The credential is then saved, and later pushes may work from the agent terminal. If they don't, ask the user to push.
+- **Fallback:** a fine-grained personal access token (Contents read/write, this repo only), entered at the password prompt. Never write a token to a file, commit, or chat.
+- **Verify** after the user pushes: `git fetch origin`, then `git status -sb` must show `main...origin/main` with no "ahead", and `git ls-remote origin main` must match `git rev-parse HEAD`.
+- The repo is currently **public**. Ask the user before pushing anything new that contains concept art or planning material they may want private.
