@@ -4,6 +4,16 @@ Reviewed 2026-12-16. The packs are in `syntystore/` on Ross's PC. That folder is
 
 This is an inventory plus a suggested fit for the project. Nothing has been opened in an engine, imported into Blender, or tested yet. File counts come from reading the archive file lists only.
 
+## Decision (2026-12-16): reference only
+
+The Synty packs are used **only as reference for how to build things**: how kits are split into modular pieces, scale, proportions, and interior layouts. We do **not** import, modify, trace, or ship their meshes, textures, or animations. All game art is built from scratch.
+
+The look target is the **Deadfall look** (gritty, hand-textured, dramatic lighting, layered environments). The Synty look is clean, faceted low-poly and does not match it. The setting is a Mississippi swamp police drama, so reference material must be grounded rural Southern law enforcement, not sci-fi.
+
+The resulting asset plan is in [asset-reference-guide.md](asset-reference-guide.md).
+
+Because of this, the "Suggested way to use them" section at the bottom is **superseded**. The inventory and compatibility tables are kept as a record of what is owned.
+
 ## Rules before using anything
 
 - **Never commit these files to GitHub.** The repo is public. The license summary in the Street Racer pack says: *"You must not share source files of any Assets outside your team"* and *"you cannot share or redistribute the Asset outside your team."* That includes anything exported from them (GLB, FBX, textures, screenshots of the models in the viewer build). Keep derived files out of git, or put them in `local-only/`.
@@ -44,7 +54,7 @@ Each pack ships as source files (FBX/OBJ/Maya plus textures), a Unity package, a
 
 The current character viewer is browser-based (Three.js). FBX files can be converted to GLB through Blender for it, but see the redistribution rule above: converted files must stay out of the public repo.
 
-## Suggested way to use them
+## Suggested way to use them (superseded: see Decision above)
 
 1. **Treat Synty as blockout and placeholder art first.** Use SIMPLE Town and Props to prove the Town 1 layout and the single-block PC study before spending time on final art.
 2. **Keep the game's identity original.** [AGENTS.md](../AGENTS.md) requires original characters, places and identity. Stock packs used unmodified give a recognizable, generic look. Plan to restyle: Delta color palette, weathering, Southern building details, original signage.
