@@ -31,8 +31,12 @@ Win each encounter and choose **Next** on the results screen to continue on the 
 | Encounter | Skill introduced |
 | --- | --- |
 | Last Light | Move, aim, reload and dodge behind solid cover. |
-| Broken Freight | Shoot through a barricade one piece at a time. Crates splinter, glass panels shatter and metal drums dent and slide. |
+| [Broken Freight](art/surrender.jpg) | Shoot through a barricade one piece at a time. Crates splinter, glass panels shatter and metal drums dent and slide. |
 | [Hard Angles](art/hard-angles.jpg) | Watch for orange tracers when glancing shots deflect off metal or masonry. A deflected round can still hit a target. |
+
+The Levee Kings share sightings and search the last place they saw or heard you. Watch for **AIM**, **COVER** and **RELOAD** above each suspect. In Broken Freight and Hard Angles the wheelman can flank you. A wounded crew member or one who loses the boss may surrender or flee. A green label means they have stopped fighting. The results panel counts surrenders and escapes separately.
+
+In Hard Angles, **CALLING** means the boss is trying to bring in one enforcer. Interrupting the call makes the boss start over. The encounter ends when all active suspects are down, have surrendered or have left the block.
 
 **Reduced flashes and shake** disables camera shake and muzzle lighting. Restart restores the current encounter. Returning to the menu or reloading the page resets the sequence.
 

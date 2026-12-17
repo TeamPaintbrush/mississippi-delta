@@ -69,7 +69,9 @@ export function fighter(scene,gltf,person,kit){
   function pose(a,dt){
     const fall=Math.min(1,a.down/.42)
     const recoil=Math.sin(Math.PI*a.kick/.145)*(a.gun?.impulse??1)
-    const reload=a.reload?Math.sin(Math.PI*a.reload/a.gun.reload):0
+    const reload=a.loading?Math.sin(Math.PI*a.loading/1.65):a.reload?Math.sin(Math.PI*a.reload/a.gun.reload):0
+    const yielding=a.outcome==='Surrendered'
+    const fleeing=a.mode==='Flee'
     const crouch=a.crouch
     const idx=crouch?3:a.pace>4?2:a.pace>.08?1:0
     const diff=a.stride===undefined?0:a.stride-a.heading
@@ -100,7 +102,7 @@ export function fighter(scene,gltf,person,kit){
     pivot.updateMatrixWorld(true)
     const grip=pivot.worldToLocal(pos(arms[0][0])).y-.075+recoil*.053-reload*.17
     const z=.465-reload*.186-recoil*.036
-    const raised=a.raised??1
+    const raised=fleeing?0:a.raised??1
     const lower=1-raised*raised*(3-2*raised)
     const pitch=-.19*recoil+.5*reload+lower*1.48
     const handPos=new T.Vector3()
@@ -112,14 +114,17 @@ export function fighter(scene,gltf,person,kit){
         const rest=pivot.localToWorld(new T.Vector3(side*.212,hip.y+(i?-.095:.008),.059))
         target.lerp(rest,lower)
       }
+      if(yielding)target.copy(pivot.localToWorld(new T.Vector3(side*.34,grip+.53,.12)))
+      if(a.mode==='Calling'&&i)target.copy(pivot.localToWorld(new T.Vector3(.14,grip+.24,.05)))
       reach(...bones,target,new T.Vector3(side*.55,-1,0).applyQuaternion(rot(pivot)))
       const hand=rot(pivot).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),pitch)).multiply(wrist)
       orient(bones[2],hand)
       if(!i&&duty)handPos.copy(pivot.worldToLocal(pos(bones[2])))
     }
     if(pistol){
+      pistol.visible=!yielding&&!fleeing
       pistol.position.set(-.025,grip+.066,z+.122)
-      pistol.rotation.x=-.19*recoil
+      pistol.rotation.x=pitch
       muzzle.set(-.025,grip+.066,z+.225)
       pivot.localToWorld(muzzle)
     }else muzzle.copy(duty.pose(a,handPos,pitch,reload))

@@ -1,0 +1,162 @@
+import {members} from '../people/crews.js'
+import {blocked} from '../town/simulation.js'
+
+export const crew=[members[1],members[0],members[3],members[2]]
+export const hostile=a=>a.hp>0&&!a.outcome
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+const heading=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z)
+const position=({x,z})=>({x,z})
+
+export function suspect(unit,i){
+  const person=crew[i]
+  const capacity=[5,4,6,3][i]
+  return Object.assign(unit,{role:person.rank,capacity,ammo:capacity,loading:0,
+    cool:2.4+i*1.18,wind:0,mode:'Watch',memory:null,side:i===0?1:-1,
+    stress:0,plan:0,retreat:0,route:[],outcome:'',morale:person.influence})
+}
+
+// Search the small street on a half-meter grid. Replan when cover changes or
+// another actor gets in the way. Score reachable cells in travel order.
+function route(a,solids,actors,score){
+  const queue=[{...position(a),steps:0}],seen=new Set()
+  let best=null,cost=Infinity
+  for(let i=0;i<queue.length;i++){
+    const p=queue[i]
+    if(p.steps*.5>=cost)break
+    const value=p.steps*.5+score(p)
+    if(value<cost){best=p;cost=value}
+    for(const [dx,dz] of [[.5,0],[-.5,0],[0,.5],[0,-.5]]){
+      const x=p.x+dx,z=p.z+dz
+      const key=Math.round(x*2)*64+Math.round(z*2)
+      if(seen.has(key)||x< -10||x>10||z< -8.75||z>6)continue
+      seen.add(key)
+      if(blocked(x,z,solids)||actors.some(o=>o!==a&&o.hp&&!o.outcome&&dist(o,{x,z})<.8))continue
+      queue.push({x,z,parent:p,steps:p.steps+1})
+    }
+  }
+  const steps=[]
+  for(let p=best;p?.parent;p=p.parent)steps.push(position(p))
+  return steps
+}
+
+export function reactions(state,stage,solids,roster,trace,move,shoot,spawn){
+  const {player,foes}=state
+  const leader=foes[1]
+  const sees=(a,b)=>!trace(a,heading(a,b),solids,[],dist(a,b)).wall
+  let called=false,call=0,leaderLost=false
+  function travel(a,mode,score,dt,speed){
+    if(a.mode!==mode||a.plan<=0){
+      a.route=route(a,solids,roster,score)
+      a.plan=.7
+    }
+    a.mode=mode
+    while(a.route.length&&dist(a,a.route.at(-1))<.13)a.route.pop()
+    const next=a.route.at(-1)
+    if(!next)return
+    const face=a.heading
+    move(a,next.x-a.x,next.z-a.z,dt,Math.min(speed,dist(a,next)/dt))
+    if(mode!=='Flee')a.heading=face
+    if(a.pace<.1)a.plan=0
+  }
+  function update(dt){
+    if(!player.hp)return
+    const heard=state.events.some(e=>e.type==='shot'&&e.a===player)
+    const now=state.elapsed
+    if(!leaderLost&&!hostile(leader)){
+      leaderLost=true
+      for(const a of foes){
+        a.morale-=3
+        a.retreat=1.1
+      }
+    }
+    const visible=foes.filter(a=>hostile(a)&&a.mode!=='Flee'&&dist(a,player)<16&&sees(a,player))
+    for(const [i,a] of foes.entries()){
+      if(!player.hp)break
+      if(!hostile(a))continue
+      a.pace=0;a.plan-=dt
+      a.retreat=Math.max(0,a.retreat-dt)
+      const sight=visible.includes(a)
+      const shared=visible.some(b=>dist(a,b)<9)
+      if(sight||shared||heard&&dist(a,player)<19){
+        a.memory={...position(player),until:now+(sight||shared?4:2.6),source:sight?'seen':shared?'crew':'heard'}
+      }else if(a.memory?.until<=now)a.memory=null
+      if(heard&&a.memory&&a.stress<=0&&a.mode!=='Flee'){
+        a.stress=2.8
+        a.retreat=Math.max(a.retreat,.85)
+      }
+      a.stress-=dt
+      if(a===leader&&(a.hurt>0||!a.memory))call=0
+      if(a.hurt>0){
+        a.retreat=Math.max(a.retreat,1.15)
+        a.mode='Hit'
+        continue
+      }
+      if(stage&&a!==leader&&a.mode!=='Flee'&&a.morale-(a.hp<55?3:0)<=1){
+        a.wind=0;a.loading=0
+        if(i===0||sight&&dist(a,player)<4){
+          a.outcome='Surrendered';a.mode='Hands up'
+          continue
+        }
+        a.mode='Flee';a.plan=0;a.escape=now+5
+      }
+      if(a.mode==='Flee'){
+        if(Math.abs(a.x)>9.4){
+          a.outcome='Escaped'
+        }else if(now>a.escape){
+          a.outcome='Surrendered';a.mode='Hands up'
+        }else travel(a,'Flee',p=>(10-Math.abs(p.x))*2,dt,4.4)
+        continue
+      }
+      if(a.loading>0){
+        a.loading=Math.max(0,a.loading-dt)
+        if(!a.loading)a.ammo=a.capacity
+      }
+      if(a.wind>0){
+        a.heading=a.lock
+        a.wind=Math.max(0,a.wind-dt)
+        if(!a.wind){
+          shoot(a,a.lock)
+          a.ammo--;a.cool=1.9+i*.27
+          if(!a.ammo){a.loading=1.65;a.cool=2.1}
+        }
+        continue
+      }
+      if(stage===2&&a===leader&&!called&&now>8&&a.memory&&!a.loading){
+        a.mode='Calling'
+        call+=dt
+        if(call>=1.6){
+          const entry=[{x:9.6,z:-5.4},{x:-9.6,z:-5.4}].find(p=>
+            !blocked(p.x,p.z,solids)&&roster.every(o=>dist(p,o)>1.6))
+          if(entry){spawn(entry);state.events.push({type:'backup'})}
+          called=true
+        }
+        continue
+      }
+      if(!a.memory){a.mode=a.loading?'Reload':'Watch';continue}
+      const target=a.memory
+      a.heading=heading(a,target)
+      if(a.loading||a.retreat>0&&a.cool>0){
+        const hiding=p=>sees(p,target)?12:0
+        travel(a,a.loading?'Reload':a.hp<100?'Retreat':'Cover',p=>
+          hiding(p)+Math.max(0,dist(a,target)-dist(p,target))*1.5,dt,2.6)
+      }else if(sight&&dist(a,target)<15&&!a.cool&&!foes.some(b=>b.wind>.48)){
+        a.mode='Aim';a.wind=.8;a.lock=a.heading;a.aimLow=player.crouch
+      }else if(!sight){
+        travel(a,target.source==='heard'?'Check noise':'Search',p=>dist(p,target)*1.8,dt,1.95)
+      }else{
+        const flank=stage>0&&i===2
+        const side=a.side*(Math.floor(now/2)%2?1:-1)
+        const angle=a.heading
+        const forward=flank?.45:dist(a,target)>11?.7:dist(a,target)<3?-.9:0
+        const lateral=flank?-a.side:side*.58
+        const dx=Math.sin(angle)*forward+Math.cos(angle)*lateral
+        const dz=Math.cos(angle)*forward-Math.sin(angle)*lateral
+        a.mode=flank?'Flank':'Move'
+        move(a,dx,dz,dt,flank?2.15:.8)
+        a.heading=angle
+        if(a.pace<.1)a.side*=-1
+      }
+    }
+  }
+  return update
+}

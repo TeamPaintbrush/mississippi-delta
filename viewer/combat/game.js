@@ -1,6 +1,6 @@
 import {supplies} from './sidearm.js'
 import * as T from 'three'
-import {members} from '../people/crews.js'
+import {crew,hostile} from './suspects.js'
 import {prepare} from '../people/models.js'
 import {makeWeather} from '../town/weather.js'
 import {TownAudio} from '../town/audio.js'
@@ -46,8 +46,8 @@ export async function combat(scene,renderer,world,loadModels){
   const canvas=renderer.domElement
   const missions=[
     {title:'Last Light'},
-    {title:'Broken Freight',tip:'Break the crate stacks and glass screens to open firing lanes. Shots can knock steel drums into cover.'},
-    {title:'Hard Angles',tip:'Glancing hits on cars, drums and masonry now ricochet. Watch the orange tracer for the deflected path.'}
+    {title:'Broken Freight',tip:'Break the crate stacks and glass screens to open firing lanes. Watch for flanking and hands raised in surrender.'},
+    {title:'Hard Angles',tip:'Glancing hits on cars, drums and masonry now ricochet. The boss can call in one more suspect.'}
   ]
   let stage=0,shake=0,deflections=0
   const resetStreet=street(scene,world)
@@ -61,7 +61,7 @@ export async function combat(scene,renderer,world,loadModels){
   const hero=fighter(scene,sources[Number(kit.actor==='investigator')],null,kit)
   // prepare replaces skin geometry on the templates, after cloning the lead.
   for(const src of sources)prepare(src.scene)
-  const opponents=[members[1],members[0],members[3]].map(c=>fighter(scene,sources[c.base],c,kit))
+  const opponents=crew.map(c=>fighter(scene,sources[c.base],c,kit))
   const models=[hero,...opponents]
   const markers=opponents.map(()=>{
     const line=document.createElement('div')
@@ -118,7 +118,7 @@ export async function combat(scene,renderer,world,loadModels){
     $('kitName').textContent=officer+' · '+s.weapons.join(' / ')
     $('fightTitle').textContent=end?s.result:'Paused'
     $('brief').textContent=end?
-      (s.foes.filter(f=>!f.hp).length+' of 3 stopped · '+s.hits+' hits from '+s.shots+' shots · '+s.elapsed.toFixed(1)+' seconds'):
+      (s.foes.filter(f=>!f.hp).length+' down · '+s.foes.filter(f=>f.outcome==='Surrendered').length+' surrendered · '+s.foes.filter(f=>f.outcome==='Escaped').length+' escaped · '+s.hits+' hits from '+s.shots+' shots · '+s.elapsed.toFixed(1)+' seconds'):
       'Take cover during reloads. A red AIM warning means a suspect has lined up a shot.'
     $('begin').textContent=end?'Play again':'Resume'
     $('again').hidden=end
@@ -163,7 +163,6 @@ export async function combat(scene,renderer,world,loadModels){
     if(paused&&!redraw)return
     redraw=false
     const {player,foes}=game.state
-    const units=[player,...foes]
     const center=new T.Vector3(player.x*.08,0,-1.6+player.z*.055)
     camera.position.copy(center).add(offset)
     camera.lookAt(center);camera.updateMatrixWorld()
@@ -177,14 +176,19 @@ export async function combat(scene,renderer,world,loadModels){
         tap=false
       }else{
         ending+=dt
-        for(const a of units){a.kick=0;a.pace=0;if(!a.hp)a.down+=dt}
+        for(const a of [player,...foes]){a.kick=0;a.pace=0;if(!a.hp)a.down+=dt}
         game.state.events.length=0
         if(ending>.86){panel(true);return}
       }
     }
     const ambience=weather.update(clock,dt,player,.34,.52,$('calm').checked,false)
     audio.update(clock,.34,.52,0,ambience.train)
-    models.forEach((model,i)=>model.pose(units[i],dt))
+    const units=[player,...foes]
+    models.forEach((model,i)=>{
+      model.pivot.visible=!!units[i]&&units[i].outcome!=='Escaped'
+      if(model.pivot.visible)model.pose(units[i],dt)
+    })
+    for(const m of markers.slice(foes.length))m.tag.hidden=m.line.hidden=true
     for(const b of solids){
       if(!b.barrel)continue
       b.mesh.position.set(b.x,0,b.z)
@@ -196,7 +200,8 @@ export async function combat(scene,renderer,world,loadModels){
     shake=allowShake?shake*Math.exp(-16*dt):0
     for(const event of game.state.events){
       if(event.type!=='shot'){
-        if(event.type==='leather')audio.noise(.19,980,.21)
+        if(event.type==='backup'){audio.chirp(410,.32,2.2);audio.chirp(625,.27,1.8)}
+        else if(event.type==='leather')audio.noise(.19,980,.21)
         else audio.chirp(({ready:840,reload:510,pickup:1180,empty:235})[event.type],.12,1.65)
         continue
       }
@@ -225,14 +230,16 @@ export async function combat(scene,renderer,world,loadModels){
         line.style.transform='rotate('+Math.atan2(end.y-start.y,end.x-start.x)+'rad)'
         line.style.opacity=1-a.wind*.8
       }
-      marker.hidden=!a.hp
+      marker.hidden=!a.hp||a.outcome==='Escaped'
+      marker.classList.toggle('safe',!!a.outcome||a.mode==='Flee')
       marker.style.left=pt.x+'px';marker.style.top=pt.y+'px'
       marker.querySelector('u').style.width=a.hp+'%'
-      marker.firstChild.textContent=a.wind?'AIM':a.hurt?'HIT':''
+      marker.firstChild.textContent=a.wind?'AIM':a.hurt?'HIT':
+        a.mode==='Move'||a.mode==='Watch'?(i===1?'BOSS':''):a.mode.toUpperCase()
     })
     $('health').textContent=player.hp
     $('healthFill').style.width=player.hp+'%'
-    $('remaining').textContent=foes.filter(f=>f.hp).length+' / 3 HOSTILES'
+    $('remaining').textContent=foes.filter(a=>hostile(a)&&a.mode!=='Flee').length+' / '+foes.length+' HOSTILES'
     $('rounds').textContent=player.ammo
     labels.forEach((label,i)=>{
       const p=game.state.pickups[i],pt=screen(p,.56)
@@ -260,6 +267,6 @@ export async function combat(scene,renderer,world,loadModels){
     props:solids.filter(b=>b.mesh).map(b=>({material:b.material,x:b.x,z:b.z,screen:screen(b,1.18)})),
     pickups:game.state.pickups.map(p=>({...p})),paused,actor:kit.actor,gun:game.state.player.gun.name,player:{...game.state.player},result:game.state.result,
     shots:game.state.shots,hits:game.state.hits,elapsed:game.state.elapsed,
-    foes:game.state.foes.map(a=>({...a,screen:screen(a,1.18)}))
+    foes:game.state.foes.map(a=>({...a,hostile:hostile(a),screen:screen(a,1.18)}))
   })}
 }

@@ -35,3 +35,6 @@
 #combatUI .warning{position:absolute;transform-origin:left center;width:10vh;border-top:2px dashed #ff754d}
 #introFight #nextFight{margin-top:8px;background:#293734;color:#ffd28a;border:1px solid #c69a58}
 #combatUI .ammoLabel{position:absolute;transform:translate(-50%,-100%);font:bold 10px monospace;letter-spacing:.12em;color:#ffda8e;padding:2px 4px;background:#17160fba;border-bottom:1px solid #d5a054}
+#combatUI .foe.safe span{background:#265143;color:#fffde6}
+#combatUI .foe.safe i{visibility:hidden}
+#combatUI .foe span{white-space:nowrap}

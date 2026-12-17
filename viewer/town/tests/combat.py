@@ -89,12 +89,15 @@ with sync_playwright() as pw:
     for i in range(87):
         if i==21:
             page.keyboard.down('d')
-        if i==48:
+        if i==54:
             page.keyboard.up('d')
+        if i==55:
+            page.keyboard.down('w')
         foe = state()['foes'][0 if i<23 else 2 if i<68 else 1]
         if (6<i<21 or 48<i<68 or i>71) and foe['hp']:
             page.mouse.click(foe['screen']['x'],foe['screen']['y'])
         page.evaluate('tick()')
+    page.keyboard.up('w')
     page.evaluate('tick(20)')
     assert state()['result']=='Street secured', state()
     assert state()['paused'] and not errors, errors
@@ -138,6 +141,26 @@ with sync_playwright() as pw:
             page.evaluate('tick();window.renderFrame=true;tick();window.renderFrame=false')
             assert state()['deflections']>=1 and state()['shake']==0
             page.screenshot(path=root/'viewer/town-dist/ricochet.jpg')
+            page.evaluate('tick(162)')
+            assert len(state()['foes'])==4 and state()['foes'][-1]['role']=='Enforcer'
+            page.keyboard.press('Escape')
+            page.evaluate('tick()')
+            page.click('#again')
+            page.evaluate('stamp=performance.now();tick()')
+        if stage==1:
+            page.evaluate("""()=>{
+              const c=document.querySelector('#townCanvas')
+              for(let i=0;i<24;i++){
+                const f=combatStudy.getState().foes[0]
+                if(f.outcome)break
+                c.dispatchEvent(new PointerEvent('pointerdown',{clientX:f.screen.x,clientY:f.screen.y,bubbles:true}))
+                tick()
+              }
+              window.dispatchEvent(new PointerEvent('pointerup'))
+              window.renderFrame=true;tick();window.renderFrame=false
+            }""")
+            assert state()['foes'][0]['outcome']=='Surrendered'
+            page.screenshot(path=root/'viewer/town-dist/surrender.jpg')
             page.keyboard.press('Escape')
             page.evaluate('tick()')
             page.click('#again')
@@ -150,7 +173,7 @@ with sync_playwright() as pw:
             if([28,112,200].includes(i))canvas.dispatchEvent(new KeyboardEvent('keydown',{code:i===112?'KeyA':'KeyD',bubbles:true}))
             if([55,151,232].includes(i))canvas.dispatchEvent(new KeyboardEvent('keyup',{code:i===151?'KeyA':'KeyD',bubbles:true}))
             if(!s.player.ammo&&!s.player.reload)canvas.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',bubbles:true}))
-            const f=s.foes.find(f=>f.hp)
+            const f=s.foes.find(f=>f.hostile&&f.mode!=='Flee')
             if(f)canvas.dispatchEvent(new PointerEvent('pointerdown',{clientX:f.screen.x,clientY:f.screen.y,bubbles:true}))
             tick()
           }

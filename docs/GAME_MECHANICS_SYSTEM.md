@@ -20,7 +20,15 @@ Each pistol starts loaded with one additional magazine of spare rounds. Reloads 
 
 The selected sidearm starts drawn. H draws or holsters, F toggles a rail light and Q cycles available pistols. One additional pistol becomes available in each follow-up, in Delta, Reed, Levee order excluding the starting choice. The light follows aim and goes dark while holstered, switching or reloading. Each pistol has a distinct recoil sequence. Walking increases spread, sprinting increases it further and crouching improves accuracy. Brass ejects and bounces with a short metallic sound. The two later encounters retain up to 192 surface marks until reset or cover destruction.
 
-Stopping all three suspects or losing all health ends the encounter. Results show elapsed time, hits and shots. Restarting resets the street and does not change case records.
+The encounter ends when the officer loses all health or each suspect has gone down, surrendered or escaped. Results separate the three outcomes and show elapsed time, hits and shots. Restarting resets the street and does not change case records.
+
+### Crew reactions in Combat
+
+The lookout, boss and wheelman share a visible officer’s location with teammates within nine meters. Each remembers the last sighting for four seconds. Gunfire within 19 meters provides a shorter 2.6-second lead. Suspects can investigate a sound behind cover, but need direct sight to begin aiming. They stagger aim warnings and move toward reachable cover after incoming fire or injury. Magazine limits differ by role and reloading takes 1.65 seconds.
+
+Broken Freight and Hard Angles add flanking and morale. Injury and the loss of the boss can make the lookout give up or the wheelman run. Fleeing suspects have five seconds to reach a side exit before surrendering. Fleeing and surrendered characters stop firing and cannot take further hits. Surrender is automatic in this prototype. Arrest commands and custody processing remain outside the combat sequence.
+
+In Hard Angles, a boss with a recent lead may start a 1.6-second call after eight seconds. A hit interrupts the call. At most one enforcer can enter, provided an entry point is clear. Restart clears all memories, reinforcements and outcomes.
 
 ### Follow-up combat encounters
 

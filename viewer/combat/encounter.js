@@ -1,5 +1,6 @@
+import {suspect,reactions,hostile} from './suspects.js'
 import {handling} from './handling.js'
-import {advance,blocked} from '../town/simulation.js'
+import {advance} from '../town/simulation.js'
 
 export const pistols={
   delta:{name:'Delta',impulse:1,mag:12,damage:34,interval:.21,reload:1.25,pitch:1,color:0x333940,length:1},
@@ -46,7 +47,7 @@ export function trace(origin,angle,solids,targets,max=32){
     if(hi>=lo){wall=b;distance=lo;nx=faceX;nz=faceZ}
   }
   for(const t of targets){
-    if(t.hp<=0)continue
+    if(t.hp<=0||t.outcome||t.mode==='Flee')continue
     const x=t.x-origin.x,z=t.z-origin.z
     const along=x*dx+z*dz,side=x*dz-z*dx
     const r=t.crouch?.29:.44
@@ -118,7 +119,7 @@ export function drift(solids,actors,dt){
         b[axis]+=b[v]*dt/steps
         if(Math.abs(b.x)>10||b.z<limits.back||b.z>limits.front||
           solids.some(o=>o!==b&&Math.abs(b.x-o.x)<(o.w+b.w)/2&&Math.abs(b.z-o.z)<(o.d+b.d)/2)||
-          actors.some(a=>a.hp&&range(a,b)<.8)){
+          actors.some(a=>a.hp&&!a.outcome&&range(a,b)<.8)){
           b[axis]=old;b[v]*=-.26
         }
       }
@@ -139,18 +140,22 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0){
     [[-3.4,-6.6],[2.3,-6.8],[7.6,-2.5]],
     [[-8.5,-4.8],[.5,-6.4],[7.8,1.6]]
   ]
-  const foes=spawns[stage].map(([x,z],i)=>
-    Object.assign(unit(x,z,0),{cool:2.4+i*1.18,wind:0,side:i===0?1:-1,move:1+i*.45}))
+  const foes=spawns[stage].map(([x,z],i)=>suspect(unit(x,z,0),i))
   const state={player,foes,elapsed:0,result:'',shots:0,hits:0,events:[]}
   const guns=[gun,...Object.values(pistols).filter(g=>g!==gun)].slice(0,stage+1)
   const handle=handling(player,guns,state)
   const roster=[player,...foes]
+  const respond=reactions(state,stage,solids,roster,trace,move,shoot,({x,z})=>{
+    const reinforcement=suspect(unit(x,z,0),3)
+    reinforcement.cool=2
+    foes.push(reinforcement);roster.push(reinforcement)
+  })
   function move(a,x,z,dt,speed){
     const before={...a}
     const dist=advance(a,{x,z},dt*speed/1.32,solids)
     a.x=Math.max(limits.left,Math.min(limits.right,a.x))
     a.z=Math.max(limits.back,Math.min(limits.front,a.z))
-    if(roster.some(b=>a!==b&&b.hp>0&&range(a,b)<.8&&range(a,b)<range(before,b))){
+    if(roster.some(b=>a!==b&&hostile(b)&&range(a,b)<.8&&range(a,b)<range(before,b))){
       a.x=before.x;a.z=before.z
     }
     a.pace=dt?range(a,before)/dt:0
@@ -196,36 +201,9 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0){
     player.heading=Math.atan2(input.aim.x-player.x,input.aim.z-player.z)
     const shot=handle(input,dt)
     if(shot!==undefined)shoot(player,shot)
-    for(const a of foes){
-      if(!a.hp||!player.hp)continue
-      const dist=range(player,a)
-      const angle=Math.atan2(player.x-a.x,player.z-a.z)
-      const clear=trace(a,angle,solids,[player]).hit===player
-      a.heading=angle;a.pace=0
-      if(a.wind>0){
-        a.heading=a.lock
-        a.wind=Math.max(0,a.wind-dt)
-        if(!a.wind){
-          shoot(a,a.lock)
-          a.cool=1.9+foes.indexOf(a)*.27
-        }
-      }else if(a.hurt<=0&&clear&&dist<15&&!a.cool){
-        a.wind=.8;a.lock=angle;a.aimLow=player.crouch
-      }else if(a.hurt<=0){
-        a.move-=dt
-        if(a.move<0){a.side*=-1;a.move=1.9}
-        const forward=dist>10?.92:dist<3?-.85:0
-        const side=a.side*(clear?.56:1)
-        const dx=Math.sin(angle)*forward+Math.cos(angle)*side
-        const dz=Math.cos(angle)*forward-Math.sin(angle)*side
-        if(blocked(a.x+.28*dx,a.z+.28*dz,solids)||Math.abs(a.x+dx*.25)>10)a.side*=-1
-        move(a,dx,dz,dt,clear?.78:1.65)
-        if(a.pace<.1)a.side*=-1
-        a.heading=angle
-      }
-    }
+    respond(dt)
     if(!player.hp)state.result='Officer down'
-    else if(foes.every(a=>!a.hp))state.result='Street secured'
+    else if(!foes.some(hostile))state.result='Street secured'
   }
   return {state,step}
 }

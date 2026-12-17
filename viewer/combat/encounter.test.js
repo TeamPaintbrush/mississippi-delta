@@ -210,3 +210,73 @@ test('slide locks open on empty, retracts under recoil, light follows draw state
   assert.equal(Math.abs(model.slide.position.z),0)
   assert.equal(model.beam.intensity,0)
 })
+
+test('a sound behind a wall prompts investigation without tracking a hidden officer',()=>{
+  const wall={x:0,z:-1,w:24,d:1}
+  const g=encounter([wall]),a=g.state.foes[0]
+  tick(g,1,{fire:true,aim:{x:0,z:6}})
+  assert.equal(a.memory.source,'heard')
+  const x=a.memory.x
+  tick(g,25,{x:1})
+  assert.equal(a.memory.x,x)
+  assert.equal(a.mode,'Check noise')
+  tick(g,55)
+  assert.equal(a.memory,null)
+  assert.equal(g.state.player.hp,100)
+})
+test('crew shares a sighting and staggers aim warnings',()=>{
+  const g=encounter([{x:-4,z:-1,w:2,d:1}])
+  const [a,b,c]=g.state.foes
+  b.cool=c.cool=0
+  tick(g)
+  assert.equal(a.memory.source,'crew')
+  assert.ok(b.wind>0&&!c.wind)
+  tick(g,8)
+  assert.ok(c.wind>0)
+})
+test('gunfire triggers cover, an injury interrupts aim and a reload blocks fire',()=>{
+  const g=encounter(cover),a=g.state.foes[0]
+  tick(g,1,{fire:true,aim:{x:-4,z:6}})
+  assert.equal(a.mode,'Cover')
+  assert.ok(a.route.length)
+  a.cool=0;a.ammo=1
+  tick(g,18)
+  assert.equal(a.ammo,0)
+  assert.ok(a.loading>0)
+  tick(g,10)
+  assert.equal(a.mode,'Reload')
+  assert.equal(a.wind,0)
+  tick(g,25)
+  assert.equal(a.ammo,a.capacity)
+})
+test('loss of the boss changes morale and surrendered suspects are excluded from targeting',()=>{
+  const g=encounter([],pistols.delta,false,1)
+  const [lookout,boss,driver]=g.state.foes
+  boss.hp=0;driver.hp=45
+  tick(g)
+  assert.equal(lookout.outcome,'Surrendered')
+  assert.equal(driver.mode,'Flee')
+  tick(g,1,{fire:true,aim:lookout})
+  assert.equal(lookout.hp,100)
+  tick(g,120)
+  assert.equal(driver.outcome,'Escaped')
+  assert.equal(g.state.result,'Street secured')
+})
+test('only Hard Angles can call one reinforcement, and losing the boss prevents it',()=>{
+  for(const stage of [0,1,2]){
+    const g=encounter([],pistols.delta,false,stage)
+    g.state.elapsed=8
+    for(const a of g.state.foes)a.cool=60
+    tick(g,20)
+    assert.equal(g.state.foes.length,3)
+    tick(g,65)
+    assert.equal(g.state.foes.length,stage===2?4:3)
+  }
+  const g=encounter([],pistols.delta,false,2)
+  g.state.elapsed=8
+  tick(g,20)
+  assert.equal(g.state.foes[1].mode,'Calling')
+  g.state.foes[1].hp=0
+  tick(g,40)
+  assert.equal(g.state.foes.length,3)
+})
