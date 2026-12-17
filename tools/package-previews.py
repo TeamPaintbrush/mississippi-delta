@@ -33,6 +33,9 @@ X order surrender, B request backup, hold E nearby to cuff, G collect weapons.
 Hold M while stationary for first aid. After combat hold T near a downed suspect to stabilize them.
 Walk over AID cases for kits. The field pouch adds one starting kit.
 When the street is clear, Enter hands off unfinished work.
+I opens inventory. Gear shows supplies and Evidence lists recovered weapons.
+First clears save locally per officer. Retry restores starting supplies.
+Export before moving the game. Import a later checkpoint for the same officer before a fight.
 Walk over AMMO boxes to refill the active pistol's reserve. Press R to load it.
 Dodge or duck when AIM appears. Use crates and the center car for cover.
 Town.html opens directly in free roam.

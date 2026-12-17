@@ -82,6 +82,10 @@ function visitTown(mission=false){
   const params=new URLSearchParams({menu:'1',actor:viewer.dataset.actor||'deputy'})
   // File URLs can have separate browser storage. Carry the selected outfit explicitly.
   try{
+    if(mission==='combat'){
+      if(!viewer.dataset.actor&&localStorage.getItem('delta.combat.last')==='investigator')params.set('actor','investigator')
+      localStorage.setItem('delta.combat.last',params.get('actor'))
+    }
     const kit=JSON.parse(localStorage.getItem('delta.kit.'+params.get('actor')))
     if(kit)for(const key of ['armor','utility','lamp','sidearm'])params.set(key,kit[key])
   }catch{}

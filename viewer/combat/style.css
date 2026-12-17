@@ -25,7 +25,7 @@
 #introFight{position:absolute;top:50%;left:6%;transform:translateY(-50%);background:linear-gradient(120deg,#0b1212f7,#141a19ec);width:min(416px,88%);padding:28px 32px;border-top:3px solid #e8b363;max-height:95vh;overflow:auto}
 #introFight h1{font-size:clamp(32px,5vw,54px);margin:12px 0}
 #introFight a,#introFight button{display:block;text-align:center;padding:11px;font:15px Delta;letter-spacing:.1em;text-transform:uppercase;width:100%}
-#introFight button:first-of-type{background:#eeb667;color:#21190d}
+#introFight #begin{background:#eeb667;color:#21190d}
 #introFight .keys{font:13px/1.9 monospace;color:#ecdac4;margin:14px 0 20px}
 #introFight label{display:flex;align-items:center;gap:8px;color:#ccbfaa;font:13px Arial;margin:12px 0}
 #introFight input[type=range]{flex:1;accent-color:#f4b457}
@@ -50,3 +50,27 @@
 #condition{margin-top:6px}
 #kits{color:#a1e2c3}
 #custody #policeAction{max-width:45vw;white-space:normal}
+#introFight{width:min(796px,94vw);left:50%;transform:translate(-50%,-50%);grid-template-columns:1.2fr 1fr;gap:30px}
+#introFight:not([hidden]){display:grid}
+#locker{padding-left:25px;border-left:1px solid #d7b67d55}
+#locker h2{font:30px Georgia;color:#f6e8ca;margin:10px 0 15px}
+#locker h3{font:14px Delta;text-transform:uppercase;letter-spacing:.14em;color:#ecbf81;margin:16px 0 6px}
+#locker button{width:100%;background:#121b1d;border:1px solid #736548;text-align:left;color:#f7eacd;font:13px Delta;padding:7px 10px;letter-spacing:.055em}
+#stageList{display:grid;gap:5px}
+#locker button[aria-pressed=true],#locker button:enabled:hover{background:#efba70;color:#151d1b}
+#locker button:disabled{cursor:default;opacity:.73}
+#locker select{font-size:14px;flex:1}
+#stock div{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff24;padding:5px 0;font:15px Delta}
+#stock span,#locker p,#saveStatus{font:13px/1.45 Arial;color:#dfd6c4}
+#saveStatus{color:#9eddc4}
+#locker .fileActions{display:flex;gap:6px;margin-top:11px}
+#locker .fileActions button{text-align:center}
+#introFight h1{font-size:clamp(32px,4vw,46px)}
+#introFight #brief{font:14px/1.45 Arial;margin:8px 0}
+@media(max-width:720px){#introFight{grid-template-columns:1fr}#locker{border:0;padding:0}}
+#resources{display:flex;gap:3px;margin:14px 0 9px}
+#locker #resources button{padding:5px 1px;font-size:11px;text-align:center;letter-spacing:0}
+#notebook{max-height:142px;overflow:auto;color:#dfd6c4;font:13px/1.5 Arial}
+#locker #notebook p{padding:6px 0;margin:0;border-bottom:1px solid #ffffff35}
+#bagStrip{position:absolute;right:3%;top:4%;background:#0b1112dc;border-top:2px solid #dfad6b;font:12px Delta;letter-spacing:.05em;padding:8px 12px}
+#bagStrip .unfiled{color:#ffbf65}

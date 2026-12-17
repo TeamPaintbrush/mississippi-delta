@@ -60,7 +60,15 @@ In Hard Angles, **CALLING** means the boss is trying to bring in one enforcer. I
 
 The results screen distinguishes arrests, suspects handed off, escapes, suspects down and weapons secured. Completing all custody, weapon recovery and stabilization tasks closes the encounter automatically. Orders appear as text and use an installed English voice when available.
 
-**Reduced flashes and shake** disables camera shake and muzzle lighting. Restart restores the current encounter. Returning to the menu or reloading the page resets the sequence.
+**Reduced flashes and shake** disables camera shake and muzzle lighting. Restart restores the current encounter. Returning to the menu or reloading resumes at the first unfinished encounter, or the last one once all three are clear.
+
+### Officer saves and inventory
+
+Press **I** to pause and open the [officer file](art/combat-inventory.jpg). **Gear** shows ammunition by pistol, first aid and equipment. **Evidence** lists weapons recovered by you or backup. Cash, Product and Fuel are reserved for campaign play.
+
+Each officer has a separate local checkpoint. The first clear of a street files the report automatically and locks in the starting pistol. Choose an issued pistol before later encounters. Spare supplies above the standard issue carry forward. Retry restores your starting inventory. Replays leave your checkpoint unchanged.
+
+Use **Export save** before changing browsers or moving the extracted game. Before starting a fight, **Import save** accepts a file for the same officer with more cleared encounters. If browser storage is unavailable, export before closing the game.
 
 The clip shows a scripted playthrough captured at 16 frames per second with game sounds mixed separately. Last Light runs independently of the case and free roam.
 

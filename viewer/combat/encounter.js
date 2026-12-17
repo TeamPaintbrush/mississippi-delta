@@ -135,7 +135,7 @@ export function drift(solids,actors,dt){
 function unit(x,z,heading){
   return {x,z,hp:100,heading,hurt:0,kick:0,travel:0,pace:0,down:0}
 }
-export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=false){
+export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=false,loadout=null){
   const player=Object.assign(unit(-3.6,3.4,2.94),{ammo:gun.mag,reload:0,cool:0,crouch:false})
   const spawns=[
     [[-4.6,-6.55],[2.6,-6.8],[6.9,.7]],
@@ -144,8 +144,8 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
   ]
   const foes=spawns[stage].map(([x,z],i)=>suspect(unit(x,z,0),i))
   const state={player,foes,elapsed:0,result:'',shots:0,hits:0,events:[]}
-  const guns=[gun,...Object.values(pistols).filter(g=>g!==gun)].slice(0,stage+1)
-  const handle=handling(player,guns,state)
+  const guns=loadout?.guns??[gun,...Object.values(pistols).filter(g=>g!==gun)].slice(0,stage+1)
+  const handle=handling(player,guns,state,loadout?.reserves)
   const roster=[player,...foes]
   const respond=reactions(state,stage,solids,roster,trace,move,shoot,({x,z})=>{
     const reinforcement=suspect(unit(x,z,0),3)
@@ -188,6 +188,7 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     state.events.push({type:'shot',a,end,path})
   }
   const aid=firstAid(state,pouch,solids,trace)
+  if(loadout)state.medical.kits=loadout.kits
   const police=policing(state,solids,trace,move,unit)
   function step(dt,input){
     state.events.length=0

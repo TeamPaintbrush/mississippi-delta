@@ -6,12 +6,16 @@ const patterns={
 }
 export const ammoSpots=[[-.5,3.6],[-7.8,.3],[5.2,-2.4]]
 
-export function handling(player,guns,state){
-  const stocks=guns.map(g=>({ammo:g.mag,reserve:g.mag}))
+export function handling(player,guns,state,reserves={}){
+  const stocks=guns.map(g=>({ammo:g.mag,reserve:reserves[g.name]??g.mag}))
   state.pickups=ammoSpots.map(([x,z])=>({x,z,taken:false}))
   state.weapons=guns.map(g=>g.name)
   let slot=0,gun=guns[0],idle=0,burst=0,pending=null
   Object.assign(player,stocks[0],{gun,raised:1,action:'',light:false,spread:0})
+  state.inventory=()=>Object.fromEntries(guns.map((g,i)=>{
+    const {ammo,reserve}=i===slot?player:stocks[i]
+    return [g.name,{ammo,reserve}]
+  }))
   const cue=type=>state.events.push({type})
   function update(input,dt){
     idle+=dt

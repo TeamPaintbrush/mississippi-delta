@@ -16,7 +16,7 @@ The first playable case, **The Last Delivery**, starts at the sheriff’s office
 | Reed | 10 | 29 | 1.08 s |
 | Levee | 8 | 51 | 1.50 s |
 
-Each pistol starts loaded with one additional magazine of spare rounds. Reloads transfer only the missing rounds, up to the available reserve. The slide stays back when the magazine is empty. Three marked supply boxes each add up to one magazine for the equipped weapon, capped at three magazines in reserve. Each box is single use per encounter. Switching keeps each pistol’s current magazine and reserve separate.
+Each pistol starts loaded with at least one additional magazine of spare rounds. Reloads transfer only the missing rounds, up to the available reserve. The slide stays back when the magazine is empty. Three marked supply boxes each add up to one magazine for the equipped weapon, capped at three magazines in reserve. Each box is single use per encounter. Switching keeps each pistol’s current magazine and reserve separate.
 
 The selected sidearm starts drawn. H draws or holsters, F toggles a rail light and Q cycles available pistols. One additional pistol becomes available in each follow-up, in Delta, Reed, Levee order excluding the starting choice. The light follows aim and goes dark while holstered, switching or reloading. Each pistol has a distinct recoil sequence. Walking increases spread, sprinting increases it further and crouching improves accuracy. Brass ejects and bounces with a short metallic sound. The two later encounters retain up to 192 surface marks until reset or cover destruction.
 
@@ -28,7 +28,7 @@ These are initial balance settings for the standalone encounters. A hit that lea
 
 The standard belt carries one first-aid kit at spawn. The field pouch starts with two. Two marked cases each supply a single extra kit, up to three carried. Hold M for self-care or, after combat, hold T within 1.7 meters of a downed suspect with clear access. Both actions use one kit after holstering and 1.6 uninterrupted seconds. Movement, releasing the key or a hit interrupts progress. Self-care restores up to 40 HP and stops bleeding. Stabilized suspects stay down and are counted in the results. Enter can hand off remaining work even without kits.
 
-Restarting or advancing resets wounds and supplies. The campaign proposal for longer-term wounds and fatigue remains separate.
+Restarting restores the initial supplies. Advancing carries surplus supplies forward. Both reset wounds. The campaign proposal for longer-term wounds and fatigue remains separate.
 
 ### Crew reactions in Combat
 
@@ -38,13 +38,15 @@ Broken Freight and Hard Angles add flanking and morale. Injury and the loss of t
 
 **Orders and arrests.** X orders a visible armed suspect within 12 meters of the officer and near the crosshair to surrender. Morale, injuries, nearby support, reloading and isolation affect compliance. Surrender interrupts aiming and drops the weapon. Stand still within 1.65 meters with clear access and hold E. After holstering, the officer needs 1.2 uninterrupted seconds to apply cuffs. Moving, taking damage or releasing E interrupts cuffing. Detained suspects remain compliant and can be cuffed on a subsequent attempt.
 
-**Evidence and backup.** G secures one nearby dropped weapon. B requests the other lead as a non-shooting support officer. After a three-second response, backup improves compliance and moves to recover weapons. Each dropped weapon is tracked once per suspect. After all threats are resolved, finish custody, evidence collection and first aid or press Enter to hand off outstanding work. Handed-off suspects do not count as player arrests. Custody and evidence are encounter-local. Transport, booking and campaign records remain open.
+**Evidence and backup.** G secures one nearby dropped weapon. B requests the other lead as a non-shooting support officer. After a three-second response, backup improves compliance and moves to recover weapons. Each dropped weapon is tracked once per suspect. After all threats are resolved, finish custody, evidence collection and first aid or press Enter to hand off outstanding work. Handed-off suspects do not count as player arrests. A first clear records arrest totals and secured weapons in the officer’s local Combat file. Transport, booking and campaign records remain open.
 
 In Hard Angles, a boss with a recent lead may start a 1.6-second call after eight seconds. A hit interrupts the call. At most one enforcer can enter, provided an entry point is clear. Restart clears all memories, reinforcements and outcomes.
 
 ### Follow-up combat encounters
 
-A win reveals the next encounter. A loss permits retrying the current one. Each encounter resets health, ammunition, marks and cover. The sequence lasts until the player leaves Combat or refreshes. It has no effect on the story or free roam.
+The first clear of each encounter simulates a return to the station, either after cleanup or on handoff. Each officer saves progress separately in the browser. The checkpoint records the starting pistol, issued weapons by stage, active pistol, ammunition, first-aid kits, arrests, stabilized suspects and recovered weapons. The next encounter restores health and cover, clears marks and issues at least a loaded magazine, one spare and the starting kit allowance.
+
+Retry restores the encounter’s starting inventory. Replaying a cleared street cannot add supplies or change a filed report. Reloading resumes at the first unfinished encounter or the last one if all are complete. Players can export a checkpoint and import one with more clears for the same officer before starting. Combat remains separate from the story and free roam.
 
 - **Broken Freight** introduces destructible cover and stronger feedback. Each crate breaks independently. Freestanding glass panes shatter. Steel drums dent, slide and spin according to the contact point and the pistol’s impulse rating. Reed has the lightest impulse and Levee the heaviest. These are fictional tuning values. A breaking shot stops at the prop and later shots pass through the gap. Material-specific sounds, debris and marks accompany impacts. Reduced effects suppress shake and flash lighting.
 - **Hard Angles** carries these changes forward. Shallow impacts on metal or concrete can reflect twice within the original range. Each reflection reduces damage. Orange tracer segments show the actual deflected path. A reflected shot can strike an opposing character. Friendly fire is disabled.
@@ -95,7 +97,9 @@ The atmosphere study includes sunset into night, moving Spanish moss, rain with 
 
 ## Resources: the five bags
 
-**Decided (2026-12-16):** the resources are **Cash, Product, Evidence, Gear and Fuel**. Product, Evidence and Gear each come in many types. The details below are proposals and none of this is built yet.
+**Decided (2026-12-16):** the resources are **Cash, Product, Evidence, Gear and Fuel**. Product, Evidence and Gear each come in many types. The details below are campaign proposals.
+
+**Combat prototype.** Press I to inspect the five categories. Gear tracks issued pistols, ammunition, first aid and equipment. Evidence lists physical weapons by suspect, collector, source and condition. Recovered weapons start clean. Unfiled entries become permanent on the first clear. Cash, Product and Fuel are inactive. The physical duffel and campaign transfers remain planned.
 
 ### Product
 

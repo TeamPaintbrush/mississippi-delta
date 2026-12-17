@@ -47,6 +47,7 @@ with sync_playwright() as pw:
     page.click('.topline a[href="#home"]')
     page.click('#combat')
     page.wait_for_selector('body[data-ready=true]')
+    assert page.is_disabled('button[data-stage="1"]')
     page.click('#begin')
     page.evaluate('tick()')
     state = lambda: page.evaluate('combatStudy.getState()')
@@ -81,6 +82,9 @@ with sync_playwright() as pw:
     assert state()['police']['partner'] and state()['police']['drops'][0]['secured']=='Officer'
     page.keyboard.press('Escape')
     page.evaluate('tick()')
+    page.click('#resources button:text("Evidence")')
+    evidence=page.inner_text('#notebook')
+    assert all(word in evidence for word in ('Unfiled','June Pike','Compact pistol')),evidence
     page.click('#again')
     page.evaluate('stamp=performance.now();tick()')
     assert state()['medical']['kits']==2 and state()['medical']['used']==0
@@ -218,5 +222,49 @@ with sync_playwright() as pw:
         assert not errors,errors
         assert state()['result']=='Street secured', state()
     assert not page.is_visible('#nextFight')
+    assert state()['cleared']==3
+    with page.expect_download() as exported:
+        page.click('#saveFile')
+    save_path=exported.value.path()
+    current_url=page.url
+    page.reload()
+    page.wait_for_selector('body[data-ready=true]')
+    assert state()['stage']==2 and state()['cleared']==3
+    assert len(state()['inventory'])==3
+    assert page.locator('#resources button').all_text_contents()==['Cash','Product','Evidence','Gear','Fuel']
+    page.click('#resources button:text("Evidence")')
+    assert 'Unfiled' not in page.inner_text('#notebook')
+    page.click('button[data-stage="0"]')
+    assert state()['stage']==0 and len(state()['inventory'])==1
+    page.click('button[data-stage="2"]')
+    page.select_option('#startGun','Reed')
+    assert state()['gun']=='Reed'
+    page.evaluate('window.renderFrame=true;tick();window.renderFrame=false')
+    for group in ('#stageList','#resources'):
+        colors=page.locator(group+' button').evaluate_all("bs=>bs.map(b=>getComputedStyle(b).backgroundColor)")
+        assert colors[0]==colors[1] and colors[0]!=colors[2 if group=='#stageList' else 3],colors
+    page.screenshot(path=root/'viewer/town-dist/inventory.jpg')
+    page.click('#begin')
+    page.keyboard.press('i')
+    page.evaluate('tick()')
+    assert state()['paused'] and page.is_visible('#locker')
+    page.keyboard.press('i')
+    page.evaluate('tick()')
+    assert not state()['paused']
+    page.goto(current_url.replace('actor=investigator','actor=deputy'))
+    page.wait_for_selector('body[data-ready=true]')
+    assert state()['cleared']==0 and state()['stage']==0
+    page.set_input_files('#saveInput',save_path)
+    page.wait_for_function("document.querySelector('#saveStatus').textContent.includes('skipped')",polling=50)
+    assert state()['cleared']==0
+    # Simulate a fresh installation inside the isolated test browser.
+    page.evaluate("localStorage.removeItem('delta.combat.v1.investigator')")
+    page.goto(current_url)
+    page.wait_for_selector('body[data-ready=true]')
+    assert state()['cleared']==0
+    page.set_input_files('#saveInput',save_path)
+    page.wait_for_function('combatStudy.getState().cleared===3',polling=50)
+    assert state()['stage']==2 and len(state()['inventory'])==3
+    assert not errors,errors
     browser.close()
     print('Packaged combat passed')

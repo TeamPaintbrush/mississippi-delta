@@ -1,3 +1,4 @@
+import {progress,physicalEvidence} from './progress.js'
 import {box} from '../fleet/parts.js'
 import {equipment} from '../people/equipment.js'
 import {supplies} from './sidearm.js'
@@ -19,6 +20,7 @@ export async function combat(scene,renderer,world,loadModels){
   const params=new URLSearchParams(location.search)
   const kit={cool:params.get('lamp')==='cool',actor:params.get('actor')==='investigator'?'investigator':'deputy',vest:params.get('armor')==='vest',pouch:params.get('utility')==='pouch'}
   const gun=Object.hasOwn(pistols,params.get('sidearm'))?pistols[params.get('sidearm')]:pistols.delta
+  const save=progress(kit.actor,gun)
   const officer=kit.actor==='deputy'?'Deputy':'Investigator'
   const dest=document.documentElement.hasAttribute('data-offline')?'Deputy.html':'index.html'
   document.title='Last Light · Mississippi Delta'
@@ -28,22 +30,44 @@ export async function combat(scene,renderer,world,loadModels){
       <section class="post"><small>Bayou Main Street</small><strong id="missionName">Last Light</strong><span id="remaining"></span></section>
       <section class="life"><small>${officer}${kit.vest?' · vest':''}</small><div><b id="health">100</b> HP</div><div class="track"><div id="healthFill"></div></div><div id="condition"></div><div id="kits"></div></section>
       <section class="ammo"><small id="weapon"></small><div><b id="rounds"></b> / <span id="reserve"></span> spare</div><div id="statusText"></div></section>
-      <div class="legend">X COMMAND · B BACKUP · HOLD E CUFF · G SECURE WEAPON · M FIRST AID · ESC CONTROLS</div>
+      <div class="legend">X COMMAND · B BACKUP · HOLD E CUFF · G SECURE WEAPON · M AID · I INVENTORY · ESC PAUSE</div>
       <div id="radioUnit"></div><div id="custody"><span id="dispatchText"></span><b id="policeAction"></b><span id="handoff"></span></div>
+      <div id="bagStrip">Cash —　Product —　<span id="onScene"></span>　Gear <span id="gearCount"></span>　Fuel —</div>
       <div id="cross"></div>
     </div>
     <section id="introFight">
+      <div id="fightMain">
       <small id="fightTag">Mississippi Delta &nbsp; / &nbsp; Combat demo</small>
       <h1 id="fightTitle">Last Light</h1>
       <p id="brief">Main Street has been evacuated. Three armed suspects are outside Magnolia Diner. Use the parked cars and crates for cover. Dodge or duck when you see AIM.</p>
       <small id="kitName">${officer} · ${gun.name} · ${gun.mag} rounds</small>
-      <div class="keys">WASD &nbsp; Move &nbsp; · &nbsp; Shift &nbsp; Run &nbsp; · &nbsp; C &nbsp; Crouch<br>Mouse &nbsp; Aim &nbsp; · &nbsp; Click or hold &nbsp; Fire<br>R Reload · H Draw / holster · F Light<br>Q Switch after first win · Esc Pause<br>X Order surrender · B Backup<br>Hold E nearby to cuff · G Secure weapon<br>Hold M First aid · Hold T Aid suspect<br>Enter hands off a cleared scene.<br>Walk over AMMO and AID cases to resupply.</div>
+      <div class="keys">WASD &nbsp; Move &nbsp; · &nbsp; Shift &nbsp; Run &nbsp; · &nbsp; C &nbsp; Crouch<br>Mouse &nbsp; Aim &nbsp; · &nbsp; Click or hold &nbsp; Fire<br>R Reload · H Draw / holster · F Light<br>Q Switch · I Inventory · Esc Pause<br>X Order surrender · B Backup<br>Hold E nearby to cuff · G Secure weapon<br>Hold M First aid · Hold T Aid suspect<br>Enter · Hand off and return to station<br>Walk over AMMO and AID cases to resupply.</div>
       <label>Sound <input id="fightVolume" type="range" min="0" max="100" value="38"></label>
       <label><input type="checkbox" id="calm"> Reduced flashes and shake</label>
       <button id="begin" disabled>Preparing Main Street…</button>
       <button id="nextFight" hidden></button>
       <button id="again" hidden>Restart encounter</button>
       <a href="${dest}">Main menu</a>
+      </div>
+      <aside id="locker">
+        <small>Officer file · ${officer}</small>
+        <h2 id="clearCount"></h2>
+        <div id="stageList"></div>
+        <label id="weaponChoice">Start with <select id="startGun"></select></label>
+        <nav id="resources" aria-label="Resource notebook"></nav>
+        <div id="gearPage">
+        <div id="stock"></div>
+        <p id="gear"></p>
+        </div>
+        <div id="notebook" hidden></div>
+        <p id="record"></p>
+        <div id="saveStatus" role="status"></div>
+        <div class="fileActions">
+          <button id="saveFile">Export save</button>
+          <button id="loadFile">Import save</button>
+          <input id="saveInput" type="file" accept=".json" hidden>
+        </div>
+      </aside>
     </section>`)
   const audio=new TownAudio(),keys=new KeyboardInput()
   // Only use an installed voice. Captions and the radio cue work offline everywhere.
@@ -61,7 +85,9 @@ export async function combat(scene,renderer,world,loadModels){
     {title:'Broken Freight',tip:'Break the crate stacks and glass screens to open firing lanes. Watch for flanking and hands raised in surrender.'},
     {title:'Hard Angles',tip:'Glancing hits on cars, drums and masonry now ricochet. The boss can call in one more suspect.'}
   ]
-  let stage=0,shake=0,deflections=0
+  const firstBrief=$('brief').textContent
+  let stage=save.resume,shake=0,deflections=0,started=false
+  let issued=save.loadout(stage,kit.pouch)
   const resetStreet=street(scene,world)
   let solids=resetStreet(stage)
   const camera=new T.OrthographicCamera(-12,12,7,-7,.1,220)
@@ -100,7 +126,8 @@ export async function combat(scene,renderer,world,loadModels){
   const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-1.18)
   const cursor=new T.Vector2(),aim=new T.Vector3()
   let firing=false,tap=false,paused=true,clock=0,hit=0,ending=0,last=0,redraw=true
-  let game=encounter(solids,gun,kit.vest,0,kit.pouch)
+  const startGame=()=>encounter(solids,issued.guns[0],kit.vest,stage,kit.pouch,issued)
+  let game=startGame()
   const cases=game.state.medical.supplies.map(p=>{
     const bag=new T.Group()
     bag.position.set(p.x,.09,p.z)
@@ -148,12 +175,115 @@ export async function combat(scene,renderer,world,loadModels){
   window.addEventListener('pointerup',e=>{if(!e.button)firing=false})
   window.addEventListener('pointercancel',()=>{firing=false})
   canvas.addEventListener('contextmenu',e=>e.preventDefault())
+  function showBag(name){
+    const page=$('notebook')
+    page.replaceChildren()
+    page.hidden=name==='Gear'
+    $('gearPage').hidden=name!=='Gear'
+    for(const button of $('resources').children)button.setAttribute('aria-pressed',String(button.textContent===name))
+    if(page.hidden)return
+    if(name!=='Evidence'){
+      page.textContent=name+' is not used in these combat encounters.'
+      return
+    }
+    function entry(item,source){
+      const record=document.createElement('p')
+      record.textContent=source+' · '+item.weapon+' · '+item.suspect+' · '+item.source+' by '+item.collector+' · '+item.condition
+      page.append(record)
+    }
+    const s=game.state
+    if(started&&!s.result)for(const item of physicalEvidence(s.police.drops))entry(item,'Unfiled')
+    save.records.forEach((record,i)=>{
+      for(const item of record.evidence)entry(item,missions[i].title)
+    })
+    if(!page.childElementCount)page.textContent='No weapons logged. Press G near a dropped weapon to secure it.'
+  }
+  for(const name of ['Cash','Product','Evidence','Gear','Fuel']){
+    const button=document.createElement('button')
+    button.textContent=name
+    button.onclick=()=>showBag(name)
+    $('resources').append(button)
+  }
+  function inventory(){
+    const s=game.state,records=save.records
+    $('clearCount').textContent=save.cleared+' / 3 cleared'
+    $('stageList').replaceChildren()
+    missions.forEach((m,i)=>{
+      const button=document.createElement('button')
+      button.dataset.stage=i
+      button.textContent=(records[i]?'✓ ':i>save.resume?'Locked · ':'')+m.title
+      button.disabled=started||i>save.resume
+      button.setAttribute('aria-pressed',String(i===stage))
+      button.onclick=()=>selectStage(i)
+      $('stageList').append(button)
+    })
+    $('weaponChoice').hidden=started||issued.guns.length===1
+    $('startGun').replaceChildren(...issued.guns.map(g=>new Option(g.name,g.name)))
+    const stock=s.inventory()
+    $('stock').replaceChildren(...Object.values(pistols).map(g=>{
+      const item=document.createElement('div'),value=document.createElement('span')
+      item.textContent=g.name+(g===s.player.gun?' •':'')
+      value.textContent=stock[g.name]?stock[g.name].ammo+' loaded · '+stock[g.name].reserve+' spare':'Not issued here'
+      item.append(value)
+      return item
+    }))
+    $('gear').textContent=s.medical.kits+(s.medical.kits===1?' first-aid kit · ':' first-aid kits · ')+(kit.vest?'Vest':'No vest')+
+      (kit.pouch?' · Field pouch':' · Belt')+' · '+(kit.cool?'Cool':'Warm')+' light'
+    const total=key=>records.reduce((n,r)=>n+r[key],0)
+    showBag('Gear')
+    const evidence=records.reduce((n,r)=>n+r.evidence.length,0)
+    $('record').textContent='First clears · '+total('arrests')+' arrests · '+evidence+' weapons recovered · '+total('stable')+' stabilized'
+    $('saveStatus').textContent=save.status
+    $('saveFile').disabled=!save.cleared
+    $('loadFile').hidden=started
+  }
+  function selectStage(index,choice){
+    if(started)return
+    stage=index
+    issued=save.loadout(stage,kit.pouch,choice)
+    solids=resetStreet(stage)
+    game=startGame()
+    const mission=missions[stage]
+    $('fightTag').textContent='Mississippi Delta / Combat demo'
+    $('missionName').textContent=$('fightTitle').textContent=mission.title
+    document.title=mission.title+' · Mississippi Delta'
+    $('brief').textContent=mission.tip||firstBrief
+    $('kitName').textContent=officer+' · '+game.state.player.gun.name+' · '+game.state.player.ammo+' rounds'
+    $('begin').textContent=stage<save.cleared?'Replay encounter':stage?'Continue encounter':'Start encounter'
+    redraw=true
+    inventory()
+  }
+  $('startGun').onchange=e=>selectStage(stage,e.target.value)
+  $('saveFile').onclick=()=>{
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([save.exportSave()],{type:'application/json'}))
+    link.download='Mississippi-Delta-'+kit.actor+'.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+  }
+  $('loadFile').onclick=()=>$('saveInput').click()
+  $('saveInput').onchange=async e=>{
+    const file=e.target.files[0]
+    e.target.value=''
+    if(!file)return
+    try{
+      if(file.size>16384)throw Error()
+      const text=await file.text()
+      if(started)return
+      save.importSave(text)
+      selectStage(save.resume)
+    }catch{
+      $('saveStatus').textContent='Import skipped. Choose a valid save with more clears for this officer.'
+    }
+  }
   function panel(end=false){
     paused=true;keys.clear();keys.disabled=true;tap=firing=false
     audio.level(true);speech?.cancel()
     const s=game.state
+    inventory()
     $('introFight').hidden=false;$('combatUI').hidden=true
     $('kitName').textContent=officer+' · '+s.weapons.join(' / ')
+    $('fightTag').textContent=end&&s.result==='Street secured'?'Station · After-action report':'Mississippi Delta / Combat demo'
     $('fightTitle').textContent=end?s.result:'Paused'
     const count=outcome=>s.foes.filter(f=>f.outcome===outcome).length
     const secured=s.police.drops.filter(d=>d.secured).length
@@ -175,10 +305,11 @@ export async function combat(scene,renderer,world,loadModels){
     }
   }
   function play(reset){
+    started=true
     if(reset){
       effects.clear();supply.clear()
       solids=resetStreet(stage)
-      game=encounter(solids,gun,kit.vest,stage,kit.pouch);ending=hit=shake=deflections=0
+      game=startGame();ending=hit=shake=deflections=0
       $('missionName').textContent=missions[stage].title
       document.title=missions[stage].title+' · Mississippi Delta'
       $('nextFight').hidden=true
@@ -194,10 +325,15 @@ export async function combat(scene,renderer,world,loadModels){
   $('nextFight').onclick=()=>{
     if(!paused||game.state.result!=='Street secured'||!missions[stage+1])return
     stage++
+    issued=save.loadout(stage,kit.pouch)
     play(true)
   }
   $('again').onclick=()=>play(true)
-  $('begin').textContent='Start encounter';$('begin').disabled=false
+  selectStage(stage)
+  $('begin').disabled=false
+  window.addEventListener('keydown',event=>{
+    if(event.code==='KeyI'&&!event.repeat&&paused&&started&&!game.state.result)play(false)
+  })
   for(const ev of ['blur','visibilitychange'])window.addEventListener(ev,()=>{
     if(!paused&&(ev==='blur'||document.hidden))panel(!!game.state.result)
   })
@@ -211,7 +347,7 @@ export async function combat(scene,renderer,world,loadModels){
     camera.position.copy(center).add(offset)
     camera.lookAt(center);camera.updateMatrixWorld()
     if(!paused){
-      if(keys.consume('Escape')){panel(!!game.state.result);return}
+      if(keys.consume('Escape')||keys.consume('KeyI')){panel(!!game.state.result);return}
       clock+=dt;hit=Math.max(0,hit-dt)
       ray.setFromCamera(cursor,camera);ray.ray.intersectPlane(plane,aim)
       if(!game.state.result){
@@ -219,6 +355,7 @@ export async function combat(scene,renderer,world,loadModels){
           heal:keys.keys.has('KeyM'),assist:keys.keys.has('KeyT'),
           order:keys.consume('KeyX'),backup:keys.consume('KeyB'),cuff:keys.keys.has('KeyE'),
           recover:keys.consume('KeyG'),finish:keys.consume('Enter'),holster:keys.consume('KeyH'),light:keys.consume('KeyF'),switchGun:keys.consume('KeyQ'),crouch:keys.keys.has('KeyC')})
+        if(game.state.result==='Street secured')save.complete(stage,game.state)
         tap=false
       }else{
         ending+=dt
@@ -326,7 +463,11 @@ export async function combat(scene,renderer,world,loadModels){
     $('healthFill').style.background=critical?'#ff755b':med.bleeding?'#ffab62':'#efca8f'
     $('dispatchText').textContent=med.time?med.notice:police.time?police.notice:police.eta?'Backup · '+police.eta.toFixed(1)+'s':''
     $('policeAction').textContent=med.prompt||[police.prompt,med.available].filter(Boolean).join(' · ')
-    $('handoff').textContent=police.clear?'Street clear · Enter to hand off and finish':''
+    $('handoff').textContent=police.clear?'Street clear · Enter to hand off and return to station':''
+    const pending=police.drops.filter(d=>d.secured).length
+    $('onScene').textContent='Evidence '+pending+(pending?' !':'')
+    $('onScene').classList.toggle('unfiled',pending>0)
+    $('gearCount').textContent=game.state.weapons.length+(game.state.weapons.length===1?' pistol':' pistols')
     $('health').textContent=player.hp
     $('healthFill').style.width=player.hp+'%'
     $('remaining').textContent=foes.filter(a=>hostile(a)&&a.mode!=='Flee').length+' / '+foes.length+' HOSTILES'
@@ -353,7 +494,7 @@ export async function combat(scene,renderer,world,loadModels){
   document.body.dataset.ready='true'
   requestAnimationFrame(update)
   window.combatStudy={getState:()=>({
-    medical:game.state.medical,police:game.state.police,stage,shake,deflections,mission:missions[stage].title,
+    cleared:save.cleared,inventory:game.state.inventory(),medical:game.state.medical,police:game.state.police,stage,shake,deflections,mission:missions[stage].title,
     props:solids.filter(b=>b.mesh).map(b=>({material:b.material,x:b.x,z:b.z,screen:screen(b,1.18)})),
     pickups:game.state.pickups.map(p=>({...p})),paused,actor:kit.actor,gun:game.state.player.gun.name,player:{...game.state.player},result:game.state.result,
     shots:game.state.shots,hits:game.state.hits,elapsed:game.state.elapsed,
