@@ -121,6 +121,34 @@ Each item records who it points at, how it was obtained and whether it is clean 
 
 **How it could work (proposed):** every payday forces a choice between upgrading and paying down a debt. Falling behind brings threats, jobs you cannot refuse, or your evidence reaching honest cops. Paying off a debt or taking back the evidence frees you from that gang. The "cartel" is Keaton's cover, so what he holds is a federal case; the player must not be told that.
 
+### Death, roster and base
+
+**Decided (2026-12-16):**
+
+- A cop cannot die for good. Dying **restarts the mission**.
+- The player follows **one cop at a time**, not a team.
+- There is **no base to build up**, only the station and safe places.
+
+**Proposed:** a restart puts loot, cash and suspicion back to how they were when the mission began. Getting caught is different: the story carries on and unsaved loot is lost.
+
+### Duffel bags
+
+**Wanted (2026-12-16), not yet built:** collecting loot plays a duffel bag animation, the cop then visibly carries the bag, and different duffel bags hold different amounts.
+
+The five "bags" above are the kinds of loot. The duffel is the container that carries them. Sizes and numbers below are proposed starting values for testing.
+
+| Duffel | Holds | On foot | Attention |
+|---|---|---|---|
+| Gym bag | 4 spaces | Normal speed | Low |
+| Police kit bag | 6 spaces | Slightly slower | Low on duty, odd off duty |
+| Large duffel | 10 spaces | Slower, less stamina | High |
+| Hockey bag | 16 spaces | No sprinting | Very high |
+
+- Bulky loot takes more spaces than small loot.
+- Bigger bags are bought with Cash.
+- Animations needed: kneel and fill, zip, sling on, walk and run loaded, drop, stow in a trunk.
+- The bag looks fuller as it fills. It can be dropped to run, and picked up again if nobody took it.
+
 ### Saving the loot
 
 **Decided (2026-12-16):** when a cop is caught, they **lose all loot that has not been saved**. To save it, they take it to the station, their trunk or a safe house.

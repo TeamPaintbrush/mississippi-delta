@@ -16,10 +16,10 @@ State of Decay 2 is the user's favorite game. This compares it with our police c
 | Idea | State of Decay 2 | Mississippi Delta could do |
 |---|---|---|
 | Who you play | Many survivors | Different cops with their own stories (decided) |
-| Loss | Permanent death | A cop can be killed, arrested or exposed |
+| Loss | Permanent death | No permanent death: dying restarts the mission |
 | Skills | Improve through use | Driving, shooting, talking, searching |
 | Resources | Food, meds, fuel | Cash, evidence, favors, fuel |
-| Base | Community base | The station by day, a private stash place by night |
+| Base | Community base you build | No base building: only the station and safe places |
 | Outposts | Claimed sites | Informants, rest stops, a garage such as Moss Motor |
 | Territory | Plague Hearts | Crew strongholds; removing one can help the Caller |
 | Noise | Gunfire draws zombies | Gunfire draws witnesses, reports and suspicion |
@@ -122,8 +122,8 @@ These area names come from the older five-town draft, which is not approved.
 
 Build four first, because each asks for a different decision: **regular gang member**, **lookout**, **long-range shooter** and **fleeing suspect**. Add surrender and arrest at the same time. The existing Last Light shootout is the place to test them.
 
-## Questions to decide
+## Answered (2026-12-16)
 
-- Can a playable cop die for good?
-- Do you manage a team, or follow one cop at a time?
-- Is there a base to build up, or only the station and safe places?
+- Can a playable cop die for good? **No. The mission restarts.**
+- Do you manage a team, or follow one cop at a time? **One cop at a time.**
+- Is there a base to build up, or only the station and safe places? **Only the station and safe places.**
