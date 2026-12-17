@@ -28,6 +28,27 @@ State of Decay 2 is the user's favorite game. This compares it with our police c
 
 The biggest difference: in State of Decay 2 the danger is outside your community. In our game it can be inside your own station.
 
+## Resources: rucksacks become bags
+
+State of Decay 2 has five rucksacks: food, medicine, ammunition, materials and fuel. Our five (chosen 2026-12-16; [the rules](GAME_MECHANICS_SYSTEM.md#resources-the-five-bags) hold the details):
+
+| Bag | Get it from | Spend it on | Risk of holding it |
+|---|---|---|---|
+| **Product** (drugs) | The Caller's pickups, other crews | Delivering north for cash | The worst thing to be caught with |
+| **Cash** | Deliveries, shakedowns | Repairs, informants, family | Too much to explain on a cop's pay |
+| **Evidence** | Searches, stops, recordings | Arrests, set-ups, trades | Missing items get noticed |
+| **Gear** (ammo, medkits) | Station issue, black market | Staying alive in a fight | Station rounds are counted |
+| **Fuel** | Pumps, motor pool, truck stops | Getting anywhere | Station logs and cameras show where you were |
+
+**How it plays**
+
+- You carry **one bag** on foot. A trunk holds more, and each vehicle has a different number of spaces.
+- Bags go to a **stash**. Stashes can be found, raided or searched.
+- A search only matters if there is something to find, so what you carry changes how you drive past a patrol.
+- Product is **cargo, not food**: nothing consumes it daily. It earns cash and suspicion.
+- **Cash** buys upgrades and pays off debts to the cartel and gangs.
+- Reputation and favors are tracked, but are not bags.
+
 ## Eight basic types
 
 | Zombie | What it makes you do | Police shooter version |
