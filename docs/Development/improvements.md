@@ -45,3 +45,37 @@ The current viewer has separate deputy and investigator screens, 30 clips per ch
 
 - [ ] Plan territories for the Levee Kings, Cutbank Union, Cypress Hounds and Switchyard Nine after vehicle and reaction testing. Keep boundaries and business ownership undecided until then.
 - [ ] Review possible hideout locations, access, interiors and story consequences with the user before building them. Current roster location notes are visual references only.
+
+## Next five phases
+
+Keep the arrest-to-booking loop on the existing block first. The checkboxes describe work still to do. Build on the existing dispatch, reports, vehicle controls and evening routines.
+
+### Phase 1 · Police interactions
+
+- [ ] Animate handcuffing and arrests for both leads, including surrender, flight and resistance responses.
+- [ ] Add suspect searches and record collected items in the existing incident report.
+- [ ] Escort a detained person to the patrol vehicle, seat them and transport them to the station.
+- [ ] Complete intake, booking and holding-cell placement. Verify the full sequence and the release branch.
+
+### Phase 2 · Functional equipment
+
+- [ ] Connect the handheld radio and dispatch to the equipment selector and inventory.
+- [ ] Integrate the flashlight, baton, cuffs and body camera into encounters.
+- [ ] Add health, injury and first aid interactions.
+
+### Phase 3 · Vehicle improvements
+
+- [ ] Animate doors, entry, seating and exit for officers and passengers.
+- [ ] Extend lane-based driving to steering, turns and maneuvering in reverse. Add brake lights and refine headlights.
+- [ ] Add vehicle damage and maintenance. Make the police motorcycle and helicopter playable.
+
+### Phase 4 · Living world
+
+- [ ] Extend evening routines to full daily schedules. Add varied crimes and emergency calls.
+- [ ] Connect witness and civilian reactions to backup requests and arriving units.
+- [ ] Track corruption, reputation and lasting consequences across calls.
+
+### Phase 5 · Town expansion
+
+- [ ] Expand into additional walkable blocks, residential neighborhoods, businesses and warehouses.
+- [ ] Revisit the deferred territory and hideout checklist above with the user before choosing locations.

@@ -60,6 +60,10 @@ Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 
 
 ### Character loadouts and action previews
 
+[Animated preview](art/shooting-preview.gif) · [Watch the 12-second shooting preview with sound](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/art/shooting-preview.mp4) · [Saved five-phase plan](docs/Development/improvements.md#next-five-phases)
+
+The reel uses the character viewer’s existing 3D clips, lighting, side and overhead camera presets, and synthesized shot sounds. It cuts between the deputy and investigator at normal speed. Movement plays in place. Main Street does not yet support player-controlled shooting, hits or damage.
+
 Open **Characters**, choose the deputy or investigator, then select [**Loadout**](art/loadout.jpg). Each character can wear a patrol vest and field pouch, choose warm or cool flashlight lighting, and preview three fictional sidearm variants. Delta, Reed and Levee share the existing rig with different proportions, finishes and sound profiles. Drag the character to rotate the view. **Overhead view** uses the Main Street camera angle for a closer silhouette check. Escape closes the panel first.
 
 The viewer saves each outfit separately in browser storage when available. With storage blocked, keep the page open to retain selections. The preview sound slider is shared and zero mutes the effects. Ambient sound in menu settings is separate.
