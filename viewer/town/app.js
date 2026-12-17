@@ -1,3 +1,4 @@
+import {playRun} from './play-run.js'
 import {combat} from '../combat/game.js'
 import {fleet} from '../fleet/vehicles.js'
 import {drive,exitPoint} from './patrol.js'
@@ -29,12 +30,14 @@ renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.toneMappingExposure=1.17
 const scene=new T.Scene()
-const world=makeWorld(scene)
+const mission=new URLSearchParams(location.search).get('mission')
+const world=mission==='run'?null:makeWorld(scene)
 function loadModels(){
   const loader=new GLTFLoader()
   return Promise.all(['./officer.glb','./investigator.glb'].map(path=>loader.loadAsync(path)))
 }
-if(new URLSearchParams(location.search).get('mission')==='combat'){
+if(mission==='run')await playRun(scene,renderer,loadModels)
+else if(mission==='combat'){
   await combat(scene,renderer,world,loadModels)
 }else await explore()
 
@@ -208,6 +211,11 @@ marker.rotation.x=-Math.PI/2;scene.add(marker)
 const params=new URLSearchParams(location.search)
 const actor=params.get('actor')==='investigator'?'investigator':'deputy'
 const story=params.get('mission')==='delivery'
+$('runLink').hidden=story
+$('runLink').onclick=()=>{
+  params.set('mission','run')
+  location.search=params.toString()
+}
 $('radioHint').hidden=story
 const job=assignment(story)
 const porch=porchCase()

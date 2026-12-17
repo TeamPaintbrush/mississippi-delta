@@ -1,0 +1,92 @@
+import {box} from '../fleet/parts.js'
+import * as T from 'three'
+import {swampRun,road} from './run.js'
+import {causeway} from './causeway.js'
+import {duffel} from './duffel.js'
+import {KeyboardInput} from './input.js'
+import {fighter} from '../combat/actor.js'
+import {pistols} from '../combat/encounter.js'
+import {vehicle,fleet} from '../fleet/vehicles.js'
+import {TownAudio} from './audio.js'
+
+export async function playRun(scene,renderer,loadModels){
+  const canvas=renderer.domElement
+  const ui=document.createElement('section')
+  ui.id='swampRun'
+  ui.innerHTML='<header><a href="?">‹ EXPLORE TOWN</a> SWAMP RUN <small id="cargo"></small></header><footer><div class="eyebrow" id="route"></div><strong id="prompt">Preparing the causeway…</strong><small id="tips"></small></footer>'
+  document.body.replaceChildren(canvas,document.querySelector('.vignette'),ui)
+  const params=new URLSearchParams(location.search)
+  params.delete('mission')
+  ui.querySelector('a').href='?'+params
+  document.title='Swamp Run · Mississippi Delta'
+  const camera=new T.PerspectiveCamera(42,1,.08,90)
+  function resize(){
+    camera.aspect=innerWidth/innerHeight
+    camera.updateProjectionMatrix()
+    renderer.setSize(innerWidth,innerHeight)
+  }
+  resize()
+  window.addEventListener('resize',resize)
+  const light=causeway(scene)
+  const cruiser=vehicle(fleet[0])
+  scene.add(cruiser.root)
+  const lid=new T.Group()
+  lid.position.set(-1.68,.96,0)
+  cruiser.root.add(lid)
+  box(cruiser.root,0x191619,-1.96,.945,0,.56,.015,1.39)
+  box(lid,0x473931,-.29,.02,0,.58,.055,1.42,.025)
+  const deputy=fighter(scene,(await loadModels())[0],null,{actor:'deputy'})
+  deputy.pivot.traverse(n=>{if(n.isMesh)n.castShadow=true})
+  const pack=duffel(scene)
+  const input=new KeyboardInput(),audio=new TownAudio()
+  const $=id=>document.getElementById(id)
+  window.addEventListener('keydown',()=>audio.start().catch(()=>{}),{once:true})
+  let run=swampRun(),last=performance.now(),time=0,paused=false,zoom=0
+  window.addEventListener('blur',()=>{paused=true;audio.level(true)})
+  canvas.tabIndex=0;canvas.focus()
+  function frame(now){
+    requestAnimationFrame(frame)
+    const dt=Math.min(.06,Math.max(.001,(now-last)/1000))
+    last=now
+    if(input.consume('Escape')){
+      paused=!paused;input.clear();audio.level(paused)
+    }
+    if(paused){$('prompt').textContent='Paused · Esc to resume';return}
+    if(input.consume('KeyR')){run=swampRun();zoom=0}
+    time+=dt
+    const s=run.state,{player,bag,car}=s
+    const prev=s.task
+    run.step(dt,{...input.read(0),pack:input.consume('KeyG'),drop:input.consume('KeyB'),
+      enter:input.consume('KeyV'),route:input.consume('KeyA')?'Main Street':input.consume('KeyD')?'Swamp road':'',
+      go:input.keys.has('KeyW'),brake:input.keys.has('KeyS')})
+    if(prev!==s.task)audio.noise(.19,930,.21)
+    const t=s.task,p=t?.progress??0
+    lid.rotation.z=t?.to==='trunk'?1.36*(T.MathUtils.smoothstep(p,0,.22)-T.MathUtils.smoothstep(p,.83,1)):0
+    const lifting=t?.to==='carried'
+    const lift=lifting?T.MathUtils.smoothstep(p,bag.cash?.12:.47,1):1-p
+    if(lifting&&!bag.cash&&p>=.36&&p-dt/t.duration<.36)audio.noise(.29,4200,.11)
+    const bend=t?.to==='trunk'?0:1-lift
+    deputy.pivot.visible=!s.driving
+    if(!s.driving)deputy.pose({...player,gun:pistols.delta,raised:0,hp:100,ammo:12,down:0,kick:0,hurt:0,
+      pace:player.pace>2?4.1:player.pace,crouch:!!t&&bend>.4,
+      packing:t?.to==='trunk'?{lift:.77,bend:1,zip:0}:t?{lift,bend,zip:lifting&&!bag.cash?.16*Math.sin(p*12):0}:null},dt)
+    pack(s,deputy.pivot,time)
+    cruiser.root.position.set(car.x,.04,car.z)
+    cruiser.root.rotation.y=-Math.atan2(road(car.x+.1,s.route==='Swamp road')-car.z,.1)
+    cruiser.update(time,car.speed,dt,.44,false,false)
+    light(car.x,time,dt)
+    audio.engine(time,car.speed,s.driving&&!s.result,false)
+    audio.update(time,.3,0,0,0)
+    zoom=T.MathUtils.lerp(zoom,Number(s.driving),1-Math.exp(-dt*4))
+    const focus=new T.Vector3(player.x+.6,.81,player.z).lerp(new T.Vector3(car.x+3,0,car.z),zoom)
+    camera.position.copy(focus).add(new T.Vector3(-2-zoom*5,2.2+zoom*7,4+zoom*6))
+    camera.lookAt(focus)
+    $('cargo').textContent='GYM BAG / '+bag.location.toUpperCase()+'   ·   $'+bag.cash+'   ·   PRODUCT '+bag.product
+    $('route').textContent=s.result?'Run complete':s.driving?s.route||'Choose a route':'County cruiser · Load the trunk'
+    $('prompt').textContent=run.prompt()
+    $('tips').textContent=s.driving?'Main Street · Patrol search    /    Swamp road · Long detour':'WASD move · Shift run · Esc pause · R restart'
+    renderer.render(scene,camera)
+  }
+  window.runStudy={getState:()=>structuredClone(run.state)}
+  requestAnimationFrame(frame)
+}

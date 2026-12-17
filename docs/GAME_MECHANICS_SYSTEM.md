@@ -99,7 +99,7 @@ The atmosphere study includes sunset into night, moving Spanish moss, rain with 
 
 **Decided (2026-12-16):** the resources are **Cash, Product, Evidence, Gear and Fuel**. Product, Evidence and Gear each come in many types. The details below are campaign proposals.
 
-**Combat prototype.** Press I to inspect the five categories. Gear tracks issued pistols, ammunition, first aid and equipment. Evidence lists physical weapons by suspect, collector, source and condition. Recovered weapons start clean. Unfiled entries become permanent on the first clear. Cash, Product and Fuel are inactive. The physical duffel and campaign transfers remain planned.
+**Combat prototype.** Press I to inspect the five categories. Gear tracks issued pistols, ammunition, first aid and equipment. Evidence lists physical weapons by suspect, collector, source and condition. Recovered weapons start clean. Unfiled entries become permanent on the first clear. Cash, Product and Fuel are inactive. Swamp Run tests the physical duffel separately. Campaign transfers remain planned.
 
 ### Product
 
@@ -161,7 +161,9 @@ Each item records who it points at, how it was obtained and whether it is clean 
 
 ### Duffel bags
 
-**Wanted (2026-12-16), not yet built:** collecting loot plays a duffel bag animation, the cop then visibly carries the bag, and different duffel bags hold different amounts.
+**Wanted (2026-12-16), partially prototyped:** collecting loot plays a duffel bag animation, the cop then visibly carries the bag, and different duffel bags hold different amounts.
+
+**Swamp Run prototype.** The deputy packs a fixed $250 and one Product parcel, zips the gym bag, slings it, walks or runs, drops it, retrieves it and loads it into the cruiser. Variable capacity and other bag sizes remain proposals.
 
 The five "bags" above are the kinds of loot. The duffel is the container that carries them. Sizes and numbers below are proposed starting values for testing.
 
@@ -204,7 +206,9 @@ What you already saved, your upgrades and your skills stay with you.
 - Consequences are visible in how civilians act and how neighborhoods look.
 - Plan for a mature rating. Check store rules before showing drug use, and again for mobile.
 
-**First test:** one car, two bags (Product and Cash) and one patrol checkpoint, with a swamp road as the other way through.
+**First test (playable in Explore Town → Swamp Run):** one car, two bags (Product and Cash) and one patrol checkpoint, with a swamp road as the other way through.
+
+The road choice locks at the fork. The Main Street patrol always searches the trunk and seizes its contents. The swamp road delivers the load. Both outcomes are local to the run.
 
 ## Suspicion and getting caught
 

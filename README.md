@@ -12,6 +12,15 @@ This repository is in pre-production. The first PC character study is available 
 
 The [main storyline](docs/story/overall-storyline.md) follows drug runs through the Delta to Memphis. Different officers can have their own stories within it. [The Last Delivery](#the-last-delivery) is playable. [Judah Jenkins: Both Sides](docs/story/judah-jenkins.md) is a story draft about a detective working both sides.
 
+## Swamp Run · gym bag and patrol test
+
+Extract [Deputy.zip](Deputy.zip), open **Deputy.html** and choose **Explore Town → Swamp Run · Gym bag** before entering Main Street. This standalone route uses the deputy. [See the loaded bag](art/gym-bag.jpg) or [preview the detour](art/swamp-run.jpg).
+
+1. Press **G** beside the gym bag to pack $250 and one Product parcel. Move with **WASD** and run with **Shift**. Press **B** to drop the bag and **G** to pick it up again.
+2. Walk to the rear bumper. Press **G** to stow the bag, then **V** to enter the cruiser.
+3. Choose **A** for Main Street or **D** for the swamp road before the fork. Hold **W** to drive and **S** to brake. Steering follows the chosen road. Patrol always seizes the load on Main Street. The longer swamp route reaches the landing with everything intact.
+4. **Esc** pauses and resumes. **R** resets the run. Cargo and results stay within this test.
+
 ## Last Light · playable combat
 
 [Watch the seven-second gameplay clip with sound](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/art/last-light.mp4) · [Download the PC build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/Deputy.zip)

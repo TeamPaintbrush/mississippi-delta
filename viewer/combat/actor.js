@@ -104,6 +104,7 @@ export function fighter(scene,gltf,person,kit){
     orient(pelvis,turn.multiply(rot(pelvis)))
     orient(spine,upper)
     spine.rotateX(.07+.16*reload-.35*a.hurt)
+    if(a.packing)spine.rotateX(a.packing.bend*.63)
     prop.scale.setScalar(person?1:.00001)
     spark.scale.setScalar(.00001)
     torch.scale.setScalar(.00001)
@@ -122,6 +123,10 @@ export function fighter(scene,gltf,person,kit){
         const rest=pivot.localToWorld(new T.Vector3(side*.212,hip.y+(i?-.095:.008),.059))
         target.lerp(rest,lower)
       }
+      if(a.packing){
+        const {bend,zip,lift}=a.packing
+        target.copy(pivot.localToWorld(new T.Vector3(side*.13+zip,.39+.85*lift,.44*bend)))
+      }
       if(a.treating){
         const self=a.treating==='self'
         target.copy(pivot.localToWorld(new T.Vector3(side*.095,grip-(self?.21:.42)+.033*Math.sin(mixer.time*11+i),self?.19:.43)))
@@ -135,7 +140,7 @@ export function fighter(scene,gltf,person,kit){
       orient(bones[2],hand)
       if(!i&&duty){
         handPos.copy(pivot.worldToLocal(pos(bones[2])))
-        if(a.cuffing||a.treating)handPos.set(-.212,pivot.worldToLocal(pos(pelvis)).y+.008,.059)
+        if(a.cuffing||a.treating||a.packing)handPos.set(-.212,pivot.worldToLocal(pos(pelvis)).y+.008,.059)
       }
     }
     if(pistol){

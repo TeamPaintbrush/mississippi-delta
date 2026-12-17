@@ -57,3 +57,7 @@ dialog button[hidden],#environment[hidden]{display:none}
 #unit{background:#102023;color:#f4ddb4;border:1px solid #bd9457;padding:8px 22px 8px 10px;font:14px Delta}
 @media(max-height:800px){#welcome{top:20%}}
 @media(max-height:580px){#welcome{top:12%;max-height:86vh;overflow:auto}}
+#swampRun footer{position:absolute;bottom:4%;left:4%;background:linear-gradient(95deg,#0d191af5,#12201edb);border-left:3px solid #e5a64b;padding:16px 26px;box-shadow:0 6px 34px #10181744}
+#swampRun strong{display:block;font:24px Delta;margin:3px 0 6px}
+#swampRun header{background:linear-gradient(#101918cf,transparent);padding-bottom:50px}
+#swampRun #cargo{background:#121d1ce8;padding:10px 16px;color:#ffda9d}
