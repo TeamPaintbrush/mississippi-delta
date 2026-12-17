@@ -13,9 +13,9 @@ Open `/developer/#character/dealer` on the local server. Choose **Suspects** for
 | Crew | Boss | Other members | Shared style |
 |---|---|---|---|
 | Levee Kings | Otis Vale | June Pike, Mack Bell, Kit Crane | Oxide red, leather, one brass stripe |
-| Cutbank Union | Vera Holt | Sol Dean, Della Rusk, Clay Winn | River blue, canvas, two silver stripes |
-| Cypress Hounds | Russ Cade | Mina Weeks, Finn Lowe, Ada Flint | Moss green, field gear, three pale stripes |
-| Switchyard Nine | Inez Byrd | Wes Fry, May Vick, Len Cross | Burnt orange, denim, four gold stripes |
+| Black Bayou Reapers | Vera Holt | Sol Dean, Della Rusk, Clay Winn | River blue, canvas, two silver stripes |
+| Gator Boys | Russ Cade | Mina Weeks, Finn Lowe, Ada Flint | Moss green, field gear, three pale stripes |
+| Piney Woods Outlaws | Inez Byrd | Wes Fry, May Vick, Len Cross | Burnt orange, denim, four gold stripes |
 
 Awareness sets the distance at which a dispatch subject turns to face the officer. Speed and influence are design ratings for review. Each gang has four different loadouts. The gun inspector shows six original, nonfunctional display meshes across the roster. Handguns sit on the belt and long guns ride on a sling. These previews do not add combat to town.
 

@@ -68,9 +68,9 @@ State of Decay 2 has five rucksacks: food, medicine, ammunition, materials and f
 | Gang | Territory | The fight |
 |---|---|---|
 | Levee Kings | Levee road | Long open sightlines, little cover |
-| Cutbank Union | River landing | Docks, boats and water |
-| Cypress Hounds | Swamp | Ambushes from brush |
-| Switchyard Nine | Freight yard | Tight lanes between cars |
+| Black Bayou Reapers | River landing | Docks, boats and water |
+| Gator Boys | Swamp | Ambushes from brush |
+| Piney Woods Outlaws | Freight yard | Tight lanes between cars |
 | Long Haulers | Rest stops | Trailers as walls, civilians everywhere |
 
 ## Eight basic types

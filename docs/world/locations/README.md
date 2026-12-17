@@ -1,11 +1,19 @@
-# Two towns and a crossing
+# Locations
 
 ![Bayou Main Street, Swamp Crossing and Town at the Water](../../../references/concepts/towns-and-swamp-lands.png)
 
 The [environment brief](../../vision.md) records the visual direction. We are discussing the top and bottom panels as separate communities and the middle panel as a possible road between them. These are working labels. Names, distance, layout, period and the total number of towns are open.
 
-1. [Bayou Main Street](bayou-main-street.md) — the top panel
+1. [Bayou Main Street](bayou-main-street.md) — the top panel, with its [back alleys](bayou-main-street-alleys.md)
 2. [Swamp Crossing](swamp-crossing.md) — the middle panel
 3. [Town at the Water](town-at-the-water.md) — the bottom panel
+
+Three more follow the road north, as drafts:
+
+4. [Levee Road](levee-road.md)
+5. [Highway Rest Stops](rest-stops.md)
+6. [Memphis](memphis.md)
+
+See [gangs and territory](gangs-and-territory.md) for who holds each area and how they connect on the road to Memphis.
 
 Start with what brings people into each town on an ordinary morning. Then decide who needs the crossing and how often.

@@ -8,6 +8,7 @@
 - Officers take money to escort and protect the loads.
 - The "cartel" buyer paying them is secretly a federal agent.
 - Different cops can have their own stories inside it.
+- The player never reaches Memphis. [The finale](finale.md) ends in arrest and a mugshot with every charge.
 
 Everything below is a proposal.
 
@@ -36,7 +37,7 @@ Each leg is a different kind of play space.
 3. **Levee road.** Long night escort, nowhere to turn off.
 4. **Farm country.** Open ground, headlights seen for miles.
 5. **The county line.** Another agency, not on the payroll.
-6. **Memphis.** The handoff. City lights after all that dark.
+6. **The highway to Memphis.** The last drive. Memphis is a glow that is never reached.
 
 ## Later crew: the Long Haulers
 
@@ -57,8 +58,8 @@ Everything else here is proposed.
 1. **The Introduction.** The informant brings an officer to meet Keaton. One small favor.
 2. **First Escort.** A quiet night. Easy money, and the first lie at home.
 3. **Bigger Loads.** The Long Haulers arrive. More officers come in. Crews start to notice the protection.
-4. **The Meeting in Memphis.** Keaton asks who else is in. Every name the player gives goes on tape.
-5. **Takedown.** Arrests before dawn. The evidence the player kept, destroyed or traded decides what happens.
+4. **The Big Meeting.** At a motel off the highway, Keaton asks who else is in. Every name the player gives goes on tape.
+5. **The Last Drive.** Highway shootout, broken bridge, swamp, rail yard, arrest. See [the finale](finale.md).
 
 ## When does the player find out?
 
@@ -77,7 +78,7 @@ Each one has an innocent explanation when it first appears.
 | 3 | He asks the player to come armed and in uniform | It keeps others away |
 | 3 | The informant's old charges quietly disappear | A friend at the courthouse |
 | 3 | He asks who else at the station can be trusted | He needs more drivers |
-| 4 | In Memphis he will not handle the load himself | Bosses don't |
+| 4 | He will not handle the load himself | Bosses don't |
 | 4 | A waiter's earpiece, seen for one second | Restaurant staff wear them |
 
 ### What a sharp player can do
@@ -90,7 +91,7 @@ Actions, not a button that says "He's a fed":
 - **Warn others**, which may save them or expose the player.
 - **Turn themselves in** before the takedown.
 
-The takedown uses what the player actually said and did, so careful play counts. Nobody gets out clean just by guessing right.
+Every story ends in arrest. What the player said and did decides the list of charges, so careful play counts.
 
 ## What already works, and where it fits
 
@@ -119,8 +120,8 @@ The last two are in the newest version on GitHub.
 | 1 | Suspects are easy to spot; civilians teach the player what normal looks like |
 | 2 | First ambush, with a clear warning |
 | 3 | Crew members pose as diner guests and truckers at rest stops |
-| 4 | Memphis crowds, where Keaton's people blend in too, and they are not criminals |
-| 5 | Takedown: federal agents in plain clothes among civilians, so shooting first is the worst mistake |
+| 4 | A busy motel and truck stop, where Keaton's people blend in too, and they are not criminals |
+| 5 | Highway traffic with civilians, and plain-clothes federal agents among them |
 
 ## How the other stories fit
 
@@ -134,4 +135,4 @@ The shape only: bribed officers, escorts to Memphis, a buyer who is a federal ag
 ## Open questions
 
 - Is Judah the main character, or one of several?
-- Can any officer get out clean?
+- Do the other cops share the same finale, or does each have their own road to arrest?

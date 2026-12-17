@@ -56,9 +56,9 @@ These four already exist in the developer cast.
 | Crew | Boss | Why they are in the way | What setting them up costs |
 |---|---|---|---|
 | Levee Kings | Otis Vale | They tax the levee road Judah drives | Vale helped raise him |
-| Cutbank Union | Vera Holt | They hold the river landing | Holt keeps records, and his name is in them |
-| Cypress Hounds | Russ Cade | They hijack shipments in the swamp | An innocent guide gets swept up unless the player prevents it |
-| Switchyard Nine | Inez Byrd | They have their own officer on the payroll | Exposing that officer may expose Judah |
+| Black Bayou Reapers | Vera Holt | They hold the river landing | Holt keeps records, and his name is in them |
+| Gator Boys | Russ Cade | They hijack shipments in the swamp | An innocent guide gets swept up unless the player prevents it |
+| Piney Woods Outlaws | Inez Byrd | They have their own officer on the payroll | Exposing that officer may expose Judah |
 
 ## Story in three acts
 
@@ -72,21 +72,24 @@ These four already exist in the developer cast.
 
 4. **High Water.** Move a load through a flood while running a rescue on the radio.
 5. **The Ledger.** Get Vera Holt's book before the evidence clerk does.
-6. **Another Badge.** Find the officer working for the Switchyard Nine. That officer has been watching Judah too.
+6. **Another Badge.** Find the officer working for the Piney Woods Outlaws. That officer has been watching Judah too.
 7. **The Line.** The Caller orders him to set up someone who is not in the life.
 
 **Act 3: Daylight.** Federal interest arrives, quietly. Someone near Judah is wearing a wire, and he does not know who.
 
 8. **Last Run.** A shipment, a raid and a meeting on the same night. Judah can only reach two.
 
-## Endings
+## Ending
 
-| Ending | What happened | Price |
-|---|---|---|
-| The Good Detective | Every rival is gone and Judah gets promoted | He belongs to the Caller |
-| The New Caller | He takes the phone | His family leaves |
-| Sworn Statement | He turns himself in with the evidence | Prison, and his daughter visits |
-| Swamp Road | He runs with the money | He can never come back |
+**Decided (2026-12-16):** no one gets away. Judah's story ends in [the finale](finale.md): arrest, jail and a mugshot listing his charges.
+
+His choices decide the list and what it costs him:
+
+| How he played | What is left |
+|---|---|
+| Set up every rival | The longest list, and the Caller walks |
+| Kept records on the Caller | He has something to trade from his cell |
+| Protected people who were not in the life | Shorter list, and his daughter visits |
 
 ## Link to the other stories
 
