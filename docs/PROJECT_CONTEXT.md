@@ -17,6 +17,8 @@ Use the [asset overview](asset-reference-guide.md) and [detailed reference guide
 
 ## Story direction
 
+**Planning reference and pause.** The user paused development to record [side storylines and world storytelling](story/side-storylines.md). It covers optional quests, relationship and faction arcs, dynamic events, environmental storytelling and epilogues. These are future planning categories. The expanded first mission and dispatch flow discussed in chat remain proposals.
+
 **Decision (2026-12-16):** the [main storyline](story/overall-storyline.md) is drug running through the Delta up to Memphis, with bribed officers escorting loads for a "cartel" buyer who is secretly a federal agent. Its chapters and characters are a draft. The player never reaches Memphis: [the finale](story/finale.md) ends in arrest and a mugshot.
 
 **Decision (2026-12-16):** different cops can have their own stories. The Last Delivery is kept. A new character, [Judah Jenkins](story/judah-jenkins.md), is a Black detective and undercover officer working both sides: night runs for a crime boss nobody knows, and setting up gangs that get in his way. The plot, missions and endings in that document are a draft, not approved.
