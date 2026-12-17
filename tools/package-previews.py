@@ -20,7 +20,7 @@ Shift: run
 E: interact at a door or room sign
 F: toggle light
 Mouse wheel: zoom
-Escape: pause
+Escape: pause and review the Station Case Board, Detective Notebook and Field Command Board.
 
 Atmosphere controls: sunset/night, rain, sound volume, quality,
 reduced motion, thunderstorm and an overview.

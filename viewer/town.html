@@ -30,6 +30,10 @@
  <button id="storm">Distant thunderstorm</button><button id="survey">Survey the block</button>
  <small>Sound starts after entering.<br>All places and signs are fictional.</small>
 </details>
-<dialog id="pausePanel"><div class="eyebrow">TAKE A BREATH</div><h2>Main Street</h2><p>The town waits while you’re away.</p><button id="resume">Resume</button><button id="reset">Return to police station</button><a id="leave" href="index.html">Main menu</a></dialog>
+<dialog id="pausePanel" aria-label="Investigation">
+<div class="eyebrow">MAIN STREET &nbsp; / &nbsp; SHIFT PAUSED</div>
+<nav aria-label="Investigation"><button>Station Case Board</button><button>Detective Notebook</button><button>Field Command Board</button></nav>
+<section id="caseSheet" tabindex="0"></section>
+<footer><button id="resume">Resume</button><button id="reset">Return to police station</button><a id="leave" href="index.html">Main menu</a></footer></dialog>
 <dialog id="placePanel"><div class="eyebrow">BAYOU MAIN STREET</div><h2 id="placeTitle"></h2><p id="placeText"></p><div id="decisions"></div><button hidden id="transfer"></button><button id="closePlace">Back to the street</button></dialog>
 <script type="module" src="./town/app.js"></script></body></html>

@@ -77,7 +77,10 @@ with sync_playwright() as pw:
           }finally{input([]);window.walking=false}
         }""",[x,z])
     if patrol:
-        page.keyboard.press('KeyR')
+        page.keyboard.press('Escape')
+        page.click('#pausePanel nav button:last-child')
+        assert 'warrant' not in page.inner_text('#caseSheet').lower()
+        page.click('#caseSheet button')
         page.click('#decisions button')
         walk(-30,2.35)
         page.keyboard.press('KeyV')
@@ -139,7 +142,19 @@ with sync_playwright() as pw:
         print('Porch encounter completed in free exploration')
         b.close()
         sys.exit(0)
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#pausePanel[open]')
+    assert 'The Last Delivery' in page.inner_text('#caseSheet')
+    assert page.evaluate("getComputedStyle(document.querySelector('#caseSheet article div')).backgroundImage.includes('data:image/png')")
+    assert page.evaluate('townStudy.getState().paused')
+    page.click('#resume')
     action()
+    page.keyboard.press('Escape')
+    page.click('#pausePanel nav button:nth-child(2)')
+    notes=page.inner_text('#caseSheet')
+    assert 'Delta General' in notes and 'supervisor' not in notes
+    page.keyboard.press('Escape')
+    page.wait_for_function('!townStudy.getState().paused')
     for x in [-14,3,20,-30]:
         walk(page.evaluate('townStudy.getState().player.x'),-6.66)
         walk(x,-6.66)
@@ -172,6 +187,10 @@ with sync_playwright() as pw:
     action(1)
     assert page.evaluate('townStudy.getState().step===6')
     assert page.inner_text('#placeTitle')=='Case closed'
+    page.click('#closePlace')
+    page.keyboard.press('Escape')
+    page.click('#pausePanel nav button:nth-child(2)')
+    assert 'broken truck' in page.inner_text('#caseSheet')
     assert not errors,errors
     print('Mission completed from Play through Reception')
     b.close()

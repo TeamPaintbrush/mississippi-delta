@@ -1,3 +1,4 @@
+import {investigation} from "./boards.js"
 import {playRun} from './play-run.js'
 import {combat} from '../combat/game.js'
 import {fleet} from '../fleet/vehicles.js'
@@ -175,7 +176,7 @@ function setPause(value){
 }
 $('pauseButton').onclick=()=>{
   if(!entered)return
-  setPause(true);popup.showModal()
+  setPause(true);refreshBoards();popup.showModal()
 }
 function resume(){
   popup.close();placePanel.close();setPause(false)
@@ -196,8 +197,8 @@ $('reset').onclick=()=>{
   $('survey').textContent='Survey the block'
   resume();announce('Back at the police station')
 }
-window.addEventListener('blur',()=>{if(entered&&!paused){setPause(true);popup.showModal()}})
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&entered&&!paused){setPause(true);popup.showModal()}})
+window.addEventListener('blur',()=>{if(entered&&!paused){setPause(true);refreshBoards();popup.showModal()}})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&entered&&!paused){setPause(true);refreshBoards();popup.showModal()}})
 $('enter').onclick=async()=>{
   audio.start().catch(()=>announce('Audio unavailable. You can still explore.'))
   for(const id of ['storm','survey'])$(id).disabled=false
@@ -219,6 +220,7 @@ $('runLink').onclick=()=>{
 $('radioHint').hidden=story
 const job=assignment(story)
 const porch=porchCase()
+const refreshBoards=investigation(popup,story,job,porch,()=>radio,actor)
 const objective=$('objective')
 const caseLabel='The Last Delivery'
 if(story){

@@ -1,5 +1,7 @@
 # Mississippi Delta
 
+See [open tasks and model reminder](opentask.md) for development milestones.
+
 Mississippi Delta is an original game concept set in the swamps, bayous, farmland, levees, and rural backroads of Mississippi. The project aims for an angled top-down 3D presentation with expressive animation, atmospheric environments, readable action, and a development process built around playable iterations and testing.
 
 The visual and production reference is Matt Wolfe's *Deadfall*. The project will create its own story, characters, places, and identity; the reference is not a request to copy its content.
@@ -10,7 +12,7 @@ This repository is in pre-production. The first PC character study is available 
 
 ## Stories
 
-[Side storylines and world storytelling](docs/story/side-storylines.md) records the five narrative layers for future planning. The [Chapter One plan](docs/story/chapter-one-the-last-delivery.md) develops The Last Delivery with missions that progress in parts at the player’s pace. The chapter design package includes the full main case, two side stories, dispatch, world events, decision outcomes and a [board image catalogue](docs/story/chapter-one/presentation.md). The combined chapter and menus still await gameplay implementation.
+[Side storylines and world storytelling](docs/story/side-storylines.md) records the five narrative layers for future planning. The [Chapter One plan](docs/story/chapter-one-the-last-delivery.md) develops The Last Delivery with missions that progress in parts at the player’s pace. The chapter design package includes the full main case, two side stories, dispatch, world events, decision outcomes and a [board image catalogue](docs/story/chapter-one/presentation.md). Press **Escape** in Play or Explore Town to try the first three investigation views. The combined chapter remains in development.
 
 The [main storyline](docs/story/overall-storyline.md) follows drug runs through the Delta to Memphis. Different officers can have their own stories within it. [The Last Delivery](#the-last-delivery) is playable. [Judah Jenkins: Both Sides](docs/story/judah-jenkins.md) is a story draft about a detective working both sides.
 

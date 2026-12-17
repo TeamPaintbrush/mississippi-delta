@@ -1,6 +1,8 @@
 # Investigation boards and pause menu
 
-**Status — planning.** The user chose to use all three visual concepts. The Station Case Board represents available missions. The Detective Notebook holds current and past missions. The Field Command Board is proposed here as the live dispatch and response view. Gameplay implementation remains paused while Chapter One is planned.
+**Status — first playable pause views.** The user chose to use all three visual concepts. The Station Case Board represents available missions. The Detective Notebook holds current and past missions. The Field Command Board is proposed here as the live dispatch and response view. Press Escape in Play or Explore Town. The station board lists work in the current mode. The notebook shows completed dialogue, the current lead, the officer’s last saved story choice and up to eight filed patrol reports. Field Command opens the existing radio in Explore Town. Location photos use the concept sheet. The full chapter, persistent partial cases, map and free switching between assignments remain planned.
+
+[Station Case Board in the PC prototype](chapter-one/station-preview.png)
 
 ## Shared pause menu
 

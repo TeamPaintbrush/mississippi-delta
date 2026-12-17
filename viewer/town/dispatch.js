@@ -82,5 +82,5 @@ export function dispatch(scene,world,create,player,open,announce,actor){
       a.last=state
     })
   }
-  return {radio,contact,update,call,get team(){return team.map(a=>({...a}))}}
+  return {radio,contact,update,call,get reports(){return reports.slice()},get team(){return team.map(a=>({...a}))}}
 }

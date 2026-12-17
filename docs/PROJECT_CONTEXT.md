@@ -1,5 +1,7 @@
 # Mississippi Delta — project context
 
+See [open tasks and the owner’s model preference](../opentask.md) before milestone reviews.
+
 **Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. One exterior walkable town block with Mississippi atmosphere is now available for PC review. Its input and movement rules are separated for later mobile adapters; mobile remains untested. The Last Delivery is the first playable mission prototype.
 
 This brief consolidates the material available in the supplied project documents and conversation screenshots. It separates the user's direction from ideas and technical assumptions in older road-planning notes.
@@ -17,7 +19,7 @@ Use the [asset overview](asset-reference-guide.md) and [detailed reference guide
 
 ## Story direction
 
-**Chapter One planning.** The user selected The Last Delivery as the first full story mission and wants multiple missions to advance in parts at the player’s pace. Completed parts reveal another lead or location and remain recorded while the player pursues other missions or calls. See the [Chapter One plan](story/chapter-one-the-last-delivery.md) and [side storyline reference](story/side-storylines.md). Combat, arrests, clues, recurring people and dispatch form the proposed mix. The complete [Chapter One design package](story/chapter-one-the-last-delivery.md) now defines five main parts, two optional five-part stories, four dispatch types, three world events, environmental details, decision outcomes and the image catalogue for the three menus. New story content is a production draft for review. The combined chapter and interfaces still await implementation.
+**Chapter One planning.** The user selected The Last Delivery as the first full story mission and wants multiple missions to advance in parts at the player’s pace. Completed parts reveal another lead or location and remain recorded while the player pursues other missions or calls. See the [Chapter One plan](story/chapter-one-the-last-delivery.md) and [side storyline reference](story/side-storylines.md). Combat, arrests, clues, recurring people and dispatch form the proposed mix. The complete [Chapter One design package](story/chapter-one-the-last-delivery.md) now defines five main parts, two optional five-part stories, four dispatch types, three world events, environmental details, decision outcomes and the image catalogue for the three menus. New story content is a production draft for review. The combined chapter remains in development.
 
 **Decision (2026-12-16):** the [main storyline](story/overall-storyline.md) is drug running through the Delta up to Memphis, with bribed officers escorting loads for a "cartel" buyer who is secretly a federal agent. Its chapters and characters are a draft. The player never reaches Memphis: [the finale](story/finale.md) ends in arrest and a mugshot.
 
@@ -25,7 +27,7 @@ Use the [asset overview](asset-reference-guide.md) and [detailed reference guide
 
 ## Investigation menus
 
-The user chose all three investigation interface concepts. The Station Case Board shows available missions. The Detective Notebook holds current and past missions. The [menu plan](story/investigation-menus.md) proposes the Field Command Board for live dispatch calls, incident locations and response status. All three are accessible through the shared pause menu and use the same mission progress. Implementation remains in planning.
+The user chose all three investigation interface concepts. The Station Case Board shows available missions. The Detective Notebook holds current and past missions. The [menu plan](story/investigation-menus.md) proposes the Field Command Board for live dispatch calls, incident locations and response status. All three are accessible through the shared pause menu and use the same mission progress. The first pause views use the current separate story and exploration prototypes.
 
 ## Town 1 direction
 
