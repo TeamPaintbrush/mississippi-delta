@@ -61,6 +61,17 @@ The Levee Kings share sightings and search the last place they saw or heard you.
 
 In Hard Angles, **CALLING** means the boss is trying to bring in one enforcer. Interrupting the call makes the boss start over. Once the last threat is resolved, you can finish arrests and evidence recovery without a countdown.
 
+### Civilians on Main Street
+
+[Watch a silent 6.5-second gameplay capture](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/art/civilian-response.mp4) · A warning, a dash for cover and two witness calls.
+
+Press **Z** to [warn nearby civilians](art/civilian-warning.jpg). People within earshot react immediately, even if they froze when the first shot rang out. A neighbor can pass the warning on. Watch for blue labels above bystanders. Your officer holds fire if a civilian or unidentified person is first in the direct firing lane. Change your angle before shooting again.
+
+- People react to visible gunfire, nearby impacts, passing shots and sounds. They look for shelter, run again if it breaks and check the street before returning to their routines.
+- **911** means a witness is calling from safety. A completed call cuts the wait for **B** backup to at most 1.5 seconds. The results screen counts witnesses and people directed to cover. These reports stay in Combat.
+- In Broken Freight, watch for **REACHING** above someone blending into the crowd. In Hard Angles, **MOVEMENT** warns that a concealed suspect is emerging. Wait for identification before engaging.
+- In Explore Town, residents react to emergency lights, sirens, approaching traffic, a sprinting officer, thunder and nearby police activity. Press **T** near someone who noticed a siren, storm or police activity and choose **What just happened?** while the memory is fresh.
+
 ### First aid in Combat
 
 **Hold M** while standing still to [use a first-aid kit](art/first-aid.jpg). Your officer holsters automatically. Treatment takes 1.6 seconds after holstering, restores up to 40 HP and stops bleeding. Movement or a hit interrupts treatment without spending a kit.
@@ -75,6 +86,7 @@ In Hard Angles, **CALLING** means the boss is trying to bring in one enforcer. I
 
 | Key | Action |
 | --- | --- |
+| Z | Warn nearby civilians to take cover. |
 | X | Aim at a visible armed suspect and order them to surrender. Try the lookout on the left in Last Light. |
 | B | Request the other officer. Backup strengthens commands and collects dropped weapons. |
 | Hold E | Stand beside a surrendered suspect. Your officer holsters automatically, detains them and applies cuffs. Stay still until **CUFFED** appears. |

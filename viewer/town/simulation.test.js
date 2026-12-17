@@ -89,8 +89,8 @@ test('both rigs support every shift gesture without changing their original clip
     const original=idle.tracks.find(track=>track.name==='Pelvis.position')
     const height=original.values[1]
     const all=socialClips(animations)
-    assert.equal(all.length,animations.length+6)
-    for(const name of new Set(['Comply','Eat','Startle',...cast.flatMap(c=>c.routine)])){
+    assert.equal(all.length,animations.length+8)
+    for(const name of new Set(['Comply','Eat','Startle','Phone','Duck',...cast.flatMap(c=>c.routine)])){
       const clip=all.find(c=>c.name===name)
       assert.ok(clip.validate(),name)
     }
@@ -273,4 +273,37 @@ test('siren increases detection range, an uncontacted crew relaxes after withdra
   assert.ok(react(.1,player,1,0).every(a=>a.state==='unaware'))
   assert.ok(react(.1,player,1,2).some(a=>a.state==='warning crew'))
   assert.ok(react(6,player,1,0).every(a=>a.state==='unaware'))
+})
+
+import {streetReaction} from './street-reaction.js'
+test('individuals notice sirens at different times, make room and remember the incident briefly',()=>{
+  const fast=streetReaction(0),slow=streetReaction(3)
+  const resident={x:0,z:-7,kind:'shop'}
+  function frame(react,signal,x=0){
+    return react(.05,resident,{x,z:2},signal,false,false,[],false)
+  }
+  for(let i=0;i<3;i++){frame(fast,2);frame(slow,2)}
+  assert.equal(frame(fast,2).reason,'Siren')
+  assert.equal(frame(slow,2).reason,'')
+  for(let i=0;i<20;i++)frame(slow,2)
+  assert.ok(frame(slow,2).offset<-.8)
+  for(let i=0;i<80;i++)frame(slow,0)
+  const quiet=frame(slow,0)
+  assert.equal(quiet.memory,'Siren')
+  assert.equal(quiet.offset,0)
+  assert.equal(quiet.activity,undefined)
+  for(let i=0;i<400;i++)frame(slow,2,32)
+  assert.equal(frame(slow,0).memory,'')
+})
+test('approaching cars, running players and local incidents produce distinct responses',()=>{
+  function sample(x,car,sprinting,incident){
+    const react=streetReaction(0)
+    return react(.2,{kind:'shop',x,z:-7},{x,z:-6},0,false,incident,car?[car]:[],sprinting)
+  }
+  const car={x:-4,z:-3.8,direction:1,speed:5}
+  assert.equal(sample(0,car).reason,'Traffic')
+  assert.equal(sample(0,{...car,direction:-1}).reason,'')
+  assert.equal(sample(0,null,true).reason,'Rushed past')
+  assert.equal(sample(31,null,false,true).reason,'Police activity')
+  assert.equal(sample(-25,null,false,true).reason,'')
 })

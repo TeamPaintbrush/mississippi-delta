@@ -3,7 +3,7 @@ import * as T from 'three'
 // Add gestures to copies of Idle. Each track keeps the original rig's rest rotation.
 export function socialClips(clips){
   const idle=T.AnimationClip.findByName(clips,'Idle')
-  const gestures=['Talk','Work','Sit','Eat','Comply','Startle'].map(name=>{
+  const gestures=['Talk','Work','Sit','Eat','Comply','Startle','Duck','Phone'].map(name=>{
     const clip=idle.clone()
     clip.name=name
     const delta=new T.Quaternion()
@@ -13,9 +13,22 @@ export function socialClips(clips){
         const t=track.times[i]/clip.duration*Math.PI*2
         const wave=Math.sin(t*3),beat=Math.pow(Math.max(0,Math.sin(t)),4)
         if((name==='Sit'||name==='Eat')&&track.name==='Pelvis.position')track.values[i*3+1]-=.42
+        if(name==='Duck'&&track.name==='Pelvis.position')track.values[i*3+1]-=.34
         if(channel!=='quaternion')continue
         let x=0,y=0
-        if(name==='Comply'){
+        if(name==='Duck'){
+          if(joint.startsWith('Thigh'))x=-1.03
+          if(joint.startsWith('Shin'))x=1.94
+          if(joint.startsWith('Foot'))x=-.91
+          if(joint==='Spine')x=.52
+          if(joint==='Head')x=.22+.08*wave
+          if(joint.startsWith('Arm'))x=-1.03
+          if(joint.startsWith('Forearm'))x=-1.95
+        }else if(name==='Phone'){
+          if(joint==='ArmR'){x=-.62;y=-.25}
+          if(joint==='ForearmR')x=-2.43
+          if(joint==='Head'){x=.09*wave;y=.14}
+        }else if(name==='Comply'){
           if(joint.startsWith('Arm'))x=-1.46
           if(joint.startsWith('Forearm'))x=-1.43
           if(joint==='Head')x=.18

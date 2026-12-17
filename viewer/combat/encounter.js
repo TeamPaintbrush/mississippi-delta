@@ -1,3 +1,4 @@
+import {bystanders} from './civilians.js'
 import {firstAid} from './medical.js'
 import {policing} from './police.js'
 import {suspect,reactions,hostile} from './suspects.js'
@@ -145,7 +146,15 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
   const foes=spawns[stage].map(([x,z],i)=>suspect(unit(x,z,0),i))
   const state={player,foes,elapsed:0,result:'',shots:0,hits:0,events:[]}
   const guns=loadout?.guns??[gun,...Object.values(pistols).filter(g=>g!==gun)].slice(0,stage+1)
-  const handle=handling(player,guns,state,loadout?.reserves)
+  if(stage)foes[2].concealed=stage===1?'Undercover':'Hidden'
+  const crowd=bystanders(state,solids,trace)
+  function holdFire(angle){
+    const hit=trace(player,angle,solids,[...foes,...state.civilians]).hit
+    if(!hit?.profile&&!hit?.concealed)return false
+    crowd.announce('Hold fire · Unidentified person in line')
+    return true
+  }
+  const handle=handling(player,guns,state,loadout?.reserves,holdFire)
   const roster=[player,...foes]
   const respond=reactions(state,stage,solids,roster,trace,move,shoot,({x,z})=>{
     const reinforcement=suspect(unit(x,z,0),3)
@@ -211,6 +220,7 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     respond(dt)
     aid.after(dt,hpBefore)
     police.after(input,dt)
+    crowd.update(dt,input)
     if(!player.hp)state.result='Officer down'
 
   }

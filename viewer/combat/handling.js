@@ -6,7 +6,7 @@ const patterns={
 }
 export const ammoSpots=[[-.5,3.6],[-7.8,.3],[5.2,-2.4]]
 
-export function handling(player,guns,state,reserves={}){
+export function handling(player,guns,state,reserves={},holdFire=()=>false){
   const stocks=guns.map(g=>({ammo:g.mag,reserve:reserves[g.name]??g.mag}))
   state.pickups=ammoSpots.map(([x,z])=>({x,z,taken:false}))
   state.weapons=guns.map(g=>g.name)
@@ -74,6 +74,7 @@ export function handling(player,guns,state,reserves={}){
       }
       const pattern=patterns[gun.name]
       const offset=pattern[burst%pattern.length]*stance+Math.sin(state.elapsed*19)*stance*.008
+      if(holdFire(player.heading+offset))return
       player.ammo--;state.shots++;player.cool=gun.interval
       burst++;idle=0
       return player.heading+offset

@@ -153,7 +153,8 @@ test('switches respect progression and retain partial reloads and reserves',()=>
     tick(g,1,{reload:true})
     tick(g,31)
     assert.equal(p.reserve,7)
-    tick(g,1,{fire:true})
+    // Use a clear lane. A surrendered target may have pedestrians behind it.
+    tick(g,1,{fire:true,aim:{x:p.x,z:8}})
     for(let i=0;i<=stage;i++){
       tick(g,1,{switchGun:true})
       tick(g,14)
@@ -455,4 +456,97 @@ test('patient care needs scene clearance, supplies, proximity and a clear path',
   assert.equal(player.hp,45)
   tick(g,1,{finish:true})
   assert.equal(g.state.result,'Street secured')
+})
+
+import {bystanders} from './civilians.js'
+test('a visible civilian blocks the trigger without consuming ammo, an earlier target still wins',()=>{
+  const g=encounter([])
+  const {player,civilians,foes}=g.state
+  const a=civilians[0]
+  Object.assign(a,{x:player.x,z:player.z-2})
+  tick(g,1,{fire:true,aim:a})
+  assert.equal(g.state.shots,0)
+  assert.equal(player.ammo,player.gun.mag)
+  assert.match(g.state.crowd.notice,/Hold fire/)
+  Object.assign(foes[0],{x:player.x,z:player.z-1})
+  tick(g,1,{fire:true,aim:a})
+  assert.equal(g.state.shots,1)
+  assert.ok(foes[0].hp<100)
+})
+test('a witness freezes, flees, calls once, checks the street and eventually resumes a routine',()=>{
+  const g=encounter([])
+  const {foes,civilians,crowd}=g.state
+  for(const a of foes)a.cool=100
+  tick(g,1,{fire:true})
+  assert.ok(civilians.some(a=>a.mode==='Frozen'))
+  const modes=new Set()
+  for(let i=0;i<250;i++){
+    tick(g)
+    for(const a of civilians)modes.add(a.mode)
+  }
+  for(const mode of ['Fleeing','Hiding','Calling','Checking','Returning'])assert.ok(modes.has(mode),mode)
+  assert.ok(civilians.every(a=>a.mode==='Calm'))
+  assert.equal(crowd.calls,civilians.filter(a=>a.reported).length)
+  assert.ok(crowd.calls>0)
+  tick(g,1,{backup:true})
+  assert.ok(g.state.police.eta<=1.5)
+})
+test('neighbors relay an alarm through the crowd, without inventing an eyewitness',()=>{
+  const state={foes:[],player:{x:0,z:0},events:[],elapsed:0}
+  const update=bystanders(state,[],trace).update
+  const [a,b]=state.civilians
+  Object.assign(a,{x:-10,z:1})
+  Object.assign(b,{x:-7,z:1})
+  state.civilians.length=2
+  // Neither can see or hear the source. Only the first notices the impact.
+  state.events=[{type:'shot',a:{x:-26,z:1},path:[{x:-12,z:1}]}]
+  update(.05,{})
+  assert.equal(a.reason,'Nearby impact')
+  assert.equal(b.mode,'Calm')
+  state.events=[]
+  for(let i=0;i<6;i++)update(.05,{})
+  assert.equal(b.reason,'Neighbor warning')
+  assert.ok(!a.witnessed&&!b.witnessed)
+})
+test('a destroyed crate forces a new escape route and interrupts a witness call',()=>{
+  const state={foes:[],player:{x:0,z:4},events:[],elapsed:0}
+  const walls=[{x:0,z:0,w:3,d:1,material:'wood'}]
+  const {update}=bystanders(state,walls,trace)
+  state.civilians.length=1
+  const a=state.civilians[0]
+  Object.assign(a,{x:0,z:-2,mode:'Hiding',danger:{x:0,z:4},witnessed:true})
+  update(.05,{})
+  assert.equal(a.mode,'Calling')
+  walls.pop()
+  update(.05,{})
+  assert.equal(a.mode,'Fleeing')
+  assert.equal(a.call,0)
+  assert.ok(a.path.length)
+})
+test('clear street interrupts a freeze but does not count a person twice',()=>{
+  const g=encounter([])
+  const a=g.state.civilians[2]
+  Object.assign(a,{x:1,z:0,mode:'Frozen',wait:1,danger:{x:0,z:0}})
+  tick(g,1,{evacuate:true})
+  assert.equal(a.wait,0)
+  assert.ok(a.directed)
+  tick(g,1,{evacuate:true})
+  assert.equal(g.state.crowd.directed,g.state.civilians.filter(b=>b.directed).length)
+})
+test('concealed suspects telegraph before they can attack or be targeted',()=>{
+  for(const stage of [1,2]){
+    const g=encounter([],pistols.delta,false,stage)
+    const driver=g.state.foes[2]
+    driver.cool=0
+    tick(g,1,{fire:true,aim:driver})
+    assert.equal(g.state.shots,0)
+    tick(g,1,{fire:true})
+    assert.equal(driver.mode,stage===1?'Reaching':'Movement')
+    tick(g,25)
+    assert.ok(driver.concealed)
+    assert.equal(driver.ammo,driver.capacity)
+    tick(g,4)
+    assert.ok(!driver.concealed)
+    assert.equal(driver.ammo,driver.capacity)
+  }
 })

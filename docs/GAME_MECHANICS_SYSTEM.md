@@ -8,7 +8,7 @@ Build one exterior, walkable block on PC before expanding the town. Use the exis
 
 The first playable case, **The Last Delivery**, starts at the sheriff’s office. Follow the store ledger to the diner and find Eli at the garage. Return to reception and log the invoices, hand them to the supervisor or keep them. Each choice has an immediate narrative ending. Records can display the most recent decision per lead on the device. There is no campaign progression or mid-case save yet.
 
-**Last Light** is a separate Combat menu encounter on an evacuated stretch of Main Street. Both leads can move independently of mouse aim and fire while walking, sprinting or crouching. Three suspects reposition and lock their aim for 0.8 seconds. A hit interrupts that warning. Crates and the parked center car block fire in both directions. A vest reduces incoming damage from 14 to 11. Each participant starts with 100 health.
+**Last Light** is a separate Combat menu encounter on a stretch of Main Street with bystanders. Both leads can move independently of mouse aim and fire while walking, sprinting or crouching. Three suspects reposition and lock their aim for 0.8 seconds. A hit interrupts that warning. Crates and the parked center car block fire in both directions. A vest reduces incoming damage from 14 to 11. Each participant starts with 100 health.
 
 | Prototype pistol | Rounds | Damage | Reload time |
 | --- | ---: | ---: | ---: |
@@ -82,7 +82,13 @@ The atmosphere study includes sunset into night, moving Spanish moss, rain with 
 
 ## Criminals and civilians in a gunfight
 
-**Wanted (2026-12-16), not yet built:**
+**PC prototype.** Five bystanders have separate routines, reaction delays, hearing distances and running speeds. Direct sight of gunfire can lead to a witness call. Hearing shots, a nearby impact, a near miss or a neighbor’s warning can trigger flight without making someone an eyewitness. Z directs nearby people to cover and interrupts freezing. They reassess lost cover and check the street after a quiet interval. Completed calls shorten backup response to at most 1.5 seconds.
+
+The wheelman blends in during Broken Freight and begins hidden in Hard Angles. A visible warning precedes the weapon reveal and normal aim warning. The officer automatically holds direct fire when a bystander or unidentified suspect is first in the firing lane. Civilian injuries, misconduct penalties and campaign reporting remain open. Combat calls do not alter the deputy’s Swamp Run case file.
+
+In Explore Town, residents pause their own routines to react to sirens, passing traffic, nearby police activity, sprinting and thunder. T offers a brief follow-up question for recent sirens, storms or incidents.
+
+**Wanted (2026-12-16), prototyped:**
 
 - Criminals can blend in with civilians.
 - Some criminals hide, then come out of nowhere shooting.

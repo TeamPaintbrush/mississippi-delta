@@ -1,3 +1,4 @@
+import {streetReaction} from './street-reaction.js'
 import {evening} from './evening.js'
 import {optimizeActor} from './batch.js'
 import * as T from 'three'
@@ -16,9 +17,15 @@ export function residentFactory(templates){
     optimizeActor(model)
     parent.add(model)
     const mixer=new T.AnimationMixer(model)
-    let action,previousX,previousZ
+    let action,previousX,previousZ,phone
     function update(dt,x,z,rotation,name,y=.22){
       model.position.set(x,y,z)
+      if(name==='Phone'&&!phone){
+        phone=new T.Mesh(new T.BoxGeometry(.067,.134,.014),new T.MeshStandardMaterial({color:0x25282b}))
+        phone.position.set(.02,.02,.02)
+        model.getObjectByName('HandR').add(phone)
+      }
+      if(phone)phone.visible=name==='Phone'
       const moved=Math.hypot(x-previousX,z-previousZ)
       const turn=T.MathUtils.euclideanModulo(rotation-model.rotation.y+Math.PI,Math.PI*2)-Math.PI
       model.rotation.y+=turn*(previousX===undefined||moved>1?1:1-Math.exp(-12*dt))
@@ -45,10 +52,9 @@ export function neighborhood(scene,create){
     [[7,21,24],-23,-23,'bench'],[[6,20,23],19,20,'porch'],
     [[22,18,17],21,20,'porch'],[[10,26,19],-33,-33,'job']
   ]
-  let travel=0,shift=-1,actors=[],startle=0,lastThunder=0
+  let shift=-1,actors=[],stormUntil=0,lastThunder=0
   const cache=new Map()
-  return (dt,t,night,rain,thunder,player,low,incident=false)=>{
-    travel+=dt*(rain>.68?1.95:1)
+  return (dt,t,night,rain,thunder,player,low,incident=false,signal=0,traffic=[],sprinting=false)=>{
     const phase=evening(night).shift
     if(phase!==shift){
       shift=phase
@@ -56,18 +62,19 @@ export function neighborhood(scene,create){
       actors=slots.map(([ids])=>{
         const id=ids[shift]
         if(!cache.has(id))cache.set(id,create(id,scene))
-        return cache.get(id)
+        return {...cache.get(id),react:streetReaction(id),travel:t,workTime:t}
       })
     }
-    if(thunder!==lastThunder){lastThunder=thunder;startle=t+1.85}
+    if(thunder!==lastThunder){lastThunder=thunder;stormUntil=t+1.85}
     const visible=[]
-    actors.forEach(({c,model,update},i)=>{
+    actors.forEach(({c,model,update,react},i)=>{
       const [,a,b,kind]=slots[i]
       if(incident&&kind==='meet'){model.visible=false;return}
+      const resident=actors[i]
       let x=a,z=-8.6,angle=0,name=c.routine[phase],inside=false
       if(kind==='shop'){
         const d=b-a+6,cycle=2*d+16
-        const u=(travel*(1.12+c.index%4*.08)+i*7+4)%cycle
+        const u=(resident.travel*(1.12+c.index%4*.08)+i*7+4)%cycle
         inside=u>d&&u<d+8||u>2*d+8
         const s=u<=d?u:2*d+8-u
         x=a+T.MathUtils.clamp(s-3,0,b-a)
@@ -81,7 +88,7 @@ export function neighborhood(scene,create){
         angle=i%2===0&&kind==='meet'||i===7?Math.PI/2:-Math.PI/2
         name=(t+c.index*3)%(10+i)<5?'Talk':'Look around'
       }else{
-        const cycle=(t+c.index*5)%24
+        const cycle=(resident.workTime+c.index*5)%24
         name=cycle<8?'Walk':cycle<17?'Work':'Look around'
         x=a+Math.sin(cycle*Math.PI/4)*1.4
         if(name==='Walk')angle=Math.cos(cycle*Math.PI/4)>0?Math.PI/2:-Math.PI/2
@@ -96,16 +103,25 @@ export function neighborhood(scene,create){
           name='Look around'
         }
       }
-      if(t<startle&&kind!=='bench')name='Startle'
+      const reaction=react(dt,{x,z,kind},player,signal,t<stormUntil,incident,traffic,sprinting)
+      // A person making a call or stepping back pauses their own walk clock.
+      if(inside||!reaction.activity){
+        resident.travel+=dt*(rain>.68?1.95:1)
+        resident.workTime+=dt
+      }
+      if(!inside){
+        z+=reaction.offset
+        if(reaction.activity){name=reaction.activity;angle=reaction.heading}
+      }
       const range=Math.hypot(x-player.x,z-player.z)
-      if(range<2.35&&kind!=='shop'&&kind!=='bench'&&name!=='Startle'){
+      if(!reaction.activity&&range<2.35&&kind!=='shop'&&kind!=='bench'&&name!=='Startle'){
         angle=Math.atan2(player.x-x,player.z-z)
         name='Talk'
       }
       model.visible=!inside&&range<(low?14:24)
       if(model.visible){
         update(dt,x,z,angle,name,kind==='porch'?.34:kind==='bench'?.11:.22)
-        visible.push({role:c.name,activity:name,id:c.index,x,z})
+        visible.push({role:c.name,activity:name,id:c.index,x,z,reason:reaction.reason,memory:reaction.memory})
       }
     })
     return visible

@@ -328,6 +328,12 @@ function talk(person,night,wet){
     button.onclick=()=>{$('placeText').textContent=answer}
     choices.append(button)
   }
+  const recollection={
+    Siren:'Heard that siren coming down Main. Is everybody all right?',
+    Thunder:'That last clap rattled the windows. Might be time to head inside.',
+    'Police activity':'Folks near the Picture House went quiet as soon as the police showed up.'
+  }[person.memory]
+  if(recollection)ask('What just happened?',recollection)
   ask('How’s the weather?',lines.weather)
   if(story)ask('Any news about Eli?',lines.lead)
   setPause(true)
@@ -476,7 +482,7 @@ function loop(now){
     const night=Number(day.value)/100,wet=Number(rain.value)/100
     const atmosphere=weather.update(time,dt,player,night,wet,reduced.checked,quality.value==='low',flashRequest)
     if(indoors)nearby=room.updates.map(update=>update(dt))
-    else nearby=residents(dt,time,night,wet,atmosphere.thunderCount,player,quality.value==='low',radio.call.stage>0&&radio.call.stage<5)
+    else nearby=residents(dt,time,night,wet,atmosphere.thunderCount,player,quality.value==='low',radio.call.stage>0&&radio.call.stage<5,signal,[car,wagon,cruiser],intent.run&&distance>.001)
     if(indoors)room.light(night)
     visit=updateVisitors(dt,time,night,player,indoors?building:-1,nearby,reduced.checked)
     world.unitLights(time,dt,night,signal>0,reduced.checked)

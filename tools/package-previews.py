@@ -29,7 +29,10 @@ Choose Play in Deputy.html for The Last Delivery or Explore town for free roam.
 Choose Combat in Deputy.html for Last Light. Choose your character and sidearm first in Characters.
 WASD move, Shift run, C crouch, mouse aim, left click or hold to fire, R reload, Esc pause.
 H draw or holster, F weapon light, Q switch pistols after winning Last Light.
+Z warn civilians. A 911 witness call speeds up backup. Reposition if the officer holds fire.
 X order surrender, B request backup, hold E nearby to cuff, G collect weapons.
+Watch for REACHING and MOVEMENT before a concealed suspect reveals a weapon.
+In Explore Town use T after a siren or storm to ask a nearby witness what happened.
 Hold M while stationary for first aid. After combat hold T near a downed suspect to stabilize them.
 Walk over AID cases for kits. The field pouch adds one starting kit.
 When the street is clear, Enter hands off unfinished work.

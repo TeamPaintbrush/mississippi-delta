@@ -69,12 +69,27 @@ export function reactions(state,stage,solids,roster,trace,move,shoot,spawn){
         a.retreat=1.1
       }
     }
-    const visible=foes.filter(a=>hostile(a)&&a.mode!=='Flee'&&dist(a,player)<16&&sees(a,player))
+    const visible=foes.filter(a=>hostile(a)&&!a.concealed&&a.mode!=='Flee'&&dist(a,player)<16&&sees(a,player))
     for(const [i,a] of foes.entries()){
       if(!player.hp)break
       if(!hostile(a))continue
       a.pace=0;a.plan-=dt
       a.retreat=Math.max(0,a.retreat-dt)
+      if(a.concealed){
+        if(leaderLost&&a.hp<55)a.concealed=''
+        else{
+          if(!a.revealAt&&(leaderLost||heard||now>1.75||dist(a,player)<5||state.events.some(e=>e.type==='order'))){
+            a.revealAt=now+1.35
+            state.events.push({type:'leather'})
+          }
+          if(!a.revealAt||now<a.revealAt){
+            a.mode=a.revealAt?(stage===1?'Reaching':'Movement'):'Blending'
+            continue
+          }
+          a.concealed=''
+          a.cool=Math.max(1,a.cool)
+        }
+      }
       const sight=visible.includes(a)
       const shared=visible.some(b=>dist(a,b)<9)
       if(sight||shared||heard&&dist(a,player)<19){

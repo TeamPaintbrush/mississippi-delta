@@ -74,3 +74,7 @@
 #locker #notebook p{padding:6px 0;margin:0;border-bottom:1px solid #ffffff35}
 #bagStrip{position:absolute;right:3%;top:4%;background:#0b1112dc;border-top:2px solid #dfad6b;font:12px Delta;letter-spacing:.05em;padding:8px 12px}
 #bagStrip .unfiled{color:#ffbf65}
+#combatUI .civilian{position:absolute;transform:translate(-50%,-100%);font:bold 10px monospace;padding:2px 5px;letter-spacing:.08em;background:#16353fe0;color:#cef2ff;border-bottom:1px solid #87cdd2}
+#crowdNotice{position:absolute;left:50%;transform:translateX(-50%);top:5%;background:#122329e8;color:#ffdfaf;padding:6px 14px;border-bottom:2px solid #e6aa53;font:14px Delta;text-align:center}
+#combatUI .foe.revealing span{background:#f1b957;color:#201d15;text-shadow:none}
+#combatUI .foe.revealing i{visibility:hidden}

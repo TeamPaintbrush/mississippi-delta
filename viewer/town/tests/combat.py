@@ -52,6 +52,21 @@ with sync_playwright() as pw:
     page.evaluate('tick()')
     state = lambda: page.evaluate('combatStudy.getState()')
     assert state()['actor']=='investigator' and state()['gun']=='Levee'
+    assert len(state()['civilians'])==5
+    civilian=state()['civilians'][-1]
+    page.mouse.click(**civilian['screen'])
+    page.evaluate('tick()')
+    assert state()['shots']==0 and 'Hold fire' in state()['crowd']['notice']
+    page.keyboard.press('z')
+    page.evaluate('tick(6);window.renderFrame=true;tick();window.renderFrame=false')
+    assert state()['crowd']['directed']>0
+    assert any(a['mode']!='Calm' for a in state()['civilians'])
+    page.screenshot(path=root/'viewer/town-dist/civilian-warning.jpg')
+    page.keyboard.press('Escape')
+    page.evaluate('tick()')
+    page.click('#again')
+    page.evaluate('stamp=performance.now();tick()')
+    assert state()['crowd']['directed']==0
     # Follow a real command through arrest, recovery and a backup response.
     point = state()['foes'][0]['screen']
     page.mouse.move(point['x'],point['y'])
@@ -150,6 +165,7 @@ with sync_playwright() as pw:
             glass=next(p for p in state()['props'] if p['material']=='glass')
             page.mouse.click(**glass['screen'])
             page.evaluate('tick()')
+            assert state()['foes'][2]['mode']=='Reaching'
             assert len(state()['props'])==8 and state()['shake']>0
             page.evaluate('tick(6)')
             barrel=next(p for p in state()['props'] if p['material']=='metal')
@@ -179,6 +195,7 @@ with sync_playwright() as pw:
             left,right=[p['screen'] for p in state()['props'] if p['material']=='glass']
             page.mouse.click(**{k:left[k]+.36*(right[k]-left[k]) for k in left})
             page.evaluate('tick();window.renderFrame=true;tick();window.renderFrame=false')
+            assert state()['foes'][2]['mode']=='Movement'
             assert state()['deflections']>=1 and state()['shake']==0
             page.screenshot(path=root/'viewer/town-dist/ricochet.jpg')
             page.evaluate('tick(162)')

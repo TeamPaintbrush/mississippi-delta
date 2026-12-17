@@ -86,6 +86,7 @@ with sync_playwright() as pw:
         page.wait_for_function('townStudy.getState().signal===1')
         page.keyboard.press('KeyL')
         page.wait_for_function('townStudy.getState().signal===2')
+        page.wait_for_function("townStudy.getState().nearby.some(p=>p.reason==='Siren')")
         page.evaluate('window.walking=true')
         page.keyboard.down('KeyA')
         page.keyboard.down('KeyW')
@@ -98,10 +99,12 @@ with sync_playwright() as pw:
         page.wait_for_function('!townStudy.getState().driving')
         print('Cruiser parked',page.evaluate('townStudy.getState().player'),flush=True)
         parked=page.evaluate('townStudy.getState().player')
-        if parked['z']>2:
-            walk(-27,parked['z'])
-        walk(-27,0)
-        walk(-27,-6.66)
+        # Braking distance varies with frame timing. Clear the rear bumper
+        # before turning across the parked car's lane.
+        behind=page.evaluate('townStudy.getState().cruiser.x')-4.4
+        walk(behind,parked['z'])
+        walk(behind,0)
+        walk(behind,-6.66)
         walk(35,-6.66)
         page.wait_for_function("townStudy.getState().team[3]?.state==='waiting at vehicle'")
         assert page.evaluate('townStudy.getState().signal===0 && townStudy.getState().team.length===4')

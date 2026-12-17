@@ -18,7 +18,7 @@ export function policing(state,solids,trace,move,unit){
     state.events.push({type:'radio'})
   }
   function order(aim){
-    const a=near(foes.filter(f=>armed(f)&&distance(aim,f)<1.45),aim)
+    const a=near(foes.filter(f=>armed(f)&&!f.concealed&&distance(aim,f)<1.45),aim)
     if(!a)return announce('Aim at an armed suspect')
     if(distance(player,a)>12||!clear(player,a))return announce('Move closer with a clear view')
     state.events.push({type:'order'})
@@ -67,8 +67,8 @@ export function policing(state,solids,trace,move,unit){
   function before(input,dt){
     p.time=Math.max(0,p.time-dt);p.delay=Math.max(0,p.delay-dt)
     if(input.backup&&!p.partner&&!p.eta){
-      p.eta=3
-      announce('Dispatch · Backup en route')
+      p.eta=state.crowd.calls?1.5:3
+      announce(state.crowd.calls?'Dispatch · Caller confirmed location · Backup expedited':'Dispatch · Backup en route')
     }
     dispatch(dt)
     if(input.order&&!p.delay&&!p.clear)order(input.aim)
