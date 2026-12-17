@@ -1,6 +1,6 @@
 # Chapter One — The Last Delivery
 
-**Status — complete chapter design draft for review, awaiting gameplay implementation.** The user selected this as the first full story mission, requested missions that advance in parts at the player's pace, and selected three investigation interfaces. This package completes the proposed content and interface requirements. New dialogue, encounter details and consequences below are authored proposals. The playable prototype is still a shorter case with separate Combat, patrol and Swamp Run studies.
+**Status — chapter design draft with a playable first pass.** The user selected this as the first full story mission, requested missions that advance in parts at the player's pace, and selected three investigation interfaces. This package completes the proposed content and interface requirements. New dialogue, encounter details and consequences below are authored proposals. The playable route includes the store, diner, a three-suspect confrontation outside Moss Motor and three reception choices. Eli stays behind cover offscreen. His injury, escort path, pursuit and the larger garage yard remain planned. The standalone combat stages and Swamp Run remain separate.
 
 ## Design package
 

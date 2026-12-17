@@ -56,4 +56,4 @@ The user selected The Last Delivery as the first full story mission. The [Chapte
 
 ## Current development pause
 
-This document preserves the user's examples for later planning. It does not schedule all five layers for immediate production. Chapter One now has a complete design draft covering the main case, two optional chains, ordinary shifts, four dispatch types, three world events and environmental storytelling. See the [design package](chapter-one-the-last-delivery.md). New authored content remains a proposal for review. The combined chapter and menus await implementation.
+This document preserves the user's examples for later planning. It does not schedule all five layers for immediate production. Chapter One now has a complete design draft covering the main case, two optional chains, ordinary shifts, four dispatch types, three world events and environmental storytelling. See the [design package](chapter-one-the-last-delivery.md). New authored content remains a proposal for review. The three pause views now share the first playable cases. Remaining activities and the full chapter are in development.

@@ -117,9 +117,13 @@ The clip shows a scripted playthrough captured at 16 frames per second with game
 
 [First objective](art/delivery.jpg) · [Reception](art/office.jpg) · [Office floor plan](art/office-overview.jpg)
 
-Extract [Deputy.zip](Deputy.zip) and open Deputy.html. Choose **Play** to start a new missing-driver case. Press **E** outside the sheriff’s office, take the call and follow the gold marker. This short investigation uses text encounters at existing doors. At reception, choose one of three outcomes. Visit Records to see the last decision for that officer when browser storage is available. Leaving before completion discards progress.
+Extract [Deputy.zip](Deputy.zip) and open Deputy.html. Choose **Play** to enter the missing-driver story. Press **E** outside the sheriff’s office, take the call and follow the gold marker. At Moss Motor, read the warning and choose **Help Eli leave safely** to start the confrontation. Aim at an armed suspect and press **X** to order surrender. Press **B** for backup, **Z** to clear the street, hold **E** nearby to cuff, or click to fire. Once clear, press **Enter** to hand off outstanding work. Choose **Escort Eli to safety**, then return to reception for one of three decisions. The notebook records the garage outcomes. The mechanic drives Eli away offscreen.
 
-To switch leads, open **Characters**, inspect the deputy or investigator and return to the menu. **Explore town** skips the assignment. Both modes use the most recently viewed lead in that menu session.
+**Escape** opens the investigation boards. Choose **Track lead** to change the gold marker. At a location shared by two cases, select the one you want before interacting. The notebook offers a confirmed replay for a completed story. The Picture House call and a tipped handcart near Delta General can interrupt either story. Check Field Command after seeing the cart. Press **E** at the spill to mark it, then **E** again to help or request assistance.
+
+Completed parts, decisions, the selected lead and calls save per officer in this browser. Reopening Main Street starts outside the station. An unfinished fight restarts at Moss Motor when you return there. Position, traffic and combat in progress reset on reload. Keep the same browser and file path for local saves. A storage warning means progress may only last for this session.
+
+To switch officers, open **Characters**, inspect the deputy or investigator and return to the menu. **Play** and **Explore town** share the selected officer’s shift. On a fresh shift they point to different first leads.
 
 ## Walk the first block on PC
 
@@ -135,9 +139,9 @@ Walk with WASD or arrow keys, hold Shift to run, press **E** at doors and counte
 
 Choose one of six patrol vehicles on the Main Street welcome screen. Each alarm brings [a four-person crew and its vehicle](art/crew-response.jpg). Approach quietly or use **L** while driving to compare how early the group reacts to lights and siren.
 
-In **Explore town**, press **R** to accept the Picture House alarm. Investigate with **E** at the theater, then use **R** to file the incident report. Press **V** beside your vehicle across from the station. Use **W/S** for forward and reverse, **A/D** to shift lanes, then stop and press **V** to exit.
+In **Play** or **Explore town**, press **R** to accept the Picture House alarm. Investigate with **E** at the theater, then use **R** to file the incident report. Press **V** beside your vehicle across from the station. Use **W/S** for forward and reverse, **A/D** to shift lanes, then stop and press **V** to exit.
 
-In **Explore town**, follow the marker to **The Porch on Main** and press **E** to begin **The Porch Light**. Check Willow Cottage, return to the neighbor and decide how to report the delivery. The outcome lasts for this visit. **Play** still starts The Last Delivery.
+In **Explore town**, follow the marker to **The Porch on Main** and press **E** to begin **The Porch Light**. Photograph the label at Willow Cottage, compare the register at Delta General, return to the neighbor and file a report outside the station. Visit the porch afterward to hear the response.
 
 Move the time slider from 17:30 to 23:30 to compare three shifts. Watch the teal sedan park at the diner and general store. Follow the courier inside, or stop by a booth to talk with the dinner crowd.
 

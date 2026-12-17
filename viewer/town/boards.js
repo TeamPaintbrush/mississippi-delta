@@ -3,7 +3,7 @@ import {delivery} from './delivery.js'
 import {porchStory} from './evening.js'
 
 // Read the live cases on pause. Only completed conversations enter the journal.
-export function investigation(panel,story,job,porch,dispatch,actor){
+export function investigation(panel,cases,dispatch,actor,resume){
   let lastDelivery
   try{lastDelivery=localStorage.getItem('delta.lastDelivery.'+actor)}catch{}
   const pages=['station','notebook','field']
@@ -33,36 +33,56 @@ export function investigation(panel,story,job,porch,dispatch,actor){
     sheet.scrollTop=0
     tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',pages[i]===view))
     const radio=dispatch(),call=radio.call
-    const active=story?job:porch
-    const title=story?'The Last Delivery':'The Porch Light'
-    const lead=story?job.current?.goal:['Visit the Porch on Main','Check Willow Cottage','Return to the neighbor'][porch.step]
-    const photo=story?[0,1,2,3,0,0][job.step]??0:porch.step===1?5:4
-    const showNotes=()=>render('notebook')
+    const {job,porch,tracked}=cases
+    panel.querySelector('.eyebrow').textContent=(actor==='deputy'?'DEPUTY':'INVESTIGATOR')+' / SHIFT PAUSED'+(cases.warning?' · '+cases.warning:'')
     const openRadio=()=>{panel.close();radio.radio()}
-    if(view==='station'){
-      if(!active.result)card(story?0:4,title,active.step?'Taken':'Available',
-        [active.step?'See the latest lead in your notes.':lead+' · E'],
-        active.step?'Read notes':'Resume patrol',active.step?showNotes:()=>panel.querySelector('#resume').click())
-      if(!story)card(6,'Picture House Alarm',call.stage?'Taken':'Dispatch',['East end of Main Street'],'Field command',()=>render('field'))
-      if(!sheet.children.length)card(0,'Shift complete','Filed',['No outstanding assignments.'],'Review case',showNotes)
-    }else if(view==='notebook'){
-      if(active.step){
-        const entries=(story?delivery:porchStory).slice(0,active.step).map(beat=>beat.line)
-        const ending=story?job.result?.join(' — '):porch.result
-        card(photo,title,ending?'Closed':'Current lead · '+lead,[...entries,ending])
+    function follow(id){
+      if(cases.track(id))resume()
+    }
+    const records=[
+      {id:'delivery',title:'The Last Delivery',state:job,beats:delivery,photo:[0,1,2,3,0,0,0][job.step],ending:job.result?.join(' — ')},
+      {id:'porch',title:'The Porch Light',state:porch,beats:porchStory,photo:[4,5,1,4,0,4][porch.step],ending:porch.result}
+    ]
+    for(const {id,title,state,beats,photo,ending} of records){
+      const lead=state.current?.goal
+      const status=ending?'Closed':tracked===id?'Tracking':state.step?'In progress':'Available'
+      const progress=id==='delivery'?Math.min(state.step,4)+(ending?1:0):state.step
+      const label=status+' · '+progress+' / 5'
+      if(view==='station'&&!ending){
+        card(photo,title,label,[lead],tracked===id?'Resume patrol':'Track lead',()=>follow(id))
+      }else if(view==='notebook'&&state.step){
+        const entries=beats.slice(0,state.step).map((beat,i)=>id==='porch'?
+          beat.line+' — '+(cases.choices[i]?beat.alternate:beat.action):beat.line)
+        if(id==='delivery'&&cases.rescue)entries.splice(4,0,'Eli left safely with the mechanic. Moss Motor · '+cases.rescue.join(' / '))
+        card(photo,title,label,[lead,...entries,ending],ending?'Replay case':'Track lead',()=>{
+          if(!ending)return follow(id)
+          sheet.replaceChildren()
+          card(photo,title,'Replay this case?',['Replace this completed entry and its notes. Other cases stay intact.'],
+            'Start again',()=>{if(cases.replay(id))resume()})
+          add(sheet.lastChild,'button','Cancel').onclick=()=>render('notebook')
+        })
       }
-      if(!story&&call.stage)card(6,'Picture House Alarm',call.goal,
-        [call.stage>=2&&'Door camera still collected.',call.stage>=3&&'Statement recorded.',call.result])
-      if(lastDelivery&&lastDelivery!==job.result?.[0])
-        card(0,'The Last Delivery','Previous decision',[lastDelivery])
-      for(const report of radio.reports.reverse())card(6,'Picture House Alarm','Filed',[report])
+    }
+    if(cases.spill&&(view==='notebook'||view==='field'&&cases.spill<3)){
+      card(1,'Crates in the road',cases.spillResult?'Closed':'Observed · Delta General',
+        [cases.spillResult||(cases.spill===1?'Mark the blocked curb.':'Cones set. Arrange clearance.')],
+        cases.spillResult?null:'Track obstruction',()=>follow('spill'))
+    }
+    const alarm='Picture House Alarm'
+    const status=['Available','Responding','On scene','On scene','Identity confirmed','Report pending'][call.stage]
+    if(view==='station'){
+      card(6,alarm,status,[call.goal||'East end of Main Street'],'Field command',()=>render('field'))
+    }else if(view==='notebook'){
+      if(call.stage)card(6,alarm,call.goal,
+        [call.stage>=2&&'Door camera still collected.',call.stage>=3&&'Statement recorded.',call.result],
+        'Track call',()=>follow('alarm'))
+      if(lastDelivery&&lastDelivery!==job.result?.[0])card(0,'The Last Delivery','Previous decision',[lastDelivery])
+      for(const report of cases.reports.reverse())card(6,alarm,'Filed',[report])
       if(!sheet.children.length)add(sheet,'p','No entries yet. Take an assignment to start your notes.')
-    }else if(story){
-      card(photo,title,job.result?'Closed':'Story assignment',[lead||job.result[0],'Patrol calls are available in Explore Town.'])
     }else{
-      card(6,'Picture House Alarm',['Available','Responding','On scene','On scene','Identity confirmed','Report pending'][call.stage],
-        ['East end of Main Street',call.goal||'Silent alarm at the theater door.',call.result],
+      card(6,alarm,status,['East end of Main Street',call.goal||'Silent alarm at the theater door.',call.result],
         call.stage===5?'Review report':'Open radio',openRadio)
+      if(call.stage&&tracked!=='alarm')add(sheet.lastChild,'button','Track call').onclick=()=>follow('alarm')
     }
   }
   tabs.forEach((tab,i)=>tab.onclick=()=>render(pages[i]))

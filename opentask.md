@@ -14,6 +14,8 @@ The project owner wants to keep GPT-6.3 Astra selected until all six areas below
 ## Chapter One
 
 - [x] Connect the first three pause views to the existing story, neighbor request and patrol call.
-- [ ] Save and resume individual mission parts per officer and allow switching leads across a combined shift.
-- [ ] Connect the remaining [Chapter One activities](docs/story/chapter-one/activities.md), starting with the garage confrontation and Eli’s rescue in the [main case](docs/story/chapter-one-the-last-delivery.md).
+- [x] Save and resume individual mission parts per officer and allow switching leads across a combined shift.
+- [x] Connect the first Moss Motor encounter, five-part Porch Light story, Picture House alarm and Crates in the Road event.
+- [ ] Expand the garage with an on-screen Eli, protection and aid, alternate exits, pursuit and a link to The Missing Tow Truck.
+- [ ] Connect the remaining [Chapter One activities](docs/story/chapter-one/activities.md), including the other calls and world events.
 - [ ] Review every ending, clue reveal, arrest, retry and handoff in the packaged PC game.

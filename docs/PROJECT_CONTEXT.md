@@ -27,7 +27,7 @@ Use the [asset overview](asset-reference-guide.md) and [detailed reference guide
 
 ## Investigation menus
 
-The user chose all three investigation interface concepts. The Station Case Board shows available missions. The Detective Notebook holds current and past missions. The [menu plan](story/investigation-menus.md) proposes the Field Command Board for live dispatch calls, incident locations and response status. All three are accessible through the shared pause menu and use the same mission progress. The first pause views use the current separate story and exploration prototypes.
+The user chose all three investigation interface concepts. The Station Case Board shows available missions. The Detective Notebook holds current and past missions. The [menu plan](story/investigation-menus.md) proposes the Field Command Board for live dispatch calls, incident locations and response status. All three are accessible through the shared pause menu and use the same mission progress. Play and Explore Town now share per-officer progress for The Last Delivery, The Porch Light, the Picture House alarm and the Crates in the Road event. The first Moss Motor encounter uses the combat controls with a protected offscreen witness. The standalone combat demo keeps separate progression.
 
 ## Town 1 direction
 

@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 patrol="--patrol" in sys.argv
 porch="--porch" in sys.argv
+spill="--spill" in sys.argv
 root=Path(__file__).resolve().parents[3]
 with ZipFile(root/'Deputy.zip') as bundle:
     files={name:bundle.read(name) for name in ('Deputy.html','Town.html')}
@@ -24,7 +25,16 @@ with sync_playwright() as pw:
         if(!window.walking)return original.apply(this,args)
       }
     }""")
-    if porch or patrol:
+    page.add_init_script('''if(location.search.includes('scene=garage')){
+      window.walking=true
+      const queue=[]
+      window.requestAnimationFrame=f=>queue.push(f)
+      window.tick=(n=1)=>{
+        window.stamp??=performance.now()
+        while(n--){stamp+=62.5;queue.splice(0).forEach(f=>f(stamp))}
+      }
+    }''')
+    if porch or patrol or spill:
         page.add_init_script('window.walking=true')
         page.goto('http://localhost:3456/Town.html')
         page.wait_for_selector('body[data-ready=true]')
@@ -46,7 +56,7 @@ with sync_playwright() as pw:
         page.select_option('#unit',label='Municipal interceptor')
     page.click('#enter')
     page.wait_for_function("townStudy.getState().nearest")
-    if not (porch or patrol):page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
+    if not (porch or patrol or spill):page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
     def action(choice=0):
         assert page.evaluate("townStudy.getState().nearest"),page.evaluate("townStudy.getState().player")
         page.keyboard.press('KeyE')
@@ -76,12 +86,34 @@ with sync_playwright() as pw:
             throw Error(JSON.stringify(townStudy.getState()))
           }finally{input([]);window.walking=false}
         }""",[x,z])
+    if spill:
+        assert page.evaluate('townStudy.getState().spill===0')
+        walk(-30,-6.66)
+        walk(-17,-6.66)
+        assert page.evaluate('townStudy.getState().spill===1')
+        page.keyboard.press('Escape')
+        page.click('#pausePanel nav button:last-child')
+        page.locator('#caseSheet article').filter(has_text='Crates in the road').locator('button').click()
+        assert page.evaluate("townStudy.getState().tracked==='spill'")
+        action()
+        assert page.evaluate('townStudy.getState().spill===2')
+        action(1)
+        page.reload()
+        page.wait_for_selector('body[data-ready=true]')
+        assert page.evaluate('townStudy.getState().spill===3')
+        assert not errors,errors
+        print('Curb event discovered, tracked, cleared and saved')
+        b.close()
+        sys.exit(0)
     if patrol:
         page.keyboard.press('Escape')
         page.click('#pausePanel nav button:last-child')
         assert 'warrant' not in page.inner_text('#caseSheet').lower()
         page.click('#caseSheet button')
         page.click('#decisions button')
+        page.reload()
+        page.click('#enter')
+        page.wait_for_function('townStudy.getState().call===1 && townStudy.getState().team.length===4')
         walk(-30,2.35)
         page.keyboard.press('KeyV')
         page.wait_for_function('townStudy.getState().driving')
@@ -135,9 +167,27 @@ with sync_playwright() as pw:
         action()
         walk(3,12.1)
         action()
-        walk(20,12.1)
+        page.keyboard.press('Escape')
+        page.locator('#caseSheet article').filter(has_text='The Last Delivery').locator('button').click()
+        assert page.evaluate("townStudy.getState().tracked==='delivery'")
+        page.reload()
+        page.click('#enter')
+        page.wait_for_function('townStudy.getState().nearest')
+        assert page.evaluate("townStudy.getState().tracked==='delivery' && townStudy.getState().porchStep===2")
+        action()
+        page.keyboard.press('Escape')
+        page.click('#pausePanel nav button:nth-child(2)')
+        page.locator('#caseSheet article').filter(has_text='The Porch Light').locator('button').click()
+        walk(-30,-6.66)
+        walk(-14,-6.66)
         action(1)
-        assert page.evaluate("townStudy.getState().porchResult.includes('Routine') && townStudy.getState().step===0")
+        walk(20,-6.66)
+        walk(20,12.1)
+        action()
+        walk(20,-6.66)
+        walk(-30,-6.66)
+        action(1)
+        assert page.evaluate("townStudy.getState().porchResult.includes('Routine') && townStudy.getState().step===1")
         assert not errors,errors
         print('Porch encounter completed in free exploration')
         b.close()
@@ -182,6 +232,22 @@ with sync_playwright() as pw:
             assert page.evaluate('townStudy.getState().player.x')==x
         else:
             action()
+            if x==20:
+                frame=page.frame_locator('#garage')
+                frame.locator('#begin:enabled').click()
+                scene=next(f for f in page.frames if 'scene=garage' in f.url)
+                scene.evaluate('tick()')
+                for i in [0,1]:
+                    point=scene.evaluate(f'combatStudy.getState().foes[{i}].screen')
+                    page.mouse.move(point['x'],point['y'])
+                    page.keyboard.press('x')
+                    scene.evaluate('tick(24)')
+                    assert scene.evaluate(f'combatStudy.getState().foes[{i}].outcome')=='Surrendered',scene.evaluate('combatStudy.getState().foes')
+                page.keyboard.press('Enter')
+                scene.evaluate('tick(20)')
+                assert scene.evaluate('combatStudy.getState().result')=='Street secured'
+                frame.locator('#begin').click()
+                page.wait_for_function('townStudy.getState().step===4')
     page.wait_for_function('townStudy.getState().indoors')
     walk(-3,4)
     action(1)

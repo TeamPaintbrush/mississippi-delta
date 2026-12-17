@@ -5,9 +5,11 @@ import {fleet} from '../fleet/vehicles.js'
 import {drive,exitPoint} from './patrol.js'
 import {dispatch} from './dispatch.js'
 import {visitors,roomLighting} from './visitors.js'
-import {evening,porchCase} from './evening.js'
+import {evening} from './evening.js'
 import {optimizeActor} from './batch.js'
-import {assignment,outcomes} from './delivery.js'
+import {handcart} from './spill.js'
+import {shift} from './shift.js'
+import {outcomes} from './delivery.js'
 import {makeStation} from './station.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {wardrobe} from '../people/clothing.js'
@@ -204,7 +206,7 @@ $('enter').onclick=async()=>{
   for(const id of ['storm','survey'])$(id).disabled=false
   entered=true;$('welcome').hidden=true;$('hud').hidden=false;$('hints').hidden=false
   setPause(false);$('townCanvas').tabIndex=0;$('townCanvas').focus()
-  announce(story?'Dispatch is calling. Press E.':'Walk to a storefront. Press E to take a look.')
+  announce(cases.warning||'Esc · Choose a lead     R · Dispatch')
 }
 
 const marker=new T.Mesh(new T.RingGeometry(.38,.43,32),new T.MeshBasicMaterial({color:'#f1c374',transparent:true,opacity:.65,depthWrite:false}))
@@ -217,29 +219,32 @@ $('runLink').onclick=()=>{
   params.set('mission','run')
   location.search=params.toString()
 }
-$('radioHint').hidden=story
-const job=assignment(story)
-const porch=porchCase()
-const refreshBoards=investigation(popup,story,job,porch,()=>radio,actor)
+const cases=shift(actor,story)
+const road=handcart(scene,world,cases,announce,radioPanel)
+const refreshBoards=investigation(popup,cases,()=>radio,actor,resume)
 const objective=$('objective')
 const caseLabel='The Last Delivery'
+const hudTitle=document.querySelector('#hud .eyebrow')
+const leadTitles={delivery:caseLabel,porch:'The Porch Light',alarm:'Picture House Alarm',spill:road.place.title}
 if(story){
   document.querySelector('#welcome h1').textContent=caseLabel
   $('intro').textContent='A missing driver. Fourteen crates of flood supplies. One signature you recognize.'
-  document.querySelector('#hud .eyebrow').textContent=caseLabel
+  hudTitle.textContent=caseLabel
 }
 const waypoint=new T.Mesh(new T.OctahedronGeometry(.24),new T.MeshBasicMaterial({color:0xffbf51,depthTest:false,transparent:true}))
 waypoint.renderOrder=20
 waypoint.visible=false
 function briefing(){
   const call=radio.call
-  if(call.stage===5){
+  const {tracked,job,porch}=cases
+  const title=leadTitles[tracked]||'Exploring'
+  if(hudTitle.textContent!==title)hudTitle.textContent=title
+  if(tracked==='alarm'&&call.stage===5){
     waypoint.visible=false
     objective.textContent=call.goal
     return
   }
-  const side=call.stage?{place:4}:!story&&porch.current
-  const beat=job.current||(side&&{place:side.place,goal:call.goal||['Visit the Porch on Main','Check Willow Cottage','Return to the neighbor'][porch.step]})
+  const beat=tracked==='spill'?{goal:cases.spill===1?'Mark the blocked curb':'Clear the crates'}:tracked==='alarm'?{place:4,goal:call.goal}:tracked==='porch'?porch.current:job.current
   if(!beat){
     waypoint.visible=false
     objective.textContent=porch.result|| (job.result?'Case closed · '+job.result[0]:indoors?'E to inspect or leave · T to talk.':'Use E at storefronts. F toggles your light.')
@@ -247,7 +252,7 @@ function briefing(){
   }
   const counter=indoors&&building>0&&!beat.inside&&beat.place===building
   const here=indoors?building===0&&beat.inside:!beat.inside
-  const target=counter?room.places[0]:here?(indoors?room:world).places[beat.place]:indoors?room.places.at(-1):world.places[0]
+  const target=tracked==='spill'&&!indoors?road.place:counter?room.places[0]:here?(indoors?room:world).places[beat.place]:indoors?room.places.at(-1):world.places[0]
   const dx=target.x-player.x,dz=target.z-player.z
   const distance=Math.hypot(dx,dz)
   const direction=Math.atan2(dz,dx)+cameraYaw
@@ -259,7 +264,42 @@ function briefing(){
   waypoint.visible=target!==nearest
   waypoint.position.set(target.x,2.15+(reduced.checked?0:.12*Math.sin(time*3)),target.z)
 }
+// Keep the paused street and its officer in memory, including on file://
+// where separate pages may not share local storage.
+function garage(){
+  const frame=document.createElement('iframe')
+  frame.id='garage'
+  frame.title='The Last Delivery · Moss Motor'
+  const url=new URL(location.href)
+  url.searchParams.set('mission','combat')
+  url.searchParams.set('scene','garage')
+  frame.src=url.href
+  placePanel.close()
+  const cancel=document.createElement('button')
+  cancel.id='cancelGarage'
+  cancel.textContent='Return to Moss Motor'
+  cancel.onclick=()=>close(false)
+  function close(won){
+    window.removeEventListener('message',receive)
+    frame.remove()
+    cancel.remove()
+    resume()
+    announce(won?'Eli is safe. Take the envelope to the station.':'Eli is waiting at Moss Motor.')
+  }
+  function receive(event){
+    if(event.source!==frame.contentWindow||event.origin!==location.origin)return
+    if(event.data?.type==='garage-ready')cancel.remove()
+    if(event.data?.type==='garage-return'){
+      if(event.data.report&&!cases.advance(false,3,undefined,event.data.report))return
+      close(!!event.data.report)
+    }
+  }
+  window.addEventListener('message',receive)
+  document.body.append(frame,cancel)
+  frame.focus()
+}
 function describe(place){
+  if(place===road.place)return road.contact()
   const choices=$('decisions')
   choices.replaceChildren()
   $('placeTitle').textContent=place.title
@@ -269,11 +309,14 @@ function describe(place){
   $('transfer').hidden=!door
   $('transfer').textContent=indoors?'Exit to Main Street':'Enter '+interiors[index]?.title
   $('closePlace').textContent='Close'
+  const {job,porch}=cases
   const beat=job.current
   const station=indoors&&building===0
   const stop=indoors&&!station?(index===0?building:-1):index
   if(!indoors&&radio.call.stage>0&&radio.call.stage<5&&index===4)return radio.contact()
-  if(!story&&!radio.call.stage&&!indoors&&porch.current?.place===index){
+  const mainHere=beat&&!!beat.inside===station&&beat.place===stop
+  const porchHere=!station&&porch.current?.place===stop
+  if(porchHere&&(!mainHere||cases.tracked==='porch')){
     const scene=porch.current
     $('placeTitle').textContent=scene.title
     $('placeText').textContent=scene.line
@@ -281,13 +324,13 @@ function describe(place){
       const button=document.createElement('button')
       button.textContent=label
       button.onclick=()=>{
-        if(!porch.advance(index,label===scene.alternate))return
+        if(!cases.visit(stop,label===scene.alternate))return
         resume()
         announce(porch.result||'The porch light · '+world.places[porch.current.place].title)
       }
       choices.append(button)
     }
-  }else if(beat&&!!beat.inside===station&&beat.place===stop){
+  }else if(mainHere){
     $('transfer').hidden=indoors||!door||index===0
     $('placeText').textContent=beat.line
     const options=beat.action?[beat.action]:outcomes.map(o=>o[0])
@@ -295,7 +338,8 @@ function describe(place){
       const button=document.createElement('button')
       button.textContent=label
       button.onclick=()=>{
-        if(!job.advance(station,stop,choice))return
+        if(job.step===3)return garage()
+        if(!cases.advance(station,stop,choice))return
         choices.replaceChildren()
         if(job.result){
           $('placeTitle').textContent='Case closed'
@@ -307,6 +351,9 @@ function describe(place){
       }
       choices.append(button)
     })
+  }else if(!indoors&&porch.result&&[6,7].includes(index)){
+    $('placeText').textContent=index===6?'A collection slip hangs from the empty porch. Batch 17B picked up.':
+      porch.result.startsWith('Routine')?'“The box is gone. Why did you tell them it was routine?”':'“Thank you for getting that address checked.”'
   }else if(station&&index===7){
     try{
       const last=localStorage.getItem('delta.lastDelivery.'+actor)
@@ -317,7 +364,7 @@ function describe(place){
   placePanel.showModal()
 }
 function talk(person,night,wet){
-  const lines=conversation(person.id,night,wet,job.step)
+  const lines=conversation(person.id,night,wet,cases.job.step)
   $('placeTitle').textContent=person.role
   $('placeText').textContent=lines.reply
   $('transfer').hidden=true
@@ -337,7 +384,7 @@ function talk(person,night,wet){
   }[person.memory]
   if(recollection)ask('What just happened?',recollection)
   ask('How’s the weather?',lines.weather)
-  if(story)ask('Any news about Eli?',lines.lead)
+  if(cases.job.step&&!cases.job.result)ask('Any news about Eli?',lines.lead)
   setPause(true)
   placePanel.showModal()
 }
@@ -381,7 +428,7 @@ try{
   torch.visible=false
   model.add(torch,torch.target)
   createResident=residentFactory(both)
-  radio=dispatch(scene,world,createResident,player,radioPanel,announce,actor)
+  radio=dispatch(scene,world,createResident,player,radioPanel,announce,cases)
   residents=neighborhood(scene,createResident)
   updateVisitors=visitors(world,scene,interiors,createResident)
   for(const area of interiors)area.updates=area.staff.map(([id,x,z,name])=>{
@@ -431,7 +478,7 @@ function loop(now){
   if(!paused){
     time+=dt
     if(input.consume('Escape')){$('pauseButton').click();return}
-    if(input.consume('KeyR')&&!story){
+    if(input.consume('KeyR')){
       radio.radio()
       return
     }
@@ -465,7 +512,9 @@ function loop(now){
       day.value=dayClock
     }else dayClock=Number(day.value)
     updateLabels()
+    if(!indoors)road.update(player)
     nearest=driving?null:nearestPlace(player,indoors?room.places:world.places)
+    if(!indoors&&!driving&&cases.spill<3&&!nearest)nearest=nearestPlace(player,[road.place])
     $('interact').hidden=!nearest
     if(nearest)$('placeName').textContent=nearest.title
     if(input.consume('KeyE')&&nearest){
@@ -529,8 +578,8 @@ requestAnimationFrame(loop)
 // Read-only diagnostics used by the reproducible smoke test.
 window.townStudy={getState:()=>({
   unit:unit.value,signal,team:radio?.team,driving,cruiser:{...cruiser},call:radio?.call.stage,report:radio?.call.report(),
-  visit,doors:world.doors.map(d=>d.rotation.y),porchStep:porch.step,porchResult:porch.result,
-  ready:visible,step:job.step,result:job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
+  visit,doors:world.doors.map(d=>d.rotation.y),porchStep:cases.porch.step,porchResult:cases.porch.result,
+  ready:visible,tracked:cases.tracked,spill:cases.spill,step:cases.job.step,result:cases.job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
   motion:activeMotion,time,nearest:nearest?.title||null,
   building:indoors?room.title:null,wagon:{...wagon},car:{...car},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
   audio:audio.ctx?.state||"idle",night:Number(day.value)/100,rain:Number(rain.value)/100,environment:environmentState,fps:lastFPS,occluded,buildings:world.places.length,obstacleCount:world.obstacles.length

@@ -39,9 +39,11 @@ export function visitClock(seconds,dt,player){
 }
 
 export const porchStory=[
-  {place:7,title:'The porch light',line:'A neighbor waves you over. “Someone left a county relief box at Willow Cottage. The family moved out in May. Could you check on it?”',action:'Check Willow Cottage'},
-  {place:6,title:'An empty address',line:'Under the porch light sits a sealed carton of towels. The delivery slip says “occupied” and carries yesterday’s date. A note asks for a pickup before the rain.',action:'Note the delivery slip'},
-  {place:7,title:'The porch light',line:'“They’ve been counting that empty house for weeks,” the neighbor says. The relief desk agrees to collect the carton. How should the report read?',action:'Record the address discrepancy',alternate:'Log a routine pickup'}
+  {place:7,goal:'Visit the Porch on Main',title:'The porch light',line:'“Someone left a county relief box at Willow Cottage. The family moved out in May. Could you check on it?”',action:'Check Willow Cottage'},
+  {place:6,goal:'Check Willow Cottage',title:'An empty address',line:'A sealed carton sits above the flood line. The label reads “occupied” and lists batch 17B. Yesterday’s rain has almost washed the date away.',action:'Photograph the label and flood marks'},
+  {place:1,goal:'Compare batch 17B at Delta General',title:'Two deliveries',line:'The grocer traces two entries for the same empty cottage. Both list batch 17B. He keeps the register on the counter.',action:'Copy the register entry',alternate:'Confirm the photographed reference'},
+  {place:7,goal:'Arrange collection at the porch',title:'The porch light',line:'The neighbor confirms the house is still empty. The relief desk agrees to pick up the carton before dark.',action:'Record the neighbor’s account',alternate:'Request collection confirmation'},
+  {place:0,goal:'File the porch report outside the station',title:'Relief desk report',line:'The pickup is confirmed. The register still lists the cottage as occupied. How should the report read?',action:'Flag the address discrepancy',alternate:'Log a routine pickup'}
 ]
 export function porchCase(){
   let step=0,result=''

@@ -1,6 +1,6 @@
 # Chapter One activities
 
-**Status — authored design draft.** IDs match the [catalogue](catalogue.json). All new mission branches below are proposed for implementation alongside the [main case](../chapter-one-the-last-delivery.md). The existing Porch Light and Picture House studies provide starting content but do not implement this complete specification.
+**Status — authored design draft.** IDs match the [catalogue](catalogue.json). The shared shift includes the five-part Porch Light story, a repeatable Picture House alarm and a tipped handcart at the curb. The cart is already down when discovered. Cones and clearance are immediate interactions. Other branches below are proposed alongside the [main case](../chapter-one-the-last-delivery.md).
 
 ## Normal police shift
 

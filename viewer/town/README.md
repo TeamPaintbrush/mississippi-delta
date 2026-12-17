@@ -23,7 +23,7 @@ Open **Combat** from the menu or visit `/town.html?mission=combat` on the develo
 - Choose a county cruiser, municipal interceptor, county SUV, patrol pickup, prisoner transport or unmarked sedan on the welcome screen. Reload to choose another vehicle.
 - L switches between lights, lights with siren, and off while driving. Reduced motion keeps both emergency colors steady.
 - V enters the vehicle near the station or exits after stopping. W drives east, S reverses west and A/D change lanes while moving.
-- R opens dispatch during Explore town. E at the Picture House advances the alarm investigation. Use R again to file the report. Test with `python3 viewer/town/tests/mission.py --patrol`.
+- R opens dispatch in both Play and Explore Town. E at the Picture House advances the alarm investigation. Use R again to file the report. Test with `python3 viewer/town/tests/mission.py --patrol`.
 - Escape pauses. Resume or return to the police station from the pause screen.
 - Atmosphere controls include time of day, automatic sunset into night, rain, volume, effects quality, reduced motion, a storm preview and an overview.
 
@@ -31,7 +31,9 @@ Open **Combat** from the menu or visit `/town.html?mission=combat` on the develo
 
 The atmosphere slider spans 17:30–23:30. Street shifts and the three Magnolia booth guests change at 19:36 and 22:00. Work, breaks and meals use separate repeating timers. The courier alternates between shops every 56 simulation seconds, waiting when a pedestrian blocks the lane. The time slider changes the shift and lighting independently of the courier timer. Exterior doors swing on approach. Use E to transfer between separate scenes. Reduced motion skips the fade and snaps the door into position.
 
-Explore town has a short optional report at The Porch on Main. Run `python3 viewer/town/tests/mission.py --porch` to check the standalone route. This encounter resets on reload.
+Play and Explore Town share a shift. The per-officer key `delta.shift.v1.<actor>` records completed actions, choices, dispatch progress, filed reports, the tracked lead and the curb event. The loader replays legal steps and reads earlier patrol logs. The garage runs in a temporary combat frame while the street is paused. Returning without a successful handoff keeps the garage objective open. The combat demo keeps its own progression.
+
+Run `python3 viewer/town/tests/mission.py` to check the no-shots garage route and final decision. Use `--porch` for switching leads across a reload, `--patrol` for dispatch recovery and `--spill` for the curb incident.
 
 ## Architecture for later mobile input
 

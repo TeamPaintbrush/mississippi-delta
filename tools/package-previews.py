@@ -15,7 +15,7 @@ WASD / arrows: walk
 T: talk to a nearby resident or staff member
 V: enter a nearby cruiser or exit when stopped. W/S forward and reverse, A/D change lanes.
 L: cycle emergency lights, lights with siren, and off while driving.
-R: dispatch and reports in Explore town. E: work the call at Bayou Picture House.
+R: dispatch and reports in Play and Explore Town. E: work the call at Bayou Picture House.
 Shift: run
 E: interact at a door or room sign
 F: toggle light
@@ -25,7 +25,11 @@ Escape: pause and review the Station Case Board, Detective Notebook and Field Co
 Atmosphere controls: sunset/night, rain, sound volume, quality,
 reduced motion, thunderstorm and an overview.
 
-Choose Play in Deputy.html for The Last Delivery or Explore town for free roam.
+Choose Play or Explore Town for a shared shift. Escape opens case tracking.
+Cases save at completed steps per officer in this browser. Re-enter at the station.
+Select a completed case in the notebook to replay it.
+At Moss Motor, press X while aiming to order surrender, B for backup, or click to fire.
+Enter hands off a clear scene. Choose Escort Eli to safety to resume your shift.
 Choose Combat in Deputy.html for Last Light. Choose your character and sidearm first in Characters.
 WASD move, Shift run, C crouch, mouse aim, left click or hold to fire, R reload, Esc pause.
 H draw or holster, F weapon light, Q switch pistols after winning Last Light.

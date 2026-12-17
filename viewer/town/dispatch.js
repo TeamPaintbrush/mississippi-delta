@@ -1,18 +1,9 @@
 import {response} from './reactions.js'
 import {vehicle,crewCars} from '../fleet/vehicles.js'
-import {callout} from './patrol.js'
 import {members} from '../people/crews.js'
 
-export function dispatch(scene,world,create,player,open,announce,actor){
-  const call=callout(),cache=new Map()
-  const key='delta.reports.'+actor
-  let reports=[]
-  try{
-    const saved=JSON.parse(localStorage.getItem(key))
-    if(Array.isArray(saved))reports=saved.slice(-8)
-  }catch{}
-  let next=reports.length%4
-  const candidates=[members[1],members[5],members[9],members[13]]
+export function dispatch(scene,world,create,player,open,announce,shift){
+  const {call}=shift,cache=new Map()
   const lot={x:42,z:-12.15,w:2,d:5.55}
   const cars=new Map()
   let actors=[],team=[],react,parked
@@ -39,28 +30,23 @@ export function dispatch(scene,world,create,player,open,announce,actor){
   function radio(){
     if(call.stage===5){
       open('Incident report',call.report(),[['File report',()=>{
-        reports.push(call.report())
-        reports=reports.slice(-8)
-        call.act('file')
-        try{localStorage.setItem(key,JSON.stringify(reports));announce('Dispatch · Report filed')}
-        catch{announce('Report filed for this session only')}
+        if(shift.respond('file'))announce(shift.warning||'Dispatch · Report filed')
       }]])
     }else if(call.stage)open('Dispatch · Picture House',call.goal+' at the closed theater on the east end of Main.',[])
     else{
       const options=[['Accept call',()=>{
-        const c=candidates[next++%4]
-        call.start(c)
-        arrive(c)
+        if(!shift.accept())return
+        arrive(call.person)
         announce('Dispatch · Check the theater door')
       }]]
-      if(reports.length)options.push(['Read last report',()=>open('Last report',reports.at(-1),[])])
+      if(shift.reports.length)options.push(['Read last report',()=>open('Last report',shift.reports.at(-1),[])])
       open('Dispatch · Door alarm','Bayou Picture House just sent a silent alarm. Four people are outside. Check the door camera and identify the person at the lock.',options)
     }
   }
   function contact(){
     const c=call.person
     const option=(label,action)=>[label,()=>{
-      call.act(action)
+      if(!shift.respond(action))return
       if(call.stage===5)clear()
       announce(call.goal)
     }]
@@ -82,5 +68,6 @@ export function dispatch(scene,world,create,player,open,announce,actor){
       a.last=state
     })
   }
-  return {radio,contact,update,call,get reports(){return reports.slice()},get team(){return team.map(a=>({...a}))}}
+  if(call.stage>0&&call.stage<5)arrive(call.person)
+  return {radio,contact,update,call,get team(){return team.map(a=>({...a}))}}
 }
