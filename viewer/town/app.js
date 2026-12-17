@@ -1,3 +1,4 @@
+import {fleet} from '../fleet/vehicles.js'
 import {drive,exitPoint} from './patrol.js'
 import {dispatch} from './dispatch.js'
 import {visitors,roomLighting} from './visitors.js'
@@ -29,7 +30,15 @@ renderer.toneMappingExposure=1.17
 const scene=new T.Scene()
 const world=makeWorld(scene)
 const cruiser=world.cruiser
-let driving=false,radio
+let driving=false,radio,signal=0
+const unit=$('unit')
+fleet.forEach(([name],index)=>unit.add(new Option(name,index)))
+unit.onchange=()=>{world.selectUnit(unit.selectedIndex);redraw=true}
+const spill=new T.PointLight(0xff5038,0,6)
+spill.position.set(0,2.45,0)
+const beam=new T.SpotLight(0xffe6b2,0,16,.48,.65)
+beam.position.set(2.6,.85,0);beam.target.position.set(10,0,0)
+world.patrol.add(spill,beam,beam.target)
 function toggleCar(){
   if(indoors)return
   if(driving){
@@ -37,14 +46,14 @@ function toggleCar(){
     const spot=exitPoint(cruiser,world.obstacles,[car,wagon])
     if(!spot)return announce('Both doors are blocked')
     Object.assign(player,spot)
-    cruiser.speed=0
+    cruiser.speed=0;signal=0
     driving=false
   }else if(Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3){
     driving=true
     torch.visible=false
     survey=false
     $('survey').textContent='Survey the block'
-    announce('W forward · S reverse · A / D change lanes · V exit')
+    announce('W / S drive · A / D lanes · L lights and siren · V exit')
   }else announce('Cruiser · '+Math.ceil(Math.hypot(player.x-cruiser.x,player.z-cruiser.z))+' m away')
   input.clear()
 }
@@ -166,7 +175,7 @@ for(const dialog of [popup,placePanel]){
 }
 $('reset').onclick=()=>{
   if(indoors)changeArea(false)
-  driving=false
+  driving=false;signal=0
   Object.assign(cruiser,{x:-30,z:4.3,speed:0})
   world.patrol.position.set(-30,.06,4.3)
   player.x=-30;player.z=-7.7;player.heading=0;faceAngle=0
@@ -347,7 +356,7 @@ try{
   torch.visible=false
   model.add(torch,torch.target)
   createResident=residentFactory(both)
-  radio=dispatch(scene,createResident,player,radioPanel,announce,actor)
+  radio=dispatch(scene,world,createResident,player,radioPanel,announce,actor)
   residents=neighborhood(scene,createResident)
   updateVisitors=visitors(world,scene,interiors,createResident)
   for(const area of interiors)area.updates=area.staff.map(([id,x,z,name])=>{
@@ -401,6 +410,10 @@ function loop(now){
       radio.radio()
       return
     }
+    if(input.consume('KeyL')&&driving){
+      signal=(signal+1)%3
+      announce(['Emergency lights off','Emergency lights','Lights and siren'][signal])
+    }
     if(input.consume('KeyV'))toggleCar()
     if(input.consume('KeyF')&&!driving)torch.visible=!torch.visible
     const intent=input.read(cameraYaw)
@@ -446,10 +459,15 @@ function loop(now){
     const night=Number(day.value)/100,wet=Number(rain.value)/100
     const atmosphere=weather.update(time,dt,player,night,wet,reduced.checked,quality.value==='low',flashRequest)
     if(indoors)nearby=room.updates.map(update=>update(dt))
-    else nearby=residents(dt,time,night,wet,atmosphere.thunderCount,player,quality.value==='low')
+    else nearby=residents(dt,time,night,wet,atmosphere.thunderCount,player,quality.value==='low',radio.call.stage>0&&radio.call.stage<5)
     if(indoors)room.light(night)
     visit=updateVisitors(dt,time,night,player,indoors?building:-1,nearby,reduced.checked)
-    if(!indoors)radio.update(dt)
+    world.unitLights(time,dt,night,signal>0,reduced.checked)
+    spill.intensity=signal?9:0
+    spill.color.setHex(reduced.checked?0x9b96ff:Math.floor(time*4)%2?0xff2822:0x254aff)
+    beam.intensity=driving?night*54:0
+    audio.engine(time,Math.abs(cruiser.speed),driving,signal===2)
+    if(!indoors)radio.update(dt,signal)
     const speaker=driving?null:closestSpeaker(player,nearby)
     $('talkPrompt').hidden=paused||!speaker
     if(speaker)$('speakerName').textContent=speaker.role
@@ -459,8 +477,8 @@ function loop(now){
     audio.update(time,night,wet,indoors?0:Math.max(0,1-Math.min(Math.abs(car.x-player.x),Math.abs(wagon.x-player.x))/22),atmosphere.train)
     if(time>noticeUntil)$('event').classList.remove('show')
     if(!indoors&&!driving&&Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3&&!nearest)
-      objective.textContent='V · Enter patrol car'
-    $('district').textContent=driving?'Patrol · '+Math.round(Math.abs(cruiser.speed)*2.237)+' mph':indoors?room.title:player.z>12?'The porches':player.x>24?'The quiet end of Main':'Bayou Main Street'
+      objective.textContent='V · Enter '+fleet[unit.selectedIndex][0]
+    $('district').textContent=driving?'Patrol · '+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:player.z>12?'The porches':player.x>24?'The quiet end of Main':'Bayou Main Street'
   }
   if(model){
     model.visible=marker.visible=!driving
@@ -485,7 +503,7 @@ for(const id of ['storm','survey'])$(id).disabled=true
 requestAnimationFrame(loop)
 // Read-only diagnostics used by the reproducible smoke test.
 window.townStudy={getState:()=>({
-  driving,cruiser:{...cruiser},call:radio?.call.stage,report:radio?.call.report(),
+  unit:unit.value,signal,team:radio?.team,driving,cruiser:{...cruiser},call:radio?.call.stage,report:radio?.call.report(),
   visit,doors:world.doors.map(d=>d.rotation.y),porchStep:porch.step,porchResult:porch.result,
   ready:visible,step:job.step,result:job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
   motion:activeMotion,time,nearest:nearest?.title||null,

@@ -41,6 +41,9 @@ with sync_playwright() as pw:
     page.click('#environment summary')
     page.select_option('#quality','low')
     page.click('#environment summary')
+    if patrol:
+        assert page.locator('#unit option').count()==6
+        page.select_option('#unit',label='Municipal interceptor')
     page.click('#enter')
     page.wait_for_function("townStudy.getState().nearest")
     if not (porch or patrol):page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
@@ -79,6 +82,10 @@ with sync_playwright() as pw:
         walk(-30,2.35)
         page.keyboard.press('KeyV')
         page.wait_for_function('townStudy.getState().driving')
+        page.keyboard.press('KeyL')
+        page.wait_for_function('townStudy.getState().signal===1')
+        page.keyboard.press('KeyL')
+        page.wait_for_function('townStudy.getState().signal===2')
         page.evaluate('window.walking=true')
         page.keyboard.down('KeyA')
         page.keyboard.down('KeyW')
@@ -96,9 +103,15 @@ with sync_playwright() as pw:
         walk(-27,0)
         walk(-27,-6.66)
         walk(35,-6.66)
+        page.wait_for_function("townStudy.getState().team[3]?.state==='waiting at vehicle'")
+        assert page.evaluate('townStudy.getState().signal===0 && townStudy.getState().team.length===4')
+        page.screenshot(path=root/'viewer/town-dist/response.jpg')
         for stage in range(2,6):
             action()
             assert page.evaluate('townStudy.getState().call')==stage
+            if stage==4:
+                page.wait_for_function("townStudy.getState().team[1].activity==='Comply'")
+        assert page.evaluate('townStudy.getState().team.length===0')
         page.keyboard.press('KeyR')
         page.click('#decisions button')
         assert 'Arrest' in page.evaluate('townStudy.getState().report')

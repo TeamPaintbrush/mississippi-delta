@@ -14,6 +14,7 @@ Open Deputy.html, if included, for the menu and character viewer.
 WASD / arrows: walk
 T: talk to a nearby resident or staff member
 V: enter a nearby cruiser or exit when stopped. W/S forward and reverse, A/D change lanes.
+L: cycle emergency lights, lights with siren, and off while driving.
 R: dispatch and reports in Explore town. E: work the call at Bayou Picture House.
 Shift: run
 E: interact at a door or room sign

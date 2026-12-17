@@ -47,7 +47,7 @@ export function neighborhood(scene,create){
   ]
   let travel=0,shift=-1,actors=[],startle=0,lastThunder=0
   const cache=new Map()
-  return (dt,t,night,rain,thunder,player,low)=>{
+  return (dt,t,night,rain,thunder,player,low,incident=false)=>{
     travel+=dt*(rain>.68?1.95:1)
     const phase=evening(night).shift
     if(phase!==shift){
@@ -63,6 +63,7 @@ export function neighborhood(scene,create){
     const visible=[]
     actors.forEach(({c,model,update},i)=>{
       const [,a,b,kind]=slots[i]
+      if(incident&&kind==='meet'){model.visible=false;return}
       let x=a,z=-8.6,angle=0,name=c.routine[phase],inside=false
       if(kind==='shop'){
         const d=b-a+6,cycle=2*d+16

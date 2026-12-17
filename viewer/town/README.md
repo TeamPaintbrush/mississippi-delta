@@ -16,7 +16,9 @@ No runtime downloads, accounts or keys are required. The portable file includes 
 - Shift runs. Mouse wheel adjusts camera distance.
 - T opens a nearby conversation. Ask about the weather or, during the case, Eli.
 - E interacts at doors, counters and room signs. Enter the sheriff’s office, Delta General Store or Magnolia Diner. To leave a shop, return to the front edge and choose Main Street. F toggles the light. Choose Play from Deputy.html to start the case.
-- V enters the cruiser near the station or exits after stopping. W drives east, S reverses west and A/D change lanes while moving.
+- Choose a county cruiser, municipal interceptor, county SUV, patrol pickup, prisoner transport or unmarked sedan on the welcome screen. Reload to choose another vehicle.
+- L switches between lights, lights with siren, and off while driving. Reduced motion keeps both emergency colors steady.
+- V enters the vehicle near the station or exits after stopping. W drives east, S reverses west and A/D change lanes while moving.
 - R opens dispatch during Explore town. E at the Picture House advances the alarm investigation. Use R again to file the report. Test with `python3 viewer/town/tests/mission.py --patrol`.
 - Escape pauses. Resume or return to the police station from the pause screen.
 - Atmosphere controls include time of day, automatic sunset into night, rain, volume, effects quality, reduced motion, a storm preview and an overview.

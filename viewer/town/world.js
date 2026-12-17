@@ -1,3 +1,4 @@
+import {fleet,vehicle} from '../fleet/vehicles.js'
 import {streetFinish} from './finishes.js'
 import {batchRigid} from './batch.js'
 import * as T from 'three'
@@ -339,6 +340,8 @@ export function makeWorld(scene){
   for(let i=0;i<47;i++){
     let x=random()*122-61,z=random()*68-34
     if(z>-24&&z<28&&Math.abs(x)<43)continue
+    // Leave the angled camera a clear view of the Picture House and its parking bay.
+    if(x>43&&z>-24&&z<28)x+=18
     const h=7+random()*9,r=.3+random()*.45
     cylinder(x,h/2,z,r,h,mats.bark,r*.42)
     cylinder(x,.4,z,r*2,.8,'bark',r)
@@ -376,7 +379,7 @@ export function makeWorld(scene){
     }
   }
   const tint=new T.MeshBasicMaterial({color:0x89b4bb,transparent:true,opacity:.17,depthWrite:false})
-  function car(color,police=false,kind='parked'){
+  function car(color,kind='parked'){
     const group=new T.Group()
     const body=mat(color,null,.36)
     box(0,.62,0,4.5,.65,1.8,body,0,group)
@@ -420,26 +423,40 @@ export function makeWorld(scene){
       box(2.32,.78,z,.05,.2,.35,glassWarm,0,group)
       box(-2.32,.78,z,.05,.2,.3,'red',0,group)
     }
-    if(police){
-      box(-.2,.65,.918,2.4,.4,.025,'cream',0,group)
-      box(0,1.77,0,1.2,.16,.32,'iron',0,group)
-      box(-.3,1.89,0,.47,.16,.29,'red',0,group)
-      box(.3,1.89,0,.47,.16,.29,'blue',0,group)
-    }
     batchRigid(group)
     root.add(group);return group
   }
-  const patrol=car('#364243',true);patrol.position.set(-30,.06,4.3);obstacle(-30,4.3,4.7,2)
+  const patrol=new T.Group(),motorPool=new Map()
+  root.add(patrol);patrol.position.set(-30,.06,4.3)
+  obstacle(-30,4.3,5,2)
   const cruiser=obstacles.at(-1);cruiser.speed=0
+  let unit
+  function selectUnit(index){
+    if(!motorPool.has(index))motorPool.set(index,vehicle(fleet[index]))
+    if(unit)patrol.remove(unit.root)
+    unit=motorPool.get(index)
+    patrol.add(unit.root)
+    cruiser.w=unit.width
+  }
+  selectUnit(0)
+  function unitLights(t,dt,night,on,reduced){
+    unit.update(t,cruiser.speed,dt,night,on,reduced)
+  }
+  // Public parking bays beside the theater.
+  box(43.8,-.015,-12.74,7.24,.12,7.54,'road')
+  for(const x of [40.39,43.63,46.87]){
+    box(x,.051,-12.42,.076,.009,6.25,'cream')
+  }
+  for(const x of [42,45.25])box(x,.13,-15.46,1.58,.17,.21,'concrete')
   // Small visitor lot beside the office.
   box(-40,.04,-15,7.8,.08,11,'road')
   for(const z of [-10.6,-13.45,-16.3,-19.15])box(-40,.09,z,5.7,.025,.09,'cream')
   car('#5a4740').position.set(-40,.09,-14.8)
-  const pickup=car('#8b6a43',false,'pickup')
-  const courier=car('#417672',false,'courier')
+  const pickup=car('#8b6a43','pickup')
+  const courier=car('#417672','courier')
   courier.rotation.y=Math.PI
   courier.position.set(90,.04,-4)
-  const wagon=car('#934a3b',false,'wagon')
+  const wagon=car('#934a3b','wagon')
   wagon.rotation.y=Math.PI
   wagon.position.set(62,.04,-1.9)
   for(const [x,color] of [[-21,'#826044'],[-10,'#385363'],[9,'#813f36'],[24,'#666452']]){
@@ -463,6 +480,6 @@ export function makeWorld(scene){
     const mesh=new T.Mesh(merged,material);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
     for(const g of geos)g.dispose()
   }
-  return {cruiser,doors,courier,finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,wagon,train,waterMat,updateMoss}
+  return {selectUnit,unitLights,cruiser,doors,courier,finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,wagon,train,waterMat,updateMoss}
 }
 const pi2=Math.PI*2

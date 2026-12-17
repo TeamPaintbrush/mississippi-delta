@@ -90,12 +90,17 @@ with sync_playwright() as pw:
     for motion in ['Sit','Eat','Talk','Startle','Work']:
         page.select_option('#motion',motion)
     page.select_option('#routine',label='Night')
-    for i in [1,2,3,0]:
+    for i in [1,2,3,4,0]:
         page.select_option('#workspace',index=i)
         if i:
             page.wait_for_selector('#asset option',state='attached')
             if i==1:
-                page.select_option('#asset',label='Station wagon')
+                assert page.locator('#asset option').count()==15
+                for name in ['Station wagon','Police helicopter','Patrol motorcycle','Levee Kings · Pickup','County utility SUV']:
+                    page.select_option('#asset',label=name)
+            if i==4:
+                assert page.locator('#asset option').count()==10
+                page.select_option('#asset',label='Portable radio')
             if i==2:
                 page.select_option('#asset',label='Delta General Store')
                 page.select_option('#asset',label='Magnolia Diner')

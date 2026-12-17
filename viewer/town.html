@@ -6,8 +6,9 @@
   <div class="eyebrow">BAYOU MAIN STREET · ENVIRONMENT STUDY</div>
   <h1>Some roads<br>bring you home.</h1>
   <p id="intro">One block. Eight buildings. An evening in the Delta.</p>
+  <label class="unit">Patrol vehicle <select id="unit"></select></label>
   <button id="enter" disabled>Preparing Main Street…</button>
-  <small>WASD to walk · Shift to run · E at a door · T to talk · F for light<br>V at cruiser · R for dispatch in Explore town · Esc to pause</small>
+  <small>WASD to walk · Shift to run · E at a door · T to talk · F for light<br>V at vehicle · L lights / siren · R for dispatch in Explore town · Esc to pause</small>
 </section>
 <aside id="hud" hidden>
  <div class="eyebrow">EXPLORING</div><h2 id="district">Bayou Main Street</h2>
@@ -17,7 +18,7 @@
 <div id="talkPrompt" hidden><kbd>T</kbd><span id="speakerName"></span></div>
 <div id="interact" hidden><kbd>E</kbd><span id="placeName"></span></div>
 <div id="event" role="status" aria-live="polite"></div>
-<footer id="hints" hidden><span>W A S D <b>MOVE</b></span><span>SHIFT <b>RUN</b></span><span>E <b>LOOK</b></span><span>T <b>TALK</b></span><span>V <b>CRUISER</b></span><span id="radioHint">R <b>RADIO</b></span><button id="pauseButton">ESC · PAUSE</button></footer>
+<footer id="hints" hidden><span>W A S D <b>MOVE</b></span><span>SHIFT <b>RUN</b></span><span>E <b>LOOK</b></span><span>T <b>TALK</b></span><span>V <b>VEHICLE</b></span><span id="radioHint">R <b>RADIO</b></span><button id="pauseButton">ESC · PAUSE</button></footer>
 <details id="environment"><summary>☷ &nbsp; Atmosphere</summary>
  <label>Time of day <output id="dayOutput">Sunset</output><input id="day" type="range" min="0" max="100" value="12"></label>
  <label class="check"><input id="autoDay" type="checkbox" checked> Sunset into night</label>
@@ -28,6 +29,6 @@
  <button id="storm">Distant thunderstorm</button><button id="survey">Survey the block</button>
  <small>Sound starts after entering.<br>All places and signs are fictional.</small>
 </details>
-<dialog id="pausePanel"><div class="eyebrow">TAKE A BREATH</div><h2>Main Street</h2><p>The town waits while you’re away.</p><button id="resume">Continue walking</button><button id="reset">Return to police station</button><a id="leave" href="index.html">Main menu</a></dialog>
+<dialog id="pausePanel"><div class="eyebrow">TAKE A BREATH</div><h2>Main Street</h2><p>The town waits while you’re away.</p><button id="resume">Resume</button><button id="reset">Return to police station</button><a id="leave" href="index.html">Main menu</a></dialog>
 <dialog id="placePanel"><div class="eyebrow">BAYOU MAIN STREET</div><h2 id="placeTitle"></h2><p id="placeText"></p><div id="decisions"></div><button hidden id="transfer"></button><button id="closePlace">Back to the street</button></dialog>
 <script type="module" src="./town/app.js"></script></body></html>

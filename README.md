@@ -26,7 +26,11 @@ Download [Town.zip](Town.zip), extract it, then open Town.html in Chrome or Edge
 
 Walk with WASD or arrow keys, hold Shift to run, press **E** at doors and counters, use **T** to talk to nearby residents and use the mouse wheel to zoom. Escape pauses. **Atmosphere** controls sunset into night, rain, sound volume, reduced motion and effect quality. Try the thunderstorm and the survey view.
 
-In **Explore town**, press **R** to accept the Picture House alarm. Investigate with **E** at the theater, then use **R** to file the incident report. Press **V** beside the cruiser across from the station. Use **W/S** for forward and reverse, **A/D** to shift lanes, then stop and press **V** to exit.
+[View the vehicle collection](art/fleet.jpg) · [View the new police equipment](art/police-equipment.jpg)
+
+Choose one of six patrol vehicles on the Main Street welcome screen. Each alarm brings [a four-person crew and its vehicle](art/crew-response.jpg). Approach quietly or use **L** while driving to compare how early the group reacts to lights and siren.
+
+In **Explore town**, press **R** to accept the Picture House alarm. Investigate with **E** at the theater, then use **R** to file the incident report. Press **V** beside your vehicle across from the station. Use **W/S** for forward and reverse, **A/D** to shift lanes, then stop and press **V** to exit.
 
 In **Explore town**, follow the marker to **The Porch on Main** and press **E** to begin **The Porch Light**. Check Willow Cottage, return to the neighbor and decide how to report the delivery. The outcome lasts for this visit. **Play** still starts The Last Delivery.
 

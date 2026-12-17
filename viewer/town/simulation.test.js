@@ -89,8 +89,8 @@ test('both rigs support every shift gesture without changing their original clip
     const original=idle.tracks.find(track=>track.name==='Pelvis.position')
     const height=original.values[1]
     const all=socialClips(animations)
-    assert.equal(all.length,animations.length+5)
-    for(const name of new Set(['Eat','Startle',...cast.flatMap(c=>c.routine)])){
+    assert.equal(all.length,animations.length+6)
+    for(const name of new Set(['Comply','Eat','Startle',...cast.flatMap(c=>c.routine)])){
       const clip=all.find(c=>c.name===name)
       assert.ok(clip.validate(),name)
     }
@@ -242,4 +242,35 @@ test('reports require evidence and a statement, arrest requires confirmation',()
     assert.ok(call.act('file'))
     assert.equal(call.stage,0)
   }
+})
+
+import {response} from './reactions.js'
+import {fleet,crewCars} from '../fleet/vehicles.js'
+
+test('the motor pool offers six units and one distinct ride per crew',()=>{
+  assert.equal(fleet.length,6)
+  assert.equal(new Set(crewCars.map(v=>v[1])).size,4)
+  crews.forEach((crew,i)=>assert.ok(crewCars[i][0].startsWith(crew.name)))
+})
+test('warning spreads to the crew, a driver waits at the car and detention clears space',()=>{
+  for(let i=0;i<4;i++){
+    const react=response(members.slice(i*4,i*4+4))
+    const player={x:35,z:-6.5}
+    let actors=react(.05,player,1,0)
+    assert.equal(actors.filter(a=>a.state==='warning crew').length,1)
+    assert.equal(actors.filter(a=>a.state==='unaware').length,3)
+    for(let t=0;t<160;t++)actors=react(.05,player,1,0)
+    assert.equal(actors[3].state,'waiting at vehicle')
+    assert.equal(actors[2].state,'watching')
+    assert.equal(react(.05,player,2,0)[1].state,'answering')
+    actors=react(.05,player,4,0)
+    assert.equal(actors[1].activity,'Comply')
+    assert.equal(actors.filter(a=>a.state==='standing clear').length,3)
+  }
+})
+test('siren increases detection range, an uncontacted crew relaxes after withdrawal',()=>{
+  const react=response(members.slice(0,4)),player={x:14,z:-7}
+  assert.ok(react(.1,player,1,0).every(a=>a.state==='unaware'))
+  assert.ok(react(.1,player,1,2).some(a=>a.state==='warning crew'))
+  assert.ok(react(6,player,1,0).every(a=>a.state==='unaware'))
 })

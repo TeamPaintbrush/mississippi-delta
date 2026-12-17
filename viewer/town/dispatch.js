@@ -1,7 +1,9 @@
+import {response} from './reactions.js'
+import {vehicle,crewCars} from '../fleet/vehicles.js'
 import {callout} from './patrol.js'
 import {members} from '../people/crews.js'
 
-export function dispatch(scene,create,player,open,announce,actor){
+export function dispatch(scene,world,create,player,open,announce,actor){
   const call=callout(),cache=new Map()
   const key='delta.reports.'+actor
   let reports=[]
@@ -11,7 +13,29 @@ export function dispatch(scene,create,player,open,announce,actor){
   }catch{}
   let next=reports.length%4
   const candidates=[members[1],members[5],members[9],members[13]]
-  let target
+  const lot={x:42,z:-12.15,w:2,d:5.55}
+  const cars=new Map()
+  let actors=[],team=[],react,parked
+  function arrive(c){
+    const crew=members.filter(m=>m.gang===c.gang)
+    actors=crew.map(member=>{
+      if(!cache.has(member.id))cache.set(member.id,create(member,scene))
+      return cache.get(member.id)
+    })
+    react=response(crew)
+    if(!cars.has(c.gang))cars.set(c.gang,vehicle(crewCars[c.gang]).root)
+    parked=cars.get(c.gang)
+    parked.position.set(lot.x,.05,lot.z)
+    parked.rotation.y=Math.PI/2
+    scene.add(parked)
+    world.obstacles.push(lot)
+  }
+  function clear(){
+    for(const a of actors)a.model.visible=false
+    team=[]
+    parked.removeFromParent()
+    world.obstacles.splice(world.obstacles.indexOf(lot),1)
+  }
   function radio(){
     if(call.stage===5){
       open('Incident report',call.report(),[['File report',()=>{
@@ -26,35 +50,37 @@ export function dispatch(scene,create,player,open,announce,actor){
       const options=[['Accept call',()=>{
         const c=candidates[next++%4]
         call.start(c)
-        if(!cache.has(c.id))cache.set(c.id,create(c,scene))
-        target=cache.get(c.id)
+        arrive(c)
         announce('Dispatch · Check the theater door')
       }]]
       if(reports.length)options.push(['Read last report',()=>open('Last report',reports.at(-1),[])])
-      open('Dispatch · Door alarm','Bayou Picture House just sent a silent alarm. Check the door camera and speak to the person outside.',options)
+      open('Dispatch · Door alarm','Bayou Picture House just sent a silent alarm. Four people are outside. Check the door camera and identify the person at the lock.',options)
     }
   }
   function contact(){
     const c=call.person
     const option=(label,action)=>[label,()=>{
       call.act(action)
-      if(call.stage===5)target.model.visible=false
+      if(call.stage===5)clear()
       announce(call.goal)
     }]
     switch(call.stage){
-      case 1:open('Door camera','A still shows someone forcing the lock. A bystander stays in frame. The time stamp matches the alarm.',[option('Collect camera still','collect')]);break
+      case 1:open('Door camera · '+c.crew,'A still shows someone forcing the lock. Three other people turn toward the camera. The time stamp matches the alarm.',[option('Collect camera still','collect')]);break
       case 2:open(c.name,'“I tried the door after the rain started. I didn’t know the place was closed.” The jacket matches the person at the lock.',[option('Record statement','question')]);break
       case 3:open('Dispatch · Possible match','A name check returns a possible outstanding warrant. Dispatch needs to confirm identity.',[option('Detain for identity check','detain'),option('Release pending review','release')]);break
       case 4:open('Dispatch · Identity confirmed','Dispatch confirms the identity and active warrant for '+c.name+'. A transport unit is available.',[option('Arrest and request transport','arrest'),option('Release pending review','release')]);break
     }
   }
-  function update(dt){
+  function update(dt,signal){
     if(!call.stage||call.stage===5)return
-    const x=35,z=-7.54,d=Math.hypot(player.x-x,player.z-z)
-    const aware=d<call.person.awareness*1.2
-    target.model.visible=d<24
-    target.update(dt,x,z,aware?Math.atan2(player.x-x,player.z-z):0,
-      call.stage===4?'Idle':d<3?'Talk':aware?'Look around':'Work')
+    team=react(dt,player,call.stage,signal)
+    team.forEach(({x,z,heading,activity,state},i)=>{
+      const a=actors[i]
+      a.model.visible=Math.hypot(x-player.x,z-player.z)<26
+      if(a.model.visible)a.update(dt,x,z,heading,activity)
+      if(state==='warning crew'&&a.last!==state)announce(a.c.name+' calls out to the others')
+      a.last=state
+    })
   }
-  return {radio,contact,update,call}
+  return {radio,contact,update,call,get team(){return team.map(a=>({...a}))}}
 }

@@ -40,3 +40,8 @@ The current viewer has separate deputy and investigator screens, 30 clips per ch
 ## 7. First mission
 
 - [ ] Keep mission development deferred until the core activity and first playable scope are agreed.
+
+## Deferred by request · gang territories and hideouts
+
+- [ ] Plan territories for the Levee Kings, Cutbank Union, Cypress Hounds and Switchyard Nine after vehicle and reaction testing. Keep boundaries and business ownership undecided until then.
+- [ ] Review possible hideout locations, access, interiors and story consequences with the user before building them. Current roster location notes are visual references only.

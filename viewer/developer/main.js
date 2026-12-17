@@ -233,7 +233,7 @@ $('asset').onchange=()=>{
   orbit.target.set(exhibit.x,exhibit.y,exhibit.z)
   camera.zoom=1
   const az=exhibit.z>8?-1:1
-  camera.position.copy(orbit.target).add(new T.Vector3(7,exhibit.size>=10?19:6,13*az))
+  camera.position.copy(orbit.target).add(new T.Vector3(7,exhibit.category===2?19:6,13*az))
   orbit.update()
   resize()
 }
@@ -245,8 +245,7 @@ $('workspace').onchange=()=>{
   $('sky').hidden=index!==3
   if(!index){exhibit=null;route();return}
   gallery??=studio(renderer,templates)
-  const [start,end]=[[0,0],[0,6],[6,17],[17]][index]
-  $('asset').replaceChildren(...gallery.items.slice(start,end).map((item,i)=>new Option(item.name,start+i)))
+  $('asset').replaceChildren(...gallery.items.flatMap((item,i)=>item.category===index?[new Option(item.name,i)]:[]))
   $('asset').onchange()
 }
 async function start(){

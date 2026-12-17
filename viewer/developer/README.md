@@ -4,7 +4,7 @@
 
 Run `npm --prefix viewer run dev` from the repository root and select **Developer Tools** on the local main menu. The character and lineup pages support direct links such as `/developer/#character/medic` and `/developer/#lineup/biker`.
 
-Select a role in the sidebar. **Character** shows one model. **Lineup** shows that role's group at a shared scale. Click a label beneath a model to inspect it. Front and side lineups show a meter chart. Overhead uses the Main Street viewing angle. Rotate, zoom, change lighting, and preview eleven movements including seated eating. Pause and restart apply to the whole lineup.
+Select a role in the sidebar. **Character** shows one model. **Lineup** shows that role's group at a shared scale. Click a label beneath a model to inspect it. Front and side lineups show a meter chart. Overhead uses the Main Street viewing angle. Rotate, zoom, change lighting, and preview twelve movements including eating and compliance. Pause and restart apply to the whole lineup.
 
 ## Suspects
 
@@ -20,6 +20,12 @@ Open `/developer/#character/dealer` on the local server. Choose **Suspects** for
 Awareness sets the distance at which a dispatch subject turns to face the officer. Speed and influence are design ratings for review. Each gang has four different loadouts. The gun inspector shows six original, nonfunctional display meshes across the roster. Handguns sit on the belt and long guns ride on a sling. These previews do not add combat to town.
 
 These adult NPCs are development studies. They share the two base rigs and a common motion library. Facial proportions, folds and fabric wear vary. Clothing, proportions, colors and accessories vary by role. The location notes are suggestions. The 46 roles have suggested locations, temperaments and three routine previews. The town uses a subset in scripted slots. The routine selector previews gestures without moving residents along their town paths.
+
+## Vehicles and police equipment
+
+**Vehicles & props** shows the six selectable patrol units, four crew vehicles, an inspection-only motorcycle and helicopter, two traffic vehicles and a bench. Rotate to compare roof markings, door liveries and light placement. The helicopter rotors pause when the browser requests reduced motion.
+
+**Police equipment** includes a portable radio, shield, trauma bag, cuffs, flashlight, baton, body camera, spray, vest and pouch. These are model inspections. The new gear does not add inventory or use actions.
 
 The workspace selector also opens vehicle and prop inspection, the office floor plan and rooms, the general store and diner interiors, and storefront weather previews. Street previews use reduced effects. The sidebar shows observed frame rate, draw calls and approximate triangle count.
 
