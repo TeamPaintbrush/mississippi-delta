@@ -62,6 +62,9 @@ Calls can appear while traveling between completed parts. In an active confronta
 
 ## Journal and saved progress
 
+Use the [three investigation views](investigation-menus.md). Available work appears on the Station Case Board, accepted cases and history in the Detective Notebook, and live dispatch responses on the proposed Field Command Board. These share the pause menu and mission records.
+
+
 Each mission records its own completed parts, current lead, discovered clues, choices, available branches and reward status. The journal shows the known next step, location or search area and a short recap. Completed unique missions remain in the history. Repeatable police calls receive separate incident records.
 
 Tracking one mission changes navigation and the displayed objective. Other missions retain their progress. Required evidence remains associated with its case so inventory limits cannot erase the path forward. Save completed parts and choices using the agreed checkpoint rules. A retry restores the active encounter's starting state and preserves other completed parts. Reloading should show which leads are available again.

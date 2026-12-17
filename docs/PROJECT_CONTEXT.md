@@ -23,6 +23,10 @@ Use the [asset overview](asset-reference-guide.md) and [detailed reference guide
 
 **Decision (2026-12-16):** different cops can have their own stories. The Last Delivery is kept. A new character, [Judah Jenkins](story/judah-jenkins.md), is a Black detective and undercover officer working both sides: night runs for a crime boss nobody knows, and setting up gangs that get in his way. The plot, missions and endings in that document are a draft, not approved.
 
+## Investigation menus
+
+The user chose all three investigation interface concepts. The Station Case Board shows available missions. The Detective Notebook holds current and past missions. The [menu plan](story/investigation-menus.md) proposes the Field Command Board for live dispatch calls, incident locations and response status. All three are accessible through the shared pause menu and use the same mission progress. Implementation remains in planning.
+
 ## Town 1 direction
 
 [Bayou Main Street](world/locations/bayou-main-street.md) is a medium town with 75–120 buildings including a police station. It combines working businesses, older neighborhoods and forgotten areas with space between them. Include specific criminal hangouts, drug houses and warehouses. The town name, exact layout, distances and story connections remain open.

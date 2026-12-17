@@ -14,6 +14,8 @@ This repository is in pre-production. The first PC character study is available 
 
 The [main storyline](docs/story/overall-storyline.md) follows drug runs through the Delta to Memphis. Different officers can have their own stories within it. [The Last Delivery](#the-last-delivery) is playable. [Judah Jenkins: Both Sides](docs/story/judah-jenkins.md) is a story draft about a detective working both sides.
 
+[Investigation menu plan](docs/story/investigation-menus.md) assigns available work to the station board, current and past cases to the notebook, and proposes dispatch operations for the field board.
+
 ## Swamp Run · gym bag and patrol test
 
 Extract [Deputy.zip](Deputy.zip), open **Deputy.html** and choose **Explore Town → Swamp Run · Gym bag** before entering Main Street. This standalone route uses the deputy. [See the loaded bag](art/gym-bag.jpg) or [preview the detour](art/swamp-run.jpg).
