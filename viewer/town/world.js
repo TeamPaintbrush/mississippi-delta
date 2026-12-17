@@ -126,7 +126,7 @@ export function makeWorld(scene){
     if(lit)signLights.push(material)
     return mesh
   }
-  function obstacle(x,z,w,d,height=1){obstacles.push({x,z,w,d,height})}
+  function obstacle(x,z,w,d,height=1,material='wood'){obstacles.push({x,z,w,d,height,material})}
   box(0,-.28,6,126,.45,76,'ground')
   box(0,-.025,0,126,.13,10.8,'road')
   for(const side of [-1,1]){
@@ -162,7 +162,7 @@ export function makeWorld(scene){
     box(x+sx*w*.27+sz*.11,y-h*.13,z-sz*w*.27+sx*.11,w*.055,h*.55,.025,'dark',rotation)
   }
   function building({x,z,w=12,d=10,h=5,front=1,type='brick',sign,sub,closed=false,porch=false}){
-    obstacle(x,z,w,d,h)
+    obstacle(x,z,w,d,h,type==='blue'?'wood':'concrete')
     box(x,h/2,z,w,h,d,type)
     const face=z+front*(d/2+.1),rot=front===1?0:Math.PI
     box(x,.3,z,w+.3,.5,d+.3,'concrete')
@@ -289,7 +289,7 @@ export function makeWorld(scene){
   for(const x of [-37,-22,10,29]){
     cylinder(x,.5,-7.9,.27,1,'iron')
     cylinder(x,.98,-7.9,.31,.12,'iron')
-    obstacle(x,-7.9,.65,.65)
+    obstacle(x,-7.9,.65,.65,1,'metal')
   }
   for(const x of [-40,-10,15,39]){
     box(x,.29,7.9,1.7,.48,.85,'brick')
@@ -298,7 +298,7 @@ export function makeWorld(scene){
       g.translate(x+random()*1.3-.65,.6+random()*.18,7.9+random()*.5-.25)
       staticMesh(g,mats.leaf)
     }
-    obstacle(x,7.9,1.8,.9)
+    obstacle(x,7.9,1.8,.9,1,'concrete')
   }
   // Fences, drainage grates and mailboxes give the sidewalks a human scale.
   for(const [a,b,z] of [[-19,-6,14],[10,14,15],[27,34,17]]){
@@ -461,7 +461,7 @@ export function makeWorld(scene){
   wagon.position.set(62,.04,-1.9)
   for(const [x,color] of [[-21,'#826044'],[-10,'#385363'],[9,'#813f36'],[24,'#666452']]){
     car(color).position.set(x,.06,4.3)
-    obstacle(x,4.3,4.7,2)
+    obstacle(x,4.3,4.7,2,1,'metal')
   }
   // Far freight train, simplified but visibly articulated.
   const train=new T.Group();root.add(train)

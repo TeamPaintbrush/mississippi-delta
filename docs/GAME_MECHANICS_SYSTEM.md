@@ -18,6 +18,15 @@ The first playable case, **The Last Delivery**, starts at the sheriff’s office
 
 Spare magazines are unlimited for testing. Stopping all three suspects or losing all health ends the encounter. Results show elapsed time, hits and shots. Restarting resets the street and does not change case records.
 
+### Follow-up combat encounters
+
+A win reveals the next encounter. A loss permits retrying the current one. Each encounter resets health, ammunition, marks and cover. The sequence lasts until the player leaves Combat or refreshes. It has no effect on the story or free roam.
+
+- **Broken Freight** introduces destructible cover and stronger feedback. Each crate breaks independently. Freestanding glass panes shatter. Steel drums dent, slide and spin according to the contact point and the pistol’s impulse rating. Reed has the lightest impulse and Levee the heaviest. These are fictional tuning values. A breaking shot stops at the prop and later shots pass through the gap. Material-specific sounds, debris and marks accompany impacts. Reduced effects suppress shake and flash lighting.
+- **Hard Angles** carries these changes forward. Shallow impacts on metal or concrete can reflect twice within the original range. Each reflection reduces damage. Orange tracer segments show the actual deflected path. A reflected shot can strike an opposing character. Friendly fire is disabled.
+
+The prototype resolves shots instantly in the horizontal gameplay plane. Vertical debris and dents are rendered in 3D. Existing decorative storefront windows stay intact.
+
 **The Porch Light** is available through Explore town. At The Porch on Main, a neighbor asks about a relief delivery to an empty address. Inspect the box at Willow Cottage and return to flag the address or log a routine pickup. The result lasts until reload and leaves the main case unchanged.
 
 Street staff work and take breaks. Diner guests rotate with the sunset, dusk and night shifts and alternate eating with resting. A courier parks, walks inside, visits the counter and returns to the car before driving away. The route and bookings are scripted within the six-hour evening preview.

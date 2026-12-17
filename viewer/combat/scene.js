@@ -2,7 +2,8 @@ import * as T from 'three'
 import {vehicle,crewCars} from '../fleet/vehicles.js'
 import {box} from '../fleet/parts.js'
 import {batchRigid} from '../town/batch.js'
-import {cover,limits} from './encounter.js'
+import {makeProp,impacts} from './impacts.js'
+import {cover,limits,missionCover} from './encounter.js'
 
 export function street(scene,world){
   for(const v of [world.pickup,world.wagon,world.courier])v.visible=false
@@ -15,18 +16,6 @@ export function street(scene,world){
       root.scale.x=.83
       root.position.set(b.x,.05,b.z)
       scene.add(root)
-    }else{
-      const n=Math.round(b.w/1.15)
-      for(let i=0;i<n;i++){
-        const x=b.x+(i-(n-1)/2)*1.15
-        box(decor,0x875f3d,x,.69,b.z,1.1,1.28,1.15)
-        for(const side of [-1,1]){
-          for(const y of [.18,1.25])box(decor,0xb58b5c,x,y,b.z+.59*side,1.11,.125,.044)
-          for(const u of [-.43,.43])box(decor,0x544434,x+u,.69,b.z, .057,1.32,1.2)
-          box(decor,0xad855c,x,.681,b.z+.59*side,1.37,.103,.041).rotation.z=side*.75
-        }
-        for(let j=-2;j<=2;j++)box(decor,j%2?0x947953:0xa67b50,x+j*.212,1.337,b.z,.201,.018,1.14)
-      }
     }
     obstacles.push(b)
   }
@@ -37,7 +26,24 @@ export function street(scene,world){
     }
   }
   batchRigid(decor)
-  return obstacles
+  const props=missionCover(obstacles,1).filter(b=>b.barrel||b.strength).map(b=>{
+    const mesh=makeProp(b)
+    scene.add(mesh)
+    return mesh
+  })
+  function reset(stage){
+    const solids=missionCover(obstacles,stage)
+    const parts=(stage?solids:missionCover(obstacles,1)).filter(b=>b.barrel||b.strength)
+    parts.forEach((b,i)=>{
+      b.mesh=props[i]
+      b.mesh.position.set(b.x,0,b.z)
+      if(b.barrel)b.mesh.userData.restore()
+      b.mesh.rotation.y=0
+      b.mesh.visible=!!stage||b.material==='wood'
+    })
+    return solids
+  }
+  return reset
 }
 
 export function ballistics(scene,audio,reduced){
@@ -51,37 +57,54 @@ export function ballistics(scene,audio,reduced){
   })
   const light=new T.PointLight(0xffb662,0,3.3)
   scene.add(light)
+  const debris=impacts(scene,audio,reduced)
   let index=0
-  function emit(start,end,own,pitch){
+  function emit(start,path,own,pitch,stage){
+    for(const [i,end] of path.entries()){
+      start=segment(start,end,own,pitch,stage,i>0)
+    }
+  }
+  function segment(start,end,own,pitch,stage,reflected){
     const p=pool[index++%pool.length]
     const at=new T.Vector3(end.x,end.hit?.crouch ? .9 : 1.12,end.z)
-    p.age=0;p.group.visible=true;p.at=at
+    p.reflected=reflected;p.age=0;p.group.visible=true;p.at=at
+    p.beam.material.opacity=1
     p.beam.position.lerpVectors(start,at,.5)
-    p.beam.scale.set(.022,.022,start.distanceTo(at))
+    const width=stage?.041:.022
+    p.beam.scale.set(width,width,start.distanceTo(at))
     p.beam.lookAt(at)
-    p.beam.material.color.setHex(own?0xffdf93:0xff7957)
+    p.beam.material.color.setHex(reflected?0xff992e:own?0xffdf93:0xff7957)
     p.flash.position.copy(start)
+    p.flash.visible=!reflected&&!reduced()
     for(const bit of p.bits){
-      bit.visible=!!(end.wall||end.hit)
+      bit.scale.setScalar(1)
+      bit.visible=!!((!stage&&end.wall)||end.hit)
       bit.material.color.setHex(end.hit?0xe8b370:0xffdc88)
       bit.userData.v=new T.Vector3(Math.random()-.5,Math.random()*.95,Math.random()-.5).multiplyScalar(2.7)
     }
+    if(stage&&end.wall){
+      debris.strike(end,at)
+      if(end.broken)end.wall.mesh.visible=false
+    }
+    if(end.hit&&own)audio.chirp(890,.08,1.25,.7)
+    if(reflected)return at
     light.position.copy(start)
-    light.intensity=reduced()?0:4
+    light.intensity=reduced()?0:stage?8:4
     const gain=own?1:Math.max(.23,.74-start.distanceTo(at)*.032)
     audio.noise(.076,4200*pitch,.49*gain)
     audio.noise(.27,540*pitch,.86*gain)
     audio.chirp(155*pitch,.16,2.6*gain,.37)
-    if(end.wall)audio.chirp(1450,.095,1.4,.59)
-    if(end.hit&&own)audio.chirp(890,.08,1.25,.7)
+    if(!stage&&end.wall)audio.chirp(1450,.095,1.4,.59)
+    return at
   }
   function tick(dt){
+    debris.tick(dt)
     light.intensity=Math.max(0,light.intensity-dt*58)
     for(const p of pool){
       if(!p.group.visible)continue
       p.age+=dt
       if(p.age>.28){p.group.visible=false;continue}
-      p.flash.visible=!reduced()&&p.age<.08
+      p.flash.visible=!p.reflected&&!reduced()&&p.age<.08
       p.beam.material.opacity=Math.max(0,1-p.age*8)
       for(const bit of p.bits){
         bit.position.copy(p.at).addScaledVector(bit.userData.v,p.age)
@@ -90,5 +113,5 @@ export function ballistics(scene,audio,reduced){
       }
     }
   }
-  return {tick,emit}
+  return {tick,emit,clear:debris.clear}
 }

@@ -33,3 +33,4 @@
 #introFight [hidden]{display:none}
 @media(max-width:870px){#combatUI .legend{display:none}#combatUI section{padding:7px 10px}#combatUI .life{width:160px}}
 #combatUI .warning{position:absolute;transform-origin:left center;width:10vh;border-top:2px dashed #ff754d}
+#introFight #nextFight{margin-top:8px;background:#293734;color:#ffd28a;border:1px solid #c69a58}

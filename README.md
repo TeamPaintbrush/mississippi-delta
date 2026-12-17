@@ -22,6 +22,16 @@ Extract **Deputy.zip**, open **Deputy.html** in Chrome or Edge, then choose **Co
 
 Move with **WASD** and aim with the mouse. Click or hold the left button to fire. **Shift** runs, **C** crouches, **R** reloads and **Esc** pauses. The center car and crates block shots. When **AIM** appears, move sideways or duck before the shot. A suspect who sees you crouching can aim low.
 
+Win each encounter and choose **Next** on the results screen to continue on the same block.
+
+| Encounter | Skill introduced |
+| --- | --- |
+| Last Light | Move, aim, reload and dodge behind solid cover. |
+| Broken Freight | Shoot through a barricade one piece at a time. Crates splinter, glass panels shatter and metal drums dent and slide. |
+| [Hard Angles](art/hard-angles.jpg) | Watch for orange tracers when glancing shots deflect off metal or masonry. A deflected round can still hit a target. |
+
+**Reduced flashes and shake** disables camera shake and muzzle lighting. Restart restores the current encounter. Returning to the menu or reloading the page resets the sequence.
+
 The clip shows a scripted playthrough captured at 16 frames per second with game sounds mixed separately. Last Light runs independently of the case and free roam.
 
 ## The Last Delivery
