@@ -16,7 +16,11 @@ The first playable case, **The Last Delivery**, starts at the sheriff’s office
 | Reed | 10 | 29 | 1.08 s |
 | Levee | 8 | 51 | 1.50 s |
 
-Spare magazines are unlimited for testing. Stopping all three suspects or losing all health ends the encounter. Results show elapsed time, hits and shots. Restarting resets the street and does not change case records.
+Each pistol starts loaded with one additional magazine of spare rounds. Reloads transfer only the missing rounds, up to the available reserve. The slide stays back when the magazine is empty. Three marked supply boxes each add up to one magazine for the equipped weapon, capped at three magazines in reserve. Each box is single use per encounter. Switching keeps each pistol’s current magazine and reserve separate.
+
+The selected sidearm starts drawn. H draws or holsters, F toggles a rail light and Q cycles available pistols. One additional pistol becomes available in each follow-up, in Delta, Reed, Levee order excluding the starting choice. The light follows aim and goes dark while holstered, switching or reloading. Each pistol has a distinct recoil sequence. Walking increases spread, sprinting increases it further and crouching improves accuracy. Brass ejects and bounces with a short metallic sound. The two later encounters retain up to 192 surface marks until reset or cover destruction.
+
+Stopping all three suspects or losing all health ends the encounter. Results show elapsed time, hits and shots. Restarting resets the street and does not change case records.
 
 ### Follow-up combat encounters
 

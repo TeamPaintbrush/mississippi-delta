@@ -1,3 +1,4 @@
+import {sidearm} from './sidearm.js'
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {wardrobe} from '../people/clothing.js'
@@ -32,17 +33,17 @@ function reach(arm,fore,hand,target,pole){
   point(fore,hand,target)
 }
 
-export function fighter(scene,gltf,person,kit,gun){
+export function fighter(scene,gltf,person,kit){
   const body=person?dress(gltf.scene,person):clone(gltf.scene)
   const pivot=new T.Group()
   pivot.add(body);scene.add(pivot)
   const joint=name=>body.getObjectByName(name)
+  const duty=person?null:sidearm(pivot,kit.cool)
   let pistol
   if(!person){
     body.traverse(n=>{if(n.isMesh)n.material=n.material.clone()})
     const gear=wardrobe(body,kit.actor==='deputy'?'SHERIFF':'POLICE')
     gear.vest.visible=kit.vest;gear.pouch.visible=kit.pouch
-    if(gear.finish)gear.finish.color.setHex(gun.color)
   }else{
     pistol=equipment(person.gun)
     pistol.rotation.y=-Math.PI/2
@@ -67,8 +68,8 @@ export function fighter(scene,gltf,person,kit,gun){
   const muzzle=vec()
   function pose(a,dt){
     const fall=Math.min(1,a.down/.42)
-    const recoil=Math.sin(Math.PI*a.kick/.145)
-    const reload=a.reload?Math.sin(Math.PI*a.reload/gun.reload):0
+    const recoil=Math.sin(Math.PI*a.kick/.145)*(a.gun?.impulse??1)
+    const reload=a.reload?Math.sin(Math.PI*a.reload/a.gun.reload):0
     const crouch=a.crouch
     const idx=crouch?3:a.pace>4?2:a.pace>.08?1:0
     const diff=a.stride===undefined?0:a.stride-a.heading
@@ -93,25 +94,35 @@ export function fighter(scene,gltf,person,kit,gun){
     orient(pelvis,turn.multiply(rot(pelvis)))
     orient(spine,upper)
     spine.rotateX(.07+.16*reload-.35*a.hurt)
-    prop.scale.set(1,gun.length,1)
+    prop.scale.setScalar(person?1:.00001)
     spark.scale.setScalar(.00001)
     torch.scale.setScalar(.00001)
     pivot.updateMatrixWorld(true)
     const grip=pivot.worldToLocal(pos(arms[0][0])).y-.075+recoil*.053-reload*.17
     const z=.465-reload*.186-recoil*.036
+    const raised=a.raised??1
+    const lower=1-raised*raised*(3-2*raised)
+    const pitch=-.19*recoil+.5*reload+lower*1.48
+    const handPos=new T.Vector3()
     for(const [i,bones] of arms.entries()){
       const side=i?1:-1
       const target=pivot.localToWorld(new T.Vector3(side*.036,grip-i*(.035+reload*.165),z+i*.019))
+      if(lower){
+        const hip=pivot.worldToLocal(pos(pelvis))
+        const rest=pivot.localToWorld(new T.Vector3(side*.212,hip.y+(i?-.095:.008),.059))
+        target.lerp(rest,lower)
+      }
       reach(...bones,target,new T.Vector3(side*.55,-1,0).applyQuaternion(rot(pivot)))
-      const hand=rot(pivot).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.19*recoil+.5*reload)).multiply(wrist)
+      const hand=rot(pivot).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),pitch)).multiply(wrist)
       orient(bones[2],hand)
+      if(!i&&duty)handPos.copy(pivot.worldToLocal(pos(bones[2])))
     }
     if(pistol){
       pistol.position.set(-.025,grip+.066,z+.122)
       pistol.rotation.x=-.19*recoil
       muzzle.set(-.025,grip+.066,z+.225)
       pivot.localToWorld(muzzle)
-    }else spark.getWorldPosition(muzzle)
+    }else muzzle.copy(duty.pose(a,handPos,pitch,reload))
     return muzzle
   }
   return {pose,pivot,muzzle}

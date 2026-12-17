@@ -130,3 +130,83 @@ test('drum dents reset and reused tracer segments light up immediately',async()=
     fx.tick(.2)
   }
 })
+
+test('holster and draw gate fire, flashlight can stay selected',()=>{
+  const g=encounter([]),p=g.state.player
+  tick(g,1,{holster:true,light:true})
+  tick(g,7)
+  assert.equal(p.raised,0)
+  tick(g,1,{fire:true})
+  assert.equal(p.action,'draw')
+  tick(g,7)
+  assert.equal(g.state.shots,0)
+  tick(g,1,{fire:true})
+  assert.ok(p.light&&g.state.shots===1)
+})
+test('switches respect progression and retain partial reloads and reserves',()=>{
+  for(const stage of [0,1,2]){
+    const g=encounter([],pistols.levee,false,stage),p=g.state.player
+    assert.equal(g.state.weapons.length,stage+1)
+    tick(g,1,{fire:true})
+    tick(g,1,{reload:true})
+    tick(g,31)
+    assert.equal(p.reserve,7)
+    tick(g,1,{fire:true})
+    for(let i=0;i<=stage;i++){
+      tick(g,1,{switchGun:true})
+      tick(g,14)
+      assert.equal(p.gun.name,g.state.weapons[(i+1)%(stage+1)])
+    }
+    assert.equal(p.ammo,7)
+    assert.equal(p.reserve,7)
+  }
+})
+test('empty magazines stay empty without reserve and boxes are single use',()=>{
+  const g=encounter([]),p=g.state.player
+  p.reserve=0;p.ammo=0
+  tick(g,1,{reload:true})
+  tick(g,1,{fire:true})
+  assert.equal(g.state.events[0].type,'empty')
+  assert.equal(g.state.shots,0)
+  tick(g,19,{x:1})
+  assert.ok(g.state.pickups[0].taken)
+  tick(g,3)
+  assert.equal(p.reserve,12)
+  tick(g,1,{reload:true})
+  tick(g,26)
+  assert.equal(p.ammo,12)
+  assert.equal(p.reserve,0)
+})
+test('stance adjusts actual shot angle and each pistol has a distinct firing pattern',()=>{
+  function offset(gun,opts={}){
+    const g=encounter([],gun)
+    const aim={x:0,z:12}
+    tick(g,1,{fire:true,aim})
+    tick(g,5)
+    g.step(.03,{x:0,z:0,aim})
+    tick(g,1,{fire:true,aim,...opts})
+    const ray=g.state.events[0].path[0]
+    return Math.atan2(ray.dx,ray.dz)-g.state.player.heading
+  }
+  const d=pistols.delta
+  assert.ok(Math.abs(offset(d,{crouch:true}))<Math.abs(offset(d)))
+  assert.ok(Math.abs(offset(d))<Math.abs(offset(d,{x:1})))
+  assert.ok(Math.abs(offset(d,{x:1}))<Math.abs(offset(d,{x:1,run:true})))
+  assert.equal(new Set(Object.values(pistols).map(g=>offset(g))).size,3)
+})
+test('slide locks open on empty, retracts under recoil, light follows draw state',async()=>{
+  const {sidearm}=await import('./sidearm.js')
+  const T=await import('three')
+  const model=sidearm(new T.Group(),true)
+  const p=encounter([]).state.player
+  const pose=()=>model.pose(p,new T.Vector3(),0,0)
+  p.light=true;pose()
+  assert.ok(model.beam.intensity>0)
+  p.ammo=0;pose()
+  assert.ok(model.slide.position.z<-.05)
+  p.ammo=1;p.kick=.07;pose()
+  assert.ok(model.slide.position.z<-.03)
+  p.kick=0;p.raised=0;pose()
+  assert.equal(Math.abs(model.slide.position.z),0)
+  assert.equal(model.beam.intensity,0)
+})

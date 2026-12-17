@@ -18,7 +18,7 @@
 #combatUI .foe span:empty{display:none}
 #combatUI .legend{position:absolute;text-align:center;bottom:2%;left:50%;transform:translateX(-50%);font:11px monospace;white-space:nowrap;background:#101411be;padding:7px 11px}
 #damage{position:absolute;inset:0;box-shadow:inset 0 0 90px 15px #bf3521;opacity:0}
-#cross{position:absolute;width:19px;height:19px;border:2px solid #fff7da;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 1px 1px #16120f}
+#cross{position:absolute;width:19px;height:19px;border:2px solid #fff7da;border-radius:50%;transform:translate(-50%,-50%) scale(var(--spread,1));box-shadow:0 0 1px 1px #16120f}
 #cross.hit{border-color:#ff694d;transform:translate(-50%,-50%) scale(1.5)}
 #cross:before,#cross:after{content:'';position:absolute;top:7px;left:-6px;background:#fff4d9;width:27px;height:1px;box-shadow:0 1px 2px #131712}
 #cross:after{transform:rotate(90deg)}
@@ -31,6 +31,7 @@
 #introFight input[type=range]{flex:1;accent-color:#f4b457}
 #introFight select{background:#141e1e;color:#ffdda1;padding:6px;border:1px solid #735e40}
 #introFight [hidden]{display:none}
-@media(max-width:870px){#combatUI .legend{display:none}#combatUI section{padding:7px 10px}#combatUI .life{width:160px}}
+@media(max-width:1120px){#combatUI .legend{display:none}#combatUI section{padding:7px 10px}#combatUI .life{width:160px}}
 #combatUI .warning{position:absolute;transform-origin:left center;width:10vh;border-top:2px dashed #ff754d}
 #introFight #nextFight{margin-top:8px;background:#293734;color:#ffd28a;border:1px solid #c69a58}
+#combatUI .ammoLabel{position:absolute;transform:translate(-50%,-100%);font:bold 10px monospace;letter-spacing:.12em;color:#ffda8e;padding:2px 4px;background:#17160fba;border-bottom:1px solid #d5a054}

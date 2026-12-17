@@ -22,6 +22,10 @@ Extract **Deputy.zip**, open **Deputy.html** in Chrome or Edge, then choose **Co
 
 Move with **WASD** and aim with the mouse. Click or hold the left button to fire. **Shift** runs, **C** crouches, **R** reloads and **Esc** pauses. The center car and crates block shots. When **AIM** appears, move sideways or duck before the shot. A suspect who sees you crouching can aim low.
 
+Your selected pistol starts drawn. **H** holsters or draws it. Hold fire while holstered to draw and shoot. **F** toggles the weapon light using the warm or cool setting from Loadout. **Q** cycles pistols after the first win. Broken Freight allows two pistols and Hard Angles allows all three.
+
+Each pistol starts with a full magazine and one magazine in reserve. The HUD shows loaded and spare rounds. Walk over an **AMMO** box to replenish the active pistol, then press **R** to reload. Crouching steadies the shot. Running widens the crosshair. Pause between bursts to settle recoil.
+
 Win each encounter and choose **Next** on the results screen to continue on the same block.
 
 | Encounter | Skill introduced |

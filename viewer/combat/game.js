@@ -1,3 +1,4 @@
+import {supplies} from './sidearm.js'
 import * as T from 'three'
 import {members} from '../people/crews.js'
 import {prepare} from '../people/models.js'
@@ -14,7 +15,7 @@ const projected=new T.Vector3()
 export async function combat(scene,renderer,world,loadModels){
   document.body.classList.add('fight')
   const params=new URLSearchParams(location.search)
-  const kit={actor:params.get('actor')==='investigator'?'investigator':'deputy',vest:params.get('armor')==='vest',pouch:params.get('utility')==='pouch'}
+  const kit={cool:params.get('lamp')==='cool',actor:params.get('actor')==='investigator'?'investigator':'deputy',vest:params.get('armor')==='vest',pouch:params.get('utility')==='pouch'}
   const gun=Object.hasOwn(pistols,params.get('sidearm'))?pistols[params.get('sidearm')]:pistols.delta
   const officer=kit.actor==='deputy'?'Deputy':'Investigator'
   const dest=document.documentElement.hasAttribute('data-offline')?'Deputy.html':'index.html'
@@ -24,16 +25,16 @@ export async function combat(scene,renderer,world,loadModels){
       <div id="damage"></div>
       <section class="post"><small>Bayou Main Street</small><strong id="missionName">Last Light</strong><span id="remaining"></span></section>
       <section class="life"><small>${officer}${kit.vest?' · vest':''}</small><div><b id="health">100</b> HP</div><div class="track"><div id="healthFill"></div></div></section>
-      <section class="ammo"><small id="weapon"></small><div><b id="rounds"></b> / ${gun.mag}</div><div id="statusText"></div></section>
-      <div class="legend">WASD MOVE · SHIFT RUN · C CROUCH · CLICK FIRE · R RELOAD · ESC PAUSE</div>
+      <section class="ammo"><small id="weapon"></small><div><b id="rounds"></b> / <span id="reserve"></span> spare</div><div id="statusText"></div></section>
+      <div class="legend">WASD MOVE · SHIFT RUN · C CROUCH · CLICK FIRE · R RELOAD · H HOLSTER · F LIGHT · ESC PAUSE</div>
       <div id="cross"></div>
     </div>
     <section id="introFight">
       <small id="fightTag">Mississippi Delta &nbsp; / &nbsp; Combat demo</small>
       <h1 id="fightTitle">Last Light</h1>
       <p id="brief">Main Street has been evacuated. Three armed suspects are outside Magnolia Diner. Use the parked cars and crates for cover. Dodge or duck when you see AIM.</p>
-      <small>${officer} · ${gun.name} · ${gun.mag} rounds</small>
-      <div class="keys">WASD &nbsp; Move &nbsp; · &nbsp; Shift &nbsp; Run &nbsp; · &nbsp; C &nbsp; Crouch<br>Mouse &nbsp; Aim &nbsp; · &nbsp; Click or hold &nbsp; Fire<br>R &nbsp; Reload &nbsp; · &nbsp; Esc &nbsp; Pause</div>
+      <small id="kitName">${officer} · ${gun.name} · ${gun.mag} rounds</small>
+      <div class="keys">WASD &nbsp; Move &nbsp; · &nbsp; Shift &nbsp; Run &nbsp; · &nbsp; C &nbsp; Crouch<br>Mouse &nbsp; Aim &nbsp; · &nbsp; Click or hold &nbsp; Fire<br>R Reload · H Draw / holster · F Light<br>Q Switch after first win · Esc Pause<br>Walk over brass-striped boxes for ammo.</div>
       <label>Sound <input id="fightVolume" type="range" min="0" max="100" value="38"></label>
       <label><input type="checkbox" id="calm"> Reduced flashes and shake</label>
       <button id="begin" disabled>Preparing Main Street…</button>
@@ -57,10 +58,10 @@ export async function combat(scene,renderer,world,loadModels){
   $('calm').checked=matchMedia('(prefers-reduced-motion: reduce)').matches
   $('fightVolume').oninput=()=>{audio.volume=Number($('fightVolume').value)/100}
   const sources=await loadModels()
-  const hero=fighter(scene,sources[Number(kit.actor==='investigator')],null,kit,gun)
+  const hero=fighter(scene,sources[Number(kit.actor==='investigator')],null,kit)
   // prepare replaces skin geometry on the templates, after cloning the lead.
   for(const src of sources)prepare(src.scene)
-  const opponents=[members[1],members[0],members[3]].map(c=>fighter(scene,sources[c.base],c,kit,pistols.delta))
+  const opponents=[members[1],members[0],members[3]].map(c=>fighter(scene,sources[c.base],c,kit))
   const models=[hero,...opponents]
   const markers=opponents.map(()=>{
     const line=document.createElement('div')
@@ -76,6 +77,13 @@ export async function combat(scene,renderer,world,loadModels){
   const cursor=new T.Vector2(),aim=new T.Vector3()
   let firing=false,tap=false,paused=true,clock=0,hit=0,ending=0,last=0,redraw=true
   let game=encounter(solids,gun,kit.vest)
+  const supply=supplies(scene,audio)
+  const labels=game.state.pickups.map(()=>{
+    const label=document.createElement('span')
+    label.className='ammoLabel';label.textContent='AMMO'
+    $('combatUI').append(label)
+    return label
+  })
   const effects=ballistics(scene,audio,()=>$('calm').checked)
   function resize(){
     renderer.setPixelRatio(Math.min(1.35,devicePixelRatio))
@@ -107,6 +115,7 @@ export async function combat(scene,renderer,world,loadModels){
     audio.level(true)
     const s=game.state
     $('introFight').hidden=false;$('combatUI').hidden=true
+    $('kitName').textContent=officer+' · '+s.weapons.join(' / ')
     $('fightTitle').textContent=end?s.result:'Paused'
     $('brief').textContent=end?
       (s.foes.filter(f=>!f.hp).length+' of 3 stopped · '+s.hits+' hits from '+s.shots+' shots · '+s.elapsed.toFixed(1)+' seconds'):
@@ -118,12 +127,12 @@ export async function combat(scene,renderer,world,loadModels){
     $('nextFight').hidden=!unlocked
     if(unlocked){
       $('nextFight').textContent='Next · '+next.title
-      $('brief').textContent+=' — '+next.tip
+      $('brief').textContent+=' — '+next.tip+' Q switches pistols.'
     }
   }
   function play(reset){
     if(reset){
-      effects.clear()
+      effects.clear();supply.clear()
       solids=resetStreet(stage)
       game=encounter(solids,gun,kit.vest,stage);ending=hit=shake=deflections=0
       $('missionName').textContent=missions[stage].title
@@ -163,7 +172,8 @@ export async function combat(scene,renderer,world,loadModels){
       clock+=dt;hit=Math.max(0,hit-dt)
       ray.setFromCamera(cursor,camera);ray.ray.intersectPlane(plane,aim)
       if(!game.state.result){
-        game.step(dt,{...keys.read(yaw),aim,fire:tap||firing,reload:keys.consume('KeyR'),crouch:keys.keys.has('KeyC')})
+        game.step(dt,{...keys.read(yaw),aim,fire:tap||firing,reload:keys.consume('KeyR'),
+          holster:keys.consume('KeyH'),light:keys.consume('KeyF'),switchGun:keys.consume('KeyQ'),crouch:keys.keys.has('KeyC')})
         tap=false
       }else{
         ending+=dt
@@ -180,16 +190,22 @@ export async function combat(scene,renderer,world,loadModels){
       b.mesh.position.set(b.x,0,b.z)
       b.mesh.rotation.y=b.yaw
     }
+    supply.tick(dt,game.state.pickups)
     effects.tick(dt)
     const allowShake=stage>0&&!$('calm').checked
     shake=allowShake?shake*Math.exp(-16*dt):0
     for(const event of game.state.events){
-      if(event.type!=='shot'){audio.chirp(event.type==='ready'?840:510,.14,1.85);continue}
+      if(event.type!=='shot'){
+        if(event.type==='leather')audio.noise(.19,980,.21)
+        else audio.chirp(({ready:840,reload:510,pickup:1180,empty:235})[event.type],.12,1.65)
+        continue
+      }
       const own=event.a===player
+      if(own)supply.eject(hero.muzzle,player)
       if(own&&event.end.hit)hit=.135
-      effects.emit(models[units.indexOf(event.a)].muzzle,event.path,own,own?gun.pitch:.78,stage)
+      effects.emit(models[units.indexOf(event.a)].muzzle,event.path,own,own?player.gun.pitch:.78,stage)
       deflections+=event.path.length-1
-      if(allowShake)shake=Math.max(shake,own?.085*gun.impulse:event.end.hit?.17:.026)
+      if(allowShake)shake=Math.max(shake,own?.085*player.gun.impulse:event.end.hit?.17:.026)
     }
     game.state.events.length=0
     // Keep the aim ray stable. Apply recoil only to the rendered view and labels.
@@ -218,8 +234,18 @@ export async function combat(scene,renderer,world,loadModels){
     $('healthFill').style.width=player.hp+'%'
     $('remaining').textContent=foes.filter(f=>f.hp).length+' / 3 HOSTILES'
     $('rounds').textContent=player.ammo
-    $('weapon').textContent=gun.name+' · Sidearm'
-    $('statusText').textContent=player.reload?'RELOADING '+player.reload.toFixed(1)+' s':!player.ammo?'R · RELOAD':player.crouch?'CROUCHED':'R · RELOAD'
+    labels.forEach((label,i)=>{
+      const p=game.state.pickups[i],pt=screen(p,.56)
+      label.hidden=p.taken
+      label.style.left=pt.x+'px';label.style.top=pt.y+'px'
+    })
+    $('reserve').textContent=player.reserve
+    $('weapon').textContent=player.gun.name+(stage?' · Q switch':'')+(player.light?' · Light':'')
+    $('statusText').textContent=player.action==='lower'?'HOLSTERING':player.action?'DRAWING':
+      !player.raised?'H · DRAW':player.reload?'RELOADING '+player.reload.toFixed(1)+' s':
+      !player.ammo?(player.reserve?'SLIDE LOCK · R RELOAD':'EMPTY · FIND AMMO'):
+      player.crouch?'CROUCHED':player.pace>4?'RUNNING':'R · RELOAD'
+    $('cross').style.setProperty('--spread',1+player.spread*9)
     $('cross').style.left=(cursor.x+1)*50+'%'
     $('cross').style.top=(1-cursor.y)*50+'%'
     $('cross').classList.toggle('hit',hit>0)
@@ -232,7 +258,7 @@ export async function combat(scene,renderer,world,loadModels){
   window.combatStudy={getState:()=>({
     stage,shake,deflections,mission:missions[stage].title,
     props:solids.filter(b=>b.mesh).map(b=>({material:b.material,x:b.x,z:b.z,screen:screen(b,1.18)})),
-    paused,actor:kit.actor,gun:gun.name,player:{...game.state.player},result:game.state.result,
+    pickups:game.state.pickups.map(p=>({...p})),paused,actor:kit.actor,gun:game.state.player.gun.name,player:{...game.state.player},result:game.state.result,
     shots:game.state.shots,hits:game.state.hits,elapsed:game.state.elapsed,
     foes:game.state.foes.map(a=>({...a,screen:screen(a,1.18)}))
   })}

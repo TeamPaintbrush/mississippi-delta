@@ -31,7 +31,7 @@ The viewer includes the deputy and investigator as stylized models sharing a mot
 
 ## Combat progression
 
-Introduce advanced shooting skills gradually in later missions. The current PC combat prototype tests this pacing through two follow-up encounters on the same block. Broken Freight adds reactive cover after Last Light. Hard Angles adds ricochets after Broken Freight. The sequence is separate from the opening investigation and free roam. Campaign placement and persistent unlocks remain open.
+Introduce advanced shooting skills gradually in later missions. The current PC combat prototype tests this pacing through two follow-up encounters on the same block. All encounters include finite ammunition, stance-dependent aim, draw and holster controls and a weapon light. Broken Freight adds reactive cover and a second pistol after Last Light. Hard Angles adds ricochets and the third pistol after Broken Freight. The sequence is separate from the opening investigation and free roam. Campaign placement and persistent unlocks remain open.
 
 ## Direct screenshot review
 

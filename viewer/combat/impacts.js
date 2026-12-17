@@ -67,6 +67,9 @@ const profiles={
 export function impacts(scene,audio,reduced){
   const marks=[],shards=[]
   let nextMark=0,nextShard=0
+  // Dark puncture and chipped rim share a transform, including on moving drums.
+  const hole=new T.CircleGeometry(.61,9)
+  const core=new T.MeshBasicMaterial({color:0x0d0c0a,side:T.DoubleSide})
   const disc=new T.CircleGeometry(1,9),chip=new T.BoxGeometry(),sliver=new T.TetrahedronGeometry(1)
   function pooled(list,index,geometry){
     if(!list[index])list[index]=new T.Mesh(geometry,new T.MeshBasicMaterial({side:T.DoubleSide}))
@@ -82,7 +85,13 @@ export function impacts(scene,audio,reduced){
     audio.chirp(style.hz,m==='metal'?.24:.12,1.3,.58)
     if(p.bounce)audio.chirp(2850,.31,2,.18)
     if(b.barrel)b.mesh.userData.dent(at,p.power)
-    const mark=pooled(marks,nextMark++%56,disc)
+    const mark=pooled(marks,nextMark++%192,disc)
+    if(!mark.children.length){
+      const center=new T.Mesh(hole,core)
+      center.position.z=.007
+      mark.add(center)
+    }
+    mark.children[0].visible=!p.broken
     mark.material.color.setHex(style.mark)
     mark.position.copy(at)
     if(p.broken){
@@ -126,6 +135,7 @@ export function impacts(scene,audio,reduced){
     }
   }
   function clear(){
+    nextMark=0
     for(const obj of [...marks,...shards])obj.visible=false
   }
   return {strike,tick,clear}

@@ -1,3 +1,4 @@
+import {handling} from './handling.js'
 import {advance,blocked} from '../town/simulation.js'
 
 export const pistols={
@@ -141,6 +142,8 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0){
   const foes=spawns[stage].map(([x,z],i)=>
     Object.assign(unit(x,z,0),{cool:2.4+i*1.18,wind:0,side:i===0?1:-1,move:1+i*.45}))
   const state={player,foes,elapsed:0,result:'',shots:0,hits:0,events:[]}
+  const guns=[gun,...Object.values(pistols).filter(g=>g!==gun)].slice(0,stage+1)
+  const handle=handling(player,guns,state)
   const roster=[player,...foes]
   function move(a,x,z,dt,speed){
     const before={...a}
@@ -161,12 +164,12 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0){
     const user=a===player
     // Duck after a standing shot is lined up to evade it.
     const ducked=player.crouch&&!a.aimLow
-    const path=shotPath(a,angle,solids,user?foes:ducked?[]:[player],stage,user?gun.impulse:1)
+    const path=shotPath(a,angle,solids,user?foes:ducked?[]:[player],stage,user?player.gun.impulse:1)
     const end=path.at(-1)
     a.kick=.145
     if(end.hit){
       const b=end.hit
-      const damage=user?gun.damage:(vest?11:14)
+      const damage=user?player.gun.damage:(vest?11:14)
       b.hp=Math.max(0,b.hp-Math.round(damage*end.energy))
       b.hurt=.26
       if(user){
@@ -191,15 +194,8 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0){
     player.crouch=input.crouch
     move(player,input.x,input.z,dt,input.crouch?1.65:input.run?5.2:3.25)
     player.heading=Math.atan2(input.aim.x-player.x,input.aim.z-player.z)
-    if(player.reload>0){
-      player.reload=Math.max(0,player.reload-dt)
-      if(!player.reload){player.ammo=gun.mag;state.events.push({type:'ready'})}
-    }else if(input.reload&&player.ammo<gun.mag){
-      player.reload=gun.reload;state.events.push({type:'reload'})
-    }else if(input.fire&&player.ammo&&!player.cool){
-      shoot(player,player.heading)
-      player.ammo--;state.shots++;player.cool=gun.interval
-    }
+    const shot=handle(input,dt)
+    if(shot!==undefined)shoot(player,shot)
     for(const a of foes){
       if(!a.hp||!player.hp)continue
       const dist=range(player,a)

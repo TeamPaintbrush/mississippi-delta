@@ -50,6 +50,14 @@ with sync_playwright() as pw:
     page.evaluate('tick()')
     state = lambda: page.evaluate('combatStudy.getState()')
     assert state()['actor']=='investigator' and state()['gun']=='Levee'
+    page.keyboard.press('q')
+    page.keyboard.press('h')
+    page.evaluate('tick(6)')
+    assert state()['gun']=='Levee' and state()['player']['raised']==0
+    page.keyboard.press('h')
+    page.keyboard.press('f')
+    page.evaluate('tick(7)')
+    assert state()['player']['light'] and state()['player']['raised']==1
     point = state()['foes'][0]['screen']
     page.mouse.click(point['x'],point['y'])
     page.evaluate('tick()')
@@ -62,6 +70,7 @@ with sync_playwright() as pw:
     assert state()['paused'] and state()['player']['ammo']==7
     page.click('#begin')
     page.evaluate('stamp=performance.now();tick(25)')
+    assert state()['player']['reserve']==7
     assert state()['player']['ammo']==8
     page.evaluate('tick(450)')
     assert not page.is_visible('#nextFight')
@@ -104,6 +113,12 @@ with sync_playwright() as pw:
             page.mouse.click(**barrel['screen'])
             page.evaluate('tick(4)')
             assert next(p for p in state()['props'] if p['material']=='metal')['z']<barrel['z']
+            page.keyboard.press('q')
+            page.evaluate('tick(12)')
+            assert state()['gun']=='Delta' and state()['player']['ammo']==12
+            page.keyboard.press('q')
+            page.evaluate('tick(12)')
+            assert state()['gun']=='Levee' and state()['player']['ammo']==6
             page.keyboard.press('Escape')
             page.evaluate('tick()')
             assert not page.is_visible('#nextFight')
@@ -116,6 +131,7 @@ with sync_playwright() as pw:
             page.check('#calm')
             page.click('#begin')
             page.evaluate('stamp=performance.now();tick()')
+            page.keyboard.press('f')
             # Both glass panes lie on one line. Aim between them to graze the car.
             left,right=[p['screen'] for p in state()['props'] if p['material']=='glass']
             page.mouse.click(**{k:left[k]+.36*(right[k]-left[k]) for k in left})
