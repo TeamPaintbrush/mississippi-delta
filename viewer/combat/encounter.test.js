@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {trace,encounter,pistols,cover} from './encounter.js'
+import {blocked} from '../town/simulation.js'
+import {trace,encounter,pistols,cover,missionCover,shotPath,drift} from './encounter.js'
 
 function tick(game,count=1,input={}){
   for(let i=0;i<count;i++)game.step(.05,{x:0,z:0,aim:game.state.foes[0],...input})
@@ -56,4 +57,76 @@ test('taking a hit interrupts aim and both outcomes freeze the score',()=>{
   const idle=encounter(cover)
   tick(idle,600)
   assert.equal(idle.state.result,'Officer down')
+})
+
+
+test('only the last encounter reflects glancing hard hits into another target',()=>{
+  const origin={x:0,z:0},angle=Math.atan2(1,4),target={x:0,z:8,hp:100}
+  for(const material of ['metal','concrete','wood','glass']){
+    const wall={x:1.5,z:4,w:1,d:4,material}
+    for(const stage of [0,1,2]){
+      const path=shotPath(origin,angle,[wall],[target],stage,1)
+      if(stage===2&&['metal','concrete'].includes(material)){
+        assert.equal(path.length,2)
+        assert.equal(path[1].hit,target)
+        assert.ok(path[1].energy<1)
+        assert.ok(Math.abs(path[0].dx+path[1].dx)<1e-8)
+      }else assert.equal(path.length,1)
+      assert.equal(shotPath({x:0,z:4},Math.PI/2,[wall],[],stage,1).length,1)
+    }
+  }
+})
+test('cover breaks for movement and shots and restores on replay',()=>{
+  assert.equal(missionCover(cover,0),cover)
+  for(const material of ['wood','glass']){
+    const walls=missionCover(cover,1)
+    const b=walls.find(o=>o.material===material)
+    const origin={x:b.x,z:b.z+1}
+    assert.ok(blocked(b.x,b.z,walls))
+    if(material==='wood')assert.ok(!shotPath(origin,Math.PI,walls,[],1,1)[0].broken)
+    assert.ok(shotPath(origin,Math.PI,walls,[],1,1)[0].broken)
+    assert.ok(!blocked(b.x,b.z,walls))
+    assert.ok(!trace(origin,Math.PI,walls,[],1.8).wall)
+    assert.ok(blocked(b.x,b.z,missionCover(cover,1)))
+  }
+})
+test('barrel momentum varies by sidearm, off-center impacts spin and walls stop travel',()=>{
+  function roll(gun,offset,wall=false){
+    const b=missionCover(cover,1).find(o=>o.barrel)
+    const solids=[b],start=b.z
+    shotPath({x:b.x+offset,z:start-2},0,solids,[],1,gun.impulse)
+    if(wall)solids.push({x:b.x,z:start+1,w:2,d:.2})
+    for(let i=0;i<10;i++)drift(solids,[],.04)
+    return {yaw:b.yaw,distance:b.z-start}
+  }
+  assert.equal(roll(pistols.delta,0).yaw,0)
+  assert.ok(roll(pistols.delta,.25).yaw*roll(pistols.delta,-.25).yaw<0)
+  assert.ok(roll(pistols.levee,0).distance>roll(pistols.reed,0).distance)
+  assert.ok(roll(pistols.levee,0,true).distance<.48)
+})
+
+test('drum dents reset and reused tracer segments light up immediately',async()=>{
+  const T=await import('three')
+  const {makeProp}=await import('./impacts.js')
+  const {ballistics}=await import('./scene.js')
+  const barrel=makeProp({barrel:true})
+  const {shell,dent,restore}=barrel.userData
+  const points=shell.geometry.attributes.position
+  const original=points.array.slice()
+  dent(new T.Vector3(0,1.12,.42),1)
+  assert.notDeepEqual(points.array,original)
+  restore()
+  assert.deepEqual(points.array,original)
+  const scene=new T.Scene()
+  const fx=ballistics(scene,{noise(){},chirp(){}},()=>false)
+  const path=[{x:3,z:4},{x:1,z:6}]
+  for(let i=0;i<7;i++){
+    fx.emit(new T.Vector3(0,1,0),path,true,1,2)
+    const groups=scene.children.filter(g=>g.isGroup&&g.visible)
+    assert.equal(groups.length,2)
+    assert.ok(groups.every(g=>g.children[0].material.opacity===1))
+    assert.equal(groups.filter(g=>g.children[1].visible).length,1)
+    fx.tick(.2)
+    fx.tick(.2)
+  }
 })

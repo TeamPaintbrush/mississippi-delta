@@ -25,7 +25,12 @@ with sync_playwright() as pw:
         }
       }
       for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])
-        WebGL2RenderingContext.prototype[name]=()=>{}
+        {
+          const draw=WebGL2RenderingContext.prototype[name]
+          WebGL2RenderingContext.prototype[name]=function(...args){
+            if(window.renderFrame)return draw.apply(this,args)
+          }
+        }
       const start=AudioBufferSourceNode.prototype.start
       window.layers=0
       AudioBufferSourceNode.prototype.start=function(...args){
@@ -59,6 +64,7 @@ with sync_playwright() as pw:
     page.evaluate('stamp=performance.now();tick(25)')
     assert state()['player']['ammo']==8
     page.evaluate('tick(450)')
+    assert not page.is_visible('#nextFight')
     assert state()['result']=='Officer down' and state()['paused']
     page.click('#begin')
     page.evaluate('stamp=performance.now();tick()')
@@ -83,5 +89,58 @@ with sync_playwright() as pw:
     page.evaluate('tick(20)')
     assert state()['result']=='Street secured', state()
     assert state()['paused'] and not errors, errors
+    assert state()['stage']==0 and not state()['props']
+    for stage in (1,2):
+        page.click('#nextFight')
+        page.evaluate('stamp=performance.now();tick()')
+        assert state()['stage']==stage and len(state()['props'])==9
+        if stage==1:
+            glass=next(p for p in state()['props'] if p['material']=='glass')
+            page.mouse.click(**glass['screen'])
+            page.evaluate('tick()')
+            assert len(state()['props'])==8 and state()['shake']>0
+            page.evaluate('tick(6)')
+            barrel=next(p for p in state()['props'] if p['material']=='metal')
+            page.mouse.click(**barrel['screen'])
+            page.evaluate('tick(4)')
+            assert next(p for p in state()['props'] if p['material']=='metal')['z']<barrel['z']
+            page.keyboard.press('Escape')
+            page.evaluate('tick()')
+            assert not page.is_visible('#nextFight')
+            page.click('#again')
+            page.evaluate('stamp=performance.now();tick()')
+            assert len(state()['props'])==9
+        else:
+            page.keyboard.press('Escape')
+            page.evaluate('tick()')
+            page.check('#calm')
+            page.click('#begin')
+            page.evaluate('stamp=performance.now();tick()')
+            # Both glass panes lie on one line. Aim between them to graze the car.
+            left,right=[p['screen'] for p in state()['props'] if p['material']=='glass']
+            page.mouse.click(**{k:left[k]+.36*(right[k]-left[k]) for k in left})
+            page.evaluate('tick();window.renderFrame=true;tick();window.renderFrame=false')
+            assert state()['deflections']>=1 and state()['shake']==0
+            page.screenshot(path=root/'viewer/town-dist/ricochet.jpg')
+            page.keyboard.press('Escape')
+            page.evaluate('tick()')
+            page.click('#again')
+            page.evaluate('stamp=performance.now();tick()')
+        page.evaluate("""()=>{
+          const canvas=document.querySelector('#townCanvas')
+          for(let i=0;i<320;i++){
+            const s=combatStudy.getState()
+            if(s.paused)break
+            if([28,112,200].includes(i))canvas.dispatchEvent(new KeyboardEvent('keydown',{code:i===112?'KeyA':'KeyD',bubbles:true}))
+            if([55,151,232].includes(i))canvas.dispatchEvent(new KeyboardEvent('keyup',{code:i===151?'KeyA':'KeyD',bubbles:true}))
+            if(!s.player.ammo&&!s.player.reload)canvas.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',bubbles:true}))
+            const f=s.foes.find(f=>f.hp)
+            if(f)canvas.dispatchEvent(new PointerEvent('pointerdown',{clientX:f.screen.x,clientY:f.screen.y,bubbles:true}))
+            tick()
+          }
+        }""")
+        assert not errors,errors
+        assert state()['result']=='Street secured', state()
+    assert not page.is_visible('#nextFight')
     browser.close()
     print('Packaged combat passed')

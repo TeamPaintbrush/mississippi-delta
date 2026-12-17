@@ -22,7 +22,7 @@ export async function combat(scene,renderer,world,loadModels){
   document.body.insertAdjacentHTML('beforeend',`
     <div id="combatUI" hidden>
       <div id="damage"></div>
-      <section class="post"><small>Bayou Main Street</small><strong>Last Light</strong><span id="remaining"></span></section>
+      <section class="post"><small>Bayou Main Street</small><strong id="missionName">Last Light</strong><span id="remaining"></span></section>
       <section class="life"><small>${officer}${kit.vest?' · vest':''}</small><div><b id="health">100</b> HP</div><div class="track"><div id="healthFill"></div></div></section>
       <section class="ammo"><small id="weapon"></small><div><b id="rounds"></b> / ${gun.mag}</div><div id="statusText"></div></section>
       <div class="legend">WASD MOVE · SHIFT RUN · C CROUCH · CLICK FIRE · R RELOAD · ESC PAUSE</div>
@@ -35,14 +35,22 @@ export async function combat(scene,renderer,world,loadModels){
       <small>${officer} · ${gun.name} · ${gun.mag} rounds</small>
       <div class="keys">WASD &nbsp; Move &nbsp; · &nbsp; Shift &nbsp; Run &nbsp; · &nbsp; C &nbsp; Crouch<br>Mouse &nbsp; Aim &nbsp; · &nbsp; Click or hold &nbsp; Fire<br>R &nbsp; Reload &nbsp; · &nbsp; Esc &nbsp; Pause</div>
       <label>Sound <input id="fightVolume" type="range" min="0" max="100" value="38"></label>
-      <label><input type="checkbox" id="calm"> Reduced flashes</label>
+      <label><input type="checkbox" id="calm"> Reduced flashes and shake</label>
       <button id="begin" disabled>Preparing Main Street…</button>
+      <button id="nextFight" hidden></button>
       <button id="again" hidden>Restart encounter</button>
       <a href="${dest}">Main menu</a>
     </section>`)
   const audio=new TownAudio(),keys=new KeyboardInput()
   const canvas=renderer.domElement
-  const solids=street(scene,world)
+  const missions=[
+    {title:'Last Light'},
+    {title:'Broken Freight',tip:'Break the crate stacks and glass screens to open firing lanes. Shots can knock steel drums into cover.'},
+    {title:'Hard Angles',tip:'Glancing hits on cars, drums and masonry now ricochet. Watch the orange tracer for the deflected path.'}
+  ]
+  let stage=0,shake=0,deflections=0
+  const resetStreet=street(scene,world)
+  let solids=resetStreet(stage)
   const camera=new T.OrthographicCamera(-12,12,7,-7,.1,220)
   const offset=new T.Vector3(2.5,22,15),yaw=Math.atan2(offset.x,offset.z)
   const weather=makeWeather(scene,renderer,world,audio,()=>{})
@@ -105,10 +113,22 @@ export async function combat(scene,renderer,world,loadModels){
       'Take cover during reloads. A red AIM warning means a suspect has lined up a shot.'
     $('begin').textContent=end?'Play again':'Resume'
     $('again').hidden=end
+    const next=missions[stage+1]
+    const unlocked=end&&s.result==='Street secured'&&next
+    $('nextFight').hidden=!unlocked
+    if(unlocked){
+      $('nextFight').textContent='Next · '+next.title
+      $('brief').textContent+=' — '+next.tip
+    }
   }
   function play(reset){
     if(reset){
-      game=encounter(solids,gun,kit.vest);ending=hit=0
+      effects.clear()
+      solids=resetStreet(stage)
+      game=encounter(solids,gun,kit.vest,stage);ending=hit=shake=deflections=0
+      $('missionName').textContent=missions[stage].title
+      document.title=missions[stage].title+' · Mississippi Delta'
+      $('nextFight').hidden=true
       effects.tick(1)
     }
     $('introFight').hidden=true;$('combatUI').hidden=false
@@ -118,6 +138,11 @@ export async function combat(scene,renderer,world,loadModels){
     last=performance.now()
   }
   $('begin').onclick=()=>play(!!game.state.result)
+  $('nextFight').onclick=()=>{
+    if(!paused||game.state.result!=='Street secured'||!missions[stage+1])return
+    stage++
+    play(true)
+  }
   $('again').onclick=()=>play(true)
   $('begin').textContent='Start encounter';$('begin').disabled=false
   for(const ev of ['blur','visibilitychange'])window.addEventListener(ev,()=>{
@@ -150,14 +175,29 @@ export async function combat(scene,renderer,world,loadModels){
     const ambience=weather.update(clock,dt,player,.34,.52,$('calm').checked,false)
     audio.update(clock,.34,.52,0,ambience.train)
     models.forEach((model,i)=>model.pose(units[i],dt))
+    for(const b of solids){
+      if(!b.barrel)continue
+      b.mesh.position.set(b.x,0,b.z)
+      b.mesh.rotation.y=b.yaw
+    }
     effects.tick(dt)
+    const allowShake=stage>0&&!$('calm').checked
+    shake=allowShake?shake*Math.exp(-16*dt):0
     for(const event of game.state.events){
       if(event.type!=='shot'){audio.chirp(event.type==='ready'?840:510,.14,1.85);continue}
       const own=event.a===player
       if(own&&event.end.hit)hit=.135
-      effects.emit(models[units.indexOf(event.a)].muzzle,event.end,own,own?gun.pitch:.78)
+      effects.emit(models[units.indexOf(event.a)].muzzle,event.path,own,own?gun.pitch:.78,stage)
+      deflections+=event.path.length-1
+      if(allowShake)shake=Math.max(shake,own?.085*gun.impulse:event.end.hit?.17:.026)
     }
     game.state.events.length=0
+    // Keep the aim ray stable. Apply recoil only to the rendered view and labels.
+    if(shake>.002){
+      camera.position.x+=shake*Math.sin(clock*119)
+      camera.position.z+=shake*Math.cos(clock*93)
+      camera.updateMatrixWorld()
+    }
     foes.forEach((a,i)=>{
       const {tag:marker,line}=markers[i],pt=screen(a,2.15)
       line.hidden=!a.hp||!a.wind
@@ -190,6 +230,8 @@ export async function combat(scene,renderer,world,loadModels){
   document.body.dataset.ready='true'
   requestAnimationFrame(update)
   window.combatStudy={getState:()=>({
+    stage,shake,deflections,mission:missions[stage].title,
+    props:solids.filter(b=>b.mesh).map(b=>({material:b.material,x:b.x,z:b.z,screen:screen(b,1.18)})),
     paused,actor:kit.actor,gun:gun.name,player:{...game.state.player},result:game.state.result,
     shots:game.state.shots,hits:game.state.hits,elapsed:game.state.elapsed,
     foes:game.state.foes.map(a=>({...a,screen:screen(a,1.18)}))
