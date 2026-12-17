@@ -1,3 +1,5 @@
+import {drive,exitPoint} from './patrol.js'
+import {dispatch} from './dispatch.js'
 import {visitors,roomLighting} from './visitors.js'
 import {evening,porchCase} from './evening.js'
 import {optimizeActor} from './batch.js'
@@ -26,6 +28,41 @@ renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.toneMappingExposure=1.17
 const scene=new T.Scene()
 const world=makeWorld(scene)
+const cruiser=world.cruiser
+let driving=false,radio
+function toggleCar(){
+  if(indoors)return
+  if(driving){
+    if(Math.abs(cruiser.speed)>.3)return announce('Stop before stepping out')
+    const spot=exitPoint(cruiser,world.obstacles,[car,wagon])
+    if(!spot)return announce('Both doors are blocked')
+    Object.assign(player,spot)
+    cruiser.speed=0
+    driving=false
+  }else if(Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3){
+    driving=true
+    torch.visible=false
+    survey=false
+    $('survey').textContent='Survey the block'
+    announce('W forward · S reverse · A / D change lanes · V exit')
+  }else announce('Cruiser · '+Math.ceil(Math.hypot(player.x-cruiser.x,player.z-cruiser.z))+' m away')
+  input.clear()
+}
+function radioPanel(title,text,options){
+  $('placeTitle').textContent=title
+  $('placeText').textContent=text
+  $('transfer').hidden=true
+  $('closePlace').textContent='Close'
+  $('decisions').replaceChildren()
+  for(const [label,fn] of options){
+    const button=document.createElement('button')
+    button.textContent=label
+    button.onclick=()=>{resume();audio.chirp(980,.14,.75,1.4);fn()}
+    $('decisions').append(button)
+  }
+  setPause(true)
+  placePanel.showModal()
+}
 const interiors=[
   {...makeStation(),title:'Sheriff’s Office',spawn:{x:-3,z:6.75,heading:Math.PI},
     staff:[[9,-4.6,4.36,'Talk'],[8,-10,6.8,'Look around'],[11,4.75,5.7,'Work']]},
@@ -129,6 +166,9 @@ for(const dialog of [popup,placePanel]){
 }
 $('reset').onclick=()=>{
   if(indoors)changeArea(false)
+  driving=false
+  Object.assign(cruiser,{x:-30,z:4.3,speed:0})
+  world.patrol.position.set(-30,.06,4.3)
   player.x=-30;player.z=-7.7;player.heading=0;faceAngle=0
   aim.set(player.x,0,player.z-2);survey=false;zoom=1
   $('survey').textContent='Survey the block'
@@ -149,6 +189,7 @@ marker.rotation.x=-Math.PI/2;scene.add(marker)
 const params=new URLSearchParams(location.search)
 const actor=params.get('actor')==='investigator'?'investigator':'deputy'
 const story=params.get('mission')==='delivery'
+$('radioHint').hidden=story
 const job=assignment(story)
 const porch=porchCase()
 const objective=$('objective')
@@ -162,8 +203,14 @@ const waypoint=new T.Mesh(new T.OctahedronGeometry(.24),new T.MeshBasicMaterial(
 waypoint.renderOrder=20
 waypoint.visible=false
 function briefing(){
-  const side=!story&&porch.current
-  const beat=job.current||(side&&{place:side.place,goal:['Visit the Porch on Main','Check Willow Cottage','Return to the neighbor'][porch.step]})
+  const call=radio.call
+  if(call.stage===5){
+    waypoint.visible=false
+    objective.textContent=call.goal
+    return
+  }
+  const side=call.stage?{place:4}:!story&&porch.current
+  const beat=job.current||(side&&{place:side.place,goal:call.goal||['Visit the Porch on Main','Check Willow Cottage','Return to the neighbor'][porch.step]})
   if(!beat){
     waypoint.visible=false
     objective.textContent=porch.result|| (job.result?'Case closed · '+job.result[0]:indoors?'E to inspect or leave · T to talk.':'Use E at storefronts. F toggles your light.')
@@ -177,7 +224,7 @@ function briefing(){
   const direction=Math.atan2(dz,dx)+cameraYaw
   const arrow=['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(direction*4/Math.PI)+8)%8]
   const goal=counter?'Check the counter':here?beat.goal:indoors?'Exit to Main Street':'Enter the sheriff’s office'
-  objective.textContent=goal+' · '+(target===nearest?'Press E':arrow+' '+Math.ceil(distance)+' m')
+  objective.textContent=goal+' · '+(driving?'V to exit · '+Math.ceil(distance)+' m':target===nearest?'Press E':arrow+' '+Math.ceil(distance)+' m')
   const parent=indoors?room.scene:scene
   if(waypoint.parent!==parent)parent.add(waypoint)
   waypoint.visible=target!==nearest
@@ -196,7 +243,8 @@ function describe(place){
   const beat=job.current
   const station=indoors&&building===0
   const stop=indoors&&!station?(index===0?building:-1):index
-  if(!story&&!indoors&&porch.current?.place===index){
+  if(!indoors&&radio.call.stage>0&&radio.call.stage<5&&index===4)return radio.contact()
+  if(!story&&!radio.call.stage&&!indoors&&porch.current?.place===index){
     const scene=porch.current
     $('placeTitle').textContent=scene.title
     $('placeText').textContent=scene.line
@@ -299,6 +347,7 @@ try{
   torch.visible=false
   model.add(torch,torch.target)
   createResident=residentFactory(both)
+  radio=dispatch(scene,createResident,player,radioPanel,announce,actor)
   residents=neighborhood(scene,createResident)
   updateVisitors=visitors(world,scene,interiors,createResident)
   for(const area of interiors)area.updates=area.staff.map(([id,x,z,name])=>{
@@ -348,9 +397,19 @@ function loop(now){
   if(!paused){
     time+=dt
     if(input.consume('Escape')){$('pauseButton').click();return}
-    if(input.consume('KeyF'))torch.visible=!torch.visible
+    if(input.consume('KeyR')&&!story){
+      radio.radio()
+      return
+    }
+    if(input.consume('KeyV'))toggleCar()
+    if(input.consume('KeyF')&&!driving)torch.visible=!torch.visible
     const intent=input.read(cameraYaw)
-    const distance=advance(player,intent,dt,indoors?room.obstacles:world.obstacles)
+    if(driving){
+      drive(cruiser,input.drive(),dt,world.obstacles,[car,wagon])
+      player.x=cruiser.x;player.z=cruiser.z
+      world.patrol.position.set(player.x,.06,player.z)
+    }
+    const distance=driving?0:advance(player,intent,dt,indoors?room.obstacles:world.obstacles)
     if(distance>.001){
       let delta=T.MathUtils.euclideanModulo(player.heading-faceAngle+Math.PI,Math.PI*2)-Math.PI
       faceAngle+=delta*Math.min(1,dt*12)
@@ -368,7 +427,7 @@ function loop(now){
       day.value=dayClock
     }else dayClock=Number(day.value)
     updateLabels()
-    nearest=nearestPlace(player,indoors?room.places:world.places)
+    nearest=driving?null:nearestPlace(player,indoors?room.places:world.places)
     $('interact').hidden=!nearest
     if(nearest)$('placeName').textContent=nearest.title
     if(input.consume('KeyE')&&nearest){
@@ -376,8 +435,12 @@ function loop(now){
     }
     briefing()
     const pedestrian=indoors?{x:0,z:100}:player
-    advanceVehicle(car,pedestrian,dt)
-    advanceVehicle(wagon,pedestrian,dt)
+    const trafficTarget=v=>{
+      const dx=(cruiser.x-v.x)*v.direction
+      return dx>0&&dx<10&&Math.abs(cruiser.z-v.z)<2.1?{x:cruiser.x-3*v.direction,z:v.z}:pedestrian
+    }
+    advanceVehicle(car,trafficTarget(car),dt)
+    advanceVehicle(wagon,trafficTarget(wagon),dt)
     world.wagon.position.set(wagon.x,.04,wagon.z)
     world.pickup.position.set(car.x,.04,car.z)
     const night=Number(day.value)/100,wet=Number(rain.value)/100
@@ -386,7 +449,8 @@ function loop(now){
     else nearby=residents(dt,time,night,wet,atmosphere.thunderCount,player,quality.value==='low')
     if(indoors)room.light(night)
     visit=updateVisitors(dt,time,night,player,indoors?building:-1,nearby,reduced.checked)
-    const speaker=closestSpeaker(player,nearby)
+    if(!indoors)radio.update(dt)
+    const speaker=driving?null:closestSpeaker(player,nearby)
     $('talkPrompt').hidden=paused||!speaker
     if(speaker)$('speakerName').textContent=speaker.role
     if(input.consume('KeyT')&&speaker&&!paused)talk(speaker,night,wet)
@@ -394,9 +458,12 @@ function loop(now){
     flashRequest=false
     audio.update(time,night,wet,indoors?0:Math.max(0,1-Math.min(Math.abs(car.x-player.x),Math.abs(wagon.x-player.x))/22),atmosphere.train)
     if(time>noticeUntil)$('event').classList.remove('show')
-    $('district').textContent=indoors?room.title:player.z>12?'The porches':player.x>24?'The quiet end of Main':'Bayou Main Street'
+    if(!indoors&&!driving&&Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3&&!nearest)
+      objective.textContent='V · Enter patrol car'
+    $('district').textContent=driving?'Patrol · '+Math.round(Math.abs(cruiser.speed)*2.237)+' mph':indoors?room.title:player.z>12?'The porches':player.x>24?'The quiet end of Main':'Bayou Main Street'
   }
   if(model){
+    model.visible=marker.visible=!driving
     model.position.set(player.x,indoors?.025:Math.abs(player.z)>5.45&&Math.abs(player.z)<9.6?.22:.05,player.z)
     model.rotation.y=faceAngle
     marker.position.set(player.x,model.position.y+.015,player.z)
@@ -418,6 +485,7 @@ for(const id of ['storm','survey'])$(id).disabled=true
 requestAnimationFrame(loop)
 // Read-only diagnostics used by the reproducible smoke test.
 window.townStudy={getState:()=>({
+  driving,cruiser:{...cruiser},call:radio?.call.stage,report:radio?.call.report(),
   visit,doors:world.doors.map(d=>d.rotation.y),porchStep:porch.step,porchResult:porch.result,
   ready:visible,step:job.step,result:job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
   motion:activeMotion,time,nearest:nearest?.title||null,

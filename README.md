@@ -26,6 +26,8 @@ Download [Town.zip](Town.zip), extract it, then open Town.html in Chrome or Edge
 
 Walk with WASD or arrow keys, hold Shift to run, press **E** at doors and counters, use **T** to talk to nearby residents and use the mouse wheel to zoom. Escape pauses. **Atmosphere** controls sunset into night, rain, sound volume, reduced motion and effect quality. Try the thunderstorm and the survey view.
 
+In **Explore town**, press **R** to accept the Picture House alarm. Investigate with **E** at the theater, then use **R** to file the incident report. Press **V** beside the cruiser across from the station. Use **W/S** for forward and reverse, **A/D** to shift lanes, then stop and press **V** to exit.
+
 In **Explore town**, follow the marker to **The Porch on Main** and press **E** to begin **The Porch Light**. Check Willow Cottage, return to the neighbor and decide how to report the delivery. The outcome lasts for this visit. **Play** still starts The Last Delivery.
 
 Move the time slider from 17:30 to 23:30 to compare three shifts. Watch the teal sedan park at the diner and general store. Follow the courier inside, or stop by a booth to talk with the dinner crowd.
@@ -87,7 +89,9 @@ The walk rolls from heel to toe with both feet down during weight transfer. The 
 
 ## Developer tools
 
-[Cast review](viewer/developer/README.md) has separate 3D character and lineup pages for 30 NPC studies, plus inspectors for vehicles, props, interiors, and weather. [Download the development build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/viewer/developer/Developer-Cast.zip), extract everything, open **Deputy.html** and choose **Developer Tools**. The local Vite menu also includes this link. The player downloads exclude this tool.
+[Compare the crime bosses](art/bosses.jpg) · [View the Levee Kings lineup](art/levee.jpg)
+
+[Cast review](viewer/developer/README.md) has separate 3D character and lineup pages for 46 NPC studies, including 20 suspects, plus inspectors for vehicles, props, interiors, and weather. [Download the development build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/viewer/developer/Developer-Cast.zip), extract everything, open **Deputy.html** and choose **Developer Tools**. The local Vite menu also includes this link. The player downloads exclude this tool.
 
 ## Start here
 

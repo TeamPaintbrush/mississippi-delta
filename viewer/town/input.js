@@ -8,7 +8,7 @@ export class KeyboardInput {
       if(this.disabled||e.ctrlKey||e.metaKey||e.altKey)return
       // Keep native slider, select and button navigation while allowing WASD.
       if(['INPUT','SELECT','BUTTON','SUMMARY','TEXTAREA'].includes(e.target.tagName)
-        && !['KeyW','KeyA','KeyS','KeyD','KeyE','KeyT','KeyF','ShiftLeft','ShiftRight','Escape'].includes(e.code))return
+        && !['KeyW','KeyA','KeyS','KeyD','KeyE','KeyT','KeyF','KeyR','KeyV','ShiftLeft','ShiftRight','Escape'].includes(e.code))return
       if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()
       if(!e.repeat)this.once.add(e.code)
       this.keys.add(e.code)
@@ -18,6 +18,10 @@ export class KeyboardInput {
   }
   clear(){this.keys.clear();this.once.clear()}
   consume(code){const value=this.once.has(code);this.once.delete(code);return value}
+  drive(){
+    const key=(a,b)=>Number(this.keys.has(a)||this.keys.has(b))
+    return {throttle:key('KeyW','ArrowUp')-key('KeyS','ArrowDown'),steer:key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')}
+  }
   read(yaw){
     if(this.disabled)return {x:0,z:0,run:false}
     const held=(a,b)=>this.keys.has(a)||this.keys.has(b)

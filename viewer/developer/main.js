@@ -3,10 +3,15 @@ import {socialClips} from '../people/social.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {cast,groups} from '../people/cast.js'
+import {members,crews,suspects} from '../people/crews.js'
+import {equipment,outfit} from '../people/equipment.js'
+import {cast as town,groups as categories} from '../people/cast.js'
 import {prepare,dress} from '../people/models.js'
 import css from './style.css?inline'
 
+const cast=[...town.map(c=>({...c,...suspects[c.index]})),...members]
+const groups=[...categories,...crews.map(g=>g.name)]
+const bosses=members.filter(c=>c.rank==='Boss')
 const style=document.createElement('style')
 style.textContent=css
 document.head.append(style)
@@ -69,7 +74,7 @@ function labelPositions(){
   if(!lineup)return
   for(const [i,item] of active.entries()){
     labelPoint.copy(item.root.position)
-    labelPoint.y=-.06
+    labelPoint.y=item.c.gun?-.09:-.06
     labelPoint.project(camera)
     const label=$('labels').children[i]
     label.style.left=(labelPoint.x+1)*50+'%'
@@ -79,6 +84,7 @@ function labelPositions(){
 function actor(c){
   if(cache.has(c.id))return cache.get(c.id)
   const model=dress(templates[c.base].scene,c)
+  if(c.gun)outfit(model,c)
   const shadow=new T.Mesh(new T.PlaneGeometry(.95,.56),shadowMat)
   shadow.rotation.x=-Math.PI/2+.15
   const root=new T.Group()
@@ -137,22 +143,80 @@ orbit.addEventListener('change',()=>{
   labelPositions()
   chart.visible=lineup&&Math.abs(orbit.getAzimuthalAngle())<.05&&Math.abs(orbit.getPolarAngle()-Math.PI/2)<.05
 })
+const filter=$('filter')
+crews.forEach((crew,i)=>filter.add(new Option(crew.name,String(i+8))))
+function included(c){
+  return filter.value==='all'||(filter.value==='suspects'&&c.gun)||
+    (filter.value==='boss'&&c.rank==='Boss')||String(c.group)===filter.value
+}
+filter.onchange=()=>{
+  const c=cast.find(included)
+  location.hash=(filter.value==='boss'?'bosses':lineup?'lineup':'character')+'/'+c.id
+  route()
+}
+const displays=new Map()
+function inspectGun(c){
+  if(!displays.has(c.gun)){
+    const prop=equipment(c.gun)
+    const bounds=new T.Box3().setFromObject(prop)
+    const width=bounds.max.x-bounds.min.x
+    prop.position.sub(bounds.getCenter(new T.Vector3()))
+    const studio=new T.Scene()
+    studio.add(prop,key.clone(),rim.clone(),fill.clone())
+    displays.set(c.gun,{scene:studio,size:width*1.36})
+  }
+  exhibit=displays.get(c.gun)
+  orbit.target.set(0,0,0)
+  camera.position.set(.6,.38,4)
+  camera.zoom=1
+  orbit.update()
+  resize()
+  $('role').textContent=c.gun
+  $('tag').textContent=c.name.toUpperCase()+' / EQUIPMENT'
+  $('labels').hidden=true
+  document.querySelector('.toolbar').hidden=true
+  $('inspectGun').textContent='Return to cast'
+}
 function route(){
   const [mode,id]=location.hash.slice(1).split('/')
   const selected=cast.find(c=>c.id===id)||cast[0]
-  lineup=mode==='lineup'
-  const entries=lineup?cast.filter(c=>c.group===selected.group):[selected]
+  exhibit=null
+  $('labels').hidden=false
+  document.querySelector('.toolbar').hidden=false
+  if(!included(selected))filter.value='all'
+  const leaders=mode==='bosses'&&selected.rank==='Boss'
+  if(leaders)filter.value='boss'
+  lineup=mode==='lineup'||leaders
+  const entries=leaders?bosses:lineup?cast.filter(c=>c.group===selected.group):[selected]
+  $('single').onclick=$('compare').onclick=()=>{if(exhibit)route()}
   $('single').href='#character/'+selected.id
   $('compare').href='#lineup/'+selected.id
   $('compare').classList.toggle('active',lineup)
   $('single').classList.toggle('active',!lineup)
-  $('list').innerHTML=groups.map((group,i)=>'<h4>'+group+'</h4>'+cast.filter(c=>c.group===i).map(c=>
-    '<a class="'+(c===selected?'active':'')+'" href="#'+(lineup?'lineup':'character')+'/'+c.id+'"><span>'+c.number+'</span>'+c.name+'</a>').join('')).join('')
-  $('tag').textContent=lineup?'GROUP 0'+(selected.group+1)+' / HEIGHT IN METERS':'NPC '+selected.number+' / '+groups[selected.group].toUpperCase()
-  $('role').textContent=lineup?groups[selected.group]:selected.name
+  $('list').innerHTML=[0,8,9,10,11,1,2,3,4,5,6,7].map(i=>{
+    const rows=cast.filter(c=>c.group===i&&included(c))
+    if(!rows.length)return ''
+    const color=rows[0].colors?.[0]
+    return '<h4>'+(color?'<i style="background:#'+color+'"></i>':'')+groups[i]+'</h4>'+rows.map(c=>
+      '<a class="'+(c===selected?'active':'')+'" href="#'+(leaders?'bosses':lineup?'lineup':'character')+'/'+c.id+'"><span>'+c.number+'</span>'+c.name+(c.rank==='Boss'?'<em>Boss</em>':'')+'</a>').join('')
+  }).join('')
+  $('list').querySelector('.active')?.scrollIntoView({block:'nearest'})
+  $('tag').textContent=lineup?'LINEUP / HEIGHT IN METERS':'NPC '+selected.number+' / '+groups[selected.group].toUpperCase()
+  $('role').textContent=leaders?'Crime bosses':lineup?groups[selected.group]:selected.name
+  const profile=$('profile')
+  profile.hidden=!selected.gun
+  if(selected.gun){
+    const c=selected
+    profile.innerHTML='<strong>'+c.rank+' · '+(c.crew||'Independent')+'</strong><div class="palette">'+(c.colors||[c.shirt,c.pants,c.accent]).map(color=>'<i style="background:#'+color+'"></i>').join('')+'</div>'+
+      ['Awareness','Speed','Influence'].map(stat=>{
+        const value=c[stat.toLowerCase()]
+        return '<div class="attribute">'+stat+'<meter min="0" max="10" value="'+value+'"></meter>'+value+'</div>'
+      }).join('')+'<button id="inspectGun">Inspect '+c.gun.toLowerCase()+'</button>'
+    $('inspectGun').onclick=()=>exhibit?route():inspectGun(c)
+  }
   $('title').textContent=selected.name
-  $('notes').innerHTML=selected.note+'<b>Temperament</b>'+selected.personality+'<b>Sunset · Dusk · Night</b>'+selected.routine.join(' / ')+'<b>Suggested location</b>'+selected.location+'<b>Base rig</b>'+(selected.base?'Investigator':'Deputy')+' · '+Math.round(selected.height*100)+'% height<b>Stage</b>Costume study'
-  $('labels').innerHTML=lineup?entries.map(c=>'<a href="#character/'+c.id+'">'+c.name+'</a>').join(''):''
+  $('notes').innerHTML=selected.note+'<b>Temperament</b>'+selected.personality+'<b>Sunset · Dusk · Night</b>'+selected.routine.join(' / ')+'<b>Suggested location</b>'+selected.location+(selected.gun?'':'<b>Base rig</b>'+(selected.base?'Investigator':'Deputy')+' · '+Math.round(selected.height*100)+'% height<b>Stage</b>Costume study')
+  $('labels').innerHTML=lineup?entries.map(c=>'<a href="#character/'+c.id+'">'+c.name+(c.gun?'<small>'+(leaders?c.crew:c.rank)+'</small><small>'+c.gun+'</small>':'')+'</a>').join(''):''
   for(const item of active)scene.remove(item.root)
   active=entries.map(actor)
   active.forEach(({root},i)=>{root.position.x=lineup?(i-(active.length-1)/2)*.89:0;scene.add(root)})
@@ -176,6 +240,7 @@ $('asset').onchange=()=>{
 $('workspace').onchange=()=>{
   const index=$('workspace').selectedIndex
   for(const el of [$('roster'),$('details'),$('compare'),$('single'),$('labels'),document.querySelector('.toolbar')])el.hidden=!!index
+  if(index)$('labels').hidden=true
   $('help').hidden=$('catalog').hidden=!index
   $('sky').hidden=index!==3
   if(!index){exhibit=null;route();return}
@@ -189,14 +254,14 @@ async function start(){
   templates=await Promise.all(['/officer.glb','/investigator.glb'].map(path=>loader.loadAsync(path)))
   templates.forEach(g=>{prepare(g.scene);g.animations=socialClips(g.animations)})
   $('workspace').disabled=false
-  window.addEventListener('hashchange',()=>{if(!exhibit)route()})
+  window.addEventListener('hashchange',()=>{if(!$('workspace').selectedIndex)route()})
   route()
   $('status').hidden=true
   const clock=new T.Clock()
   let frames=0,since=performance.now()
   renderer.setAnimationLoop(now=>{
     const dt=Math.min(clock.getDelta(),.1)
-    if(exhibit)gallery.update(exhibit,dt,Number($('night').value)/100,Number($('rain').value)/100)
+    if(exhibit&&$('workspace').selectedIndex)gallery.update(exhibit,dt,Number($('night').value)/100,Number($('rain').value)/100)
     else if(!paused)for(const {mixer} of active)mixer.update(dt)
     renderer.render(exhibit?.scene||scene,camera)
     frames++

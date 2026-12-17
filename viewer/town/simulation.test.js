@@ -198,3 +198,48 @@ test('the porch encounter respects visit order and locks each outcome',()=>{
     assert.equal(event.advance(7),false)
   }
 })
+
+import {members,crews,suspects} from '../people/crews.js'
+import {equipment} from '../people/equipment.js'
+import {callout,drive,exitPoint} from './patrol.js'
+
+test('crew identities, roles, gear and attributes stay distinct',()=>{
+  assert.equal(new Set([...cast,...members].map(c=>c.id)).size,46)
+  for(const crew of crews){
+    const group=members.filter(m=>m.crew===crew.name)
+    assert.equal(group.filter(c=>c.rank==='Boss').length,1)
+    assert.equal(new Set(group.map(c=>c.gun)).size,4)
+    assert.ok(group.every(c=>c.colors===crew.colors))
+  }
+  const types=new Set()
+  for(const c of [...members,...suspects]){
+    for(const stat of [c.awareness,c.speed,c.influence])assert.ok(stat>=1&&stat<=10)
+    types.add(c.gun)
+    assert.ok(equipment(c.gun).children.length>4)
+  }
+  assert.equal(types.size,6)
+})
+
+test('driver stops behind parked vehicles and exits on a clear side',()=>{
+  const car={x:-30,z:4.3,speed:0,w:4.7,d:2}
+  const obstacles=[car,{x:-21,z:4.3,w:4.7,d:2}]
+  for(let i=0;i<100;i++)drive(car,{throttle:1,steer:0},.05,obstacles,[])
+  assert.ok(car.x<-25.69&&car.speed===0)
+  assert.ok(exitPoint(car,obstacles,[{x:car.x,z:5.9}]).z<car.z)
+})
+
+test('reports require evidence and a statement, arrest requires confirmation',()=>{
+  for(const action of ['release','arrest']){
+    const call=callout()
+    assert.ok(call.start(members[1]))
+    assert.ok(!call.start(members[2]))
+    assert.ok(!call.act('arrest'))
+    assert.ok(call.act('collect')&&call.act('question'))
+    assert.ok(!call.act('arrest'))
+    if(action==='arrest')assert.ok(call.act('detain'))
+    assert.ok(call.act(action))
+    assert.ok(call.report().includes(members[1].name))
+    assert.ok(call.act('file'))
+    assert.equal(call.stage,0)
+  }
+})

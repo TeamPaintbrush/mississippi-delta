@@ -47,11 +47,26 @@ with sync_playwright() as pw:
     page.wait_for_selector('#status',state='hidden')
     url=page.url
     page.click('#pause')
-    assert page.locator('#list a').count()==30
+    assert page.locator('#list a').count()==46
     page.screenshot(path=out/'individual.jpg')
+    page.goto(url+'#character/dealer')
+    page.wait_for_selector('#inspectGun')
+    page.select_option('#filter','suspects')
+    assert page.locator('#list a').count()==20
+    page.select_option('#filter','boss')
+    page.wait_for_function("document.querySelector('#role').textContent==='Crime bosses'")
+    assert page.locator('#labels a').count()==4
+    page.screenshot(path=out/'bosses.jpg')
+    page.click('#inspectGun')
+    assert page.inner_text('#role')=='Revolver'
+    page.click('#inspectGun')
+    page.select_option('#filter','8')
+    page.wait_for_function("document.querySelector('#role').textContent==='Levee Kings'")
+    page.screenshot(path=out/'levee.jpg')
+    page.select_option('#filter','all')
     page.click('#compare')
     for i in range(3):
-        page.locator('#list a').nth(i*4).click()
+        page.locator('#list a').nth([0,20,24][i]).click()
         page.wait_for_function("document.querySelectorAll('#labels a').length===4")
         page.screenshot(path=out/f'group{i}.jpg')
     page.click('#side')

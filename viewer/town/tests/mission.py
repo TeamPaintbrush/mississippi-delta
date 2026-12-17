@@ -6,6 +6,7 @@ from zipfile import ZipFile
 from shutil import which
 from playwright.sync_api import sync_playwright
 
+patrol="--patrol" in sys.argv
 porch="--porch" in sys.argv
 root=Path(__file__).resolve().parents[3]
 with ZipFile(root/'Deputy.zip') as bundle:
@@ -23,7 +24,7 @@ with sync_playwright() as pw:
         if(!window.walking)return original.apply(this,args)
       }
     }""")
-    if porch:
+    if porch or patrol:
         page.add_init_script('window.walking=true')
         page.goto('http://localhost:3456/Town.html')
         page.wait_for_selector('body[data-ready=true]')
@@ -42,7 +43,7 @@ with sync_playwright() as pw:
     page.click('#environment summary')
     page.click('#enter')
     page.wait_for_function("townStudy.getState().nearest")
-    if not porch:page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
+    if not (porch or patrol):page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
     def action(choice=0):
         assert page.evaluate("townStudy.getState().nearest"),page.evaluate("townStudy.getState().player")
         page.keyboard.press('KeyE')
@@ -72,6 +73,40 @@ with sync_playwright() as pw:
             throw Error(JSON.stringify(townStudy.getState()))
           }finally{input([]);window.walking=false}
         }""",[x,z])
+    if patrol:
+        page.keyboard.press('KeyR')
+        page.click('#decisions button')
+        walk(-30,2.35)
+        page.keyboard.press('KeyV')
+        page.wait_for_function('townStudy.getState().driving')
+        page.evaluate('window.walking=true')
+        page.keyboard.down('KeyA')
+        page.keyboard.down('KeyW')
+        page.wait_for_function("townStudy.getState().cruiser.z<2")
+        page.keyboard.up('KeyA')
+        page.wait_for_function("townStudy.getState().cruiser.x>-26")
+        page.keyboard.up('KeyW')
+        page.wait_for_function("townStudy.getState().cruiser.speed===0")
+        page.keyboard.press('KeyV')
+        page.wait_for_function('!townStudy.getState().driving')
+        print('Cruiser parked',page.evaluate('townStudy.getState().player'),flush=True)
+        parked=page.evaluate('townStudy.getState().player')
+        if parked['z']>2:
+            walk(-27,parked['z'])
+        walk(-27,0)
+        walk(-27,-6.66)
+        walk(35,-6.66)
+        for stage in range(2,6):
+            action()
+            assert page.evaluate('townStudy.getState().call')==stage
+        page.keyboard.press('KeyR')
+        page.click('#decisions button')
+        assert 'Arrest' in page.evaluate('townStudy.getState().report')
+        assert page.evaluate('townStudy.getState().call===0')
+        assert not errors,errors
+        print('Dispatch, driving, arrest and report passed')
+        b.close()
+        sys.exit(0)
     if porch:
         page.wait_for_function('townStudy.getState().doors[0]<-1')
         walk(-30,-6.66)

@@ -6,7 +6,20 @@ Run `npm --prefix viewer run dev` from the repository root and select **Develope
 
 Select a role in the sidebar. **Character** shows one model. **Lineup** shows that role's group at a shared scale. Click a label beneath a model to inspect it. Front and side lineups show a meter chart. Overhead uses the Main Street viewing angle. Rotate, zoom, change lighting, and preview eleven movements including seated eating. Pause and restart apply to the whole lineup.
 
-These adult NPCs are development studies. They share the two base rigs and a common motion library. Facial proportions, folds and fabric wear vary. Clothing, proportions, colors and accessories vary by role. The location notes are suggestions. The 30 roles have suggested locations, temperaments and three routine previews. The town uses a subset in scripted slots. The routine selector previews gestures without moving residents along their town paths.
+## Suspects
+
+Open `/developer/#character/dealer` on the local server. Choose **Suspects** for the four independent suspects and sixteen gang members. The **Crime bosses** filter compares all four leaders. Select a label to see a character, then **Lineup** to review the crew. Use **Inspect** to orbit the assigned weapon and **Return to cast** to resume.
+
+| Crew | Boss | Other members | Shared style |
+|---|---|---|---|
+| Levee Kings | Otis Vale | June Pike, Mack Bell, Kit Crane | Oxide red, leather, one brass stripe |
+| Cutbank Union | Vera Holt | Sol Dean, Della Rusk, Clay Winn | River blue, canvas, two silver stripes |
+| Cypress Hounds | Russ Cade | Mina Weeks, Finn Lowe, Ada Flint | Moss green, field gear, three pale stripes |
+| Switchyard Nine | Inez Byrd | Wes Fry, May Vick, Len Cross | Burnt orange, denim, four gold stripes |
+
+Awareness sets the distance at which a dispatch subject turns to face the officer. Speed and influence are design ratings for review. Each gang has four different loadouts. The gun inspector shows six original, nonfunctional display meshes across the roster. Handguns sit on the belt and long guns ride on a sling. These previews do not add combat to town.
+
+These adult NPCs are development studies. They share the two base rigs and a common motion library. Facial proportions, folds and fabric wear vary. Clothing, proportions, colors and accessories vary by role. The location notes are suggestions. The 46 roles have suggested locations, temperaments and three routine previews. The town uses a subset in scripted slots. The routine selector previews gestures without moving residents along their town paths.
 
 The workspace selector also opens vehicle and prop inspection, the office floor plan and rooms, the general store and diner interiors, and storefront weather previews. Street previews use reduced effects. The sidebar shows observed frame rate, draw calls and approximate triangle count.
 

@@ -430,6 +430,7 @@ export function makeWorld(scene){
     root.add(group);return group
   }
   const patrol=car('#364243',true);patrol.position.set(-30,.06,4.3);obstacle(-30,4.3,4.7,2)
+  const cruiser=obstacles.at(-1);cruiser.speed=0
   // Small visitor lot beside the office.
   box(-40,.04,-15,7.8,.08,11,'road')
   for(const z of [-10.6,-13.45,-16.3,-19.15])box(-40,.09,z,5.7,.025,.09,'cream')
@@ -462,6 +463,6 @@ export function makeWorld(scene){
     const mesh=new T.Mesh(merged,material);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
     for(const g of geos)g.dispose()
   }
-  return {doors,courier,finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,wagon,train,waterMat,updateMoss}
+  return {cruiser,doors,courier,finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,wagon,train,waterMat,updateMoss}
 }
 const pi2=Math.PI*2

@@ -11,7 +11,7 @@ export function residentFactory(templates){
     g.animations=socialClips(g.animations)
   }
   return (index,parent)=>{
-    const c=cast[index],g=templates[c.base]
+    const c=typeof index==='number'?cast[index]:index,g=templates[c.base]
     const model=dress(g.scene,c)
     optimizeActor(model)
     parent.add(model)
