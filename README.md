@@ -18,14 +18,21 @@ Extract [Deputy.zip](Deputy.zip), open **Deputy.html** and choose **Explore Town
 
 1. Press **G** beside the gym bag to pack $250 and one Product parcel. Move with **WASD** and run with **Shift**. Press **B** to drop the bag and **G** to pick it up again.
 2. Walk to the rear bumper. Press **G** to stow the bag, then **V** to enter the cruiser.
-3. Choose **A** for Main Street or **D** for the swamp road before the fork. Hold **W** to drive and **S** to brake. Steering follows the chosen road. Patrol always seizes the load on Main Street. The longer swamp route reaches the landing with everything intact.
+3. Choose **A** for Main Street or **D** for the swamp road before the fork. Hold **W** to drive and **S** to brake. Steering follows the chosen road. Patrol searches Main Street. The swamp road leads to the safe house. Check crew suspicion before choosing either route.
 4. **Esc** pauses and resumes. **R** starts the next run after a result or restarts an unfinished run. If your trunk is loaded, you resume beside the cruiser.
+
+### Suspicion and the deputy’s case file
+
+- **T** reassures the mechanic near the pickup. You have six seconds after packing. Stowing or depositing the bag ends the conversation window early and files any pending report.
+- **J** pauses play and opens the [case file](art/swamp-case-file.jpg). Law tracks patrol attention. Street shows the higher of the two crew scores. The file breaks those scores down by crew.
+- At **65 Law**, dispatch holds the cruiser for a three-second plate check. You can select a route during the check. At **65 crew suspicion**, the Levee Kings can take your cargo on Main Street or the Gator Boys on the swamp road. Wait for their score to fall before passing the lookout.
+- Suspicion fades during active play. Witness statements, patrol seizure reports and landing photos stay on file across trips. **F** at the station locker recovers one landing photo and lowers Gator Boys suspicion.
 
 ### Swamp Run storage
 
 - **Station locker** — Carry the bag left to the [green locker](art/station-locker.jpg) and press **G** to secure it. The locker holds two bags. On a new run, approach it before packing and press **E** to move one stored bag into the empty cruiser.
 - **Foot patrol** — Walk right past the cruiser to the orange line. Crossing it forfeits any carried or dropped load. Cargo locked in the trunk stays there.
-- **Trunk** — Stowing saves the cargo immediately. A Main Street vehicle search clears the trunk. The swamp route automatically moves the load into the [safe house at the landing](art/safe-house.jpg).
+- **Trunk** — Stowing saves the cargo immediately. A Main Street vehicle search clears the trunk. Reaching the landing automatically moves the load into the [safe house at the landing](art/safe-house.jpg).
 - **Local saves** — The storage panel tracks Cash, Product, stops and lost bags across runs. Browser storage is separate from Combat. If the panel says “Session only”, changes last until you leave the page. Each new run offers a fresh test load. The prototype does not save walking or driving position.
 
 ## Last Light · playable combat

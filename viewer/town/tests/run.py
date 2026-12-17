@@ -42,7 +42,14 @@ with sync_playwright() as pw:
         page.wait_for_function('!!window.runStudy',polling=100)
         return tick()
     press('g')
-    tick(30)
+    assert tick(30)['reportIn']>0
+    press('j')
+    paused=tick(120)
+    assert paused['reportIn']>0 and page.is_visible('#dossier')
+    press('j')
+    tick()
+    press('t')
+    assert tick()['reportIn']==0
     hold('a',38)
     hold('w',11)
     assert 'Deposit' in page.inner_text('#prompt')
@@ -80,6 +87,7 @@ with sync_playwright() as pw:
         press('v')
         assert tick()['driving']
         press(route)
+        assert tick(52)['route']==('Main Street' if route=='a' else 'Swamp road')
         hold('w',55)
         page.screenshot(path=build/('search.jpg' if route=='a' else 'detour.jpg'))
         s=hold('w',100)
@@ -90,12 +98,22 @@ with sync_playwright() as pw:
         press('r')
         tick()
     s=reload_run()
+    p=s['ledger'].pop('pressure')
+    assert p['reports']==3 and p['seizures']==2 and p['photos']==1,p
+    press('j')
+    tick()
+    page.screenshot(path=build/'case-file.jpg')
+    press('Escape')
+    tick()
     assert s['ledger']==dict(station=1,house=1,trunk=False,losses=2,stops=3),s
     hold('a',38)
     hold('w',11)
+    press('f')
+    assert tick()['ledger']['pressure']['photos']==0
     press('e')
     tick()
     s=reload_run()
+    assert s['ledger']['pressure']['photos']==0
     assert s['ledger']['trunk'] and s['ledger']['station']==0 and s['ledger']['house']==1
     browser.close()
     print('Swamp Run passed')

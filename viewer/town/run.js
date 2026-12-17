@@ -1,3 +1,4 @@
+import {pressure,readPressure,witness} from './pressure.js'
 import {locker,footPatrol,capacity,load,emptyLedger} from './run-save.js'
 import {advance} from './simulation.js'
 
@@ -8,7 +9,7 @@ export function road(x,detour){
   return 12*Math.sin(Math.PI*t)**2
 }
 export function swampRun(saved=emptyLedger(),commit=()=>{}){
-  const ledger={...saved}
+  const ledger={...saved,pressure:readPressure(saved.pressure)}
   const player={x:-13,z:1.6,heading:Math.PI,pace:0}
   const car={x:-9,z:0,w:4.8,d:2,speed:0}
   const bag={x:-13,z:.92,location:'ground',cash:0,product:0}
@@ -17,6 +18,7 @@ export function swampRun(saved=emptyLedger(),commit=()=>{}){
     player.x=-11.8
   }
   const s={ledger,player,car,bag,driving:false,route:'',result:'',task:null}
+  const watch=pressure(s,commit)
   const near=p=>Math.hypot(player.x-p.x,player.z-p.z)<1.2
   const rear={x:car.x-2.5,z:0}
   const atCar=()=>Math.hypot(player.x-car.x,player.z-car.z)<3.6
@@ -32,6 +34,7 @@ export function swampRun(saved=emptyLedger(),commit=()=>{}){
     return atCar()?'V · Enter cruiser':'Walk to the cruiser'
   }
   function stop(searchCar){
+    watch.checkpoint(bag.cash>0&&(!ledger.trunk||searchCar),searchCar)
     ledger.stops++
     if(ledger.trunk&&!searchCar){
       s.result='Foot search · Trunk safe'
@@ -47,8 +50,9 @@ export function swampRun(saved=emptyLedger(),commit=()=>{}){
   }
   function step(dt,input){
     if(s.result)return
+    if(s.driving&&car.x<fork&&input.route)s.route=input.route
+    if(watch.tick(input,dt))return
     if(s.driving){
-      if(car.x<fork&&input.route)s.route=input.route
       const target=input.go&&!input.brake?10:0
       car.speed+=Math.max(-12*dt,Math.min(5*dt,target-car.speed))
       if(!s.route&&car.x+car.speed*dt>=fork){
@@ -59,10 +63,12 @@ export function swampRun(saved=emptyLedger(),commit=()=>{}){
       const slope=(road(car.x+.1,detour)-car.z)*10
       car.x+=car.speed*dt/Math.hypot(1,slope)
       car.z=road(car.x,detour)
+      if(car.x>=(detour?checkpoint-3:10)&&watch.ambush(detour))return
       if(!detour&&car.x>=checkpoint-3){
         stop(true)
       }else if(car.x>=finish){
         ledger.trunk=false
+        watch.landing()
         ledger.house++
         bag.location='safe house'
         s.result='Delivered · Safe house secured'
@@ -77,13 +83,18 @@ export function swampRun(saved=emptyLedger(),commit=()=>{}){
       t.progress=Math.min(1,t.progress+dt/t.duration)
       if(t.progress===1){
         bag.location=t.to
-        if(t.to==='carried'&&!bag.cash)Object.assign(bag,load)
+        if(t.to==='carried'&&!bag.cash){
+          Object.assign(bag,load)
+          watch.observed()
+        }
         if(t.to==='ground'){bag.x=player.x;bag.z=player.z}
         if(t.to==='trunk'){
+          watch.deposit()
           ledger.trunk=true
           commit(ledger)
         }
         if(t.to==='station'){
+          watch.deposit()
           ledger.station++
           s.result='Station locker · Bag secured'
           commit(ledger)
@@ -95,6 +106,10 @@ export function swampRun(saved=emptyLedger(),commit=()=>{}){
     function start(action,to,duration,target){
       if(target!==player)player.heading=Math.atan2(target.x-player.x,target.z-player.z)
       s.task={action,to,duration,progress:0}
+    }
+    if(input.recover&&near(locker)&&ledger.pressure.photos){
+      watch.recover()
+      return
     }
     if(input.transfer&&near(locker)&&ledger.station&&bag.location==='ground'&&!bag.cash){
       ledger.station--
@@ -110,11 +125,14 @@ export function swampRun(saved=emptyLedger(),commit=()=>{}){
       if(input.pack&&near(rear))return start('Stow bag','trunk',1.35,rear)
       if(input.drop)return start('Drop bag','ground',.6,player)
     }
-    if(input.enter&&bag.location==='trunk'&&atCar()){s.driving=true;return}
-    player.pace=advance(player,input,dt,[car,locker])/dt
+    if(input.enter&&bag.location==='trunk'&&atCar()){s.driving=true;watch.depart();return}
+    player.pace=advance(player,input,dt,[car,locker,witness])/dt
     player.x=Math.max(-17,Math.min(-5,player.x))
     player.z=Math.max(-3,Math.min(3,player.z))
     if(player.x>=footPatrol)stop(false)
   }
-  return {state:s,step,prompt}
+  return {state:s,step,prompt,warning:()=>{
+    if(!s.result&&!s.driving&&!s.reportIn&&!s.noticeTime&&near(locker)&&ledger.pressure.photos)return 'F · Recover one landing photo'
+    return watch.warning()
+  }}
 }

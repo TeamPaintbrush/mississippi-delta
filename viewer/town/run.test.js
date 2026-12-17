@@ -94,7 +94,9 @@ test('stow is atomic and a foot stop leaves a saved trunk intact',()=>{
   Object.assign(run.state.player,{x:-5.7,z:2})
   tick({x:1,run:true})
   const saved=runSave(storage).ledger
-  assert.deepEqual(saved,{...emptyLedger(),stops:1,trunk:true})
+  assert.deepEqual(saved,{...emptyLedger(),stops:1,trunk:true,pressure:saved.pressure})
+  assert.equal(saved.pressure.reports,1)
+  assert.equal(saved.pressure.seizures,0)
   assert.equal(swampRun(saved).state.bag.location,'trunk')
 })
 
@@ -105,7 +107,9 @@ test('foot search loses carried or dropped loot once, protects both stores',()=>
     Object.assign(run.state.player,{x:-5.7,z:2})
     for(let i=0;i<10;i++)run.step(.05,{x:1,z:0,run:true})
     assert.equal(run.state.bag.cash+run.state.bag.product,0)
-    assert.deepEqual(run.state.ledger,{station:1,house:2,trunk:false,stops:1,losses:1})
+    const {pressure,...cargo}=run.state.ledger
+    assert.deepEqual(cargo,{station:1,house:2,trunk:false,stops:1,losses:1})
+    assert.equal(pressure.seizures,1)
   }
 })
 
@@ -137,4 +141,83 @@ test('corrupt, unavailable and stale saves preserve existing data',()=>{
   second.commit({...emptyLedger(),trunk:true})
   assert.match(second.status,/changed elsewhere/)
   assert.equal(runSave(storage).ledger.station,1)
+})
+
+test('an old cargo-only save opens with a clean file and invalid pressure is isolated',()=>{
+  const old={trunk:true,station:2,house:4,stops:3,losses:1}
+  const store=memory(JSON.stringify(old)),save=runSave(store)
+  assert.deepEqual(save.ledger,{...emptyLedger(),...old})
+  const active=swampRun(save.ledger,save.commit)
+  active.state.ledger.pressure.law=76
+  assert.equal(save.ledger.pressure.law,0)
+  const corrupt=runSave(memory(JSON.stringify({...old,pressure:{...emptyLedger().pressure,law:101}})))
+  assert.match(corrupt.status,/Session only/)
+})
+
+test('witness can be reassured once nearby, otherwise files one permanent statement',()=>{
+  for(const reassure of [true,false]){
+    const {tick,state:s}=session()
+    tick({pack:true})
+    tick({},34)
+    assert.ok(s.reportIn>0)
+    if(!reassure)s.player.x=-8
+    tick({talk:true})
+    tick({},150)
+    assert.equal(s.ledger.pressure.reports,reassure?0:1)
+    assert.equal(s.reportIn,0)
+    tick({},1200)
+    assert.equal(s.ledger.pressure.law,0)
+    assert.equal(s.ledger.pressure.reports,reassure?0:1)
+  }
+})
+
+test('a plate check holds the car without losing route selection',()=>{
+  const saved=emptyLedger()
+  saved.trunk=true
+  saved.pressure.law=90
+  const run=swampRun(saved)
+  run.step(.05,{enter:true})
+  run.step(.05,{go:true,route:'Swamp road'})
+  assert.equal(run.state.car.speed,0)
+  assert.equal(run.state.route,'Swamp road')
+  assert.match(run.warning(),/plates/)
+  for(let i=0;i<70;i++)run.step(.05,{go:true})
+  assert.ok(run.state.car.speed>0)
+})
+
+test('high crew suspicion risks only that road and never empties protected stores',()=>{
+  for(const route of ['Main Street','Swamp road']){
+    const saved={...emptyLedger(),trunk:true,station:2,house:1}
+    const gang=route==='Main Street'?'kings':'gators'
+    saved.pressure[gang]=90
+    const run=swampRun(saved)
+    run.step(.05,{enter:true})
+    for(let i=0;i<200;i++)run.step(.05,{go:true,route})
+    const {ledger,result}=run.state
+    assert.match(result,/Load taken/)
+    assert.equal(ledger.trunk,false)
+    assert.equal(ledger.losses,1)
+    assert.equal(ledger.pressure.seizures,0)
+    assert.equal(ledger.station,2)
+    assert.equal(ledger.house,1)
+    assert.equal(ledger.pressure[gang==='kings'?'gators':'kings'],0)
+  }
+})
+
+test('a landing photo can only be recovered at the locker and stays removed on reload',()=>{
+  const store=memory(),save=runSave(store)
+  const run=swampRun({...save.ledger,trunk:true},save.commit)
+  run.step(.05,{enter:true})
+  for(let i=0;i<200;i++)run.step(.05,{go:true,route:'Swamp road'})
+  const next=swampRun(runSave(store).ledger,save.commit)
+  const recover=()=>next.step(.05,{x:0,z:0,recover:true})
+  recover()
+  assert.equal(next.state.ledger.pressure.photos,1)
+  Object.assign(next.state.player,{x:-16,z:.9})
+  recover()
+  recover()
+  const saved=runSave(store).ledger
+  assert.equal(saved.pressure.photos,0)
+  assert.equal(saved.house,1)
+  assert.ok(saved.pressure.gators<25)
 })

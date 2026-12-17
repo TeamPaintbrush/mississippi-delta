@@ -63,3 +63,14 @@ dialog button[hidden],#environment[hidden]{display:none}
 #swampRun #cargo{background:#121d1ce8;padding:10px 16px;color:#ffda9d}
 #stores{position:absolute;right:32px;top:86px;background:#101b1be8;border-top:2px solid #daa55a;padding:13px 18px;font:14px/1.85 Delta;letter-spacing:.03em;pointer-events:none}
 #stores small{margin-top:6px;border-top:1px solid #eed78b40;padding-top:6px}
+.heat{display:grid;grid-template-columns:auto 1fr 24px;align-items:center;gap:0 10px;border-top:1px solid #eed78b40;margin-top:7px;padding-top:5px}
+.heat progress{width:100%;height:9px;accent-color:#ecb258}
+.heat progress.high{accent-color:#ed7155}
+.heat b{text-align:right}
+#fileHint{color:#ffd083}
+#runAlert{position:absolute;top:90px;left:32px;max-width:min(430px,48vw);padding:9px 15px;background:#381f16ee;border-left:3px solid #ffc074;color:#ffda9d;font:17px Delta}
+#dossier{position:absolute;inset:0;margin:auto;width:min(446px,92vw);height:fit-content;max-height:94vh;overflow:auto;background:#102021fa;border-top:4px solid #e7af56;box-shadow:0 0 0 100vmax #060e12ac;padding:26px 32px}
+#dossier h2{font:40px Georgia;margin:6px 0}
+#dossier h3{font:16px Delta;text-transform:uppercase;letter-spacing:.12em;color:#e7af56;margin:16px 0 6px}
+#dossier p{font-size:13px;margin:10px 0 18px}
+#readings div,#evidenceRows div{display:flex;justify-content:space-between;border-bottom:1px solid #eed78b40;padding:4px 0}

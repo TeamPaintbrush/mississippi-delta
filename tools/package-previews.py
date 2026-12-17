@@ -42,6 +42,8 @@ Choose Swamp Run in Explore Town to try the deputy storage route.
 G packs the bag. G at the locker on the left saves it, or G at the cruiser stows it.
 E at the locker before packing transfers one stored bag to the cruiser.
 V enters the cruiser. A selects Main Street, D the swamp road. Hold W to drive.
+T reassures the mechanic after packing. J pauses to inspect suspicion and evidence.
+F recovers a landing photo at the locker. At 65, crews can take the load on their road.
 R resumes a saved trunk or starts a new trip. Storage is local to this browser.
 Town.html opens directly in free roam.
 Mobile controls and hardware performance have not been validated.

@@ -1,3 +1,7 @@
+import {caseFile} from './case-file.js'
+import {residentFactory} from './residents.js'
+import {members} from '../people/crews.js'
+import {witness} from './pressure.js'
 import {runSave,capacity,load,footPatrol} from './run-save.js'
 import {box} from '../fleet/parts.js'
 import * as T from 'three'
@@ -16,6 +20,7 @@ export async function playRun(scene,renderer,loadModels){
   ui.id='swampRun'
   ui.innerHTML='<header><a href="?">‹ EXPLORE TOWN</a> SWAMP RUN <small id="cargo"></small></header><aside id="stores"><div class="eyebrow">DEPUTY · STORAGE</div><div id="stationStock"></div><div id="houseStock"></div><small id="saveNotice"></small></aside><footer><div class="eyebrow" id="route"></div><strong id="prompt">Preparing the causeway…</strong><small id="tips"></small></footer>'
   document.body.replaceChildren(canvas,document.querySelector('.vignette'),ui)
+  const file=caseFile(ui)
   const params=new URLSearchParams(location.search)
   params.delete('mission')
   ui.querySelector('a').href='?'+params
@@ -41,12 +46,15 @@ export async function playRun(scene,renderer,loadModels){
   const patrol=fighter(scene,other,null,{actor:'investigator',vest:true})
   patrol.pivot.traverse(n=>{if(n.isMesh)n.castShadow=true})
   deputy.pivot.traverse(n=>{if(n.isMesh)n.castShadow=true})
+  const resident=residentFactory([lead,other])
+  const mechanic=resident(5,scene),lookout=resident(members[1],scene),scout=resident(members[9],scene)
   const pack=duffel(scene)
   const input=new KeyboardInput(),audio=new TownAudio()
   const $=id=>document.getElementById(id)
   window.addEventListener('keydown',()=>audio.start().catch(()=>{}),{once:true})
   const save=runSave()
   const restart=()=>swampRun(save.ledger,save.commit)
+  let reviewing=false
   let run=restart(),last=performance.now(),time=0,paused=false,zoom=0
   window.addEventListener('blur',()=>{paused=true;audio.level(true)})
   canvas.tabIndex=0;canvas.focus()
@@ -54,15 +62,20 @@ export async function playRun(scene,renderer,loadModels){
     requestAnimationFrame(frame)
     const dt=Math.min(.06,Math.max(.001,(now-last)/1000))
     last=now
-    if(input.consume('Escape')){
+    const escape=input.consume('Escape')
+    if(input.consume('KeyJ')||escape&&reviewing){
+      reviewing=file.toggle(run.state.ledger.pressure)
+      input.clear();audio.level(reviewing||paused)
+    }else if(escape){
       paused=!paused;input.clear();audio.level(paused)
     }
+    if(reviewing)return
     if(paused){$('prompt').textContent='Paused · Esc to resume';return}
     if(input.consume('KeyR')){run=restart();zoom=0}
     time+=dt
     const s=run.state,{player,bag,car}=s
     const prev=s.task
-    run.step(dt,{...input.read(0),pack:input.consume('KeyG'),drop:input.consume('KeyB'),
+    run.step(dt,{...input.read(0),talk:input.consume('KeyT'),recover:input.consume('KeyF'),pack:input.consume('KeyG'),drop:input.consume('KeyB'),
       transfer:input.consume('KeyE'),enter:input.consume('KeyV'),route:input.consume('KeyA')?'Main Street':input.consume('KeyD')?'Swamp road':'',
       go:input.keys.has('KeyW'),brake:input.keys.has('KeyS')})
     if(prev!==s.task)audio.noise(.19,930,.21)
@@ -73,6 +86,9 @@ export async function playRun(scene,renderer,loadModels){
     if(lifting&&!bag.cash&&p>=.36&&p-dt/t.duration<.36)audio.noise(.29,4200,.11)
     const storing=t?.to==='trunk'||t?.to==='station'
     const bend=storing?0:1-lift
+    mechanic.update(dt,witness.x,witness.z,Math.atan2(player.x-witness.x,player.z-witness.z),s.reportIn?'Talk':'Idle',.02)
+    lookout.update(dt,10,-2.6,-.8,'Idle',.02)
+    scout.update(dt,17,10.2,-.8,'Idle',.04)
     patrol.pivot.visible=car.x<7
     if(patrol.pivot.visible)patrol.pose({x:footPatrol+.55,z:1.65,heading:-Math.PI/2,pace:0,
       gun:pistols.delta,raised:0,hp:100,ammo:12,down:0,kick:0,hurt:0},dt)
@@ -91,6 +107,7 @@ export async function playRun(scene,renderer,loadModels){
     const focus=new T.Vector3(player.x+.6,.81,player.z).lerp(new T.Vector3(car.x+3,0,car.z),zoom)
     camera.position.copy(focus).add(new T.Vector3(-2-zoom*5,2.2+zoom*7,4+zoom*6))
     camera.lookAt(focus)
+    file.update(s.ledger.pressure,run.warning())
     const {station,house,stops,losses}=s.ledger
     $('stationStock').textContent='Station '+station+'/'+capacity+'  ·  $'+station*load.cash+'  ·  '+station+' product'
     $('houseStock').textContent='Safe house  ·  $'+house*load.cash+'  ·  '+house+' product'

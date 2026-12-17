@@ -1,9 +1,10 @@
+import {emptyPressure,readPressure} from './pressure.js'
 // Each load in this study contains the same cash and parcel.
 export const load={cash:250,product:1}
 export const capacity=2
 export const locker={x:-16,z:0,w:1.4,d:.65}
 export const footPatrol=-5.6
-export const emptyLedger=()=>({station:0,house:0,trunk:false,losses:0,stops:0})
+export const emptyLedger=()=>({station:0,house:0,trunk:false,losses:0,stops:0,pressure:emptyPressure()})
 
 export function runSave(storage=()=>window.localStorage){
   const key='delta.swamp.v1.deputy'
@@ -11,17 +12,17 @@ export function runSave(storage=()=>window.localStorage){
   try{
     last=storage().getItem(key)
     if(last!==null){
-      const {station,house,trunk,losses,stops}=JSON.parse(last)
+      const {station,house,trunk,losses,stops,pressure}=JSON.parse(last)
       if(![station,house,losses,stops].every(n=>Number.isSafeInteger(n)&&n>=0)||
         station>capacity||typeof trunk!=='boolean'||losses>stops)throw Error('Invalid ledger')
-      ledger={station,house,trunk,losses,stops}
+      ledger={station,house,trunk,losses,stops,pressure:readPressure(pressure)}
     }
   }catch{status='Session only · Save unavailable'}
   return {
-    get ledger(){return {...ledger}},
+    get ledger(){return structuredClone(ledger)},
     get status(){return status},
     commit(next){
-      ledger={...next}
+      ledger=structuredClone(next)
       if(status.startsWith('Session'))return
       try{
         const store=storage()

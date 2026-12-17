@@ -208,13 +208,17 @@ What you already saved, your upgrades and your skills stay with you.
 
 **First test (playable in Explore Town → Swamp Run):** one car, two bags (Product and Cash) and one patrol checkpoint, with a swamp road as the other way through.
 
-**Swamp Run storage test.** The road choice locks at the fork. The Main Street patrol searches the trunk and seizes its contents. The swamp route deposits one load at the safe house. A foot search at the orange line loses a carried or dropped load and preserves the trunk. A station locker near the start holds two loads for testing. G deposits one bag. Before packing another bag, E at the locker transfers one load directly into an empty trunk.
+**Swamp Run storage test.** The road choice locks at the fork. If the load passes the crew lookout, Main Street patrol seizes it or the swamp landing deposits it at the safe house. A foot search at the orange line loses a carried or dropped load and preserves the trunk. A station locker near the start holds two loads for testing. G deposits one bag. Before packing another bag, E at the locker transfers one load directly into an empty trunk.
 
 The deputy’s local save tracks the locker, trunk, safe house, stops and losses. R or a reload restores a stowed load beside the cruiser or starts a new trip with fresh test loot. Storage capacities, automatic delivery and fixed search outcomes are prototype choices. Audits, theft, raids and campaign integration remain open.
 
 ## Suspicion and getting caught
 
-**Wanted (2026-12-16), not yet built:**
+**Swamp Run prototype.** Packing the bag starts a six-second witness countdown. T near the mechanic resolves it peacefully. An unresolved sighting becomes a statement when time expires, the bag is stored or patrol intervenes. Law suspicion rises with sightings and stops. Main Street patrol stops increase Levee Kings suspicion. Landing deliveries increase Gator Boys suspicion. The HUD shows the higher crew score.
+
+All three scores range from 0 to 100 and cool by 0.75 per active second outside witness and questioning windows. At 65, dispatch checks plates for three seconds on departure or the relevant crew takes the load at its lookout. Those values are for testing. Combat gunfire, other crews and campaign consequences remain open.
+
+**Wanted (2026-12-16), partially prototyped:**
 
 - Gunfire draws witnesses and reports, and raises suspicion, so a dirty cop has a reason not to shoot.
 - Real cops and different gangs are both factors.
@@ -239,7 +243,9 @@ The deputy’s local save tracks the locker, trunk, safe house, stops and losses
 
 ## Case file, recovery, allies and pressure
 
-**Wanted (2026-12-16), not yet built.** The user asked for all of these. Details are proposed starting points.
+**Swamp Run prototype.** J pauses the run and opens the deputy’s local case file. Witness statements, seizure reports and landing photos persist even when suspicion cools. F by the station locker recovers one photo and reduces Gator Boys suspicion by 16. Older Swamp Run saves keep their cargo and start with a clean file.
+
+**Wanted (2026-12-16).** Details below are proposed starting points.
 
 | System | Rule |
 |---|---|
