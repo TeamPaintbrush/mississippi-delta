@@ -34,6 +34,10 @@ Call states progress through received, accepted, responding, on scene, report pe
 
 A received but unaccepted call appears here. It may also be offered on the Station Case Board. Accepting it adds a notebook entry. The live response stays visible here until closed, after which its outcome remains in notebook history. Both entry points refer to one incident and one reward.
 
+## Chapter One content handoff
+
+The [completed design package](chapter-one-the-last-delivery.md) and [mission catalogue](chapter-one/catalogue.json) define the cards, parts and clues. The [presentation plan](chapter-one/presentation.md) assigns each image, its discovery timing and the exact review states for all three screens. The catalogue is a planning source. It is not connected to the running game yet.
+
 ## Chapter One example
 
 1. The Station Case Board offers The Last Delivery and any discovered optional assignment.

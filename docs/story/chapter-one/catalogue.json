@@ -1,0 +1,1127 @@
+{
+  "version": 1,
+  "status": "design draft, not loaded by the game",
+  "chapter": "The Last Delivery",
+  "rules": {
+    "shared_records": true,
+    "discovered_information_only": true,
+    "save_completed_parts": true,
+    "parallel_story_chains": true,
+    "one_accepted_dispatch_response": true,
+    "one_pending_dispatch_call": true,
+    "pause_stops_simulation": true,
+    "unique_rewards": true
+  },
+  "places": [
+    {
+      "id": "station",
+      "title": "Sheriff's Office",
+      "image": "A01"
+    },
+    {
+      "id": "general",
+      "title": "Delta General",
+      "image": "A02"
+    },
+    {
+      "id": "diner",
+      "title": "Magnolia Diner",
+      "image": "A03"
+    },
+    {
+      "id": "garage",
+      "title": "Moss Motor",
+      "image": "A04"
+    },
+    {
+      "id": "porch",
+      "title": "The Porch",
+      "image": "A05"
+    },
+    {
+      "id": "cottage",
+      "title": "Willow Cottage",
+      "image": "A06"
+    },
+    {
+      "id": "theater",
+      "title": "Picture House",
+      "image": "A07"
+    },
+    {
+      "id": "yard",
+      "title": "Loading yard",
+      "image": "A08"
+    },
+    {
+      "id": "layby",
+      "title": "Town-edge lay-by",
+      "image": "A09"
+    }
+  ],
+  "images": [
+    {
+      "id": "A01",
+      "subject": "Station exterior",
+      "status": "reference sheet generated, individual production image pending",
+      "brief": "presentation.md",
+      "concept_reference": "../../../art/chapter-one-locations.png"
+    },
+    {
+      "id": "A02",
+      "subject": "General store exterior",
+      "status": "reference sheet generated, individual production image pending",
+      "brief": "presentation.md",
+      "concept_reference": "../../../art/chapter-one-locations.png"
+    },
+    {
+      "id": "A03",
+      "subject": "Diner exterior",
+      "status": "reference sheet generated, individual production image pending",
+      "brief": "presentation.md",
+      "concept_reference": "../../../art/chapter-one-locations.png"
+    },
+    {
+      "id": "A04",
+      "subject": "Garage exterior",
+      "status": "reference sheet generated, individual production image pending",
+      "brief": "presentation.md",
+      "concept_reference": "../../../art/chapter-one-locations.png"
+    },
+    {
+      "id": "A05",
+      "subject": "Neighbor porch",
+      "status": "reference sheet generated, individual production image pending",
+      "brief": "presentation.md",
+      "concept_reference": "../../../art/chapter-one-locations.png"
+    },
+    {
+      "id": "A06",
+      "subject": "Cottage and carton",
+      "status": "reference sheet generated, individual production image pending",
+      "brief": "presentation.md",
+      "concept_reference": "../../../art/chapter-one-locations.png"
+    },
+    {
+      "id": "A07",
+      "subject": "Theater exterior",
+      "status": "reference sheet generated, individual production image pending",
+      "brief": "presentation.md",
+      "concept_reference": "../../../art/chapter-one-locations.png"
+    },
+    {
+      "id": "A08",
+      "subject": "Loading yard",
+      "status": "reference sheet generated, individual production image pending",
+      "brief": "presentation.md",
+      "concept_reference": "../../../art/chapter-one-locations.png"
+    },
+    {
+      "id": "A09",
+      "subject": "Stranded sedan",
+      "status": "reference sheet generated, individual production image pending",
+      "brief": "presentation.md",
+      "concept_reference": "../../../art/chapter-one-locations.png"
+    },
+    {
+      "id": "A10",
+      "subject": "Receipt detail",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "A11",
+      "subject": "Voice message",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "A12",
+      "subject": "Sealed envelope",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "A13",
+      "subject": "Tow truck",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "A14",
+      "subject": "Carton detail",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "A15",
+      "subject": "Camera still",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "A16",
+      "subject": "Plate area",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "A17",
+      "subject": "Record form",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "A18",
+      "subject": "Store till aftermath",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "A19",
+      "subject": "Spilled handcart",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "A20",
+      "subject": "Diner service lane",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "F01",
+      "subject": "Station board frame",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "F02",
+      "subject": "Notebook frame",
+      "status": "brief only",
+      "brief": "presentation.md"
+    },
+    {
+      "id": "F03",
+      "subject": "Field board frame",
+      "status": "brief only",
+      "brief": "presentation.md"
+    }
+  ],
+  "clues": [
+    {
+      "id": "C01",
+      "title": "Shipment receipt",
+      "source_place": "general",
+      "image": "A10",
+      "obtained_in": "M01.2",
+      "condition": "authored source recorded",
+      "protected": false
+    },
+    {
+      "id": "C02",
+      "title": "Eli's message",
+      "source_place": "diner",
+      "image": "A11",
+      "obtained_in": "M01.3",
+      "condition": "authored source recorded",
+      "protected": false
+    },
+    {
+      "id": "C03",
+      "title": "Eli's envelope",
+      "source_place": "garage",
+      "image": "A12",
+      "obtained_in": "M01.4",
+      "condition": "authored source recorded",
+      "protected": true
+    },
+    {
+      "id": "C04",
+      "title": "Missing vehicle job slip",
+      "source_place": "garage",
+      "image": "A17",
+      "obtained_in": "S01.1",
+      "condition": "authored source recorded",
+      "protected": false
+    },
+    {
+      "id": "C05",
+      "title": "Delivery sighting note",
+      "source_place": "diner",
+      "image": "A10",
+      "obtained_in": "S01.2",
+      "condition": "authored source recorded",
+      "protected": false
+    },
+    {
+      "id": "C06",
+      "title": "Yard tag or recorded statement",
+      "source_place": "yard",
+      "image": "A17",
+      "obtained_in": "S01.3",
+      "condition": "authored source recorded",
+      "protected": false
+    },
+    {
+      "id": "C07",
+      "title": "Carton label photograph",
+      "source_place": "cottage",
+      "image": "A14",
+      "obtained_in": "S02.2",
+      "condition": "authored source recorded",
+      "protected": false
+    },
+    {
+      "id": "C08",
+      "title": "Batch register entry",
+      "source_place": "general",
+      "image": "A10",
+      "obtained_in": "S02.3",
+      "condition": "authored source recorded",
+      "protected": false
+    },
+    {
+      "id": "C09",
+      "title": "Neighbor and relief-desk account",
+      "source_place": "porch",
+      "image": "A17",
+      "obtained_in": "S02.4",
+      "condition": "authored source recorded",
+      "protected": false
+    },
+    {
+      "id": "C10",
+      "title": "Door camera and statement",
+      "source_place": "theater",
+      "image": "A15",
+      "obtained_in": "D01.2",
+      "condition": "authored source recorded",
+      "protected": false
+    },
+    {
+      "id": "C11",
+      "title": "Vehicle check result",
+      "source_place": "yard",
+      "image": "A16",
+      "obtained_in": "D02.2",
+      "condition": "authored source recorded",
+      "protected": false
+    },
+    {
+      "id": "C12",
+      "title": "Disturbance statements",
+      "source_place": "diner",
+      "image": "A17",
+      "obtained_in": "D03.2",
+      "condition": "authored source recorded",
+      "protected": false
+    },
+    {
+      "id": "C13",
+      "title": "Robbery account and recovered property",
+      "source_place": "general",
+      "image": "A18",
+      "obtained_in": "D04.3",
+      "condition": "authored source recorded",
+      "protected": false
+    }
+  ],
+  "missions": [
+    {
+      "id": "M01",
+      "title": "The Last Delivery",
+      "category": "story",
+      "start_location": "station",
+      "card_image": "A01",
+      "discovery": "Chapter opening",
+      "known_summary": "A delivery driver is missing. Start with his last known stop.",
+      "part_count": 5,
+      "parts": [
+        {
+          "id": "M01.1",
+          "title": "Take the call",
+          "location": "station",
+          "objective": "Accept the missing-driver call.",
+          "complete_when": "Call accepted and store lead recorded",
+          "requires_completed_parts": [],
+          "clues": [],
+          "choices": [
+            "Accept",
+            "Leave available"
+          ]
+        },
+        {
+          "id": "M01.2",
+          "title": "Check the shipment",
+          "location": "general",
+          "objective": "Check the receipt and ask about Eli.",
+          "complete_when": "Receipt copied and diner lead recorded",
+          "requires_completed_parts": [
+            "M01.1"
+          ],
+          "clues": [
+            "C01"
+          ],
+          "choices": [
+            "Ask quantity",
+            "Ask signature",
+            "Ask last sighting",
+            "Copy receipt",
+            "Request statement"
+          ]
+        },
+        {
+          "id": "M01.3",
+          "title": "Follow the message",
+          "location": "diner",
+          "objective": "Ask the server about Eli's message.",
+          "complete_when": "Message recorded and garage lead discovered",
+          "requires_completed_parts": [
+            "M01.2"
+          ],
+          "clues": [
+            "C02"
+          ],
+          "choices": [
+            "Hear message",
+            "Ask who saw him",
+            "Ask neighborhood concerns",
+            "Follow another case"
+          ]
+        },
+        {
+          "id": "M01.4",
+          "title": "Protect the driver",
+          "location": "garage",
+          "objective": "Meet Eli and help him leave safely.",
+          "complete_when": "Eli safely departed, envelope secured and threat resolved",
+          "requires_completed_parts": [
+            "M01.3"
+          ],
+          "clues": [
+            "C03"
+          ],
+          "choices": [
+            "Request backup",
+            "Warn civilians",
+            "Order surrender",
+            "Fight active threats",
+            "Follow runner",
+            "Protect Eli",
+            "Aid injured person",
+            "Handoff scene"
+          ]
+        },
+        {
+          "id": "M01.5",
+          "title": "File the account",
+          "location": "station",
+          "objective": "Decide how to file the envelope.",
+          "complete_when": "One evidence disposition confirmed",
+          "requires_completed_parts": [
+            "M01.4"
+          ],
+          "clues": [],
+          "choices": [
+            "File with clerk",
+            "Give to supervisor",
+            "Keep originals"
+          ]
+        }
+      ],
+      "unique_in_chapter": true
+    },
+    {
+      "id": "S01",
+      "title": "The Missing Tow Truck",
+      "category": "side",
+      "start_location": "garage",
+      "card_image": "A04",
+      "discovery": "Mechanic request after M01.4",
+      "known_summary": "The mechanic has a missing vehicle report. Ask about the last job.",
+      "part_count": 5,
+      "parts": [
+        {
+          "id": "S01.1",
+          "title": "A favor at the garage",
+          "location": "garage",
+          "objective": "Ask the mechanic about his missing tow truck.",
+          "complete_when": "Job slip and diner sighting lead recorded",
+          "requires_completed_parts": [],
+          "clues": [
+            "C04"
+          ],
+          "choices": [
+            "Ask vehicle details",
+            "Copy slip",
+            "Return later"
+          ]
+        },
+        {
+          "id": "S01.2",
+          "title": "The last sighting",
+          "location": "diner",
+          "objective": "Check the truck sighting at the diner.",
+          "complete_when": "Loading-yard lead recorded",
+          "requires_completed_parts": [
+            "S01.1"
+          ],
+          "clues": [
+            "C05"
+          ],
+          "choices": [
+            "Ask server",
+            "Check retained note"
+          ]
+        },
+        {
+          "id": "S01.3",
+          "title": "The yard contact",
+          "location": "yard",
+          "objective": "Question the yard contact and verify identity.",
+          "complete_when": "Statement or yard tag records service-bay location",
+          "requires_completed_parts": [
+            "S01.2"
+          ],
+          "clues": [
+            "C06"
+          ],
+          "choices": [
+            "Question",
+            "Check warrant",
+            "Detain on confirmed grounds",
+            "Follow runner",
+            "Collect dropped tag"
+          ]
+        },
+        {
+          "id": "S01.4",
+          "title": "Recovery",
+          "location": "yard",
+          "objective": "Recover the tow truck.",
+          "complete_when": "Threat resolved and truck secured",
+          "requires_completed_parts": [
+            "S01.3"
+          ],
+          "clues": [],
+          "choices": [
+            "Call backup",
+            "Use gate",
+            "Use side lane",
+            "Order surrender",
+            "Engage armed threat",
+            "Request recovery for damaged truck"
+          ]
+        },
+        {
+          "id": "S01.5",
+          "title": "Back at Moss Motor",
+          "location": "garage",
+          "objective": "Return the truck and file the result.",
+          "complete_when": "Recovery filed and relationship outcome recorded once",
+          "requires_completed_parts": [
+            "S01.4"
+          ],
+          "clues": [],
+          "choices": [
+            "Drive back",
+            "Confirm recovery handoff",
+            "File condition"
+          ]
+        }
+      ],
+      "unique_in_chapter": true
+    },
+    {
+      "id": "S02",
+      "title": "The Porch Light",
+      "category": "side",
+      "start_location": "porch",
+      "card_image": "A05",
+      "discovery": "Neighbor contact or server tip after M01.3",
+      "known_summary": "A neighbor is concerned about relief supplies at an empty house.",
+      "part_count": 5,
+      "parts": [
+        {
+          "id": "S02.1",
+          "title": "The request",
+          "location": "porch",
+          "objective": "Ask the neighbor about the delivery.",
+          "complete_when": "Empty-address concern recorded",
+          "requires_completed_parts": [],
+          "clues": [],
+          "choices": [
+            "Accept",
+            "Return later"
+          ]
+        },
+        {
+          "id": "S02.2",
+          "title": "The empty address",
+          "location": "cottage",
+          "objective": "Inspect the sealed carton and its address.",
+          "complete_when": "Carton label photograph collected",
+          "requires_completed_parts": [
+            "S02.1"
+          ],
+          "clues": [
+            "C07"
+          ],
+          "choices": [
+            "Photograph label",
+            "Inspect flood marks",
+            "Leave carton sealed"
+          ]
+        },
+        {
+          "id": "S02.3",
+          "title": "The batch",
+          "location": "general",
+          "objective": "Compare the delivery batch with the register.",
+          "complete_when": "Batch entry recorded",
+          "requires_completed_parts": [
+            "S02.2"
+          ],
+          "clues": [
+            "C08"
+          ],
+          "choices": [
+            "Request register",
+            "Provide photograph reference"
+          ]
+        },
+        {
+          "id": "S02.4",
+          "title": "Confirm collection",
+          "location": "porch",
+          "objective": "Check occupancy and arrange carton collection.",
+          "complete_when": "Neighbor account and collection agreement recorded",
+          "requires_completed_parts": [
+            "S02.3"
+          ],
+          "clues": [
+            "C09"
+          ],
+          "choices": [
+            "Ask neighbor",
+            "Call relief desk"
+          ]
+        },
+        {
+          "id": "S02.5",
+          "title": "Write the report",
+          "location": "station",
+          "objective": "File the neighborhood report at the station or by radio.",
+          "complete_when": "One report disposition committed",
+          "requires_completed_parts": [
+            "S02.4"
+          ],
+          "clues": [],
+          "choices": [
+            "Flag discrepancy",
+            "Log routine pickup"
+          ]
+        }
+      ],
+      "unique_in_chapter": true
+    },
+    {
+      "id": "D01",
+      "title": "Picture House Alarm",
+      "category": "dispatch",
+      "start_location": "theater",
+      "card_image": "A07",
+      "discovery": "Offered between parts or scene directly observed",
+      "known_summary": "Caller reports someone near the rear door.",
+      "part_count": 5,
+      "parts": [
+        {
+          "id": "D01.1",
+          "title": "Respond",
+          "location": "theater",
+          "objective": "Attend the reported alarm.",
+          "complete_when": "Scene reached",
+          "requires_completed_parts": [],
+          "clues": [],
+          "choices": [
+            "Accept",
+            "Defer",
+            "Ask another unit before accepting"
+          ]
+        },
+        {
+          "id": "D01.2",
+          "title": "Check the scene",
+          "location": "theater",
+          "objective": "Inspect the door camera and speak to the subject.",
+          "complete_when": "Camera and statement reviewed",
+          "requires_completed_parts": [
+            "D01.1"
+          ],
+          "clues": [
+            "C10"
+          ],
+          "choices": [
+            "Inspect latch",
+            "Review camera",
+            "Question subject"
+          ]
+        },
+        {
+          "id": "D01.3",
+          "title": "Verify identity",
+          "location": "theater",
+          "objective": "Request an identity and warrant check.",
+          "complete_when": "Warrant result received",
+          "requires_completed_parts": [
+            "D01.2"
+          ],
+          "clues": [],
+          "choices": [
+            "Check identity",
+            "Release pending review"
+          ]
+        },
+        {
+          "id": "D01.4",
+          "title": "Resolve contact",
+          "location": "theater",
+          "objective": "Resolve custody or record the last sighting.",
+          "complete_when": "Contact resolved",
+          "requires_completed_parts": [
+            "D01.3"
+          ],
+          "clues": [],
+          "choices": [
+            "Arrest confirmed wanted subject",
+            "Request backup",
+            "Pursue",
+            "Record escape",
+            "Release"
+          ]
+        },
+        {
+          "id": "D01.5",
+          "title": "File outcome",
+          "location": "theater",
+          "objective": "File the incident report.",
+          "complete_when": "Report committed once",
+          "requires_completed_parts": [
+            "D01.4"
+          ],
+          "clues": [],
+          "choices": [
+            "File verified facts"
+          ]
+        }
+      ],
+      "unique_in_chapter": true
+    },
+    {
+      "id": "D02",
+      "title": "Suspicious Vehicle",
+      "category": "dispatch",
+      "start_location": "yard",
+      "card_image": "A08",
+      "discovery": "Offered between parts",
+      "known_summary": "A shopkeeper reports a sedan by the loading yard.",
+      "part_count": 4,
+      "parts": [
+        {
+          "id": "D02.1",
+          "title": "Respond",
+          "location": "yard",
+          "objective": "Speak to the caller near the vehicle.",
+          "complete_when": "Scene reached",
+          "requires_completed_parts": [],
+          "clues": [],
+          "choices": [
+            "Accept",
+            "Defer",
+            "Ask another unit before accepting"
+          ]
+        },
+        {
+          "id": "D02.2",
+          "title": "Check the vehicle",
+          "location": "yard",
+          "objective": "Ask the driver and request a plate check.",
+          "complete_when": "Plate check recorded",
+          "requires_completed_parts": [
+            "D02.1"
+          ],
+          "clues": [
+            "C11"
+          ],
+          "choices": [
+            "Hear explanation",
+            "Inspect plate",
+            "Verify report"
+          ]
+        },
+        {
+          "id": "D02.3",
+          "title": "Resolve the stop",
+          "location": "yard",
+          "objective": "Act on the verified vehicle result.",
+          "complete_when": "Driver clear, in custody or escaped",
+          "requires_completed_parts": [
+            "D02.2"
+          ],
+          "clues": [],
+          "choices": [
+            "Clear lawful driver",
+            "Arrest on confirmed grounds",
+            "Follow fleeing suspect",
+            "Request backup",
+            "Record last sighting"
+          ]
+        },
+        {
+          "id": "D02.4",
+          "title": "File outcome",
+          "location": "yard",
+          "objective": "File the vehicle check outcome.",
+          "complete_when": "Report committed once",
+          "requires_completed_parts": [
+            "D02.3"
+          ],
+          "clues": [],
+          "choices": [
+            "File verified facts"
+          ]
+        }
+      ],
+      "unique_in_chapter": true
+    },
+    {
+      "id": "D03",
+      "title": "Diner Disturbance",
+      "category": "dispatch",
+      "start_location": "diner",
+      "card_image": "A03",
+      "discovery": "Offered between parts",
+      "known_summary": "The server reports an argument outside the diner.",
+      "part_count": 4,
+      "parts": [
+        {
+          "id": "D03.1",
+          "title": "Respond",
+          "location": "diner",
+          "objective": "Attend the disturbance.",
+          "complete_when": "Scene reached",
+          "requires_completed_parts": [],
+          "clues": [],
+          "choices": [
+            "Accept",
+            "Defer",
+            "Ask another unit before accepting"
+          ]
+        },
+        {
+          "id": "D03.2",
+          "title": "Separate and listen",
+          "location": "diner",
+          "objective": "Hear both accounts and inspect the damage.",
+          "complete_when": "Statements recorded",
+          "requires_completed_parts": [
+            "D03.1"
+          ],
+          "clues": [
+            "C12"
+          ],
+          "choices": [
+            "Separate adults",
+            "Ask each account",
+            "Inspect damaged mirror"
+          ]
+        },
+        {
+          "id": "D03.3",
+          "title": "Resolve the dispute",
+          "location": "diner",
+          "objective": "Choose a response supported by the facts.",
+          "complete_when": "Dispute safely resolved",
+          "requires_completed_parts": [
+            "D03.2"
+          ],
+          "clues": [],
+          "choices": [
+            "Warn and exchange details",
+            "Record complaint",
+            "Detain on observed assault in authored variant"
+          ]
+        },
+        {
+          "id": "D03.4",
+          "title": "File outcome",
+          "location": "diner",
+          "objective": "File the complaint disposition.",
+          "complete_when": "Report committed once",
+          "requires_completed_parts": [
+            "D03.3"
+          ],
+          "clues": [],
+          "choices": [
+            "File known facts",
+            "Record unavailable witness"
+          ]
+        }
+      ],
+      "unique_in_chapter": true
+    },
+    {
+      "id": "D04",
+      "title": "Robbery at Delta General",
+      "category": "dispatch",
+      "start_location": "general",
+      "card_image": "A02",
+      "discovery": "Offered between parts",
+      "known_summary": "An armed robbery has been reported at Delta General.",
+      "part_count": 4,
+      "parts": [
+        {
+          "id": "D04.1",
+          "title": "Stage the response",
+          "location": "general",
+          "objective": "Reach the staging point and assess the warning.",
+          "complete_when": "Staging point reached",
+          "requires_completed_parts": [],
+          "clues": [],
+          "choices": [
+            "Accept urgent call",
+            "Ask another unit before accepting",
+            "Call backup"
+          ]
+        },
+        {
+          "id": "D04.2",
+          "title": "Protect the store",
+          "location": "general",
+          "objective": "Protect civilians and resolve active threats.",
+          "complete_when": "Threats resolved and civilians safe",
+          "requires_completed_parts": [
+            "D04.1"
+          ],
+          "clues": [],
+          "choices": [
+            "Front cover",
+            "Rear approach",
+            "Clear civilians",
+            "Command surrender",
+            "Engage armed threats",
+            "Stay with civilians",
+            "Follow runner"
+          ]
+        },
+        {
+          "id": "D04.3",
+          "title": "Secure the scene",
+          "location": "general",
+          "objective": "Secure recovered property and arrange handoff.",
+          "complete_when": "Scene resolved or safely handed off",
+          "requires_completed_parts": [
+            "D04.2"
+          ],
+          "clues": [
+            "C13"
+          ],
+          "choices": [
+            "Cuff surrendered suspects",
+            "Recover weapons",
+            "Give aid",
+            "Record escapes",
+            "Handoff"
+          ]
+        },
+        {
+          "id": "D04.4",
+          "title": "File outcome",
+          "location": "general",
+          "objective": "File robbery and recovery outcome.",
+          "complete_when": "Report committed once",
+          "requires_completed_parts": [
+            "D04.3"
+          ],
+          "clues": [],
+          "choices": [
+            "File custody and property separately"
+          ]
+        }
+      ],
+      "unique_in_chapter": true
+    },
+    {
+      "id": "W01",
+      "title": "Stranded Motorist",
+      "category": "world",
+      "start_location": "layby",
+      "card_image": "A09",
+      "discovery": "Player observes the scene",
+      "known_summary": "A motorist is waving beside a steaming car.",
+      "part_count": 3,
+      "parts": [
+        {
+          "id": "W01.1",
+          "title": "Discover the incident",
+          "location": "layby",
+          "objective": "Assess the scene.",
+          "complete_when": "Scene observed",
+          "requires_completed_parts": [],
+          "clues": [],
+          "choices": [
+            "Stop",
+            "Return later before active danger"
+          ]
+        },
+        {
+          "id": "W01.2",
+          "title": "Respond",
+          "location": "layby",
+          "objective": "A motorist is waving beside a steaming car.",
+          "complete_when": "Assistance confirmed",
+          "requires_completed_parts": [
+            "W01.1"
+          ],
+          "clues": [],
+          "choices": [
+            "Ask what happened",
+            "Request roadside help",
+            "Return later"
+          ]
+        },
+        {
+          "id": "W01.3",
+          "title": "Record the outcome",
+          "location": "layby",
+          "objective": "Record the assistance or complaint.",
+          "complete_when": "Incident closed once",
+          "requires_completed_parts": [
+            "W01.2"
+          ],
+          "clues": [],
+          "choices": [
+            "Record known facts"
+          ]
+        }
+      ],
+      "unique_in_chapter": true
+    },
+    {
+      "id": "W02",
+      "title": "Crates in the Road",
+      "category": "world",
+      "start_location": "general",
+      "card_image": "A19",
+      "discovery": "Player observes the scene",
+      "known_summary": "A handcart has tipped beside the curb.",
+      "part_count": 3,
+      "parts": [
+        {
+          "id": "W02.1",
+          "title": "Discover the incident",
+          "location": "general",
+          "objective": "Assess the scene.",
+          "complete_when": "Scene observed",
+          "requires_completed_parts": [],
+          "clues": [],
+          "choices": [
+            "Stop",
+            "Return later before active danger"
+          ]
+        },
+        {
+          "id": "W02.2",
+          "title": "Respond",
+          "location": "general",
+          "objective": "A handcart has tipped beside the curb.",
+          "complete_when": "Obstruction cleared",
+          "requires_completed_parts": [
+            "W02.1"
+          ],
+          "clues": [],
+          "choices": [
+            "Make road safe",
+            "Help move cartons",
+            "Request road assistance"
+          ]
+        },
+        {
+          "id": "W02.3",
+          "title": "Record the outcome",
+          "location": "general",
+          "objective": "Record the assistance or complaint.",
+          "complete_when": "Incident closed once",
+          "requires_completed_parts": [
+            "W02.2"
+          ],
+          "clues": [],
+          "choices": [
+            "Record known facts"
+          ]
+        }
+      ],
+      "unique_in_chapter": true
+    },
+    {
+      "id": "W03",
+      "title": "Behind the Diner",
+      "category": "world",
+      "start_location": "diner",
+      "card_image": "A20",
+      "discovery": "Player observes the scene",
+      "known_summary": "A delivery worker is being pressured in the service lane.",
+      "part_count": 3,
+      "parts": [
+        {
+          "id": "W03.1",
+          "title": "Discover the incident",
+          "location": "diner",
+          "objective": "Assess the scene.",
+          "complete_when": "Scene observed",
+          "requires_completed_parts": [],
+          "clues": [],
+          "choices": [
+            "Stop",
+            "Return later before active danger"
+          ]
+        },
+        {
+          "id": "W03.2",
+          "title": "Respond",
+          "location": "diner",
+          "objective": "A delivery worker is being pressured in the service lane.",
+          "complete_when": "Worker safe and contact resolved",
+          "requires_completed_parts": [
+            "W03.1"
+          ],
+          "clues": [],
+          "choices": [
+            "Announce police",
+            "Hear worker",
+            "Request backup",
+            "Detain on observed threats",
+            "Respond to drawn weapon",
+            "Record flight"
+          ]
+        },
+        {
+          "id": "W03.3",
+          "title": "Record the outcome",
+          "location": "diner",
+          "objective": "Record the assistance or complaint.",
+          "complete_when": "Incident closed once",
+          "requires_completed_parts": [
+            "W03.2"
+          ],
+          "clues": [],
+          "choices": [
+            "Record known facts"
+          ]
+        }
+      ],
+      "unique_in_chapter": true
+    }
+  ]
+}

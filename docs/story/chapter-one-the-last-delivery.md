@@ -1,76 +1,128 @@
 # Chapter One — The Last Delivery
 
-**Status — planning in progress.** The user selected The Last Delivery as the first full story mission and requested side stories that advance in parts at the player's pace. This document records that direction. Specific encounters, locations, rewards and dialogue below are proposals. Gameplay implementation remains paused while Chapter One is planned.
+**Status — complete chapter design draft for review, awaiting gameplay implementation.** The user selected this as the first full story mission, requested missions that advance in parts at the player's pace, and selected three investigation interfaces. This package completes the proposed content and interface requirements. New dialogue, encounter details and consequences below are authored proposals. The playable prototype is still a shorter case with separate Combat, patrol and Swamp Run studies.
 
-## Player direction
+## Design package
 
-Mississippi Delta is an action shooter with police work, clues and choices woven through it. Combat and battles provide major encounters. Arrests, witness conversations and evidence lead to new objectives and locations. A mission can use several of these activities in sequence.
+- This document defines the main story, every main-case choice and the chapter's decision framework.
+- [Side stories, police shifts and world events](chapter-one/activities.md) defines optional chains and ordinary duties.
+- [Environment, investigation screens and art](chapter-one/presentation.md) defines the locations, discovered information and image briefs.
+- [Generated location reference](../../art/chapter-one-locations.png) illustrates the nine locations for art review.
+- [Mission catalogue](chapter-one/catalogue.json) provides stable mission, part, clue, place and image identifiers for future menu work. It is a design reference, not an implemented quest system.
+- [Investigation menu roles](investigation-menus.md) defines the shared pause menu.
 
-Multiple story chains can remain active. Finishing a part records its outcome and reveals the next lead. The player can follow that lead now or return later after another mission, dispatch call or exploration. A five-part side story does not need to be completed in one sitting. Five parts is an example, not a required length for every mission.
+## Story and pacing
 
-## Decisions and activities
+A routine missing-driver call exposes a discrepancy in county flood deliveries. Eli Brooks is hiding at Moss Motor because he has evidence of the missing supplies. The deputy finds him, protects him when men arrive for the envelope, and returns to a supervisor who wants the originals. The chapter ends with the existing choice to log, surrender or keep the evidence.
 
-| Activity | What the player does | Decisions and results |
+The opening establishes a town where residents need police help and officials can have private interests. It connects to the wider corruption storyline through missing supplies, pressure at the station and the officer's choices. Do not expose the later buyer's identity or introduce him through an omniscient mission caption.
+
+Each of the five parts ends at a safe checkpoint. The player can track another case, answer a call or explore between parts. There is no overnight deadline, automatic next-chapter jump or hidden clock for finding the next clue. Urgency begins when the player enters an active threat and the game clearly signals it. Escape pauses action and countdowns. A chapter-ending report does not cancel unfinished side stories.
+
+## Characters and scope
+
+Use the selected deputy or investigator as the active officer and the other lead as backup when requested. Eli Brooks, the supervisor, desk clerk, grocer, diner server, mechanic and porch neighbor are established roles. Reuse their established designs. Do not turn invented faces or names from generated concept art into canon automatically.
+
+Three adult assailants at Moss Motor and the tow-truck suspects below are proposed new encounter roles. Existing crew studies can inform their production models, but membership is unknown to the player until supported by evidence. There is no new named boss or four-wave boss battle in this chapter.
+
+Use the existing station, Delta General, diner, Moss Motor frontage, Picture House, porch and Willow Cottage. A garage service bay, a fenced loading yard near Moss Motor and a short town-edge lay-by are proposed small additions. Their exact positions require a map pass. The chapter does not require building all 75–120 buildings now.
+
+## Main case M01 — The Last Delivery
+
+### M01.1 — Take the call
+
+**Available from the start.** The station board carries a missing-driver notice. The same case appears in dispatch with a last known location at Delta General.
+
+Dispatch's opening line remains, “Eli Brooks missed the Friday delivery. His sister says he never misses supper. Start at Delta General. And keep this on the radio, please.”
+
+The player accepts the call, selects an issued sidearm and equipment, and enters the cruiser or walks to the store. A loadout should not be required to open the case. Acceptance opens a notebook entry and marks the store as the known lead.
+
+**Choices.** Accept now or leave it available. Travel on foot or by cruiser. Talk to the clerk for context or head directly to the store. None of these choices invent evidence or alter the final envelope choice.
+
+**Complete when** the call is accepted and the store lead is recorded. Board photo A01 is the public station exterior with a delivery vehicle, not a private photograph of Eli.
+
+### M01.2 — Check the shipment
+
+At Delta General, the grocer describes six delivered crates against a county order for twenty. Inspect the carbon receipt and the six crates. The receipt carries the supervisor's signature. The grocer says Eli went to Magnolia Diner to call his sister.
+
+**Choices.** Ask about the quantity, the signature or the last sighting in any order. Copy the receipt or ask the grocer to lodge a statement. Either route records a duplicate receipt in C01, with a statement attached if requested. The player can collect both without a second reward. Merely standing near crates does not prove who removed the missing fourteen.
+
+**Complete when** C01, the copied receipt, and the diner lead are recorded. The grocer provides a duplicate if the original is unavailable. Nothing requires taking the shop's only record. Physical context E01 shows the mismatch before the notebook explains it.
+
+**Notebook recap.** “Twenty crates billed. Six received. Eli's next stop was Magnolia Diner.”
+
+### M01.3 — Follow the message
+
+The server plays Eli's message. He is at Moss Motor and wants someone outside the office to hear him. The server keeps a copy, so revisiting later does not lose the lead. Record C02, the voice-message transcript. Playback is optional after the first complete transcription.
+
+**Choices.** Ask who saw him, ask why he was frightened or leave with the location. Ask about neighborhood concerns to discover S02, The Porch Light, if it has not already been found. Accepting that request is optional.
+
+**Complete when** the Moss Motor lead is recorded. The player can answer the Picture House call, pursue a side story or go to Eli. A mission marker does not reveal assailant positions or the envelope's contents.
+
+**Notebook recap.** “Eli is waiting at Moss Motor. He asked for someone outside the office.”
+
+### M01.4 — Protect the driver
+
+The mechanic lets the officer into the service area after contact at the garage. Eli is alive and unhurt. He hands over a sealed envelope containing the original invoices and a photograph of the missing crates. Record C03, the envelope, in protected case inventory.
+
+**Safe breakpoint.** After the conversation, the officer can choose “Help Eli leave safely” to begin the confrontation. Before that choice, Eli waits inside and other missions remain available. A warning says the mechanic has seen a vehicle circling the garage and backup may be useful. The threat is never triggered just by opening the pause menu.
+
+**Encounter layout.** Eli starts behind the workshop's solid partition. The mechanic is near a side exit. Two other adults can flee the frontage. A public approach and a side gate give the player two routes. Solid cover is readable from the angled camera. Explosive props and advanced ricochets are unnecessary for this opening.
+
+Three men arrive. One calls, “Give us what the driver handed you.” One visibly reaches for a handgun. The third moves toward the exit and may run. Give the reaching suspect a clear 1.35-second warning before he can raise the weapon, followed by the established aim warning. The threat does not appear without a warning beside the player.
+
+**Choices and resolutions.**
+
+| Decision | Result |
+| --- | --- |
+| Request backup before starting | The other lead approaches a clear entry. There is a visible waiting state. The player can begin before arrival. |
+| Order civilians to cover | Nearby people use available shelter. Eli remains protected during the opening. |
+| Issue surrender commands while keeping distance | A hesitant assailant complies. The armed leader may refuse. Identified threats who surrender are cuffable. |
+| Fight active armed threats | Responsive cover combat resolves the confrontation. Each remaining suspect still has surrender or flight conditions. |
+| Follow the runner | The pursuit stays in the local service yard. Backup can watch the garage. A dropped job slip gives the next optional lead if the runner escapes. |
+| Stay with Eli | The runner may escape. Record that escape, preserving the envelope and core progress. |
+| Clear all threats | Secure weapons, cuff surrendered suspects and provide aid before departure. The existing handoff action lets backup finish outstanding scene tasks. |
+
+**Fair outcomes.** Eli is not exposed to a hidden countdown or off-screen death. If he is struck after the initial warning, he takes shelter and the encounter becomes an urgent protection task. Reaching him and holding the existing aid action stabilizes him without requiring a consumable kit for this story task. Failure to protect him ends the encounter and retries its starting checkpoint. A casualty is not silently rewritten as a successful rescue. A player death similarly retries this encounter without deleting other mission progress.
+
+**Case completion.** Once the active threat is resolved and Eli is handed to the mechanic for a safe ride, M01.4 completes. Record Eli's safe departure, backup use, custody outcomes, escapes, recovered weapons and aid given. C03 stays with the officer throughout. The mechanic can then offer S01, The Missing Tow Truck.
+
+**Notebook recap.** “Eli is safe. The original invoices and photograph are secured. Return to reception to decide how to file them.”
+
+### M01.5 — File the account
+
+Return to the station. The supervisor says, “That envelope belongs to me. Put it on my desk and we'll forget about the paperwork.” Reception's clerk is present. The notebook provides a recap and the player can step back before committing.
+
+| Final choice | Evidence and report | Visible consequence |
 | --- | --- | --- |
-| Gunfight | Move, aim, use cover, clear civilians and defeat active threats | Choose approach, equipment, backup and when to advance. Surrender can end a suspect's participation. |
-| Arrest | Identify a suspect, issue commands, detain, cuff and secure weapons | Confirm the grounds for arrest, handle surrender and record custody. A wanted suspect can be arrested without a firefight. |
-| Clue search | Inspect objects, compare records and speak to witnesses | Discover a location or person, preserve evidence and choose which lead to follow next. |
-| Pursuit | Follow a fleeing person or vehicle | Continue pursuit, request help or use another recorded lead if the suspect escapes. |
-| Protection | Keep a witness or civilian safe during a threat | Direct people to cover, request backup and establish a safe route. |
-| Dispatch response | Travel to a reported incident and assess what actually happened | Accept or defer an available call, choose an approach and report the outcome. |
-| Evidence and report | Secure items and file the account of an incident | Record evidence, conceal it or retain it where the story supports those choices. Preserve the existing envelope decision. |
-| Relationships | Respond to requests from recurring people | Earn trust, create an obligation or damage a relationship through specific actions. |
-| Mission priority | Choose from available objectives | Track one lead while keeping progress in the others. |
+| Log the envelope with the clerk | Originals filed, receipt issued, audit requested | Clerk acknowledges receipt and the supervisor becomes distant |
+| Give it to the supervisor | Originals surrendered, broken-truck report filed | Supervisor promises a promotion and the clerk has no invoice receipt |
+| Keep it for yourself | Originals retained in protected inventory, not officially filed | Eli asks whether the evidence was recorded |
 
-These are the decision types proposed for Chapter One, not a completed list of dialogue options. The encounter should establish the facts before asking for an arrest or evidence decision. A suspect's escape or surrender should have an authored outcome that can continue the story. A required clue must remain obtainable through another source when its original holder is gone.
+For the first choice, later station dialogue becomes colder and the grocer acknowledges that the shortage was recorded. For the second, the supervisor promises a promotion, while the notebook preserves what the officer personally learned. The promotion is dialogue, not an immediate rank unlock. For the third, Eli leaves worried messages because he has no official receipt. All three preserve the fact that Eli was found and the exact encounter outcomes.
 
-## Main story chain
+The final button names the disposition and asks for confirmation once. The case moves to notebook history and cannot pay out repeatedly. Chapter One's main story is complete. The next chapter remains a later production step. Existing optional chains and patrol access remain available in this chapter's review area.
 
-Keep the playable prototype's missing driver, receipt discrepancy, diner message, Eli's envelope and station decision as the foundation.
+## Decisions across Chapter One
 
-| Part | Location | Play and progression |
-| --- | --- | --- |
-| 1. Missing delivery | Sheriff's office | Accept dispatch's report that Eli Brooks is missing. Prepare the cruiser and record the Delta General lead. |
-| 2. The short shipment | Delta General | Inspect the receipt and hear the grocer's account. The county paid for twenty crates, but six arrived. The lead points to Magnolia Diner. |
-| 3. Eli's message | Magnolia Diner | Find the message identifying Moss Motor. Meet recurring residents and optionally open a side story. Main case progress is retained when the player leaves. |
-| 4. The driver and the envelope | Moss Motor | Locate Eli and secure his evidence. Proposed action encounter involves people trying to take the envelope. Support civilian protection, surrender and arrest, with a combat outcome if suspects fight. Resolve the immediate threat before offering a break. |
-| 5. The official account | Sheriff's office reception | Log the envelope with the clerk, give it to the supervisor or keep it. Record Eli's safety, evidence disposition and relevant encounter outcomes. Close the first story mission. |
-
-A part can contain several interactions. The broad opening is agreed, while the action encounter and its branches still need detailed planning. Chapter closure does not automatically erase unfinished side stories. Their later availability must follow the story and location rules.
-
-## One proposed five-part side story
-
-**Working title — The missing tow truck.** This grows from the mechanic encountered during The Last Delivery and establishes a recurring relationship. It is optional. It does not gate rescuing Eli or filing the envelope.
-
-| Part | Entry point | Activity | What is recorded |
+| Situation | Player decisions | Required feedback | Story outcome or fallback |
 | --- | --- | --- | --- |
-| 1. A favor at the garage | Speak to the mechanic at Moss Motor | Hear about the missing truck and inspect a job slip | A plate description and a lead to the diner |
-| 2. The last sighting | Return to Magnolia Diner when convenient | Question a witness and check a delivery note | A lead to the loading area |
-| 3. The yard contact | Visit the loading area | Identify the person connected to the truck. Confirm any warrant before an arrest. Questioning or a recoverable clue can provide the next lead | Custody or escape, witness account and truck location |
-| 4. Recovery | Travel to the truck's location | Recover the vehicle. A proposed armed crew confrontation supports combat or surrender | Truck condition, suspects and recovered items |
-| 5. Back at Moss Motor | Return to the mechanic | Hand over the truck and file the result | Close the story once, apply its reward once and change later dialogue |
+| Gunfight | Choose entry, cover, backup, target and advance timing | Aim warnings, visible weapons, civilian labels and surrender cues | Resolve active threats through defeat, surrender or recorded flight |
+| Arrest | Identify, verify, detain, cuff, release or hand off | State the confirmed grounds and custody state | Preserve testimony, custody and weapon recovery separately |
+| Clue search | Inspect, compare, question and choose a lead | Show what was found and the supported location | Duplicate records or a witness statement keep required leads obtainable |
+| Pursuit | Follow, request containment or stay with the protected person | Show the pursuit boundary and escape status | Record escape and use a supported physical lead |
+| Protection | Warn, shield, escort, give aid or request help | Show the person and their danger or safe state | Explicit encounter retry for failed critical rescue |
+| Dispatch | Accept, defer, request another unit where offered and report | Pending calls, accepted response and available units | Deferral preserves other mission parts |
+| Evidence and report | Secure, file, surrender or retain | Ownership, source, condition and disposition | Distinguish a submitted report from private knowledge |
+| Relationships | Help, delay, reassure or decline | A specific reaction and later changed line | Use named story outcomes, not invisible permanent mission lockouts |
+| Mission priority | Track another mission and return later | Notebook recap, stage and next known lead | Save each chain independently |
 
-Parts 3 and 4 may need a small additional area. They do not authorize building a large new town. The player can finish part 1, pursue the main mission, answer a police call and return to part 2 later. Exact placement, rewards and any vehicle repair benefit remain open.
+Civilian injury and deliberate attacks on surrendered people require a fuller misconduct system. The first chapter implementation uses the existing direct-fire protection and cannot advertise a complete legal simulation. Arrest grounds are authored facts shown by dispatch or observed events, not inferred from clothing. No decision requires killing a civilian or a surrendered suspect.
 
-## Dispatch and world events during the chapter
+## Progress and acceptance
 
-Use the existing Picture House alarm as the first candidate for an independent police call. Additional candidates include a suspicious vehicle, a business disturbance and a robbery. Their complete branches require planning before implementation.
+Every unique part commits its evidence, discovered places, choice and reward state together. Checkpoint restores never duplicate cash, clues, arrest records or mission completion. Reloading preserves both tracked and untracked cases. An investigation note about the officer's case is distinct from evidence against the officer.
 
-A call or event can be a small standalone assignment, an entry point into a side story or a source of an optional lead. If dispatch and direct exploration reveal the same incident, they refer to one mission record. Resolving it once closes both entry points and awards its reward once.
+Main-case completion grants the case report and its relationship changes. No automatic weapon unlock is attached to the envelope choice. First-chapter combat uses issued equipment and the existing core shooting skills. Cash reward amounts, difficulty tuning and detailed map coordinates can be balanced during implementation without rewriting narrative branches.
 
-Calls can appear while traveling between completed parts. In an active confrontation, do not replace the current objective with an unrelated call. Explain any genuinely urgent rescue or pursuit before starting it. Default story progression has no hidden countdown for visiting the next location. Deferring a call must not silently delete another story chain.
-
-## Journal and saved progress
-
-Use the [three investigation views](investigation-menus.md). Available work appears on the Station Case Board, accepted cases and history in the Detective Notebook, and live dispatch responses on the proposed Field Command Board. These share the pause menu and mission records.
-
-
-Each mission records its own completed parts, current lead, discovered clues, choices, available branches and reward status. The journal shows the known next step, location or search area and a short recap. Completed unique missions remain in the history. Repeatable police calls receive separate incident records.
-
-Tracking one mission changes navigation and the displayed objective. Other missions retain their progress. Required evidence remains associated with its case so inventory limits cannot erase the path forward. Save completed parts and choices using the agreed checkpoint rules. A retry restores the active encounter's starting state and preserves other completed parts. Reloading should show which leads are available again.
-
-An arrest, escape, death or destroyed clue needs a valid next step. Authored fallback information can move the case onward while recording what happened. Test mission switching, reloading, unique rewards, alternate entry points and encounter retries when this is implemented.
-
-## Scope of this planning step
-
-Write Chapter One and its decision branches before expanding production. The first combined implementation should prove one main story chain, one optional chain and the dispatch entry flow in a reviewable area. Additional factions, locations and narrative layers can be added after that slice works.
+Before calling the combined chapter playable, verify the three final dispositions, peaceful and combat confrontation outcomes, the runner's escape fallback, critical protection retry, both side stories across mission switches, dispatch handoffs, saving and reloading, and the screenshot states in the presentation document. Completed design and completed gameplay are separate milestones.
