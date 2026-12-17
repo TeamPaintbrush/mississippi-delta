@@ -66,6 +66,9 @@ export function makeShop(diner){
         box(x,.82,z+side*1.19,2,.72,.17,trim)
         box(x,1.2,z+side*1.19,2,.05,.18,cream)
         box(x+side*.57,.88,z,.16,.17,.16,0xfaf5dd)
+        box(x,.80,z+side*.26,.35,.03,.29,0xfffbed)
+        box(x,.84,z+side*.26,.21,.055,.16,0xc87d32)
+        box(x+.12,.85,z+side*.23,.08,.06,.12,0x567d46)
       }
       box(x,.97,z,.1,.36,.12,trim)
     }

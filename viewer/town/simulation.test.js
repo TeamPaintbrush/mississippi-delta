@@ -89,8 +89,8 @@ test('both rigs support every shift gesture without changing their original clip
     const original=idle.tracks.find(track=>track.name==='Pelvis.position')
     const height=original.values[1]
     const all=socialClips(animations)
-    assert.equal(all.length,animations.length+4)
-    for(const name of new Set(['Startle',...cast.flatMap(c=>c.routine)])){
+    assert.equal(all.length,animations.length+5)
+    for(const name of new Set(['Eat','Startle',...cast.flatMap(c=>c.routine)])){
       const clip=all.find(c=>c.name===name)
       assert.ok(clip.validate(),name)
     }
@@ -157,4 +157,44 @@ test('sliding beside a wall measures strides along the unblocked axis',()=>{
   assert.equal(distance,p.z)
   assert.equal(p.heading,0)
   assert.ok(distance>0&&distance<.66)
+})
+
+import {evening,diners,visitAt,visitClock,porchCase} from './evening.js'
+
+test('evening schedules change bookings and stagger seated meals',()=>{
+  assert.equal(evening(0).clock,'17:30')
+  assert.equal(evening(1).clock,'23:30')
+  const guests=[0,.5,1].flatMap(n=>diners(n,0))
+  assert.equal(new Set(guests.map(g=>g.id)).size,9)
+  assert.ok(guests.every(g=>cast[g.id]))
+  assert.deepEqual(diners(.5,0).map(g=>g.activity),['Eat','Eat','Sit'])
+  assert.equal(diners(.5,10)[0].activity,'Sit')
+})
+
+test('courier parks, leaves the car, visits each shop and yields to a pedestrian',()=>{
+  for(const [offset,building,x] of [[0,2,3],[56,1,-14]]){
+    assert.equal(visitAt(offset+18).x,x)
+    assert.equal(visitAt(offset+18).heading,Math.PI)
+    assert.equal(visitAt(offset+30).building,building)
+    assert.equal(visitAt(offset+37).heading,0)
+    for(let t=0;t<56;t+=.05){
+      const v=visitAt(offset+t)
+      assert.equal([v.occupied,v.inside,v.walking].filter(Boolean).length,1)
+      if(!v.occupied)assert.equal(v.x,x)
+    }
+  }
+  assert.equal(visitClock(14,.05,{x:5,z:-4}),14)
+  assert.equal(visitClock(14,.05,{x:5,z:-7}),14.05)
+})
+
+test('the porch encounter respects visit order and locks each outcome',()=>{
+  for(const alternate of [false,true]){
+    const event=porchCase()
+    assert.equal(event.advance(6),false)
+    assert.equal(event.advance(7,true),false)
+    for(const index of [7,6])assert.equal(event.advance(index),true)
+    assert.equal(event.advance(7,alternate),true)
+    assert.ok(event.result.includes(alternate?'Routine':'flagged'))
+    assert.equal(event.advance(7),false)
+  }
 })

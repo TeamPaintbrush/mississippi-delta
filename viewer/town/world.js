@@ -6,7 +6,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export function makeWorld(scene){
   let seed=581
   const random=()=>((seed=seed*16807%2147483647)-1)/2147483646
-  const obstacles=[],places=[],windows=[],lamps=[],signLights=[],moss=[]
+  const doors=[],obstacles=[],places=[],windows=[],lamps=[],signLights=[],moss=[]
   const buckets=new Map()
   const root=new T.Group()
   scene.add(root)
@@ -198,8 +198,20 @@ export function makeWorld(scene){
     }
     box(x,.2,face+front*.7,2,.3,1.4,'concrete')
     box(x,1.3,face,.95,2.45,.16,'dark')
-    windowUnit(x,1.55,face+front*.12,.8,1.7,rot)
-    cylinder(x+.31,1.1,face+front*.25,.04,.1,'iron')
+    if(places.length<3){
+      const hinge=new T.Group()
+      hinge.position.set(x-.49,0,face+.18)
+      root.add(hinge)
+      box(.49,1.44,0,.98,2.18,.09,'wood',0,hinge)
+      box(.49,1.75,.055,.78,1.21,.04,glassWarm,0,hinge)
+      box(.49,1.76,.09,.78,.045,.04,'iron',0,hinge)
+      box(.87,1.05,.13,.08,.25,.1,'stripe',0,hinge)
+      batchRigid(hinge)
+      doors.push(hinge)
+    }else{
+      windowUnit(x,1.55,face+front*.12,.8,1.7,rot)
+      cylinder(x+.31,1.1,face+front*.25,.04,.1,'iron')
+    }
     for(const dx of [-w*.3,w*.3]){
       windowUnit(x+dx,1.9,face+front*.03,w*.31,2.15,rot,closed)
       if(closed){
@@ -233,6 +245,15 @@ export function makeWorld(scene){
   building({x:-27,z:18,w:12,d:10,h:5.5,front:-1,sign:'RIVER MERCANTILE',closed:true})
   building({x:3,z:20,w:9,d:8,h:4.8,front:-1,sign:'WILLOW COTTAGE',porch:true,type:'blue'})
   building({x:20,z:21,w:10,d:9,h:4.6,front:-1,sign:'THE PORCH ON MAIN',porch:true,type:'wood'})
+  // Willow Cottage delivery, visible from the sidewalk.
+  box(3.65,.62,13.45,.86,.56,.66,mat('#b98b54'))
+  box(3.65,.91,13.45,.115,.025,.67,'trim')
+  box(3.65,.93,13.45,.53,.02,.28,'cream')
+  label('RELIEF',3.65,.62,13.10,.62,.23,{rotation:Math.PI,bg:'#efdfbe',color:'#304748',size:119})
+  for(const x of [3,20]){
+    box(x,2.32,13.14,.38,.14,.3,'iron')
+    box(x,2.15,13.14,.22,.23,.21,glassWarm)
+  }
   // Diner neon and neighboring vacancy placard
   const neon=label('OPEN',7,2.45,-9.73,1.3,.5,{bg:'#171819',color:'#ff7250',size:106,lit:true})
   const neonEdge=new T.PointLight('#ff773e',0,5,2);neonEdge.position.set(7,2.8,-8.7);root.add(neonEdge)
@@ -371,19 +392,23 @@ export function makeWorld(scene){
       box(.05,.8,.91*side,.23,.04,.03,'iron',0,group)
     }
     if(truck)box(-1.31,.96,0,1.68,.04,1.4,'dark',0,group)
+    const cabin=new T.Group()
+    group.add(cabin)
+    group.occupants=cabin
     for(const side of [-1,1]){
       box(.04,1.08,.43*side,.17,.45,.54,'seat',0,group)
-      if(kind==='parked'||(side===1&&truck))continue
+      if(kind==='parked'||(side===1&&(truck||kind==='courier')))continue
       const skin=mat(side<0?'#b57a51':'#80563c')
       const shirt=side<0?'blue':'red'
-      box(.29,1.115,.43*side,.3,.38,.41,shirt,0,group)
+      box(.29,1.115,.43*side,.3,.38,.41,shirt,0,cabin)
       for(const [y,r,m] of [[1.42,.145,skin],[1.505,.13,mats.dark]]){
         const head=new T.SphereGeometry(r,9,7)
         head.scale(.86,1,.82).translate(.31,y,.43*side)
-        staticMesh(head,m,group)
+        staticMesh(head,m,cabin)
       }
-      for(const d of [-1,1])box(.49,1.16,.43*side+d*.18,.39,.113,.108,shirt,0,group)
+      for(const d of [-1,1])box(.49,1.16,.43*side+d*.18,.39,.113,.108,shirt,0,cabin)
     }
+    if(cabin.children.length)batchRigid(cabin)
     for(const x of [-1.65,1.65])for(const z of [-.88,.88]){
       const g=new T.CylinderGeometry(.38,.38,.22,12)
       g.rotateX(Math.PI/2);g.translate(x,.4,z);staticMesh(g,mats.dark,group)
@@ -410,6 +435,9 @@ export function makeWorld(scene){
   for(const z of [-10.6,-13.45,-16.3,-19.15])box(-40,.09,z,5.7,.025,.09,'cream')
   car('#5a4740').position.set(-40,.09,-14.8)
   const pickup=car('#8b6a43',false,'pickup')
+  const courier=car('#417672',false,'courier')
+  courier.rotation.y=Math.PI
+  courier.position.set(90,.04,-4)
   const wagon=car('#934a3b',false,'wagon')
   wagon.rotation.y=Math.PI
   wagon.position.set(62,.04,-1.9)
@@ -434,6 +462,6 @@ export function makeWorld(scene){
     const mesh=new T.Mesh(merged,material);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
     for(const g of geos)g.dispose()
   }
-  return {finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,wagon,train,waterMat,updateMoss}
+  return {doors,courier,finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,wagon,train,waterMat,updateMoss}
 }
 const pi2=Math.PI*2

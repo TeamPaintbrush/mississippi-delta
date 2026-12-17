@@ -1,3 +1,5 @@
+import {visitors,roomLighting} from './visitors.js'
+import {evening,porchCase} from './evening.js'
 import {optimizeActor} from './batch.js'
 import {assignment,outcomes} from './delivery.js'
 import {makeStation} from './station.js'
@@ -29,8 +31,11 @@ const interiors=[
     staff:[[9,-4.6,4.36,'Talk'],[8,-10,6.8,'Look around'],[11,4.75,5.7,'Work']]},
   makeShop(false),makeShop(true)
 ]
+for(const area of interiors)area.light=roomLighting(area.scene)
+let updateVisitors,visit
 let indoors=false,building=0,room=interiors[0]
 function changeArea(inside,index=0){
+  if(!reduced.checked)renderer.domElement.animate([{opacity:.14},{opacity:1}],{duration:420,easing:'ease-out'})
   indoors=inside
   if(inside){building=index;room=interiors[index]}
   nearby=[]
@@ -50,7 +55,7 @@ const camera=new T.PerspectiveCamera(42,1,.1,450)
 const input=new KeyboardInput(),audio=new TownAudio()
 const player={x:-30,z:-7.7,heading:0}
 const car={x:-58,z:1.65,speed:4.2,direction:1}
-const wagon={x:62,z:-1.9,speed:5.1,cruise:5.1,direction:-1}
+const wagon={x:62,z:-1.32,speed:5.1,cruise:5.1,direction:-1}
 let dayClock=12
 let environmentState={}
 let entered=false,paused=true,time=0,zoom=1,survey=false,flashRequest=false,noticeUntil=0
@@ -82,7 +87,7 @@ function updateLabels(){
   $('dayOutput').value=Number(day.value)<35?'Sunset':Number(day.value)<75?'Blue hour':'Night'
   $('rainOutput').value=rain.value+'%'
   $('volumeOutput').value=$('volume').value+'%'
-  $('clockLabel').textContent=$('dayOutput').value
+  $('clockLabel').textContent=evening(Number(day.value)/100).clock+' · '+$('dayOutput').value
 }
 rain.oninput=updateLabels
 $('volume').oninput=()=>{audio.volume=Number($('volume').value)/100;updateLabels();audio.level(paused)}
@@ -145,6 +150,7 @@ const params=new URLSearchParams(location.search)
 const actor=params.get('actor')==='investigator'?'investigator':'deputy'
 const story=params.get('mission')==='delivery'
 const job=assignment(story)
+const porch=porchCase()
 const objective=$('objective')
 const caseLabel='The Last Delivery'
 if(story){
@@ -156,10 +162,11 @@ const waypoint=new T.Mesh(new T.OctahedronGeometry(.24),new T.MeshBasicMaterial(
 waypoint.renderOrder=20
 waypoint.visible=false
 function briefing(){
-  const beat=job.current
+  const side=!story&&porch.current
+  const beat=job.current||(side&&{place:side.place,goal:['Visit the Porch on Main','Check Willow Cottage','Return to the neighbor'][porch.step]})
   if(!beat){
     waypoint.visible=false
-    objective.textContent=job.result?'Case closed · '+job.result[0]:indoors?'E to inspect or leave · T to talk.':'Use E at storefronts. F toggles your light.'
+    objective.textContent=porch.result|| (job.result?'Case closed · '+job.result[0]:indoors?'E to inspect or leave · T to talk.':'Use E at storefronts. F toggles your light.')
     return
   }
   const counter=indoors&&building>0&&!beat.inside&&beat.place===building
@@ -189,7 +196,21 @@ function describe(place){
   const beat=job.current
   const station=indoors&&building===0
   const stop=indoors&&!station?(index===0?building:-1):index
-  if(beat&&!!beat.inside===station&&beat.place===stop){
+  if(!story&&!indoors&&porch.current?.place===index){
+    const scene=porch.current
+    $('placeTitle').textContent=scene.title
+    $('placeText').textContent=scene.line
+    for(const label of [scene.action,scene.alternate].filter(Boolean)){
+      const button=document.createElement('button')
+      button.textContent=label
+      button.onclick=()=>{
+        if(!porch.advance(index,label===scene.alternate))return
+        resume()
+        announce(porch.result||'The porch light · '+world.places[porch.current.place].title)
+      }
+      choices.append(button)
+    }
+  }else if(beat&&!!beat.inside===station&&beat.place===stop){
     $('transfer').hidden=indoors||!door||index===0
     $('placeText').textContent=beat.line
     const options=beat.action?[beat.action]:outcomes.map(o=>o[0])
@@ -279,6 +300,7 @@ try{
   model.add(torch,torch.target)
   createResident=residentFactory(both)
   residents=neighborhood(scene,createResident)
+  updateVisitors=visitors(world,scene,interiors,createResident)
   for(const area of interiors)area.updates=area.staff.map(([id,x,z,name])=>{
     const resident=createResident(id,area.scene)
     return dt=>{
@@ -362,6 +384,8 @@ function loop(now){
     const atmosphere=weather.update(time,dt,player,night,wet,reduced.checked,quality.value==='low',flashRequest)
     if(indoors)nearby=room.updates.map(update=>update(dt))
     else nearby=residents(dt,time,night,wet,atmosphere.thunderCount,player,quality.value==='low')
+    if(indoors)room.light(night)
+    visit=updateVisitors(dt,time,night,player,indoors?building:-1,nearby,reduced.checked)
     const speaker=closestSpeaker(player,nearby)
     $('talkPrompt').hidden=paused||!speaker
     if(speaker)$('speakerName').textContent=speaker.role
@@ -394,6 +418,7 @@ for(const id of ['storm','survey'])$(id).disabled=true
 requestAnimationFrame(loop)
 // Read-only diagnostics used by the reproducible smoke test.
 window.townStudy={getState:()=>({
+  visit,doors:world.doors.map(d=>d.rotation.y),porchStep:porch.step,porchResult:porch.result,
   ready:visible,step:job.step,result:job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
   motion:activeMotion,time,nearest:nearest?.title||null,
   building:indoors?room.title:null,wagon:{...wagon},car:{...car},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,

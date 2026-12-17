@@ -19,6 +19,12 @@ No runtime downloads, accounts or keys are required. The portable file includes 
 - Escape pauses. Resume or return to the police station from the pause screen.
 - Atmosphere controls include time of day, automatic sunset into night, rain, volume, effects quality, reduced motion, a storm preview and an overview.
 
+## Evening routines
+
+The atmosphere slider spans 17:30–23:30. Street shifts and the three Magnolia booth guests change at 19:36 and 22:00. Work, breaks and meals use separate repeating timers. The courier alternates between shops every 56 simulation seconds, waiting when a pedestrian blocks the lane. The time slider changes the shift and lighting independently of the courier timer. Exterior doors swing on approach. Use E to transfer between separate scenes. Reduced motion skips the fade and snaps the door into position.
+
+Explore town has a short optional report at The Porch on Main. Run `python3 viewer/town/tests/mission.py --porch` to check the standalone route. This encounter resets on reload.
+
 ## Architecture for later mobile input
 
 `input.js` produces normalized movement actions, `simulation.js` handles movement, collision and vehicle yielding without a rendering dependency. Touch or gamepad adapters can feed the same action shape. `world.js` owns scenery and building bounds, `weather.js` owns visual atmosphere, `audio.js` synthesizes the sound bed, and `app.js` connects the systems.
@@ -50,4 +56,4 @@ Run `python3 viewer/town/tests/mission.py` after packaging to exercise the full 
 
 ## Current limits
 
-Eight buildings with separate cutaway scenes for the office, store and diner. Door visits use timed disappearance and return. Pedestrians follow scripts and can overlap. Windows are shaded panes, not room interiors. Roofs use an occlusion aid to keep the character visible. Rain has animated drops and puddle rings, rather than a fluid simulation. Wet materials use lighting highlights, without real-time reflected buildings. The ambience is synthesized and represents the sound palette, rather than species-accurate field recordings. The pickup and wagon follow fixed lanes and yield to the player. Occupants are decorative. The distant freight train is scenery.
+Eight buildings with separate cutaway scenes for the office, store and diner. Door visits use timed disappearance and return. Pedestrians follow scripts and can overlap. Windows are shaded panes, not room interiors. Roofs use an occlusion aid to keep the character visible. Rain has animated drops and puddle rings, rather than a fluid simulation. Wet materials use lighting highlights, without real-time reflected buildings. The ambience is synthesized and represents the sound palette, rather than species-accurate field recordings. The pickup and wagon follow fixed lanes and yield to the player. Through-traffic occupants are decorative. The delivery driver switches from a cabin silhouette to a walking model at the curb. The distant freight train is scenery.

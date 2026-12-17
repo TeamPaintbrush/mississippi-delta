@@ -1,9 +1,12 @@
 """Drive the packaged mission with keyboard input. Skip GPU draws during long walks."""
+import sys
 from pathlib import Path
+
 from zipfile import ZipFile
 from shutil import which
 from playwright.sync_api import sync_playwright
 
+porch="--porch" in sys.argv
 root=Path(__file__).resolve().parents[3]
 with ZipFile(root/'Deputy.zip') as bundle:
     files={name:bundle.read(name) for name in ('Deputy.html','Town.html')}
@@ -20,22 +23,28 @@ with sync_playwright() as pw:
         if(!window.walking)return original.apply(this,args)
       }
     }""")
-    page.goto('http://localhost:3456/Deputy.html#investigator')
-    page.click('#kitToggle')
-    page.select_option('#armor','vest')
-    page.click('#kitClose')
-    page.click('.topline a[href="#home"]')
-    page.click('#play')
-    page.wait_for_selector('body[data-ready=true]')
-    assert 'armor=vest' in page.url and 'mission=delivery' in page.url
-    assert page.evaluate("townStudy.getState().actor==='investigator'")
+    if porch:
+        page.add_init_script('window.walking=true')
+        page.goto('http://localhost:3456/Town.html')
+        page.wait_for_selector('body[data-ready=true]')
+    else:
+        page.goto('http://localhost:3456/Deputy.html#investigator')
+        page.click('#kitToggle')
+        page.select_option('#armor','vest')
+        page.click('#kitClose')
+        page.click('.topline a[href="#home"]')
+        page.click('#play')
+        page.wait_for_selector('body[data-ready=true]')
+        assert 'armor=vest' in page.url and 'mission=delivery' in page.url
+        assert page.evaluate("townStudy.getState().actor==='investigator'")
     page.click('#environment summary')
     page.select_option('#quality','low')
     page.click('#environment summary')
     page.click('#enter')
     page.wait_for_function("townStudy.getState().nearest")
-    page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
+    if not porch:page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
     def action(choice=0):
+        assert page.evaluate("townStudy.getState().nearest"),page.evaluate("townStudy.getState().player")
         page.keyboard.press('KeyE')
         page.locator('#decisions button').nth(choice).click()
     def walk(x,z):
@@ -63,6 +72,22 @@ with sync_playwright() as pw:
             throw Error(JSON.stringify(townStudy.getState()))
           }finally{input([]);window.walking=false}
         }""",[x,z])
+    if porch:
+        page.wait_for_function('townStudy.getState().doors[0]<-1')
+        walk(-30,-6.66)
+        walk(20,-6.66)
+        walk(20,12.1)
+        assert page.evaluate("townStudy.getState().nearby.some(p=>p.x===19 && p.z>10)")
+        action()
+        walk(3,12.1)
+        action()
+        walk(20,12.1)
+        action(1)
+        assert page.evaluate("townStudy.getState().porchResult.includes('Routine') && townStudy.getState().step===0")
+        assert not errors,errors
+        print('Porch encounter completed in free exploration')
+        b.close()
+        sys.exit(0)
     action()
     for x in [-14,3,20,-30]:
         walk(page.evaluate('townStudy.getState().player.x'),-6.66)
@@ -74,6 +99,8 @@ with sync_playwright() as pw:
             page.wait_for_function("townStudy.getState().indoors && townStudy.getState().nearest==='Main Street'")
             walk(0,-.8)
             page.wait_for_selector('#talkPrompt:visible')
+            if x==3:
+                assert page.evaluate("townStudy.getState().nearby.filter(a=>['Eat','Sit'].includes(a.activity)).length===3")
             page.keyboard.press('KeyT')
             page.locator('#decisions button').first.click()
             page.locator('#decisions button').last.click()

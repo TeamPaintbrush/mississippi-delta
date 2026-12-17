@@ -1,3 +1,4 @@
+import {evening} from './evening.js'
 import {optimizeActor} from './batch.js'
 import * as T from 'three'
 import {cast} from '../people/cast.js'
@@ -38,17 +39,17 @@ export function residentFactory(templates){
 // Each slot has a sunset, dusk and night shift. Door visits include a stay inside.
 export function neighborhood(scene,create){
   const slots=[
-    [[15,28,29],-30,-14,'shop'],[[14,16,25],-14,3,'shop'],
-    [[4,13,27],3,20,'shop'],[[5,19,26],20,20,'job'],
+    [[27,28,29],-30,-14,'shop'],[[14,17,25],-14,3,'shop'],
+    [[16,25,27],3,20,'shop'],[[5,19,26],20,20,'job'],
     [[0,2,0],34,34,'meet'],[[3,1,3],36,36,'meet'],
-    [[7,21,24],-23,-23,'bench'],[[6,20,23],-28,-27,'porch'],
-    [[22,18,17],-26,-27,'porch'],[[12,10,11],-33,-33,'job']
+    [[7,21,24],-23,-23,'bench'],[[6,20,23],19,20,'porch'],
+    [[22,18,17],21,20,'porch'],[[10,26,19],-33,-33,'job']
   ]
   let travel=0,shift=-1,actors=[],startle=0,lastThunder=0
   const cache=new Map()
   return (dt,t,night,rain,thunder,player,low)=>{
     travel+=dt*(rain>.68?1.95:1)
-    const phase=night<.35?0:night<.75?1:2
+    const phase=evening(night).shift
     if(phase!==shift){
       shift=phase
       for(const a of actors)a.model.visible=false
@@ -75,13 +76,14 @@ export function neighborhood(scene,create){
       }else if(kind==='bench'){
         z=-7.29;name='Sit'
       }else if(kind==='porch'||kind==='meet'){
-        z=kind==='porch'?11.7:-8.1
+        z=kind==='porch'?13.95:-8.1
         angle=i%2===0&&kind==='meet'||i===7?Math.PI/2:-Math.PI/2
-        name=Math.floor(t/4+i)%2?'Talk':'Look around'
+        name=(t+c.index*3)%(10+i)<5?'Talk':'Look around'
       }else{
-        x=a+Math.sin(t*.52)*1.4
-        name=name==='Sit'?'Look around':name
-        if(name==='Walk')angle=Math.cos(t*.52)>0?Math.PI/2:-Math.PI/2
+        const cycle=(t+c.index*5)%24
+        name=cycle<8?'Walk':cycle<17?'Work':'Look around'
+        x=a+Math.sin(cycle*Math.PI/4)*1.4
+        if(name==='Walk')angle=Math.cos(cycle*Math.PI/4)>0?Math.PI/2:-Math.PI/2
         else x=a
       }
       if(rain>.68&&kind!=='bench'){
@@ -101,7 +103,7 @@ export function neighborhood(scene,create){
       }
       model.visible=!inside&&range<(low?14:24)
       if(model.visible){
-        update(dt,x,z,angle,name,kind==='porch'?.05:kind==='bench'?.11:.22)
+        update(dt,x,z,angle,name,kind==='porch'?.34:kind==='bench'?.11:.22)
         visible.push({role:c.name,activity:name,id:c.index,x,z})
       }
     })

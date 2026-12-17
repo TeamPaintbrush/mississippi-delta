@@ -8,6 +8,10 @@ Build one exterior, walkable block on PC before expanding the town. Use the exis
 
 The first playable case, **The Last Delivery**, starts at the sheriff’s office. Follow the store ledger to the diner and find Eli at the garage. Return to reception and log the invoices, hand them to the supervisor or keep them. Each choice has an immediate narrative ending. Records can display the most recent decision per lead on the device. There is no campaign progression or mid-case save yet.
 
+**The Porch Light** is available through Explore town. At The Porch on Main, a neighbor asks about a relief delivery to an empty address. Inspect the box at Willow Cottage and return to flag the address or log a routine pickup. The result lasts until reload and leaves the main case unchanged.
+
+Street staff work and take breaks. Diner guests rotate with the sunset, dusk and night shifts and alternate eating with resting. A courier parks, walks inside, visits the counter and returns to the car before driving away. The route and bookings are scripted within the six-hour evening preview.
+
 The cutaway station has reception, a detective workroom, an interview room, holding, evidence, briefing, records and dispatch. Pedestrians follow scripted paths, with doorway visits, simple social gestures, weather reactions and three evening shifts. The 30-person cast shares two base rigs. The development viewer is separate from the player build.
 
 The player walks and runs with WASD or arrow keys. Movement is camera-relative. Shift runs. Solid walls, street furniture and water edges block movement. E inspects doors and counters. Delta General Store and Magnolia Diner support the same clue at the door or counter. T starts a scripted conversation with the nearest visible resident within 2.55 meters. Weather and case replies reflect current conditions and mission progress. Conversations leave evidence collection to E. Escape pauses. A reset action returns the player to the start. Footstep sounds change between road, pavement and wet ground.

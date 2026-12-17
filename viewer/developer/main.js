@@ -92,7 +92,7 @@ function actor(c){
 }
 function motion(){
   for(const {mixer,clips,seat} of active){
-    seat.visible=$('motion').value==='Sit'
+    seat.visible=['Sit','Eat'].includes($('motion').value)
     mixer.stopAllAction()
     mixer.clipAction(T.AnimationClip.findByName(clips,$('motion').value)).reset().play()
     mixer.update(0)
@@ -102,7 +102,7 @@ $('motion').onchange=()=>{$('routine').selectedIndex=0;motion()}
 $('routine').onchange=()=>{
   for(const {mixer,clips,seat,c} of active){
     const name=c.routine[$('routine').selectedIndex-1]||$('motion').value
-    seat.visible=name==='Sit'
+    seat.visible=['Sit','Eat'].includes(name)
     mixer.stopAllAction()
     mixer.clipAction(T.AnimationClip.findByName(clips,name)).reset().play()
     mixer.update(0)
