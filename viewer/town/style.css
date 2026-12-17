@@ -61,3 +61,5 @@ dialog button[hidden],#environment[hidden]{display:none}
 #swampRun strong{display:block;font:24px Delta;margin:3px 0 6px}
 #swampRun header{background:linear-gradient(#101918cf,transparent);padding-bottom:50px}
 #swampRun #cargo{background:#121d1ce8;padding:10px 16px;color:#ffda9d}
+#stores{position:absolute;right:32px;top:86px;background:#101b1be8;border-top:2px solid #daa55a;padding:13px 18px;font:14px/1.85 Delta;letter-spacing:.03em;pointer-events:none}
+#stores small{margin-top:6px;border-top:1px solid #eed78b40;padding-top:6px}

@@ -37,6 +37,27 @@ with sync_playwright() as pw:
     press=page.keyboard.press
     tick()
     page.screenshot(path=build/'pickup.jpg')
+    def reload_run():
+        page.reload()
+        page.wait_for_function('!!window.runStudy',polling=100)
+        return tick()
+    press('g')
+    tick(30)
+    hold('a',38)
+    hold('w',11)
+    assert 'Deposit' in page.inner_text('#prompt')
+    page.screenshot(path=build/'locker.jpg')
+    press('g')
+    assert tick(20)['ledger']['station']==1
+    assert reload_run()['ledger']['station']==1
+    press('g')
+    tick(30)
+    hold('d',80)
+    assert 'Patrol ahead' in page.inner_text('#prompt')
+    s=hold('d',20)
+    assert s['bag']['location']=='seized' and s['ledger']['station']==1,s
+    press('r')
+    tick()
     for route in ('a','d'):
         press('g')
         tick(30)
@@ -50,6 +71,12 @@ with sync_playwright() as pw:
         press('g')
         s=tick(25)
         assert s['bag']['location']=='trunk',s
+        assert reload_run()['ledger']['trunk']
+        if route=='a':
+            s=hold('d',90)
+            assert s['result'] and s['ledger']['trunk'],s
+            press('r')
+            tick()
         press('v')
         assert tick()['driving']
         press(route)
@@ -57,7 +84,18 @@ with sync_playwright() as pw:
         page.screenshot(path=build/('search.jpg' if route=='a' else 'detour.jpg'))
         s=hold('w',100)
         assert s['result'] and s['bag']['cash']==(0 if route=='a' else 250),s
+        if route=='d':
+            assert s['ledger']['house']==1
+            page.screenshot(path=build/'safe-house.jpg')
         press('r')
         tick()
+    s=reload_run()
+    assert s['ledger']==dict(station=1,house=1,trunk=False,losses=2,stops=3),s
+    hold('a',38)
+    hold('w',11)
+    press('e')
+    tick()
+    s=reload_run()
+    assert s['ledger']['trunk'] and s['ledger']['station']==0 and s['ledger']['house']==1
     browser.close()
     print('Swamp Run passed')

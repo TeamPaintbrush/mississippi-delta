@@ -1,3 +1,4 @@
+import {locker} from './run-save.js'
 import * as T from 'three'
 import {box,mark} from '../fleet/parts.js'
 
@@ -23,7 +24,7 @@ export function duffel(scene){
   box(parcel,0x514237,0,0,0,.08,.184,.214)
   const position=new T.Vector3()
   return ({bag,task,player,car},pivot,t)=>{
-    const stowing=task?.to==='trunk'
+    const stowing=task?.to==='trunk'||task?.to==='station'
     const lift=task?.to==='carried'
     const p=task?.progress??0
     const travel=lift?T.MathUtils.smoothstep(p,bag.cash?.12:.47,1):
@@ -31,7 +32,7 @@ export function duffel(scene){
     body.visible=bag.location==='ground'||bag.location==='carried'
     const full=bag.cash?1:lift?T.MathUtils.smoothstep(p,.15,.43):0
     for(const [i,item] of [cash,parcel].entries()){
-      item.visible=!bag.cash&&full<1
+      item.visible=body.visible&&!bag.cash&&full<1
       item.position.set(bag.x+(i?1:-1)*.58*(1-full),.1+.24*Math.sin(full*Math.PI),bag.z)
     }
     body.scale.set(1,.63+.37*full,.8+.2*full)
@@ -40,6 +41,7 @@ export function duffel(scene){
     const held=pivot.localToWorld(position.set(.14,.99+bob,-.26))
     body.position.set(bag.x,.12+.06*full,bag.z)
     if(stowing)body.position.set(car.x-2.02,1.12,car.z)
+    if(task?.to==='station')body.position.set(locker.x,1,locker.z+.4)
     if(task?.to==='ground')body.position.set(player.x,.18,player.z)
     body.position.lerp(held,travel)
     if(task)body.position.y+=Math.sin(travel*Math.PI)*.39

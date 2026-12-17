@@ -208,7 +208,9 @@ What you already saved, your upgrades and your skills stay with you.
 
 **First test (playable in Explore Town → Swamp Run):** one car, two bags (Product and Cash) and one patrol checkpoint, with a swamp road as the other way through.
 
-The road choice locks at the fork. The Main Street patrol always searches the trunk and seizes its contents. The swamp road delivers the load. Both outcomes are local to the run.
+**Swamp Run storage test.** The road choice locks at the fork. The Main Street patrol searches the trunk and seizes its contents. The swamp route deposits one load at the safe house. A foot search at the orange line loses a carried or dropped load and preserves the trunk. A station locker near the start holds two loads for testing. G deposits one bag. Before packing another bag, E at the locker transfers one load directly into an empty trunk.
+
+The deputy’s local save tracks the locker, trunk, safe house, stops and losses. R or a reload restores a stowed load beside the cruiser or starts a new trip with fresh test loot. Storage capacities, automatic delivery and fixed search outcomes are prototype choices. Audits, theft, raids and campaign integration remain open.
 
 ## Suspicion and getting caught
 

@@ -31,7 +31,7 @@ The viewer includes the deputy and investigator as stylized models sharing a mot
 
 ## Swamp Run
 
-Explore Town has a standalone deputy test for packing, carrying, dropping, recovering and stowing a gym bag. The cruiser follows the selected route with player throttle and braking. Main Street ends in a patrol search. The swamp detour keeps the cargo. The fixed Cash and Product load, outcomes and road are test data. No campaign or Combat save changes.
+Explore Town has a standalone deputy test for packing, carrying, dropping, recovering and stowing a gym bag. The cruiser follows the selected route with player throttle and braking. Main Street ends in a patrol search. The swamp detour deposits the cargo at a safe house. A foot search takes loose loot and preserves stowed cargo. The deputy’s trunk, two-slot station locker, safe house and stop and loss counts persist locally. The fixed Cash and Product load, capacities, outcomes and road are test data. No campaign or Combat save changes.
 
 ## Combat progression
 

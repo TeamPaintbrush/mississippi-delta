@@ -1,3 +1,4 @@
+import {locker,footPatrol} from './run-save.js'
 import * as T from 'three'
 import {box,round,mark} from '../fleet/parts.js'
 import {vehicle,fleet} from '../fleet/vehicles.js'
@@ -62,6 +63,29 @@ export function causeway(scene){
     round(land,0xe47629,checkpoint-1, .36,i*1.35,.27,.72,'y',.05)
     round(land,0xffffff,checkpoint-1,.4,i*1.35,.158,.113,'y',.125)
   }
+  const {x,z,w,d}=locker
+  box(land,0x233632,x,1,z,w,2,d,.04)
+  for(const side of [-1,1]){
+    box(land,0x566c5e,x+side*.335,1,z+.33,.63,1.88,.04)
+    for(let j=0;j<4;j++)box(land,0x182524,x+side*.335,1.77-j*.066,z+.36,.4,.03,.02)
+    box(land,0xdfaa59,x+side*.18,.96,z+.38,.04,.24,.06)
+  }
+  box(land,0x293537,x,2.18,z,1.98,.39,.09)
+  mark(land,'STATION LOCKER','#ffde9e',x,2.18,z+.05,1.78,.29,0)
+  box(land,0xcb632d,footPatrol,.018,0,.16,.015,6.2)
+  box(land,0x673322,footPatrol,1.36,-2.94,2,.58,.12)
+  mark(land,'FOOT PATROL','#fff2c4',footPatrol,1.36,-2.87,1.87,.42,0)
+  for(const side of [-1,1])box(land,0x634736,footPatrol+side*.79,.56,-2.95,.08,1.12,.09)
+  const home=finish+3
+  box(land,0x8c684e,home,1.36,-5.85,6,3,4)
+  for(const side of [-1,1]){
+    box(land,0x444c4b,home,3.29,-5.85+side*1.24,6.6,.16,2.8).rotation.x=side*.4
+    box(land,0x362920,home+side*1.8,1.53,-3.82,1.28,1.34,.1)
+    for(const pane of [-1,1])box(land,0xf3bc64,home+side*1.8+pane*.29,1.53,-3.75,.49,1.12,.05)
+  }
+  box(land,0x354f47,home,1.09,-3.8,1.16,2.18,.12)
+  box(land,0x25362e,home,2.78,-3.22,2.88,.6,.1)
+  mark(land,'SAFE HOUSE','#fff2cd',home,2.78,-3.16,2.6,.48,0)
   land.children.forEach(n=>n.castShadow=true)
   batchRigid(land)
   const patrol=vehicle(fleet[1])

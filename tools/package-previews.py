@@ -38,6 +38,11 @@ First clears save locally per officer. Retry restores starting supplies.
 Export before moving the game. Import a later checkpoint for the same officer before a fight.
 Walk over AMMO boxes to refill the active pistol's reserve. Press R to load it.
 Dodge or duck when AIM appears. Use crates and the center car for cover.
+Choose Swamp Run in Explore Town to try the deputy storage route.
+G packs the bag. G at the locker on the left saves it, or G at the cruiser stows it.
+E at the locker before packing transfers one stored bag to the cruiser.
+V enters the cruiser. A selects Main Street, D the swamp road. Hold W to drive.
+R resumes a saved trunk or starts a new trip. Storage is local to this browser.
 Town.html opens directly in free roam.
 Mobile controls and hardware performance have not been validated.
 """
