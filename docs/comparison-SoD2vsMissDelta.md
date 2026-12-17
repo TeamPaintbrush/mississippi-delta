@@ -1,0 +1,84 @@
+# State of Decay 2 compared with Mississippi Delta
+
+State of Decay 2 is the user's favorite game. This compares it with our police crime drama. It is a standalone research file, not part of the project brief: no zombies, and nothing copied. Everything about Mississippi Delta here is a proposal unless it says "decided". The game descriptions come from the user's research and were not independently checked.
+
+## How State of Decay 2 works
+
+- **A community, one survivor at a time.** Switch when someone is tired or hurt. Death is permanent.
+- **Skills grow through use.** Cardio, Wits, Fighting and Shooting, plus some special skills such as Mechanics or Gardening.
+- **Scavenging feeds the base.** Food, meds, materials, ammo and fuel, carried home in rucksacks and vehicle trunks.
+- **The base and outposts.** Build facilities and spend Influence to claim sites that supply you.
+- **Combat rewards leaving.** Stamina is limited and gunfire draws more zombies.
+- **Plague Hearts hold territory.** Destroy them all and finish your leader's missions (Builder, Sheriff, Trader or Warlord).
+
+## Side by side
+
+| Idea | State of Decay 2 | Mississippi Delta could do |
+|---|---|---|
+| Who you play | Many survivors | Different cops with their own stories (decided) |
+| Loss | Permanent death | A cop can be killed, arrested or exposed |
+| Skills | Improve through use | Driving, shooting, talking, searching |
+| Resources | Food, meds, fuel | Cash, evidence, favors, fuel |
+| Base | Community base | The station by day, a private stash place by night |
+| Outposts | Claimed sites | Informants, rest stops, a garage such as Moss Motor |
+| Territory | Plague Hearts | Crew strongholds; removing one can help the Caller |
+| Noise | Gunfire draws zombies | Gunfire draws witnesses, reports and suspicion |
+| Influence | Currency | Standing at the station and on the street |
+| Ending | Leader's legacy missions | The takedown, shaped by what you said and did (decided: clues lead to it) |
+
+The biggest difference: in State of Decay 2 the danger is outside your community. In our game it can be inside your own station.
+
+## Eight basic types
+
+| Zombie | What it makes you do | Police shooter version |
+|---|---|---|
+| Walker | Avoid being surrounded | **Regular gang member.** The baseline |
+| Runner | React when retreat gets hard | **Fleeing suspect.** A foot chase that ends in surrender or escape |
+| Armored | Aim carefully or switch tactics | **Heavy-armor gang member.** Visible armor gives time to decide |
+| Screamer | Stop it first | **Lookout.** Radios a warning that brings more suspects |
+| Bloater | Stay clear of the cloud | **Smoke user.** Blocks sight; identify who comes out |
+| Pouncer | Time a dodge | **Close-range rusher.** A readable windup |
+| Brute | Fight or avoid | **Enforcer.** Forces you out of position |
+| Spitter | Keep moving or take cover | **Long-range shooter.** Makes open paths risky |
+
+## Ten more
+
+| Zombie | How it changes things | Police shooter version |
+|---|---|---|
+| Crawler | Check low | **Low-hiding suspect.** A sound or movement gives them away |
+| Climber | Fences stop protecting you | **Fence hopper.** Follow or take a parallel route |
+| Sleeper | Check bodies | **Concealed suspect.** Standoff, surrender or struggle |
+| Stalker | Watch your back | **Tail.** Repeated sightings reveal the pattern |
+| Swimmer | Watch the water | **Floodplain runner.** Splashes show the path |
+| Grappler | Keep your distance | **Resisting suspect.** An arrest turns into a struggle |
+| Charger | Sidestep | **Getaway driver.** A chase, with bystanders at risk |
+| Tracker | Break line of sight | **Radio coordinator.** Crews search your last known spot |
+| Mimic | Listen before entering | **Decoy caller.** False reports mixed with real calls |
+| Reanimator | Reach it quickly | **Crew leader.** If they give up or run, others may too |
+
+## Zombies and people are different
+
+- People can **surrender, talk, flee or be arrested**. Every encounter should allow more than shooting.
+- Roles **overlap**. A lookout becomes a fleeing suspect once spotted.
+- Shooting someone who has given up must have **consequences**.
+- For a dirty cop, a suspect may **know you**, and arresting them may be the riskier choice.
+
+## The same call in three places
+
+| Place | What happens |
+|---|---|
+| Industrial yards | A lookout spots you and a getaway driver starts moving |
+| Old hamlet | A voice calls from one house while someone hides in another |
+| Floodplain | A suspect runs through a flooded road: follow, or take the levee |
+
+These area names come from the older five-town draft, which is not approved.
+
+## Where to start
+
+Build four first, because each asks for a different decision: **regular gang member**, **lookout**, **long-range shooter** and **fleeing suspect**. Add surrender and arrest at the same time. The existing Last Light shootout is the place to test them.
+
+## Questions to decide
+
+- Can a playable cop die for good?
+- Do you manage a team, or follow one cop at a time?
+- Is there a base to build up, or only the station and safe places?

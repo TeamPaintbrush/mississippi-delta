@@ -45,6 +45,46 @@ The atmosphere study includes sunset into night, moving Spanish moss, rain with 
 - Observe render cost and provide a low-quality option. PC is the tested platform.
 - Keep input adapters separate from movement, collisions, world data and rendering. Touch input can feed the same normalized action values later. Use capped pixel density, instancing, procedural textures and adjustable effects. Mobile performance, UI, packaging and touch testing remain future work.
 
+## Criminals and civilians in a gunfight
+
+**Wanted (2026-12-16), not yet built:**
+
+- Criminals can blend in with civilians.
+- Some criminals hide, then come out of nowhere shooting.
+- Civilians run and hide when shots are fired and a gunfight starts.
+
+**Proposed rules:**
+
+- Build each criminal from a **role** (lookout, rusher, long-range shooter and so on), a **cover** (openly armed, posing as a civilian, or hidden) and a **temper** (fights, runs or surrenders).
+- Every disguised or hidden criminal gives a fair warning before firing: a hand kept in a jacket, someone who doesn't run when others do, a curtain moving, a click.
+- Civilians go from calm to alarmed, then run, take cover or freeze, and come out again when it has been quiet.
+- Shooting a civilian or a suspect who has surrendered has serious consequences.
+
+## Suspicion and getting caught
+
+**Wanted (2026-12-16), not yet built:**
+
+- Gunfire draws witnesses and reports, and raises suspicion, so a dirty cop has a reason not to shoot.
+- Real cops and different gangs are both factors.
+- A dirty cop can be caught by the criminals or by honest cops in certain areas.
+- These are worked into each story as it is written.
+
+**Proposed rules:**
+
+- Track two kinds of suspicion separately: **the law** (honest cops) and **the street** (each gang).
+- Suspicion rises from gunfire, witnesses, being seen in the wrong place and being seen with the wrong people. It falls with time, a believable report or dealing with a witness without violence.
+- Being caught by the law leads to questioning, surveillance or arrest. Being caught by a gang leads to a shakedown, a demand or an ambush.
+- The game warns the player before either happens: a car that follows, a question from a colleague, a crew that stops talking.
+
+| Area | Who can catch you |
+|---|---|
+| Around the sheriff's office | Honest cops |
+| Bayou Main Street | Both, plus many witnesses |
+| Swamp and levee roads | Mostly gangs |
+| Rest stops | The Long Haulers |
+| County line | Honest cops from another agency |
+| Memphis | Both, and federal agents |
+
 ## 1. Decisions and boundaries
 
 | Status | Direction |

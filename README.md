@@ -8,6 +8,10 @@ The visual and production reference is Matt Wolfe's *Deadfall*. The project will
 
 This repository is in pre-production. The first PC character study is available below. The PC prototype includes one walkable block, a cutaway sheriff’s office and a first mission. The game engine, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.
 
+## Stories
+
+The [main storyline](docs/story/overall-storyline.md) follows drug runs through the Delta to Memphis. Different officers can have their own stories within it. [The Last Delivery](#the-last-delivery) is playable. [Judah Jenkins: Both Sides](docs/story/judah-jenkins.md) is a story draft about a detective working both sides.
+
 ## Last Light · playable combat
 
 [Watch the seven-second gameplay clip with sound](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/art/last-light.mp4) · [Download the PC build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/Deputy.zip)

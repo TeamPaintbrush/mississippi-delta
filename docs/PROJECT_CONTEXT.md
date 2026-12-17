@@ -15,6 +15,12 @@ This brief consolidates the material available in the supplied project documents
 
 Use the [asset overview](asset-reference-guide.md) and [detailed reference guides](reference/README.md) for visual work. The county sheriff’s office and municipal department have separate identities. County and town names remain open.
 
+## Story direction
+
+**Decision (2026-12-16):** the [main storyline](story/overall-storyline.md) is drug running through the Delta up to Memphis, with bribed officers escorting loads for a "cartel" buyer who is secretly a federal agent. Its chapters and characters are a draft.
+
+**Decision (2026-12-16):** different cops can have their own stories. The Last Delivery is kept. A new character, [Judah Jenkins](story/judah-jenkins.md), is a Black detective and undercover officer working both sides: night runs for a crime boss nobody knows, and setting up gangs that get in his way. The plot, missions and endings in that document are a draft, not approved.
+
 ## Town 1 direction
 
 [Bayou Main Street](world/locations/bayou-main-street.md) is a medium town with 75–120 buildings including a police station. It combines working businesses, older neighborhoods and forgotten areas with space between them. Include specific criminal hangouts, drug houses and warehouses. The town name, exact layout, distances and story connections remain open.
