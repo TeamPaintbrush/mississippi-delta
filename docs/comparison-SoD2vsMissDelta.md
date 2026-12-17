@@ -49,6 +49,30 @@ State of Decay 2 has five rucksacks: food, medicine, ammunition, materials and f
 - **Cash** buys upgrades and pays off debts to the cartel and gangs.
 - Reputation and favors are tracked, but are not bags.
 
+## Plague Hearts become gang bosses
+
+**The idea:** each gang holds territory, and you take out its boss by getting through waves of different kinds of bad guys. The details are proposals.
+
+| Wave | Who shows up | What it asks of you |
+|---|---|---|
+| 1. The watch | Lookouts and a few regulars | Get in quietly, or stop the warning |
+| 2. The crew | Regulars and close-range rushers | Use cover and watch your flanks |
+| 3. The hard men | Heavy armor, enforcer, long-range shooter | Move, reload and pick targets |
+| 4. The boss | The boss, loyal guards, a getaway driver | Take, arrest or lose them |
+
+- Waves come for a **reason**: a lookout's radio call, a truck arriving. Stop the call and the next wave is smaller.
+- Some surrender or run, especially once the boss falls.
+- Ways to finish a boss: **arrest** (evidence and standing), **set up** (let police or a rival do it), **shoot** (fast, loud, high suspicion) or **deal** (the boss pays you, and you owe them).
+- Taking out a gang frees its territory, cancels your debt to it and may free your evidence. It also leaves a gap the Caller can fill.
+
+| Gang | Territory | The fight |
+|---|---|---|
+| Levee Kings | Levee road | Long open sightlines, little cover |
+| Cutbank Union | River landing | Docks, boats and water |
+| Cypress Hounds | Swamp | Ambushes from brush |
+| Switchyard Nine | Freight yard | Tight lanes between cars |
+| Long Haulers | Rest stops | Trailers as walls, civilians everywhere |
+
 ## Eight basic types
 
 | Zombie | What it makes you do | Police shooter version |
