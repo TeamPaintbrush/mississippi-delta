@@ -42,6 +42,7 @@ with sync_playwright() as pw:
     page.click('#kitToggle')
     page.select_option('#sidearm','levee')
     page.select_option('#armor','vest')
+    page.select_option('#utility','pouch')
     page.click('#kitClose')
     page.click('.topline a[href="#home"]')
     page.click('#combat')
@@ -66,6 +67,14 @@ with sync_playwright() as pw:
     page.keyboard.up('e')
     assert state()['foes'][0]['outcome']=='Arrested'
     page.screenshot(path=root/'viewer/town-dist/arrest.jpg')
+    assert state()['medical']['kits']==2 and state()['player']['hp']<100
+    page.keyboard.down('m')
+    page.evaluate('tick(19);window.renderFrame=true;tick();window.renderFrame=false')
+    assert 0<state()['medical']['progress']<1
+    page.screenshot(path=root/'viewer/town-dist/first-aid.jpg')
+    page.evaluate('tick(9)')
+    page.keyboard.up('m')
+    assert state()['medical']['kits']==1 and state()['player']['hp']==100, state()['medical']
     page.keyboard.press('g')
     page.keyboard.press('b')
     page.evaluate('tick(51)')
@@ -74,6 +83,7 @@ with sync_playwright() as pw:
     page.evaluate('tick()')
     page.click('#again')
     page.evaluate('stamp=performance.now();tick()')
+    assert state()['medical']['kits']==2 and state()['medical']['used']==0
     assert not state()['police']['drops'] and not state()['police']['partner']
     page.keyboard.press('q')
     page.keyboard.press('h')

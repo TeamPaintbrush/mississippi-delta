@@ -39,6 +39,9 @@ export function fighter(scene,gltf,person,kit){
   pivot.add(body);scene.add(pivot)
   const joint=name=>body.getObjectByName(name)
   const duty=person?null:sidearm(pivot,kit.cool)
+  const dressing=person?null:new T.Mesh(new T.CylinderGeometry(.046,.046,.115,12),
+    new T.MeshStandardMaterial({color:0xf1e9cf}))
+  if(dressing){dressing.rotation.z=Math.PI/2;pivot.add(dressing)}
   let pistol
   if(!person){
     body.traverse(n=>{if(n.isMesh)n.material=n.material.clone()})
@@ -77,7 +80,7 @@ export function fighter(scene,gltf,person,kit){
     const reload=a.loading?Math.sin(Math.PI*a.loading/1.65):a.reload?Math.sin(Math.PI*a.reload/a.gun.reload):0
     const yielding=a.outcome==='Surrendered'
     const fleeing=a.mode==='Flee'
-    const crouch=a.crouch
+    const crouch=a.crouch||!!a.treating
     const idx=crouch?3:a.pace>4?2:a.pace>.08?1:0
     const diff=a.stride===undefined?0:a.stride-a.heading
     const reverse=Math.cos(diff)<-.12
@@ -119,6 +122,10 @@ export function fighter(scene,gltf,person,kit){
         const rest=pivot.localToWorld(new T.Vector3(side*.212,hip.y+(i?-.095:.008),.059))
         target.lerp(rest,lower)
       }
+      if(a.treating){
+        const self=a.treating==='self'
+        target.copy(pivot.localToWorld(new T.Vector3(side*.095,grip-(self?.21:.42)+.033*Math.sin(mixer.time*11+i),self?.19:.43)))
+      }
       if(a.cuffing)target.copy(pivot.localToWorld(new T.Vector3(side*.09,grip-.23,.47)))
       if(a.outcome==='Detained'||a.outcome==='Arrested')target.copy(pivot.localToWorld(new T.Vector3(side*.06,grip-.29,-.21)))
       if(yielding)target.copy(pivot.localToWorld(new T.Vector3(side*.34,grip+.53,.12)))
@@ -128,7 +135,7 @@ export function fighter(scene,gltf,person,kit){
       orient(bones[2],hand)
       if(!i&&duty){
         handPos.copy(pivot.worldToLocal(pos(bones[2])))
-        if(a.cuffing)handPos.set(-.212,pivot.worldToLocal(pos(pelvis)).y+.008,.059)
+        if(a.cuffing||a.treating)handPos.set(-.212,pivot.worldToLocal(pos(pelvis)).y+.008,.059)
       }
     }
     if(pistol){
@@ -144,7 +151,11 @@ export function fighter(scene,gltf,person,kit){
       pistol.rotation.x=pitch
       muzzle.set(-.025,grip+.066,z+.225)
       pivot.localToWorld(muzzle)
-    }else muzzle.copy(duty.pose(a,handPos,pitch,reload))
+    }else{
+      dressing.visible=!!a.treating
+      if(a.treating)dressing.position.copy(pivot.worldToLocal(pos(arms[1][2]))).x-=.048
+      muzzle.copy(duty.pose(a,handPos,pitch,reload))
+    }
     return muzzle
   }
   return {pose,pivot,muzzle}

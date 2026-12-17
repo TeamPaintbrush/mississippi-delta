@@ -30,6 +30,8 @@ Choose Combat in Deputy.html for Last Light. Choose your character and sidearm f
 WASD move, Shift run, C crouch, mouse aim, left click or hold to fire, R reload, Esc pause.
 H draw or holster, F weapon light, Q switch pistols after winning Last Light.
 X order surrender, B request backup, hold E nearby to cuff, G collect weapons.
+Hold M while stationary for first aid. After combat hold T near a downed suspect to stabilize them.
+Walk over AID cases for kits. The field pouch adds one starting kit.
 When the street is clear, Enter hands off unfinished work.
 Walk over AMMO boxes to refill the active pistol's reserve. Press R to load it.
 Dodge or duck when AIM appears. Use crates and the center car for cover.

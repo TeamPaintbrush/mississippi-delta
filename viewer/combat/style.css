@@ -45,3 +45,8 @@
 #radioUnit{position:absolute;background:#203950;color:#dcf0ff;transform:translate(-50%,-100%);padding:3px 6px;font:bold 12px monospace}
 #combatUI .evidence{color:#fbe6cd;border-color:#fff6}
 #introFight .keys{line-height:1.5;margin:9px 0}
+#combatUI .aid{background:#11332f;color:#cdffe5;border-color:#71d4aa}
+#condition,#kits{font:bold 11px/1.5 monospace;letter-spacing:.04em}
+#condition{margin-top:6px}
+#kits{color:#a1e2c3}
+#custody #policeAction{max-width:45vw;white-space:normal}

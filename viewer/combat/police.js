@@ -120,7 +120,7 @@ export function policing(state,solids,trace,move,unit){
     const wasClear=p.clear
     p.clear=!foes.some(hostile)
     if(p.clear){
-      const pending=foes.some(eligible)||p.drops.some(d=>!d.secured)
+      const pending=foes.some(a=>eligible(a)||!a.hp&&!a.stable)||p.drops.some(d=>!d.secured)
       if(!pending||wasClear&&input.finish)state.result='Street secured'
     }
   }

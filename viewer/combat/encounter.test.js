@@ -345,7 +345,7 @@ test('backup arrives once, strengthens orders and recovers evidence',()=>{
   assert.equal(first,police.partner)
   assert.equal(police.drops[0].secured,'Backup')
 })
-test('a cleared street stays playable for cuffing and closes when all evidence is collected',()=>{
+test('a cleared street stays playable for cuffing and treatment until handoff',()=>{
   const g=encounter([]),{foes,player,police}=g.state
   foes.forEach((a,i)=>Object.assign(a,{x:player.x+i*.45,z:player.z-1,hp:i?0:100}))
   tick(g,1,{order:true,finish:true})
@@ -356,6 +356,103 @@ test('a cleared street stays playable for cuffing and closes when all evidence i
   assert.equal(g.state.shots,0)
   assert.equal(g.state.result,'')
   tick(g,3,{recover:true})
+  assert.equal(g.state.result,'')
+  tick(g,1,{finish:true})
   assert.equal(g.state.result,'Street secured')
   assert.equal(police.drops.filter(d=>d.secured).length,3)
+})
+
+test('first aid holsters, restores up to 40 HP and consumes one kit per hold',()=>{
+  const g=encounter([],pistols.delta,false,0,true)
+  const {player,medical}=g.state
+  for(const a of g.state.foes)a.cool=100
+  assert.equal(medical.kits,2)
+  tick(g,3,{heal:true})
+  assert.equal(medical.used,0)
+  player.hp=24
+  tick(g,14,{heal:true,fire:true})
+  assert.equal(player.raised,0)
+  assert.ok(medical.progress>0)
+  assert.equal(g.state.shots,0)
+  tick(g,30,{heal:true})
+  assert.equal(player.hp,64)
+  assert.equal(medical.used,1)
+  assert.equal(medical.kits,1)
+  tick(g,1)
+  tick(g,33,{heal:true})
+  assert.equal(player.hp,100)
+  assert.equal(medical.kits,0)
+})
+test('injury slows sprint, bleeding is bounded, first aid stops it',()=>{
+  const g=encounter([]),{player,foes,medical}=g.state
+  for(const a of foes)a.cool=100
+  Object.assign(foes[0],{wind:.01,lock:Math.atan2(player.x-foes[0].x,player.z-foes[0].z)})
+  player.hp=42
+  tick(g)
+  assert.equal(player.hp,28)
+  foes[0].cool=100
+  assert.ok(medical.bleeding)
+  tick(g,1,{run:true,x:1})
+  assert.ok(player.pace<4)
+  tick(g,41)
+  assert.equal(player.hp,27)
+  player.hp=1
+  tick(g,45)
+  assert.equal(player.hp,1)
+  tick(g,40,{heal:true})
+  assert.equal(medical.bleeding,false)
+  assert.equal(player.hp,41)
+  tick(g,1,{run:true,x:1})
+  assert.ok(player.pace>5)
+})
+test('movement, release and direct damage on the last treatment frame preserve supplies',()=>{
+  const g=encounter([]),{player,medical,foes}=g.state
+  player.hp=70
+  for(const a of foes)a.cool=100
+  for(const interrupt of [{x:1},{heal:false},{reload:true},{cuff:true}]){
+    tick(g,10,{heal:true})
+    assert.ok(medical.progress>0)
+    tick(g,1,{heal:true,...interrupt})
+    assert.equal(medical.progress,0)
+  }
+  tick(g,31,{heal:true})
+  const a=foes[0]
+  Object.assign(a,{wind:.01,lock:Math.atan2(player.x-a.x,player.z-a.z)})
+  tick(g,1,{heal:true})
+  assert.equal(player.hp,56)
+  assert.equal(medical.progress,0)
+  assert.equal(medical.kits,1)
+  assert.equal(medical.used,0)
+})
+test('medical cases are single-use, capped and restored on restart',()=>{
+  const g=encounter([],pistols.delta,false,0,true),{medical,player}=g.state
+  for(const p of medical.supplies){
+    player.x=p.x;player.z=p.z
+    tick(g,3)
+  }
+  assert.equal(medical.kits,3)
+  assert.deepEqual(medical.supplies.map(p=>p.taken),[true,false])
+  assert.equal(encounter([]).state.medical.kits,1)
+  assert.ok(!encounter([]).state.medical.supplies.some(p=>p.taken))
+})
+test('patient care needs scene clearance, supplies, proximity and a clear path',()=>{
+  const solids=[],g=encounter(solids),{foes,player,medical}=g.state
+  Object.assign(foes[0],{hp:0,x:player.x,z:player.z-1.4})
+  tick(g,8,{assist:true})
+  assert.equal(medical.progress,0)
+  foes[1].hp=foes[2].hp=0
+  solids.push({x:player.x,z:player.z-.7,w:3,d:.2})
+  tick(g,40,{assist:true})
+  assert.equal(medical.kits,1)
+  solids.pop()
+  tick(g,40,{assist:true})
+  assert.equal(foes[0].stable,true)
+  assert.equal(foes[0].hp,0)
+  assert.equal(medical.kits,0)
+  tick(g,1)
+  player.hp=45
+  tick(g,40,{heal:true})
+  assert.equal(player.hp,45)
+  tick(g,1,{finish:true})
+  assert.equal(g.state.result,'Street secured')
 })

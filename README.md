@@ -38,6 +38,14 @@ The Levee Kings share sightings and search the last place they saw or heard you.
 
 In Hard Angles, **CALLING** means the boss is trying to bring in one enforcer. Interrupting the call makes the boss start over. Once the last threat is resolved, you can finish arrests and evidence recovery without a countdown.
 
+### First aid in Combat
+
+**Hold M** while standing still to [use a first-aid kit](art/first-aid.jpg). Your officer holsters automatically. Treatment takes 1.6 seconds after holstering, restores up to 40 HP and stops bleeding. Movement or a hit interrupts treatment without spending a kit.
+
+- Start with one kit, or two with **Characters → Loadout → Field pouch**. Walk over green **AID** cases to carry up to three.
+- At 60 HP or less, a hit starts slow bleeding. At 30 HP or less, sprinting is disabled.
+- Once the street is clear, **hold T** next to a downed suspect to spend a kit and stabilize them. **Enter** hands off unfinished work.
+
 ### Police controls in Combat
 
 [View an arrest on Main Street](art/arrest.jpg)
@@ -50,7 +58,7 @@ In Hard Angles, **CALLING** means the boss is trying to bring in one enforcer. I
 | G | Secure a nearby weapon as evidence. Recovered guns do not refill ammunition. |
 | Enter | Once the street is clear, hand off any remaining suspects and evidence to finish. |
 
-The results screen distinguishes arrests, suspects handed off, escapes, suspects down and weapons secured. Completing all custody and recovery tasks closes the encounter automatically. Orders appear as text and use an installed English voice when available.
+The results screen distinguishes arrests, suspects handed off, escapes, suspects down and weapons secured. Completing all custody, weapon recovery and stabilization tasks closes the encounter automatically. Orders appear as text and use an installed English voice when available.
 
 **Reduced flashes and shake** disables camera shake and muzzle lighting. Restart restores the current encounter. Returning to the menu or reloading the page resets the sequence.
 

@@ -1,3 +1,4 @@
+import {firstAid} from './medical.js'
 import {policing} from './police.js'
 import {suspect,reactions,hostile} from './suspects.js'
 import {handling} from './handling.js'
@@ -134,7 +135,7 @@ export function drift(solids,actors,dt){
 function unit(x,z,heading){
   return {x,z,hp:100,heading,hurt:0,kick:0,travel:0,pace:0,down:0}
 }
-export function encounter(solids,gun=pistols.delta,vest=false,stage=0){
+export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=false){
   const player=Object.assign(unit(-3.6,3.4,2.94),{ammo:gun.mag,reload:0,cool:0,crouch:false})
   const spawns=[
     [[-4.6,-6.55],[2.6,-6.8],[6.9,.7]],
@@ -186,6 +187,7 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0){
     }
     state.events.push({type:'shot',a,end,path})
   }
+  const aid=firstAid(state,pouch,solids,trace)
   const police=policing(state,solids,trace,move,unit)
   function step(dt,input){
     state.events.length=0
@@ -199,11 +201,14 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0){
       if(!a.hp)a.down+=dt
     }
     player.crouch=input.crouch
-    move(player,input.x,input.z,dt,input.crouch?1.65:input.run?5.2:3.25)
+    move(player,input.x,input.z,dt,input.crouch?1.65:input.run&&player.hp>30?5.2:3.25)
     player.heading=Math.atan2(input.aim.x-player.x,input.aim.z-player.z)
+    input=aid.before(input,dt)
+    const hpBefore=player.hp
     const shot=handle(police.before(input,dt),dt)
     if(shot!==undefined)shoot(player,shot)
     respond(dt)
+    aid.after(dt,hpBefore)
     police.after(input,dt)
     if(!player.hp)state.result='Officer down'
 

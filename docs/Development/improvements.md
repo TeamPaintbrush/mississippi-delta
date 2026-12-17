@@ -61,7 +61,8 @@ Keep the arrest-to-booking loop on the existing block first. The checkboxes desc
 
 - [ ] Connect the handheld radio and dispatch to the equipment selector and inventory.
 - [ ] Integrate the flashlight, baton, cuffs and body camera into encounters.
-- [ ] Add health, injury and first aid interactions.
+- [x] Add health, injury and first aid interactions to the three Combat encounters.
+- [ ] Connect injury recovery and kits to campaign inventory and rest stops.
 
 ### Phase 3 · Vehicle improvements
 

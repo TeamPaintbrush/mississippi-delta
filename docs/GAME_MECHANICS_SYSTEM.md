@@ -22,6 +22,14 @@ The selected sidearm starts drawn. H draws or holsters, F toggles a rail light a
 
 Losing all health ends the encounter. When the last threat is resolved, shooting stops and the officer can finish arrests and evidence collection. Results show arrests, handoffs, escapes, suspects down, recovered weapons, elapsed time, hits and shots. Restarting resets the street and does not change case records.
 
+### Injuries and equipment in Combat
+
+These are initial balance settings for the standalone encounters. A hit that leaves the officer at 60 HP or less starts bleeding. It costs one HP every two seconds until treated or the street is clear, with a floor of one HP. Direct damage can still end the encounter. At 30 HP or less the officer can walk and crouch but cannot sprint.
+
+The standard belt carries one first-aid kit at spawn. The field pouch starts with two. Two marked cases each supply a single extra kit, up to three carried. Hold M for self-care or, after combat, hold T within 1.7 meters of a downed suspect with clear access. Both actions use one kit after holstering and 1.6 uninterrupted seconds. Movement, releasing the key or a hit interrupts progress. Self-care restores up to 40 HP and stops bleeding. Stabilized suspects stay down and are counted in the results. Enter can hand off remaining work even without kits.
+
+Restarting or advancing resets wounds and supplies. The campaign proposal for longer-term wounds and fatigue remains separate.
+
 ### Crew reactions in Combat
 
 The lookout, boss and wheelman share a visible officer’s location with teammates within nine meters. Each remembers the last sighting for four seconds. Gunfire within 19 meters provides a shorter 2.6-second lead. Suspects can investigate a sound behind cover, but need direct sight to begin aiming. They stagger aim warnings and move toward reachable cover after incoming fire or injury. Magazine limits differ by role and reloading takes 1.65 seconds.
@@ -30,7 +38,7 @@ Broken Freight and Hard Angles add flanking and morale. Injury and the loss of t
 
 **Orders and arrests.** X orders a visible armed suspect within 12 meters of the officer and near the crosshair to surrender. Morale, injuries, nearby support, reloading and isolation affect compliance. Surrender interrupts aiming and drops the weapon. Stand still within 1.65 meters with clear access and hold E. After holstering, the officer needs 1.2 uninterrupted seconds to apply cuffs. Moving, taking damage or releasing E interrupts cuffing. Detained suspects remain compliant and can be cuffed on a subsequent attempt.
 
-**Evidence and backup.** G secures one nearby dropped weapon. B requests the other lead as a non-shooting support officer. After a three-second response, backup improves compliance and moves to recover weapons. Each dropped weapon is tracked once per suspect. After all threats are resolved, finish custody and evidence collection or press Enter to hand off outstanding work. Handed-off suspects do not count as player arrests. Custody and evidence are encounter-local. Transport, booking and campaign records remain open.
+**Evidence and backup.** G secures one nearby dropped weapon. B requests the other lead as a non-shooting support officer. After a three-second response, backup improves compliance and moves to recover weapons. Each dropped weapon is tracked once per suspect. After all threats are resolved, finish custody, evidence collection and first aid or press Enter to hand off outstanding work. Handed-off suspects do not count as player arrests. Custody and evidence are encounter-local. Transport, booking and campaign records remain open.
 
 In Hard Angles, a boss with a recent lead may start a 1.6-second call after eight seconds. A hit interrupts the call. At most one enforcer can enter, provided an entry point is clear. Restart clears all memories, reinforcements and outcomes.
 
