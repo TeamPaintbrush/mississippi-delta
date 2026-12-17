@@ -50,6 +50,10 @@ These are narrative roles, not separate menus the game must have. A dispatch cal
 
 For each future story, record its entry point, characters, connection to the main plot, player choices, possible outcomes and what persists afterward. Decide whether it is a unique story or a repeatable incident. Record availability conditions so people and events respond consistently to earlier outcomes.
 
+## Chapter One application
+
+The user selected The Last Delivery as the first full story mission. The [Chapter One plan](chapter-one-the-last-delivery.md) applies these layers through a main case, a proposed five-part mechanic story and independent dispatch assignments. Each chain can advance at the player’s pace, preserving completed parts while another mission is tracked.
+
 ## Current development pause
 
-This document preserves the user's examples for later planning. It does not schedule all five layers for immediate production. The expanded Last Delivery opening and dispatch structure discussed immediately before this reference remain a proposed plan. Building that combined mission awaits the user's direction to resume.
+This document preserves the user's examples for later planning. It does not schedule all five layers for immediate production. Chapter One and its side stories are being planned. Individual encounters and the dispatch structure remain proposals. Gameplay implementation awaits the user’s direction to resume.

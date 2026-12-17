@@ -82,7 +82,7 @@ The atmosphere study includes sunset into night, moving Spanish moss, rain with 
 
 ## Narrative layers for future planning
 
-The [side storyline reference](story/side-storylines.md) records optional quests, relationship and faction missions, world events, environmental storytelling and epilogue content. The user requested these examples be preserved and paused development. Individual implementations and their order remain open.
+The [side storyline reference](story/side-storylines.md) records optional quests, relationship and faction missions, world events, environmental storytelling and epilogue content. The user requested these examples be preserved and paused development. The user selected The Last Delivery for Chapter One and wants independent missions that progress in parts, with clues leading to new locations at the player’s pace. The [Chapter One plan](story/chapter-one-the-last-delivery.md) records decision types, a proposed five-part side story, dispatch entry points and journal requirements. Individual implementations remain open.
 
 ## Criminals and civilians in a gunfight
 

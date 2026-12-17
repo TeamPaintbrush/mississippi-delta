@@ -17,7 +17,7 @@ Use the [asset overview](asset-reference-guide.md) and [detailed reference guide
 
 ## Story direction
 
-**Planning reference and pause.** The user paused development to record [side storylines and world storytelling](story/side-storylines.md). It covers optional quests, relationship and faction arcs, dynamic events, environmental storytelling and epilogues. These are future planning categories. The expanded first mission and dispatch flow discussed in chat remain proposals.
+**Chapter One planning.** The user selected The Last Delivery as the first full story mission and wants multiple missions to advance in parts at the player’s pace. Completed parts reveal another lead or location and remain recorded while the player pursues other missions or calls. See the [Chapter One plan](story/chapter-one-the-last-delivery.md) and [side storyline reference](story/side-storylines.md). Combat, arrests, clues, recurring people and dispatch form the proposed mix. Individual encounters remain drafts. Gameplay development stays paused during this planning step.
 
 **Decision (2026-12-16):** the [main storyline](story/overall-storyline.md) is drug running through the Delta up to Memphis, with bribed officers escorting loads for a "cartel" buyer who is secretly a federal agent. Its chapters and characters are a draft. The player never reaches Memphis: [the finale](story/finale.md) ends in arrest and a mugshot.
 

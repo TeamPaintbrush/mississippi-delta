@@ -10,7 +10,7 @@ This repository is in pre-production. The first PC character study is available 
 
 ## Stories
 
-[Side storylines and world storytelling](docs/story/side-storylines.md) records the five narrative layers for future planning. Development is paused while this direction is discussed.
+[Side storylines and world storytelling](docs/story/side-storylines.md) records the five narrative layers for future planning. The [Chapter One plan](docs/story/chapter-one-the-last-delivery.md) develops The Last Delivery with missions that progress in parts at the player’s pace. Gameplay development is paused while these stories are planned.
 
 The [main storyline](docs/story/overall-storyline.md) follows drug runs through the Delta to Memphis. Different officers can have their own stories within it. [The Last Delivery](#the-last-delivery) is playable. [Judah Jenkins: Both Sides](docs/story/judah-jenkins.md) is a story draft about a detective working both sides.
 
