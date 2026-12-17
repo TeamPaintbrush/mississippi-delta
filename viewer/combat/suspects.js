@@ -17,7 +17,7 @@ export function suspect(unit,i){
 
 // Search the small street on a half-meter grid. Replan when cover changes or
 // another actor gets in the way. Score reachable cells in travel order.
-function route(a,solids,actors,score){
+export function route(a,solids,actors,score){
   const queue=[{...position(a),steps:0}],seen=new Set()
   let best=null,cost=Infinity
   for(let i=0;i<queue.length;i++){

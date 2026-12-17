@@ -60,6 +60,11 @@ export function fighter(scene,gltf,person,kit){
   const prop=joint('DutyProp'),spark=joint('Spark')
   const pelvis=joint('Pelvis'),spine=joint('Spine')
   const arms=['R','L'].map(side=>[joint('Arm'+side),joint('Forearm'+side),joint('Hand'+side)])
+  const cuffs=person?arms.map(([,fore,hand])=>{
+    const ring=new T.Mesh(new T.TorusGeometry(.043,.009,6,12),new T.MeshStandardMaterial({color:0xc4c7c8,metalness:.5}))
+    pivot.add(ring)
+    return ring
+  }):[]
   const torch=joint('Torch')
   // Restore clip rotations before mixing. Three skips unchanged tracks.
   const local=[pelvis,spine,...arms.flat()].map(node=>[node,node.quaternion.clone()])
@@ -114,15 +119,27 @@ export function fighter(scene,gltf,person,kit){
         const rest=pivot.localToWorld(new T.Vector3(side*.212,hip.y+(i?-.095:.008),.059))
         target.lerp(rest,lower)
       }
+      if(a.cuffing)target.copy(pivot.localToWorld(new T.Vector3(side*.09,grip-.23,.47)))
+      if(a.outcome==='Detained'||a.outcome==='Arrested')target.copy(pivot.localToWorld(new T.Vector3(side*.06,grip-.29,-.21)))
       if(yielding)target.copy(pivot.localToWorld(new T.Vector3(side*.34,grip+.53,.12)))
       if(a.mode==='Calling'&&i)target.copy(pivot.localToWorld(new T.Vector3(.14,grip+.24,.05)))
       reach(...bones,target,new T.Vector3(side*.55,-1,0).applyQuaternion(rot(pivot)))
       const hand=rot(pivot).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),pitch)).multiply(wrist)
       orient(bones[2],hand)
-      if(!i&&duty)handPos.copy(pivot.worldToLocal(pos(bones[2])))
+      if(!i&&duty){
+        handPos.copy(pivot.worldToLocal(pos(bones[2])))
+        if(a.cuffing)handPos.set(-.212,pivot.worldToLocal(pos(pelvis)).y+.008,.059)
+      }
     }
     if(pistol){
-      pistol.visible=!yielding&&!fleeing
+      cuffs.forEach((ring,i)=>{
+        ring.visible=a.outcome==='Arrested'
+        if(ring.visible){
+          ring.position.copy(pivot.worldToLocal(pos(arms[i][2])))
+          ring.lookAt(pos(arms[i][1]))
+        }
+      })
+      pistol.visible=!!a.hp&&!a.outcome&&!fleeing
       pistol.position.set(-.025,grip+.066,z+.122)
       pistol.rotation.x=pitch
       muzzle.set(-.025,grip+.066,z+.225)

@@ -29,6 +29,8 @@ Choose Play in Deputy.html for The Last Delivery or Explore town for free roam.
 Choose Combat in Deputy.html for Last Light. Choose your character and sidearm first in Characters.
 WASD move, Shift run, C crouch, mouse aim, left click or hold to fire, R reload, Esc pause.
 H draw or holster, F weapon light, Q switch pistols after winning Last Light.
+X order surrender, B request backup, hold E nearby to cuff, G collect weapons.
+When the street is clear, Enter hands off unfinished work.
 Walk over AMMO boxes to refill the active pistol's reserve. Press R to load it.
 Dodge or duck when AIM appears. Use crates and the center car for cover.
 Town.html opens directly in free roam.

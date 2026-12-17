@@ -50,6 +50,31 @@ with sync_playwright() as pw:
     page.evaluate('tick()')
     state = lambda: page.evaluate('combatStudy.getState()')
     assert state()['actor']=='investigator' and state()['gun']=='Levee'
+    # Follow a real command through arrest, recovery and a backup response.
+    point = state()['foes'][0]['screen']
+    page.mouse.move(point['x'],point['y'])
+    page.keyboard.press('x')
+    page.evaluate('tick()')
+    assert state()['foes'][0]['outcome']=='Surrendered'
+    page.keyboard.down('w')
+    page.evaluate('tick(43)')
+    page.keyboard.up('w')
+    page.keyboard.down('e')
+    page.evaluate('tick(13)')
+    assert state()['foes'][0]['outcome']=='Detained'
+    page.evaluate('tick(13);window.renderFrame=true;tick();window.renderFrame=false')
+    page.keyboard.up('e')
+    assert state()['foes'][0]['outcome']=='Arrested'
+    page.screenshot(path=root/'viewer/town-dist/arrest.jpg')
+    page.keyboard.press('g')
+    page.keyboard.press('b')
+    page.evaluate('tick(51)')
+    assert state()['police']['partner'] and state()['police']['drops'][0]['secured']=='Officer'
+    page.keyboard.press('Escape')
+    page.evaluate('tick()')
+    page.click('#again')
+    page.evaluate('stamp=performance.now();tick()')
+    assert not state()['police']['drops'] and not state()['police']['partner']
     page.keyboard.press('q')
     page.keyboard.press('h')
     page.evaluate('tick(6)')
@@ -98,6 +123,7 @@ with sync_playwright() as pw:
             page.mouse.click(foe['screen']['x'],foe['screen']['y'])
         page.evaluate('tick()')
     page.keyboard.up('w')
+    page.keyboard.press('Enter')
     page.evaluate('tick(20)')
     assert state()['result']=='Street secured', state()
     assert state()['paused'] and not errors, errors
@@ -170,6 +196,7 @@ with sync_playwright() as pw:
           for(let i=0;i<320;i++){
             const s=combatStudy.getState()
             if(s.paused)break
+            if(s.police.clear)canvas.dispatchEvent(new KeyboardEvent("keydown",{code:"Enter",bubbles:true}))
             if([28,112,200].includes(i))canvas.dispatchEvent(new KeyboardEvent('keydown',{code:i===112?'KeyA':'KeyD',bubbles:true}))
             if([55,151,232].includes(i))canvas.dispatchEvent(new KeyboardEvent('keyup',{code:i===151?'KeyA':'KeyD',bubbles:true}))
             if(!s.player.ammo&&!s.player.reload)canvas.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',bubbles:true}))

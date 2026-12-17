@@ -50,6 +50,8 @@ test('taking a hit interrupts aim and both outcomes freeze the score',()=>{
   tick(g,1,{fire:true})
   assert.equal(g.state.foes[0].wind,0)
   for(const aim of g.state.foes)tick(g,16,{aim,fire:true})
+  assert.ok(g.state.police.clear)
+  tick(g,1,{finish:true})
   assert.equal(g.state.result,'Street secured')
   const time=g.state.elapsed
   tick(g,80)
@@ -260,6 +262,8 @@ test('loss of the boss changes morale and surrendered suspects are excluded from
   assert.equal(lookout.hp,100)
   tick(g,120)
   assert.equal(driver.outcome,'Escaped')
+  assert.ok(g.state.police.clear)
+  tick(g,1,{finish:true})
   assert.equal(g.state.result,'Street secured')
 })
 test('only Hard Angles can call one reinforcement, and losing the boss prevents it',()=>{
@@ -279,4 +283,79 @@ test('only Hard Angles can call one reinforcement, and losing the boss prevents 
   g.state.foes[1].hp=0
   tick(g,40)
   assert.equal(g.state.foes.length,3)
+})
+
+test('surrender, custody and weapon evidence are separate, reversible only on restart',()=>{
+  const g=encounter([]),{player,foes,police}=g.state
+  const a=foes[0]
+  Object.assign(a,{x:player.x,z:player.z-1})
+  tick(g,1,{order:true,fire:true})
+  assert.equal(a.outcome,'Surrendered')
+  assert.equal(g.state.shots,0)
+  assert.equal(police.drops.length,1)
+  tick(g,12,{cuff:true})
+  assert.equal(a.outcome,'Detained')
+  assert.ok(police.progress>0&&police.progress<1)
+  tick(g,1)
+  assert.equal(police.progress,0)
+  tick(g,5,{cuff:true})
+  player.hurt=.2
+  tick(g,1,{cuff:true})
+  assert.equal(police.progress,0)
+  tick(g,30,{cuff:true})
+  assert.equal(a.outcome,'Arrested')
+  assert.equal(police.drops[0].secured,'')
+  tick(g,3,{recover:true})
+  assert.equal(police.drops[0].secured,'Officer')
+  assert.equal(police.drops.length,1)
+  assert.equal(player.ammo,12)
+  assert.equal(encounter([]).state.police.drops.length,0)
+})
+test('walls and range prevent remote orders, cuffing and evidence pickup',()=>{
+  const walls=[],g=encounter(walls),{player,foes,police}=g.state
+  const a=foes[0]
+  a.z=-8.5;a.x=8
+  tick(g,1,{order:true})
+  assert.equal(a.outcome,'')
+  Object.assign(a,{x:player.x,z:player.z-1.5})
+  walls.push({x:a.x,z:player.z-.75,w:3,d:.2})
+  tick(g,1,{order:true})
+  assert.equal(a.outcome,'')
+  a.outcome='Surrendered'
+  tick(g,35,{recover:true,cuff:true})
+  assert.equal(a.outcome,'Surrendered')
+  assert.equal(police.drops[0].secured,'')
+})
+test('backup arrives once, strengthens orders and recovers evidence',()=>{
+  const g=encounter([]),{foes,police,player}=g.state
+  for(const a of foes)a.cool=30
+  const aim=foes[2]
+  Object.assign(aim,{x:player.x+8,z:player.z})
+  tick(g,1,{order:true,backup:true,aim})
+  assert.equal(aim.outcome,'')
+  tick(g,55,{backup:true})
+  assert.equal(police.partner,null)
+  tick(g,8)
+  assert.ok(police.partner)
+  Object.assign(aim,{x:player.x+8,z:player.z})
+  tick(g,1,{order:true,aim})
+  assert.equal(aim.outcome,'Surrendered')
+  const first=police.partner
+  tick(g,160,{backup:true})
+  assert.equal(first,police.partner)
+  assert.equal(police.drops[0].secured,'Backup')
+})
+test('a cleared street stays playable for cuffing and closes when all evidence is collected',()=>{
+  const g=encounter([]),{foes,player,police}=g.state
+  foes.forEach((a,i)=>Object.assign(a,{x:player.x+i*.45,z:player.z-1,hp:i?0:100}))
+  tick(g,1,{order:true,finish:true})
+  assert.ok(police.clear)
+  assert.equal(g.state.result,'')
+  tick(g,35,{cuff:true,fire:true})
+  assert.equal(foes[0].outcome,'Arrested')
+  assert.equal(g.state.shots,0)
+  assert.equal(g.state.result,'')
+  tick(g,3,{recover:true})
+  assert.equal(g.state.result,'Street secured')
+  assert.equal(police.drops.filter(d=>d.secured).length,3)
 })

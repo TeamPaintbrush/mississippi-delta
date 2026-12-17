@@ -38,3 +38,10 @@
 #combatUI .foe.safe span{background:#265143;color:#fffde6}
 #combatUI .foe.safe i{visibility:hidden}
 #combatUI .foe span{white-space:nowrap}
+#custody{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);text-align:center;display:grid;justify-items:center;gap:3px}
+#custody>*{font:14px Delta;letter-spacing:.06em;background:#0c1417ed;padding:5px 13px;white-space:nowrap}
+#custody>*:empty{display:none}
+#custody #policeAction{color:#ffca7f;font-size:17px}
+#radioUnit{position:absolute;background:#203950;color:#dcf0ff;transform:translate(-50%,-100%);padding:3px 6px;font:bold 12px monospace}
+#combatUI .evidence{color:#fbe6cd;border-color:#fff6}
+#introFight .keys{line-height:1.5;margin:9px 0}

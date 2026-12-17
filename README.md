@@ -36,7 +36,21 @@ Win each encounter and choose **Next** on the results screen to continue on the 
 
 The Levee Kings share sightings and search the last place they saw or heard you. Watch for **AIM**, **COVER** and **RELOAD** above each suspect. In Broken Freight and Hard Angles the wheelman can flank you. A wounded crew member or one who loses the boss may surrender or flee. A green label means they have stopped fighting. The results panel counts surrenders and escapes separately.
 
-In Hard Angles, **CALLING** means the boss is trying to bring in one enforcer. Interrupting the call makes the boss start over. The encounter ends when all active suspects are down, have surrendered or have left the block.
+In Hard Angles, **CALLING** means the boss is trying to bring in one enforcer. Interrupting the call makes the boss start over. Once the last threat is resolved, you can finish arrests and evidence recovery without a countdown.
+
+### Police controls in Combat
+
+[View an arrest on Main Street](art/arrest.jpg)
+
+| Key | Action |
+| --- | --- |
+| X | Aim at a visible armed suspect and order them to surrender. Try the lookout on the left in Last Light. |
+| B | Request the other officer. Backup strengthens commands and collects dropped weapons. |
+| Hold E | Stand beside a surrendered suspect. Your officer holsters automatically, detains them and applies cuffs. Stay still until **CUFFED** appears. |
+| G | Secure a nearby weapon as evidence. Recovered guns do not refill ammunition. |
+| Enter | Once the street is clear, hand off any remaining suspects and evidence to finish. |
+
+The results screen distinguishes arrests, suspects handed off, escapes, suspects down and weapons secured. Completing all custody and recovery tasks closes the encounter automatically. Orders appear as text and use an installed English voice when available.
 
 **Reduced flashes and shake** disables camera shake and muzzle lighting. Restart restores the current encounter. Returning to the menu or reloading the page resets the sequence.
 

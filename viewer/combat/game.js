@@ -1,3 +1,4 @@
+import {equipment} from '../people/equipment.js'
 import {supplies} from './sidearm.js'
 import * as T from 'three'
 import {crew,hostile} from './suspects.js'
@@ -26,7 +27,8 @@ export async function combat(scene,renderer,world,loadModels){
       <section class="post"><small>Bayou Main Street</small><strong id="missionName">Last Light</strong><span id="remaining"></span></section>
       <section class="life"><small>${officer}${kit.vest?' · vest':''}</small><div><b id="health">100</b> HP</div><div class="track"><div id="healthFill"></div></div></section>
       <section class="ammo"><small id="weapon"></small><div><b id="rounds"></b> / <span id="reserve"></span> spare</div><div id="statusText"></div></section>
-      <div class="legend">WASD MOVE · SHIFT RUN · C CROUCH · CLICK FIRE · R RELOAD · H HOLSTER · F LIGHT · ESC PAUSE</div>
+      <div class="legend">X COMMAND · B BACKUP · HOLD E CUFF · G SECURE WEAPON · ESC CONTROLS</div>
+      <div id="radioUnit"></div><div id="custody"><span id="dispatchText"></span><b id="policeAction"></b><span id="handoff"></span></div>
       <div id="cross"></div>
     </div>
     <section id="introFight">
@@ -34,7 +36,7 @@ export async function combat(scene,renderer,world,loadModels){
       <h1 id="fightTitle">Last Light</h1>
       <p id="brief">Main Street has been evacuated. Three armed suspects are outside Magnolia Diner. Use the parked cars and crates for cover. Dodge or duck when you see AIM.</p>
       <small id="kitName">${officer} · ${gun.name} · ${gun.mag} rounds</small>
-      <div class="keys">WASD &nbsp; Move &nbsp; · &nbsp; Shift &nbsp; Run &nbsp; · &nbsp; C &nbsp; Crouch<br>Mouse &nbsp; Aim &nbsp; · &nbsp; Click or hold &nbsp; Fire<br>R Reload · H Draw / holster · F Light<br>Q Switch after first win · Esc Pause<br>Walk over brass-striped boxes for ammo.</div>
+      <div class="keys">WASD &nbsp; Move &nbsp; · &nbsp; Shift &nbsp; Run &nbsp; · &nbsp; C &nbsp; Crouch<br>Mouse &nbsp; Aim &nbsp; · &nbsp; Click or hold &nbsp; Fire<br>R Reload · H Draw / holster · F Light<br>Q Switch after first win · Esc Pause<br>X Order surrender · B Backup<br>Hold E nearby to cuff · G Secure weapon<br>Enter hands off a cleared scene.<br>Walk over AMMO boxes for spare rounds.</div>
       <label>Sound <input id="fightVolume" type="range" min="0" max="100" value="38"></label>
       <label><input type="checkbox" id="calm"> Reduced flashes and shake</label>
       <button id="begin" disabled>Preparing Main Street…</button>
@@ -43,6 +45,15 @@ export async function combat(scene,renderer,world,loadModels){
       <a href="${dest}">Main menu</a>
     </section>`)
   const audio=new TownAudio(),keys=new KeyboardInput()
+  // Only use an installed voice. Captions and the radio cue work offline everywhere.
+  const speech=window.speechSynthesis
+  function issueOrder(){
+    const voice=speech?.getVoices().find(v=>v.localService&&v.lang.startsWith('en'))
+    if(!voice||!audio.volume||!window.SpeechSynthesisUtterance)return
+    const line=new SpeechSynthesisUtterance('Police! Drop the weapon!')
+    line.voice=voice;line.volume=audio.volume;line.rate=1.12
+    speech.cancel();speech.speak(line)
+  }
   const canvas=renderer.domElement
   const missions=[
     {title:'Last Light'},
@@ -59,6 +70,18 @@ export async function combat(scene,renderer,world,loadModels){
   $('fightVolume').oninput=()=>{audio.volume=Number($('fightVolume').value)/100}
   const sources=await loadModels()
   const hero=fighter(scene,sources[Number(kit.actor==='investigator')],null,kit)
+  const other=kit.actor==='deputy'?'investigator':'deputy'
+  const partner=fighter(scene,sources[Number(other==='investigator')],null,{actor:other,vest:true})
+  const drops=crew.map(c=>{
+    const model=equipment(c.gun)
+    model.rotation.x=Math.PI/2
+    scene.add(model)
+    const label=document.createElement('span')
+    label.className='ammoLabel evidence'
+    label.textContent='WEAPON'
+    $('combatUI').append(label)
+    return {model,label}
+  })
   // prepare replaces skin geometry on the templates, after cloning the lead.
   for(const src of sources)prepare(src.scene)
   const opponents=crew.map(c=>fighter(scene,sources[c.base],c,kit))
@@ -112,14 +135,20 @@ export async function combat(scene,renderer,world,loadModels){
   canvas.addEventListener('contextmenu',e=>e.preventDefault())
   function panel(end=false){
     paused=true;keys.clear();keys.disabled=true;tap=firing=false
-    audio.level(true)
+    audio.level(true);speech?.cancel()
     const s=game.state
     $('introFight').hidden=false;$('combatUI').hidden=true
     $('kitName').textContent=officer+' · '+s.weapons.join(' / ')
     $('fightTitle').textContent=end?s.result:'Paused'
+    const count=outcome=>s.foes.filter(f=>f.outcome===outcome).length
+    const secured=s.police.drops.filter(d=>d.secured).length
+    const outstanding=count('Surrendered')+count('Detained')
     $('brief').textContent=end?
-      (s.foes.filter(f=>!f.hp).length+' down · '+s.foes.filter(f=>f.outcome==='Surrendered').length+' surrendered · '+s.foes.filter(f=>f.outcome==='Escaped').length+' escaped · '+s.hits+' hits from '+s.shots+' shots · '+s.elapsed.toFixed(1)+' seconds'):
+      (count('Arrested')+' arrested · '+s.foes.filter(f=>!f.hp).length+' down · '+count('Escaped')+' escaped · '+
+       outstanding+(s.player.hp?' handed off':' awaiting custody')+' · '+secured+'/'+s.police.drops.length+' weapons secured · '+
+       s.hits+' hits from '+s.shots+' shots · '+s.elapsed.toFixed(1)+' seconds'):
       'Take cover during reloads. A red AIM warning means a suspect has lined up a shot.'
+    $('introFight').querySelector('.keys').hidden=end
     $('begin').textContent=end?'Play again':'Resume'
     $('again').hidden=end
     const next=missions[stage+1]
@@ -172,7 +201,8 @@ export async function combat(scene,renderer,world,loadModels){
       ray.setFromCamera(cursor,camera);ray.ray.intersectPlane(plane,aim)
       if(!game.state.result){
         game.step(dt,{...keys.read(yaw),aim,fire:tap||firing,reload:keys.consume('KeyR'),
-          holster:keys.consume('KeyH'),light:keys.consume('KeyF'),switchGun:keys.consume('KeyQ'),crouch:keys.keys.has('KeyC')})
+          order:keys.consume('KeyX'),backup:keys.consume('KeyB'),cuff:keys.keys.has('KeyE'),
+          recover:keys.consume('KeyG'),finish:keys.consume('Enter'),holster:keys.consume('KeyH'),light:keys.consume('KeyF'),switchGun:keys.consume('KeyQ'),crouch:keys.keys.has('KeyC')})
         tap=false
       }else{
         ending+=dt
@@ -188,6 +218,9 @@ export async function combat(scene,renderer,world,loadModels){
       model.pivot.visible=!!units[i]&&units[i].outcome!=='Escaped'
       if(model.pivot.visible)model.pose(units[i],dt)
     })
+    const police=game.state.police
+    partner.pivot.visible=!!police.partner
+    if(police.partner)partner.pose(police.partner,dt)
     for(const m of markers.slice(foes.length))m.tag.hidden=m.line.hidden=true
     for(const b of solids){
       if(!b.barrel)continue
@@ -200,7 +233,10 @@ export async function combat(scene,renderer,world,loadModels){
     shake=allowShake?shake*Math.exp(-16*dt):0
     for(const event of game.state.events){
       if(event.type!=='shot'){
-        if(event.type==='backup'){audio.chirp(410,.32,2.2);audio.chirp(625,.27,1.8)}
+        if(event.type==='order')issueOrder()
+        else if(event.type==='cuffs'){audio.noise(.095,5300,.45);audio.chirp(1730,.09,1.5)}
+        else if(event.type==='radio')audio.chirp(720,.1,1.4)
+        else if(event.type==='backup'){audio.chirp(410,.32,2.2);audio.chirp(625,.27,1.8)}
         else if(event.type==='leather')audio.noise(.19,980,.21)
         else audio.chirp(({ready:840,reload:510,pickup:1180,empty:235})[event.type],.12,1.65)
         continue
@@ -237,6 +273,25 @@ export async function combat(scene,renderer,world,loadModels){
       marker.firstChild.textContent=a.wind?'AIM':a.hurt?'HIT':
         a.mode==='Move'||a.mode==='Watch'?(i===1?'BOSS':''):a.mode.toUpperCase()
     })
+    for(const [i,{model,label}] of drops.entries()){
+      const d=police.drops.find(d=>d.id===i)
+      model.visible=!!d&&!d.secured
+      label.hidden=!model.visible
+      if(!model.visible)continue
+      model.position.set(d.x,Math.abs(d.z)>5.45?.27:.105,d.z)
+      const pt=screen(d,.1)
+      label.style.left=pt.x+'px';label.style.top=(pt.y+21)+'px'
+    }
+    const radio=$('radioUnit')
+    radio.hidden=!police.partner
+    if(police.partner){
+      const pt=screen(police.partner,2.12)
+      radio.style.left=pt.x+'px';radio.style.top=pt.y+'px'
+      radio.textContent='BACKUP'
+    }
+    $('dispatchText').textContent=police.time?police.notice:police.eta?'Backup · '+police.eta.toFixed(1)+'s':''
+    $('policeAction').textContent=police.prompt
+    $('handoff').textContent=police.clear?'Street clear · Enter to hand off and finish':''
     $('health').textContent=player.hp
     $('healthFill').style.width=player.hp+'%'
     $('remaining').textContent=foes.filter(a=>hostile(a)&&a.mode!=='Flee').length+' / '+foes.length+' HOSTILES'
@@ -263,7 +318,7 @@ export async function combat(scene,renderer,world,loadModels){
   document.body.dataset.ready='true'
   requestAnimationFrame(update)
   window.combatStudy={getState:()=>({
-    stage,shake,deflections,mission:missions[stage].title,
+    police:game.state.police,stage,shake,deflections,mission:missions[stage].title,
     props:solids.filter(b=>b.mesh).map(b=>({material:b.material,x:b.x,z:b.z,screen:screen(b,1.18)})),
     pickups:game.state.pickups.map(p=>({...p})),paused,actor:kit.actor,gun:game.state.player.gun.name,player:{...game.state.player},result:game.state.result,
     shots:game.state.shots,hits:game.state.hits,elapsed:game.state.elapsed,

@@ -1,3 +1,4 @@
+import {policing} from './police.js'
 import {suspect,reactions,hostile} from './suspects.js'
 import {handling} from './handling.js'
 import {advance} from '../town/simulation.js'
@@ -185,6 +186,7 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0){
     }
     state.events.push({type:'shot',a,end,path})
   }
+  const police=policing(state,solids,trace,move,unit)
   function step(dt,input){
     state.events.length=0
     if(state.result)return
@@ -199,11 +201,12 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0){
     player.crouch=input.crouch
     move(player,input.x,input.z,dt,input.crouch?1.65:input.run?5.2:3.25)
     player.heading=Math.atan2(input.aim.x-player.x,input.aim.z-player.z)
-    const shot=handle(input,dt)
+    const shot=handle(police.before(input,dt),dt)
     if(shot!==undefined)shoot(player,shot)
     respond(dt)
+    police.after(input,dt)
     if(!player.hp)state.result='Officer down'
-    else if(!foes.some(hostile))state.result='Street secured'
+
   }
   return {state,step}
 }
