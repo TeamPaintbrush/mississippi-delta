@@ -203,6 +203,38 @@ What you already saved, your upgrades and your skills stay with you.
 | County line | Honest cops from another agency |
 | Memphis | Both, and federal agents |
 
+## Case file, recovery, allies and pressure
+
+**Wanted (2026-12-16), not yet built.** The user asked for all of these. Details are proposed starting points.
+
+| System | Rule |
+|---|---|
+| **Case file** | A file on the cop fills as they slip up (witnesses, recordings, traceable spending, unsecured evidence). Destroying or recovering evidence lowers it. It is separate from the two suspicion tracks: suspicion fades with time, the case file does not. It shapes the takedown. |
+| **Wounds and fatigue** | They carry into the next mission until the cop rests at a safe place. A death restart restores the mission's starting condition. |
+| **Allies** | Informants, a mechanic and a street doctor help in return for favors. |
+| **Traits** | Each cop has one strength and one weakness. |
+| **Vehicles** | They take damage, need fuel, have plates that can be recognized and can be given hidden compartments. |
+| **Calls and events** | Dispatch calls on duty, the Caller's phone at night. |
+| **Day and night** | The two lives overlap: the Caller can phone during a shift, and dispatch can interrupt a run. |
+| **Saving** | Autosave at choices and safe places only, so hard choices and lost loot count. |
+| **Players** | Single player for now. No co-op. |
+
+Nothing shown to the player may reveal that the buyer is a federal agent, including case file entries and save names.
+
+### Build order for Codex
+
+Build in the existing PC browser prototype, one reviewable step at a time. The final engine is still open, so keep rules separate from rendering and add tests like the existing simulation tests.
+
+1. One car, two loot types (Product and Cash), one patrol checkpoint and a swamp road around it.
+2. Duffel bag: the gym bag on the deputy with pick up, carry, drop and stow in the trunk.
+3. Losing unsaved loot when caught, and saving it at a safe place. Mission restart on death.
+4. Suspicion (law and street), then the case file.
+5. Civilians who run and hide, then disguised and hidden criminals.
+6. One gang boss fight in four waves (see the [comparison](comparison-SoD2vsMissDelta.md#plague-hearts-become-gang-bosses)).
+7. Cash upgrades and debts, allies, traits, wounds, vehicle damage and calls.
+
+Ask the user before starting anything this list does not cover.
+
 ## 1. Decisions and boundaries
 
 | Status | Direction |
