@@ -10,7 +10,11 @@ Build the character menu with `npm --prefix viewer run build`. Build the town wi
 
 No runtime downloads, accounts or keys are required. The portable file includes the GLB, bundled Three.js, embedded Oswald font and applicable licenses.
 
-## Controls
+## Last Light
+
+Open **Combat** from the menu or visit `/town.html?mission=combat` on the development server. Use WASD, Shift and C for movement, the mouse to aim and fire, R to reload and Escape to pause. The combat simulation lives in `viewer/combat/encounter.js`. Run `npm --prefix viewer run test:town` for simulation checks. After packaging, run `python viewer/town/tests/combat.py` with Playwright and Chromium to exercise the offline menu, loadout, firing, pause, restart and both outcomes.
+
+## Town controls
 
 - WASD or arrow keys move relative to the fixed angled camera.
 - Shift runs. Mouse wheel adjusts camera distance.

@@ -8,6 +8,18 @@ The visual and production reference is Matt Wolfe's *Deadfall*. The project will
 
 This repository is in pre-production. The first PC character study is available below. The PC prototype includes one walkable block, a cutaway sheriff’s office and a first mission. The game engine, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.
 
+## Last Light · playable combat
+
+[Watch the seven-second gameplay clip with sound](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/art/last-light.mp4) · [Download the PC build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/Deputy.zip)
+
+![The deputy firing across Main Street in the rain](art/last-light.jpg)
+
+Extract **Deputy.zip**, open **Deputy.html** in Chrome or Edge, then choose **Combat → Start encounter**. For a different officer or pistol, visit **Characters → Loadout** first and return to the menu.
+
+Move with **WASD** and aim with the mouse. Click or hold the left button to fire. **Shift** runs, **C** crouches, **R** reloads and **Esc** pauses. The center car and crates block shots. When **AIM** appears, move sideways or duck before the shot. A suspect who sees you crouching can aim low.
+
+The clip shows a scripted playthrough captured at 16 frames per second with game sounds mixed separately. Last Light runs independently of the case and free roam.
+
 ## The Last Delivery
 
 [First objective](art/delivery.jpg) · [Reception](art/office.jpg) · [Office floor plan](art/office-overview.jpg)
@@ -62,7 +74,7 @@ Download [Deputy.zip](Deputy.zip), extract it, then open Deputy.html in a WebGL 
 
 [Animated preview](art/shooting-preview.gif) · [Watch the 12-second shooting preview with sound](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/art/shooting-preview.mp4) · [Saved five-phase plan](docs/Development/improvements.md#next-five-phases)
 
-The reel uses the character viewer’s existing 3D clips, lighting, side and overhead camera presets, and synthesized shot sounds. It cuts between the deputy and investigator at normal speed. Movement plays in place. Main Street does not yet support player-controlled shooting, hits or damage.
+The reel uses the character viewer’s existing 3D clips, lighting, side and overhead camera presets, and synthesized shot sounds. It cuts between the deputy and investigator at normal speed. Movement plays in place.
 
 Open **Characters**, choose the deputy or investigator, then select [**Loadout**](art/loadout.jpg). Each character can wear a patrol vest and field pouch, choose warm or cool flashlight lighting, and preview three fictional sidearm variants. Delta, Reed and Levee share the existing rig with different proportions, finishes and sound profiles. Drag the character to rotate the view. **Overhead view** uses the Main Street camera angle for a closer silhouette check. Escape closes the panel first.
 
@@ -70,7 +82,7 @@ The viewer saves each outfit separately in browser storage when available. With 
 
 **Weapons** offers Draw, Put away and Fire animations for Idle, Walk, Run, Crouch and Turn. Fire plays one cycle by default. Choose **Replay** for another cycle or **Loop fire preview** for continuous playback. The viewer schedules a short layered sound at each animation accent and varies its pitch and echo. Scrubbing is silent. The system reduced-motion preference suppresses flashes.
 
-The vest, pouch and flashlight color carry into town when browser storage is available. Press **F** for light. Sidearm previews stay in the viewer.
+The vest, pouch and flashlight color carry into town when browser storage is available. Press **F** for light. The selected sidearm carries into Last Light.
 
 After packaging, run `python3 viewer/town/tests/loadout.py` with Chromium and Playwright to check independent loadouts, reload persistence, single and repeating audio events, timeline scrubbing and mute.
 

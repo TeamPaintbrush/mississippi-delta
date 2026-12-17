@@ -1,3 +1,4 @@
+import {combat} from '../combat/game.js'
 import {fleet} from '../fleet/vehicles.js'
 import {drive,exitPoint} from './patrol.js'
 import {dispatch} from './dispatch.js'
@@ -29,6 +30,15 @@ renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.toneMappingExposure=1.17
 const scene=new T.Scene()
 const world=makeWorld(scene)
+function loadModels(){
+  const loader=new GLTFLoader()
+  return Promise.all(['./officer.glb','./investigator.glb'].map(path=>loader.loadAsync(path)))
+}
+if(new URLSearchParams(location.search).get('mission')==='combat'){
+  await combat(scene,renderer,world,loadModels)
+}else await explore()
+
+async function explore(){
 const cruiser=world.cruiser
 let driving=false,radio,signal=0
 const unit=$('unit')
@@ -340,8 +350,7 @@ function keepCharacterVisible(){
   })
 }
 try{
-  const loader=new GLTFLoader()
-  const both=await Promise.all(['./officer.glb','./investigator.glb'].map(path=>loader.loadAsync(path)))
+  const both=await loadModels()
   const gltf=both[actor==='investigator'?1:0]
   model=clone(gltf.scene)
   model.traverse(node=>{if(node.isMesh)node.material=node.material.clone()})
@@ -510,3 +519,5 @@ window.townStudy={getState:()=>({
   building:indoors?room.title:null,wagon:{...wagon},car:{...car},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
   audio:audio.ctx?.state||"idle",night:Number(day.value)/100,rain:Number(rain.value)/100,environment:environmentState,fps:lastFPS,occluded,buildings:world.places.length,obstacleCount:world.obstacles.length
 })}
+
+}

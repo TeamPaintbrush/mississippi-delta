@@ -85,9 +85,10 @@ function visitTown(mission=false){
     const kit=JSON.parse(localStorage.getItem('delta.kit.'+params.get('actor')))
     if(kit)for(const key of ['armor','utility','lamp','sidearm'])params.set(key,kit[key])
   }catch{}
-  if(mission)params.set('mission','delivery')
+  if(mission)params.set('mission',mission===true?'delivery':mission)
   location.href=(document.documentElement.hasAttribute('data-offline')?'Town.html':'town.html')+'?'+params
 }
+el('combat').onclick=()=>visitTown('combat')
 el('play').onclick=()=>visitTown(true)
 el('townPreview').onclick=()=>visitTown()
 

@@ -1,0 +1,35 @@
+.fight header,.fight #environment,.fight #welcome,.fight #event{display:none}
+.fight #townCanvas{cursor:crosshair}
+.fight #townCanvas:focus{outline:none}
+#combatUI{position:absolute;inset:0;pointer-events:none;color:#f9eed6;font:16px Delta,Arial;letter-spacing:.055em;text-shadow:0 2px 5px #100e0a}
+#combatUI section{position:absolute;padding:14px 20px;background:linear-gradient(110deg,#111917f5,#121a1be8);border-left:3px solid #efb567;box-shadow:0 5px 28px #0005}
+#combatUI .post{top:4%;left:3%}
+#combatUI .life{bottom:5%;left:3%;width:216px}
+#combatUI .ammo{bottom:5%;right:3%;min-width:180px;text-align:right}
+#combatUI strong{font:26px Georgia;display:block;margin:3px 0 6px}
+#combatUI small,#introFight small{font:11px monospace;color:#ebbf80;text-transform:uppercase;letter-spacing:.13em}
+#combatUI b{font:30px Delta}
+#combatUI .track{background:#504e44;height:6px}
+#healthFill{background:#efca8f;height:100%}
+#combatUI .foe{position:absolute;transform:translate(-50%,-100%);text-align:center;font:bold 12px monospace;color:#fff2cc}
+#combatUI .foe i{display:block;background:#291a14;border:1px solid #181412;width:42px;height:6px;margin:4px auto 0}
+#combatUI .foe u{height:100%;background:#ff815c;display:block}
+#combatUI .foe span{background:#8e3221;padding:2px 5px;letter-spacing:.06em}
+#combatUI .foe span:empty{display:none}
+#combatUI .legend{position:absolute;text-align:center;bottom:2%;left:50%;transform:translateX(-50%);font:11px monospace;white-space:nowrap;background:#101411be;padding:7px 11px}
+#damage{position:absolute;inset:0;box-shadow:inset 0 0 90px 15px #bf3521;opacity:0}
+#cross{position:absolute;width:19px;height:19px;border:2px solid #fff7da;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 1px 1px #16120f}
+#cross.hit{border-color:#ff694d;transform:translate(-50%,-50%) scale(1.5)}
+#cross:before,#cross:after{content:'';position:absolute;top:7px;left:-6px;background:#fff4d9;width:27px;height:1px;box-shadow:0 1px 2px #131712}
+#cross:after{transform:rotate(90deg)}
+#introFight{position:absolute;top:50%;left:6%;transform:translateY(-50%);background:linear-gradient(120deg,#0b1212f7,#141a19ec);width:min(416px,88%);padding:28px 32px;border-top:3px solid #e8b363;max-height:95vh;overflow:auto}
+#introFight h1{font-size:clamp(32px,5vw,54px);margin:12px 0}
+#introFight a,#introFight button{display:block;text-align:center;padding:11px;font:15px Delta;letter-spacing:.1em;text-transform:uppercase;width:100%}
+#introFight button:first-of-type{background:#eeb667;color:#21190d}
+#introFight .keys{font:13px/1.9 monospace;color:#ecdac4;margin:14px 0 20px}
+#introFight label{display:flex;align-items:center;gap:8px;color:#ccbfaa;font:13px Arial;margin:12px 0}
+#introFight input[type=range]{flex:1;accent-color:#f4b457}
+#introFight select{background:#141e1e;color:#ffdda1;padding:6px;border:1px solid #735e40}
+#introFight [hidden]{display:none}
+@media(max-width:870px){#combatUI .legend{display:none}#combatUI section{padding:7px 10px}#combatUI .life{width:160px}}
+#combatUI .warning{position:absolute;transform-origin:left center;width:10vh;border-top:2px dashed #ff754d}

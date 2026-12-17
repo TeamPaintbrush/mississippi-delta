@@ -8,6 +8,16 @@ Build one exterior, walkable block on PC before expanding the town. Use the exis
 
 The first playable case, **The Last Delivery**, starts at the sheriff’s office. Follow the store ledger to the diner and find Eli at the garage. Return to reception and log the invoices, hand them to the supervisor or keep them. Each choice has an immediate narrative ending. Records can display the most recent decision per lead on the device. There is no campaign progression or mid-case save yet.
 
+**Last Light** is a separate Combat menu encounter on an evacuated stretch of Main Street. Both leads can move independently of mouse aim and fire while walking, sprinting or crouching. Three suspects reposition and lock their aim for 0.8 seconds. A hit interrupts that warning. Crates and the parked center car block fire in both directions. A vest reduces incoming damage from 14 to 11. Each participant starts with 100 health.
+
+| Prototype pistol | Rounds | Damage | Reload time |
+| --- | ---: | ---: | ---: |
+| Delta | 12 | 34 | 1.25 s |
+| Reed | 10 | 29 | 1.08 s |
+| Levee | 8 | 51 | 1.50 s |
+
+Spare magazines are unlimited for testing. Stopping all three suspects or losing all health ends the encounter. Results show elapsed time, hits and shots. Restarting resets the street and does not change case records.
+
 **The Porch Light** is available through Explore town. At The Porch on Main, a neighbor asks about a relief delivery to an empty address. Inspect the box at Willow Cottage and return to flag the address or log a routine pickup. The result lasts until reload and leaves the main case unchanged.
 
 Street staff work and take breaks. Diner guests rotate with the sunset, dusk and night shifts and alternate eating with resting. A courier parks, walks inside, visits the counter and returns to the car before driving away. The route and bookings are scripted within the six-hour evening preview.

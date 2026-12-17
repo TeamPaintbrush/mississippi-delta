@@ -50,7 +50,7 @@ Resolve these with the user before choosing architecture or building systems tha
 1. Mobile comes after PC. Keep input and movement logic portable, then validate touch and device performance separately.
 2. Engine and rendering/runtime approach.
 3. Detailed activities within the approved hybrid structure, including whether extraction or clocked shifts belong in the game.
-4. Evaluate the approved single-block movement and atmosphere study before expanding the playable scope. Combat controls remain open.
+4. Evaluate the approved single-block movement and atmosphere study before expanding the playable scope. Review the [Last Light](../README.md#last-light--playable-combat) PC action shooter prototype for aiming, movement and readability before integrating combat into missions. Final controls remain open.
 5. Final map size, town count and placement, and which road concepts to keep.
 6. Which owned or licensed assets are available and suitable.
 

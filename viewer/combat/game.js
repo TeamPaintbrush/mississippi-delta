@@ -1,0 +1,197 @@
+import * as T from 'three'
+import {members} from '../people/crews.js'
+import {prepare} from '../people/models.js'
+import {makeWeather} from '../town/weather.js'
+import {TownAudio} from '../town/audio.js'
+import {KeyboardInput} from '../town/input.js'
+import {encounter,pistols} from './encounter.js'
+import {street,ballistics} from './scene.js'
+import {fighter} from './actor.js'
+import './style.css'
+
+const $=id=>document.getElementById(id)
+const projected=new T.Vector3()
+export async function combat(scene,renderer,world,loadModels){
+  document.body.classList.add('fight')
+  const params=new URLSearchParams(location.search)
+  const kit={actor:params.get('actor')==='investigator'?'investigator':'deputy',vest:params.get('armor')==='vest',pouch:params.get('utility')==='pouch'}
+  const gun=Object.hasOwn(pistols,params.get('sidearm'))?pistols[params.get('sidearm')]:pistols.delta
+  const officer=kit.actor==='deputy'?'Deputy':'Investigator'
+  const dest=document.documentElement.hasAttribute('data-offline')?'Deputy.html':'index.html'
+  document.title='Last Light · Mississippi Delta'
+  document.body.insertAdjacentHTML('beforeend',`
+    <div id="combatUI" hidden>
+      <div id="damage"></div>
+      <section class="post"><small>Bayou Main Street</small><strong>Last Light</strong><span id="remaining"></span></section>
+      <section class="life"><small>${officer}${kit.vest?' · vest':''}</small><div><b id="health">100</b> HP</div><div class="track"><div id="healthFill"></div></div></section>
+      <section class="ammo"><small id="weapon"></small><div><b id="rounds"></b> / ${gun.mag}</div><div id="statusText"></div></section>
+      <div class="legend">WASD MOVE · SHIFT RUN · C CROUCH · CLICK FIRE · R RELOAD · ESC PAUSE</div>
+      <div id="cross"></div>
+    </div>
+    <section id="introFight">
+      <small id="fightTag">Mississippi Delta &nbsp; / &nbsp; Combat demo</small>
+      <h1 id="fightTitle">Last Light</h1>
+      <p id="brief">Main Street has been evacuated. Three armed suspects are outside Magnolia Diner. Use the parked cars and crates for cover. Dodge or duck when you see AIM.</p>
+      <small>${officer} · ${gun.name} · ${gun.mag} rounds</small>
+      <div class="keys">WASD &nbsp; Move &nbsp; · &nbsp; Shift &nbsp; Run &nbsp; · &nbsp; C &nbsp; Crouch<br>Mouse &nbsp; Aim &nbsp; · &nbsp; Click or hold &nbsp; Fire<br>R &nbsp; Reload &nbsp; · &nbsp; Esc &nbsp; Pause</div>
+      <label>Sound <input id="fightVolume" type="range" min="0" max="100" value="38"></label>
+      <label><input type="checkbox" id="calm"> Reduced flashes</label>
+      <button id="begin" disabled>Preparing Main Street…</button>
+      <button id="again" hidden>Restart encounter</button>
+      <a href="${dest}">Main menu</a>
+    </section>`)
+  const audio=new TownAudio(),keys=new KeyboardInput()
+  const canvas=renderer.domElement
+  const solids=street(scene,world)
+  const camera=new T.OrthographicCamera(-12,12,7,-7,.1,220)
+  const offset=new T.Vector3(2.5,22,15),yaw=Math.atan2(offset.x,offset.z)
+  const weather=makeWeather(scene,renderer,world,audio,()=>{})
+  $('calm').checked=matchMedia('(prefers-reduced-motion: reduce)').matches
+  $('fightVolume').oninput=()=>{audio.volume=Number($('fightVolume').value)/100}
+  const sources=await loadModels()
+  const hero=fighter(scene,sources[Number(kit.actor==='investigator')],null,kit,gun)
+  // prepare replaces skin geometry on the templates, after cloning the lead.
+  for(const src of sources)prepare(src.scene)
+  const opponents=[members[1],members[0],members[3]].map(c=>fighter(scene,sources[c.base],c,kit,pistols.delta))
+  const models=[hero,...opponents]
+  const markers=opponents.map(()=>{
+    const line=document.createElement('div')
+    line.className='warning'
+    $('combatUI').append(line)
+    const tag=document.createElement('div')
+    tag.className='foe'
+    tag.innerHTML='<span></span><i><u></u></i>'
+    $('combatUI').append(tag)
+    return {tag,line}
+  })
+  const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-1.18)
+  const cursor=new T.Vector2(),aim=new T.Vector3()
+  let firing=false,tap=false,paused=true,clock=0,hit=0,ending=0,last=0,redraw=true
+  let game=encounter(solids,gun,kit.vest)
+  const effects=ballistics(scene,audio,()=>$('calm').checked)
+  function resize(){
+    renderer.setPixelRatio(Math.min(1.35,devicePixelRatio))
+    renderer.setSize(innerWidth,innerHeight)
+    const height=Math.max(17.6,25*innerHeight/innerWidth)
+    camera.top=height/2;camera.bottom=-height/2
+    camera.right=camera.top*innerWidth/innerHeight;camera.left=-camera.right
+    camera.updateProjectionMatrix()
+    redraw=true
+  }
+  resize();window.addEventListener('resize',resize)
+  function screen(a,y){
+    projected.set(a.x,y,a.z).project(camera)
+    return {x:(projected.x+1)*innerWidth/2,y:(1-projected.y)*innerHeight/2}
+  }
+  function pointer(e){
+    cursor.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
+  }
+  canvas.addEventListener('pointermove',pointer)
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.button||paused||game.state.result)return
+    pointer(e);tap=true;firing=true
+  })
+  window.addEventListener('pointerup',e=>{if(!e.button)firing=false})
+  window.addEventListener('pointercancel',()=>{firing=false})
+  canvas.addEventListener('contextmenu',e=>e.preventDefault())
+  function panel(end=false){
+    paused=true;keys.clear();keys.disabled=true;tap=firing=false
+    audio.level(true)
+    const s=game.state
+    $('introFight').hidden=false;$('combatUI').hidden=true
+    $('fightTitle').textContent=end?s.result:'Paused'
+    $('brief').textContent=end?
+      (s.foes.filter(f=>!f.hp).length+' of 3 stopped · '+s.hits+' hits from '+s.shots+' shots · '+s.elapsed.toFixed(1)+' seconds'):
+      'Take cover during reloads. A red AIM warning means a suspect has lined up a shot.'
+    $('begin').textContent=end?'Play again':'Resume'
+    $('again').hidden=end
+  }
+  function play(reset){
+    if(reset){
+      game=encounter(solids,gun,kit.vest);ending=hit=0
+      effects.tick(1)
+    }
+    $('introFight').hidden=true;$('combatUI').hidden=false
+    keys.clear();keys.disabled=false;paused=false
+    canvas.tabIndex=0;canvas.focus()
+    audio.start().catch(()=>{})
+    last=performance.now()
+  }
+  $('begin').onclick=()=>play(!!game.state.result)
+  $('again').onclick=()=>play(true)
+  $('begin').textContent='Start encounter';$('begin').disabled=false
+  for(const ev of ['blur','visibilitychange'])window.addEventListener(ev,()=>{
+    if(!paused&&(ev==='blur'||document.hidden))panel(!!game.state.result)
+  })
+  function update(now){
+    requestAnimationFrame(update)
+    const dt=Math.min(.065,Math.max(0,(now-last)/1000));last=now
+    if(paused&&!redraw)return
+    redraw=false
+    const {player,foes}=game.state
+    const units=[player,...foes]
+    const center=new T.Vector3(player.x*.08,0,-1.6+player.z*.055)
+    camera.position.copy(center).add(offset)
+    camera.lookAt(center);camera.updateMatrixWorld()
+    if(!paused){
+      if(keys.consume('Escape')){panel(!!game.state.result);return}
+      clock+=dt;hit=Math.max(0,hit-dt)
+      ray.setFromCamera(cursor,camera);ray.ray.intersectPlane(plane,aim)
+      if(!game.state.result){
+        game.step(dt,{...keys.read(yaw),aim,fire:tap||firing,reload:keys.consume('KeyR'),crouch:keys.keys.has('KeyC')})
+        tap=false
+      }else{
+        ending+=dt
+        for(const a of units){a.kick=0;a.pace=0;if(!a.hp)a.down+=dt}
+        game.state.events.length=0
+        if(ending>.86){panel(true);return}
+      }
+    }
+    const ambience=weather.update(clock,dt,player,.34,.52,$('calm').checked,false)
+    audio.update(clock,.34,.52,0,ambience.train)
+    models.forEach((model,i)=>model.pose(units[i],dt))
+    effects.tick(dt)
+    for(const event of game.state.events){
+      if(event.type!=='shot'){audio.chirp(event.type==='ready'?840:510,.14,1.85);continue}
+      const own=event.a===player
+      if(own&&event.end.hit)hit=.135
+      effects.emit(models[units.indexOf(event.a)].muzzle,event.end,own,own?gun.pitch:.78)
+    }
+    game.state.events.length=0
+    foes.forEach((a,i)=>{
+      const {tag:marker,line}=markers[i],pt=screen(a,2.15)
+      line.hidden=!a.hp||!a.wind
+      if(!line.hidden){
+        const start=screen(a,1.18)
+        const dx=Math.sin(a.lock),dz=Math.cos(a.lock)
+        const end=screen({x:a.x+dx,z:a.z+dz},1.18)
+        line.style.left=start.x+'px';line.style.top=start.y+'px'
+        line.style.transform='rotate('+Math.atan2(end.y-start.y,end.x-start.x)+'rad)'
+        line.style.opacity=1-a.wind*.8
+      }
+      marker.hidden=!a.hp
+      marker.style.left=pt.x+'px';marker.style.top=pt.y+'px'
+      marker.querySelector('u').style.width=a.hp+'%'
+      marker.firstChild.textContent=a.wind?'AIM':a.hurt?'HIT':''
+    })
+    $('health').textContent=player.hp
+    $('healthFill').style.width=player.hp+'%'
+    $('remaining').textContent=foes.filter(f=>f.hp).length+' / 3 HOSTILES'
+    $('rounds').textContent=player.ammo
+    $('weapon').textContent=gun.name+' · Sidearm'
+    $('statusText').textContent=player.reload?'RELOADING '+player.reload.toFixed(1)+' s':!player.ammo?'R · RELOAD':player.crouch?'CROUCHED':'R · RELOAD'
+    $('cross').style.left=(cursor.x+1)*50+'%'
+    $('cross').style.top=(1-cursor.y)*50+'%'
+    $('cross').classList.toggle('hit',hit>0)
+    $('damage').style.opacity=$('calm').checked?0:Math.min(1,player.hurt*3)
+    canvas.style.cursor=paused?'default':'none'
+    renderer.render(scene,camera)
+  }
+  document.body.dataset.ready='true'
+  requestAnimationFrame(update)
+  window.combatStudy={getState:()=>({
+    paused,actor:kit.actor,gun:gun.name,player:{...game.state.player},result:game.state.result,
+    shots:game.state.shots,hits:game.state.hits,elapsed:game.state.elapsed,
+    foes:game.state.foes.map(a=>({...a,screen:screen(a,1.18)}))
+  })}
+}

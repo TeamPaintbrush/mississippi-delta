@@ -5,7 +5,7 @@ html=html.replace(/<script type="module"[^>]*src="([^"]+)"><\/script>/,(_,path)=
   for(const file of ['officer.glb','investigator.glb']){
     const model=readFileSync('public/'+file).toString('base64')
     if(!js.includes('./'+file))throw Error('Model path was not found')
-    js=js.replace('./'+file,'data:model/gltf-binary;base64,'+model)
+    js=js.replaceAll('./'+file,'data:model/gltf-binary;base64,'+model)
   }
   const license=readFileSync('node_modules/three/LICENSE','utf8')
   const fonts=readFileSync('node_modules/@fontsource/oswald/LICENSE','utf8')

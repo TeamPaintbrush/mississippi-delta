@@ -26,6 +26,9 @@ Atmosphere controls: sunset/night, rain, sound volume, quality,
 reduced motion, thunderstorm and an overview.
 
 Choose Play in Deputy.html for The Last Delivery or Explore town for free roam.
+Choose Combat in Deputy.html for Last Light. Choose your character and sidearm first in Characters.
+WASD move, Shift run, C crouch, mouse aim, left click or hold to fire, R reload, Esc pause.
+Dodge or duck when AIM appears. Use crates and the center car for cover.
 Town.html opens directly in free roam.
 Mobile controls and hardware performance have not been validated.
 """
