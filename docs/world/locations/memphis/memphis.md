@@ -26,7 +26,8 @@ Not in the [concept image](../../../../references/concepts/towns-and-swamp-lands
 | Broken bridge | 2 | 1 collapsed span, 1 ramp of broken concrete down to the water |
 | Back swamp | 3 | 1 sunken fishing shack, 1 fallen trestle, 1 duck blind |
 | Abandoned rail yard | 8 | 1 signal tower, 1 station house, 2 sheds, 4 rows of boxcars |
-| **Total** | **16** | |
+| Bluff approach (optional) | 2 | 1 overlook pull-off, 1 radio tower (see below) |
+| **Total** | **18** | |
 
 ## Proposed layout
 
@@ -54,6 +55,22 @@ Several roads so chases and escapes have choices. Distances are first guesses to
 | Logging road | Longer, with the most cover |
 
 **Spread:** About 300 m of highway fight, 400 m of swamp and a yard several boxcar rows deep. All routes end at the yard.
+
+## Area: the bluff approach (optional)
+
+From [Map 03, Hillside Route](../../road-network/images/03-hillside-route.png). The highway climbs toward the Memphis bluffs before the finale starts.
+
+- **Layout:** winding paved road, tight bends and a valley stream, ending at an overlook with a radio tower.
+- **Play:** the chase has sightlines and grade changes, and the city glow is visible at the top. The player never goes beyond it.
+- **Cut it** if the flat Delta feeling matters more than the climb.
+
+## Map references
+
+From the older [road network plan](../../road-network/README.md). They are layout ideas, not approved maps.
+
+- [Map 05, Industrial Outskirts](../../road-network/images/05-industrial-outskirts.png): crossroads, scrapyard, canal and a diagonal railway. Use for the abandoned rail yard.
+- [Map 03, Hillside Route](../../road-network/images/03-hillside-route.png): winding road with a valley stream. Optional, for the highway climbing toward the Memphis bluffs. The Delta is flat, so drop it if it feels wrong.
+- Map 09, Bridge County (not yet illustrated): a broken bridge, disconnected approaches and a bluff lookout. A candidate for the broken bridge.
 
 ## Play
 

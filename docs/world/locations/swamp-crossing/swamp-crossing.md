@@ -29,7 +29,8 @@ Matches the [concept image](../../../../references/concepts/towns-and-swamp-land
 | Old main street | 9 | 1 boarded general store, 1 closed bank, 1 juke joint, 1 laundry, 1 barber, 4 empty storefronts |
 | Sunken quarter | 10 | 7 flooded houses, 1 collapsed church, 1 school bus, 1 pump shed |
 | Hunting lodge | 5 | 1 lodge, 1 boat shed, 1 skinning shed, 1 generator hut, 1 watch tower |
-| **Total** | **35** | |
+| Ghost hamlet | 5 | 5 empty houses, a dirt loop and a creek (see below) |
+| **Total** | **40** | |
 
 **Materials:** weathered wood and corrugated tin throughout. Brick only for the bank. See [look and feel](#look-and-feel).
 
@@ -70,6 +71,16 @@ flowchart TD
 
 **The back water route** skips stages 2 and 3. It is quieter but slow, and there is nowhere to hide if seen.
 
+## Area: the ghost hamlet
+
+From [Map 07, Ghost Hamlet](../../road-network/images/07-ghost-hamlet.png). A small abandoned settlement off the back water, away from the five stages.
+
+- **Where:** reached only by the back water or a rough dirt loop. Not on the way to the boss, so it is optional.
+- **What it is:** five empty houses on a dirt loop beside a creek, fallen trees across the road and a bridge that has been deliberately blocked, so the only way out is back the way you came.
+- **Why go:** a quiet place to hide, stash loot, meet someone, or find evidence about who left. A good safe house for the player, or a gang stash if the Gator Boys use it first.
+- **Risk:** one way in and out, so an ambush here has no escape. Leave a safe turnaround space at the closure.
+- **Mood:** the same weathered wood and rust, with more collapse: caved porches, trees through floors, water in the cellars.
+
 ## Who lives here
 
 A few people never left: the bait shop keeper, an old couple on a porch, a mechanic. They run or hide when shooting starts. Treat them well and they point out a way through; scare them and they warn the Gator Boys.
@@ -87,6 +98,14 @@ Several roads so chases and escapes have choices. Distances are first guesses to
 | Back water | On foot or by boat |
 
 **Spread:** About 200 m of bridge and causeway, then about 600 m from the first building to the lodge, with swamp and tree lines separating the five stages.
+
+## Map references
+
+From the older [road network plan](../../road-network/README.md). They are layout ideas, not approved maps.
+
+- [Map 02, Bayou Crossing](../../road-network/images/02-bayou-crossing.png): two settlements on opposite banks, two crossings and a dirt back crossing. Use for the bridge, the causeway and the back water route. The dirt crossing needs a clear bridge, ford or closure.
+- [Map 07, Ghost Hamlet](../../road-network/images/07-ghost-hamlet.png): abandoned houses, a broken road and a deliberate closure. Use for the sunken quarter (proposed, not decided).
+- Map 08, Bayou Ferry (not yet illustrated): ferry ramps, a bait shop and a half-sunk barge. A candidate for the boat route to the hunting lodge.
 
 ## Play
 

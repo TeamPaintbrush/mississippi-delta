@@ -21,3 +21,16 @@ See the [Chapter One map](bayou-main-street/maps/README.md).
 See [gangs and territory](gangs-and-territory.md) for who holds each area and how they connect on the road to Memphis.
 
 Start with what brings people into each town on an ordinary morning. Then decide who needs the crossing and how often.
+
+## Map references
+
+Older road-network concept maps assigned to each place. Each also became an area inside its location, with its own section and building count. Details are in each location's "Map references" section.
+
+| Location | Maps |
+|---|---|
+| [Bayou Main Street](bayou-main-street/look-and-feel.md#map-references) | 05 Industrial Outskirts, 01 Delta Loop (road types only) |
+| [Swamp Crossing](swamp-crossing/swamp-crossing.md#map-references) | 02 Bayou Crossing, 07 Ghost Hamlet, 08 Bayou Ferry (not illustrated) |
+| [Town at the Water](town-at-the-water/town-at-the-water.md#map-references) | 06 Riverside Floodplain |
+| [Levee Road](levee-road/levee-road.md#map-references) | 04 Farmland Plains, 06 Riverside Floodplain |
+| [Rest Stops](rest-stops/rest-stops.md#map-references) | 11 Highway Service Row (not illustrated) |
+| [Memphis](memphis/memphis.md#map-references) | 05 Industrial Outskirts, 03 Hillside Route (optional), 09 Bridge County (not illustrated) |

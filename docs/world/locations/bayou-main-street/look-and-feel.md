@@ -22,4 +22,19 @@ The concept image shows open lots and porches, not tight alleys. Keep that feel,
 - **Water:** the bayou should be visible at the end of some lanes.
 - **Cover:** wooden fences and crates break under fire. Brick walls and the water tower base don't.
 
+## Area: the industrial outskirts
+
+From [Map 05, Industrial Outskirts](../../road-network/images/05-industrial-outskirts.png). Already in the [town map](maps/town-map.html) as the industrial district (16 buildings).
+
+- **Layout:** a crossroads, scrapyard, warehouses, a truck depot, a canal and a diagonal railway line through the east side.
+- **Who:** the Piney Woods Outlaws, with the freight depot as their base.
+- **Play:** rail crossings, canal bridges and gravel service lanes for chases and ambushes. Trains can block a road.
+
+## Map references
+
+From the older [road network plan](../../road-network/README.md). Kept here so [bayou-main-street.md](bayou-main-street.md) stays unchanged.
+
+- [Map 05, Industrial Outskirts](../../road-network/images/05-industrial-outskirts.png): crossroads, scrapyard, truck depot, canal and a diagonal railway. Use for the Piney Woods freight depot and the warehouse row on the east side. Plan the service lanes separately.
+- [Map 01, Delta Loop](../../road-network/images/01-delta-loop.png): use only the road hierarchy (highway, county road, dirt road, service lane). Our world is a line north, not a five-town loop.
+
 See [the back alleys](bayou-main-street-alleys.md) for the chase.

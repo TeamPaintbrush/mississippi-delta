@@ -14,14 +14,15 @@ Not in the [concept image](../../../../references/concepts/towns-and-swamp-lands
 
 ## Example building count
 
-One large truck stop and two small rest areas, 12 structures for discussion.
+One large truck stop and two small rest areas, 16 structures for discussion.
 
 | Area | Structures | Example mix |
 | --- | ---: | --- |
-| Truck stop | 7 | 1 diner and store, 1 fuel canopy, 1 shower block, 1 repair bay, 1 motel, 1 weigh office, 1 storage shed |
+| Truck stop | 6 | 1 diner and store, 1 fuel canopy, 1 shower block, 1 repair bay, 1 weigh office, 1 storage shed |
+| Service row | 5 | 1 motel (the Big Meeting, chapter 4), 1 laundromat, 1 truckers' chapel, 1 closed diner, 1 service shed (see below) |
 | North rest area | 3 | 1 restroom block, 1 picnic shelter, 1 information kiosk |
 | South rest area | 2 | 1 restroom block, 1 picnic shelter |
-| **Total** | **12** | |
+| **Total** | **16** | |
 
 ## Key site: the truck stop
 
@@ -57,6 +58,21 @@ Several roads so chases and escapes have choices. Distances are first guesses to
 | Ramps | On and off at all three stops |
 
 **Spread:** About 1.5 km between stops. Each stop has wide parking lots between its buildings.
+
+## Area: the service row
+
+From Map 11, Highway Service Row (not yet illustrated). A short strip behind the truck stop, linked to the highway by a service lane.
+
+- **Layout:** a motel, a laundromat, a small chapel and an empty diner along a rear lane, shared with the highway rather than a separate road.
+- **Story:** the motel is where [Keaton](../../../story/characters/mr-keaton.md) holds the chapter 4 big meeting. Spoiler: nothing shown to the player marks it as a trap.
+- **Play:** the buildings are close, with trailers parked between them. Crowds of real truckers make it a place where criminals and civilians blend in, and plain-clothes agents blend in too.
+- **Look:** worn motel doors, a dead neon sign, sodium light at night.
+
+## Map references
+
+From the older [road network plan](../../road-network/README.md). They are layout ideas, not approved maps.
+
+- Map 11, Highway Service Row (not yet illustrated): a 3 to 4 km highway corridor with a motel, diner and fuel station, and service roads behind them. Share the existing highway rather than adding a new one.
 
 ## Play
 

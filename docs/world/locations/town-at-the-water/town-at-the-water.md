@@ -17,7 +17,7 @@ Matches the [concept image](../../../../references/concepts/towns-and-swamp-land
 
 ## Example building count
 
-A small town of 48 buildings for discussion.
+A small town of 51 buildings for discussion.
 
 | District | Buildings | Example mix |
 | --- | ---: | --- |
@@ -25,7 +25,8 @@ A small town of 48 buildings for discussion.
 | Raised homes | 24 | 20 occupied stilt homes, 4 flood-damaged and empty |
 | Closed mill | 7 | 1 mill, 2 warehouses, 4 outbuildings |
 | Back road | 5 | 1 small church, 1 constable's post, 3 homes |
-| **Total** | **48** | |
+| Floodplain road | 3 | 1 flood gauge hut, 1 bridge keeper's shed, 1 washed-out bridge (see below) |
+| **Total** | **51** | |
 
 ## Key site: cold storage pier
 
@@ -64,6 +65,21 @@ Several roads so chases and escapes have choices. Distances are first guesses to
 | Boardwalks and water | On foot or by boat only |
 
 **Spread:** About 500 m from the docks to the mill, with yards, net racks and open water between clusters.
+
+## Area: the floodplain road
+
+From [Map 06, Riverside Floodplain](../../road-network/images/06-riverside-floodplain.png). The road that leaves the raised town along the river.
+
+- **Layout:** a paved road on each side of the winding river, bridges between them, and a road that ends at the water.
+- **Play:** when the river is high, the low road floods and a detour opens. A washed-out bridge forces the player onto the back road or into a boat.
+- **Story:** the flood is why people here have no money. The relief money that never arrived belongs to the stories about Judah's mother and the Porch Light.
+- **Look:** brown water over the asphalt, high-water marks on posts, a gauge hut with a painted scale.
+
+## Map references
+
+From the older [road network plan](../../road-network/README.md). They are layout ideas, not approved maps.
+
+- [Map 06, Riverside Floodplain](../../road-network/images/06-riverside-floodplain.png): roads on both sides of a winding river, bridges and a road that ends at the water. Use for the raised settlement, the flood detours and the road that stops at the landing. Levees and damaged bridges are not shown, so plan them separately.
 
 ## Play
 

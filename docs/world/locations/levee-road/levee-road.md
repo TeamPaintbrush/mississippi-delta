@@ -14,7 +14,7 @@ Not in the [concept image](../../../../references/concepts/towns-and-swamp-lands
 
 ## Example building count
 
-Spread far apart. 18 structures for discussion.
+Spread far apart. 24 structures for discussion.
 
 | Area | Structures | Example mix |
 | --- | ---: | --- |
@@ -22,7 +22,8 @@ Spread far apart. 18 structures for discussion.
 | Farm works | 6 | 1 cotton gin, 1 grain elevator, 2 barns, 2 equipment sheds |
 | Pump station | 2 | 1 pump house, 1 operator's hut |
 | Homesteads | 6 | 4 occupied farmhouses, 2 empty |
-| **Total** | **18** | |
+| Farm grid | 6 | 3 farmhouses, 3 barns, on straight roads between crop fields (see below) |
+| **Total** | **24** | |
 
 ## Key site: floodwall garage
 
@@ -58,6 +59,22 @@ Several roads so chases and escapes have choices. Distances are first guesses to
 | Field tracks | Cross-links that turn to mud after rain |
 
 **Spread:** About 2 km end to end. Landmarks several hundred metres apart, with open fields between them.
+
+## Area: the farm grid
+
+From [Map 04, Farmland Plains](../../road-network/images/04-farmland-plains.png). Flat crop fields behind the levee, cut by straight county roads.
+
+- **Layout:** a rectangular grid of fields and roads, three farmsteads (house plus barn each), narrow farm tracks and drainage culverts.
+- **Play:** long sightlines, so headlights can be seen from far away. Ambushes come from irrigation ditches and crop rows. Culverts and ditches are the cover.
+- **Story:** the Levee Kings collect tolls here. A farmer who refuses to pay is a possible side case.
+- **Look:** straw yellow and brown, tin roofs, hazy light. Same materials as the levee.
+
+## Map references
+
+From the older [road network plan](../../road-network/README.md). They are layout ideas, not approved maps.
+
+- [Map 04, Farmland Plains](../../road-network/images/04-farmland-plains.png): straight roads along field edges, farm buildings and long sightlines. Use for the farm country around the road. The picture shows no paved highway.
+- [Map 06, Riverside Floodplain](../../road-network/images/06-riverside-floodplain.png): use for the levee crest and the dry alternate access. Set flood heights before placing roads.
 
 ## Play
 

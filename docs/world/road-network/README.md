@@ -10,6 +10,8 @@
 
 > Every road in the Delta leads to a story.
 
+> **Older plan.** The five-town Unreal layout is a concept reference. The seven maps below are now assigned to the current locations in [locations](../locations/README.md#map-references).
+
 ## 1. Project vision
 
 Mississippi Delta is a rural open-world game inspired by the road density, small communities, terrain blending and exploration of *State of Decay 2*. The immediate priority is the road network, not buildings, props, missions or a procedural world generator. Roads will be manually placed using the purchased modular road pack. Buildings in the illustrations are planning placeholders for future development.
