@@ -19,6 +19,19 @@ The project owner wants to keep GPT-6.3 Astra selected until all six areas below
 - [ ] NPC intelligence and world simulation
 - [ ] Major development reviews
 
+## Characters still to write
+
+Each needs a file and a backstory in [docs/story/characters/](docs/story/characters/README.md). Use the template at the bottom of that README.
+
+- [ ] The Deputy, the built lead in the viewer. Needs a name first.
+- [ ] The Investigator, the other built lead. Needs a name first.
+- [ ] Station staff: the sheriff, chief deputy and the others listed in the [character reference](docs/reference/characters.md).
+- [ ] Townspeople.
+- [ ] The four independent suspects: the rider, dealer, poacher and driver.
+- [ ] The Long Haulers' crew.
+- [ ] The other officers who take the buyer's money.
+- [ ] Replace the placeholder name for the informant ([the-informant.md](docs/story/characters/the-informant.md)).
+
 ## Chapter One
 
 - [x] Connect the first three pause views to the existing story, neighbor request and patrol call.
