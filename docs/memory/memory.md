@@ -1,6 +1,6 @@
 # Memory
 
-Last full sync: 2026-12-17
+Last full sync: 2026-12-17 (after the docs reorganization)
 
 Read this first. It points to the sources; if they disagree, the source wins.
 
@@ -12,6 +12,26 @@ Drug runs toward Memphis; the buyer's identity is a [spoiler kept in the story f
 
 ## Now
 Playable: Main Street, combat encounters, Swamp Run, part of Chapter One. Open work is in [open tasks](../../opentask.md); the build order is in [game mechanics](../mechanics/build-order.md#build-order-for-codex).
+
+## Where things live
+- [Mechanics](../mechanics/README.md): rules by topic, the build order, [world persistence](../mechanics/world-persistence.md), and standalone research in `inspiration/`.
+- [Story](../story/overall-storyline.md): main storyline, finale, [characters](../story/characters/README.md) (one file and backstory each), side stories, and one folder per chapter ([Chapter One](../story/chapter-01-the-last-delivery/plan.md)).
+- [Locations](../world/locations/README.md): six places, one folder each. Bayou Main Street's folder also holds its town, road, swamp-town and Chapter One maps and their build scripts.
+- [World maps](../world/maps/README.md): the Delta Loop map of all six locations. The older [road network plan](../world/road-network/README.md) is a concept reference; its maps are now assigned to locations.
+
+## Decisions since the last sync (2026-12-17)
+- Docs reorganized: mechanics split by topic, chapters get their own folders, locations get their own folders. Old paths such as `docs/GAME_MECHANICS_SYSTEM.md` no longer exist.
+- The world is one compressed map of about 2.6 km by 1.7 km on a Delta Loop layout. Its roads and water are traced from the concept image in `references/concepts/`. All layout numbers are proposals.
+- Only a small area around the player is live. Four rings (seen, active, loaded, saved) and three persistence tiers. The player's cruiser is permanent so trunk loot survives. Caps are first guesses. This is build step 8, not started.
+- Swamp Crossing opens with a wooden bridge and causeway, and all places follow the concept image's look (weathered wood and rust). Brick is rare.
+- Old road-network maps became areas: ghost hamlet, farm grid, floodplain road, service row, bluff approach and industrial outskirts.
+
+## Still open
+- Names for the Deputy and the Investigator. The informant's name is a placeholder.
+- Who the Caller is, and Keaton's real name.
+- Engine, platform and final world size.
+- Whether to make the repo private or move spoiler files.
+- Four concept images in `references/concepts/` are not committed. The Delta Loop one is needed to re-run the road tracing script.
 
 ## Sources
 [README](../../README.md) · [AGENTS](../../AGENTS.md) · [changelog](../changelogs/CHANGELOG.md) · [the build](../changelogs/THE_BUILD.md) · [later](later_roadmaps.md) · [operations](Operational_Considerations.md) · [improvements](../Development/improvements.md) · [locations](../world/locations/README.md)
