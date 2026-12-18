@@ -14,6 +14,8 @@ A top-down plan of [The Last Delivery](../../../../story/chapter-01-the-last-del
 
 ## Spread out in the swamp
 
+**Chosen look (2026-12-17): this is the final look we are going with for the town.**
+
 **[Open the swamp town map](swamp-town-map.html)**: the same 96 buildings, but with winding roads, a bayou, cypress swamp, fields and forest, laid out like a village map. This is the direction to build from; the schematic town map below is the earlier version. Roads here are proposals and do not yet match the road map.
 
 ![Swamp town map](swamp-town-map.png)

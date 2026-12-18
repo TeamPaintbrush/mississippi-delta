@@ -5,6 +5,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Bayou Point (T4 on the Delta Loop) as an extra area of Swamp Crossing, written up in `bayou-point.md`, and a `scripts/git-sync.sh` helper that commits, pulls and pushes.
 - Reference image gallery at the bottom of the Delta Loop map page, with click-to-enlarge.
 - Two-way links between the Delta Loop map and the Bayou Main Street maps (town, road, swamp-town and Chapter One block).
 - Delta Loop map of all six locations with highlighted boundaries, in `docs/world/maps/`.
@@ -19,6 +20,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Location and gang documents, game mechanics and a State of Decay 2 comparison.
 
 ### Changed
+- The swamp town map is now marked as the chosen final look for the town.
 - Old road-network maps are now assigned to locations as map references and new areas: ghost hamlet (Swamp Crossing), farm grid (Levee Road), floodplain road (Town at the Water), service row (Rest Stops), bluff approach (Memphis) and industrial outskirts (Bayou Main Street). Building totals updated.
 - Swamp Crossing now opens with a wooden bridge and causeway over open water, with every building in weathered wood and rust, to match the concept image. All six locations gained a look and feel section.
 - Each of the six locations now has its own folder in `docs/world/locations/`. The town, road, swamp-town and Chapter One maps and their build scripts moved to `docs/world/locations/bayou-main-street/maps/`.

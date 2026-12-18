@@ -103,6 +103,7 @@ Several roads so chases and escapes have choices. Distances are first guesses to
 
 From the older [road network plan](../../road-network/README.md). They are layout ideas, not approved maps.
 
+- [Bayou Point (T4 on the Delta Loop)](bayou-point.md): an extra area of Swamp Crossing, written up separately. It has its own 5 structures, so the Swamp Crossing total of 40 is unchanged.
 - [Map 02, Bayou Crossing](../../road-network/images/02-bayou-crossing.png): two settlements on opposite banks, two crossings and a dirt back crossing. Use for the bridge, the causeway and the back water route. The dirt crossing needs a clear bridge, ford or closure.
 - [Map 07, Ghost Hamlet](../../road-network/images/07-ghost-hamlet.png): abandoned houses, a broken road and a deliberate closure. Use for the sunken quarter (proposed, not decided).
 - Map 08, Bayou Ferry (not yet illustrated): ferry ramps, a bait shop and a half-sunk barge. A candidate for the boat route to the hunting lodge.
