@@ -5,6 +5,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Delta Loop map of all six locations with highlighted boundaries, in `docs/world/maps/`.
 - World persistence rules (rings around the player, three persistence tiers, caps to test), a despawning research file, and build-order step 8.
 - Character viewer, main menu and one walkable block of Bayou Main Street.
 - The Last Delivery first mission, with Chapter One planning and part of its content playable.

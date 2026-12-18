@@ -16,6 +16,8 @@ Three more follow the road north, as drafts:
 
 Each town has a look and feel section tied to the concept image above. Bayou Main Street's is in [its own file](bayou-main-street/look-and-feel.md).
 
+See the [Delta Loop map of all six locations](../maps/README.md#delta-loop-the-six-locations).
+
 See the [Chapter One map](bayou-main-street/maps/README.md).
 
 See [gangs and territory](gangs-and-territory.md) for who holds each area and how they connect on the road to Memphis.
