@@ -19,6 +19,8 @@ All six [locations](../locations/README.md) on one Delta Loop layout, each with 
 
 The red dashed line is the route north, 1 to 6.
 
+**Reference images:** the four concept images sit in a gallery at the bottom of the page, and clicking one shows it large.
+
 **Links:** click Bayou Main Street on the map to open its [town map](../locations/bayou-main-street/maps/town-map.html), or the small red box to open the [Chapter One block](../locations/bayou-main-street/maps/chapter-one-map.html). Every Bayou Main Street map page links back to this map. The other five locations will get the same links when they have maps of their own.
 
 **Status:** a proposed, compressed layout of about 2.6 km by 1.7 km. Boundaries, roads and distances are first guesses, and nothing here is built. Building counts match the location docs (96, 51, 40, 24, 16). The layout idea comes from the Delta Loop concept image in `references/concepts/`, used for inspiration only.

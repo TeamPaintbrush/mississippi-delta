@@ -241,14 +241,23 @@ css_focus = ''.join(f'#map[data-focus="{k}"] .area[data-loc="{k}"]{{fill-opacity
 html = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delta Loop: the six locations</title>
 <style>body{margin:0;padding:16px;background:#1b211d;color:#f1e8d0;font:14px "Segoe UI",Arial,sans-serif}svg{width:100%;height:auto;border:2px solid #4b2a1d}a{color:#e8b84b}label{margin-right:14px}
 .wrap{display:grid;grid-template-columns:230px 1fr;gap:14px}.side{display:flex;flex-direction:column;gap:6px}button{background:#2a332d;color:#f1e8d0;border:0;padding:8px 10px;text-align:left;cursor:pointer;font:inherit}button:hover,button.on{background:#43503f}
-#map[data-focus] .area{fill-opacity:.06;stroke-opacity:.35}__CSS__ .note{font-size:12px;opacity:.8}.side a{padding:6px 10px;background:#2a332d}.side a:hover{background:#43503f}</style></head><body>
+#map[data-focus] .area{fill-opacity:.06;stroke-opacity:.35}__CSS__ .note{font-size:12px;opacity:.8}h2{margin:28px 0 6px}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.gal figure{margin:0;background:#2a332d;padding:8px}.gal img{width:100%;height:auto;display:block;border:1px solid #4b2a1d}.gal figcaption{font-size:13px;padding-top:6px}#lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}#lb img{max-width:96vw;max-height:96vh}.side a{padding:6px 10px;background:#2a332d}.side a:hover{background:#43503f}</style></head><body>
 <h1>Delta Loop · the six locations</h1>
 <p>A proposed, compressed layout (about 2.6 km by 1.7 km). Boundaries, roads and distances are first guesses. Solid outlines are locations; dashed outlines are areas inside them. The route north is numbered 1 to 6. <b>Click Bayou Main Street on the map to open its town map, or the red box to open the Chapter One block.</b> <a href="../locations/README.md">Locations</a></p>
 <p><label><input type="checkbox" checked data-g="trees"> Trees</label><label><input type="checkbox" checked data-g="fields"> Fields</label><label><input type="checkbox" checked data-g="roofs"> Buildings</label><label><input type="checkbox" checked data-g="areas"> Boundaries</label><label><input type="checkbox" checked data-g="route"> Route</label><label><input type="checkbox" checked data-g="labels"> Labels</label></p>
 <div class="wrap"><div class="side"><b>Click a location to highlight it</b>__BTN__<button id="all">Show all</button><b>Bayou Main Street maps</b><a href="__T__town-map.html">Whole town</a><a href="__T__road-map.html">Roads</a><a href="__T__swamp-town-map.html">Spread out in the swamp</a><a href="__T__chapter-one-map.html">Chapter One block</a><p class="note">Memphis is never reached. Its box is the exit at the top of the map, and the bluff approach is optional.</p></div>__SVG__</div>
+__GALLERY__
 <script>const m=document.getElementById('map');document.querySelectorAll('[data-g]').forEach(c=>c.onchange=()=>document.getElementById(c.dataset.g).style.display=c.checked?'':'none');
 document.querySelectorAll('button[data-loc]').forEach(b=>b.onclick=()=>{m.dataset.focus=b.dataset.loc;document.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+const lb=document.getElementById('lb');document.querySelectorAll('.zoom').forEach(a=>a.onclick=e=>{e.preventDefault();lb.firstChild.src=a.href;lb.style.display='flex'});lb.onclick=()=>lb.style.display='none';
 document.getElementById('all').onclick=()=>{delete m.dataset.focus;document.querySelectorAll('button').forEach(x=>x.classList.remove('on'))}</script></body></html>'''
-html = html.replace('__T__', TOWN).replace('__CSS__', css_focus).replace('__BTN__', btn).replace('__SVG__', svg)
+from urllib.parse import quote
+REFS = [('Mississippi Delta_ Delta Loop Map-1.png', 'Delta Loop: the five-town road network. The layout and roads of this map come from here.'),
+        ('Mississippi Delta Bayou Town Map-1.png', 'Bayou Town: one main town with a ring road and clusters around it.'),
+        ('Mississippi Delta_ Bayou Crossing Map-2.png', 'Bayou Crossing: river crossings and rural backroads. Reference for Swamp Crossing.'),
+        ('Mississippi Delta Bayou Map-2.png', 'Bayou Map: a small town, bridges, farms and backroads in wetland.')]
+gallery = '<h2>Reference images</h2><p class="note">Concept images used for layout, roads and mood. Click one to view it large.</p><div class="gal">' + ''.join(
+    f'<figure><a href="../../../references/concepts/{quote(f)}" class="zoom"><img src="../../../references/concepts/{quote(f)}" alt="{escape(c)}" loading="lazy"></a><figcaption>{escape(c)}</figcaption></figure>' for f, c in REFS) + '</div><div id="lb"><img alt=""></div>'
+html = html.replace('__GALLERY__', gallery).replace('__T__', TOWN).replace('__CSS__', css_focus).replace('__BTN__', btn).replace('__SVG__', svg)
 here.with_name('debug-ref.html' if os.environ.get('REFDEBUG') else 'delta-loop-map.html').write_text(html, encoding='utf-8')
 print(counts, tcount, 'trees')

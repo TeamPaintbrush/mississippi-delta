@@ -5,6 +5,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Reference image gallery at the bottom of the Delta Loop map page, with click-to-enlarge.
 - Two-way links between the Delta Loop map and the Bayou Main Street maps (town, road, swamp-town and Chapter One block).
 - Delta Loop map of all six locations with highlighted boundaries, in `docs/world/maps/`.
 - World persistence rules (rings around the player, three persistence tiers, caps to test), a despawning research file, and build-order step 8.
