@@ -1,6 +1,6 @@
 # Chapter One activities
 
-**Status — authored design draft.** IDs match the [catalogue](catalogue.json). The shared shift includes the five-part Porch Light story, a repeatable Picture House alarm and a tipped handcart at the curb. The cart is already down when discovered. Cones and clearance are immediate interactions. Other branches below are proposed alongside the [main case](plan.md).
+**Status — authored design draft.** IDs match the [catalogue](catalogue.json). First playable versions of both five-part side stories, four dispatch types and three world events share one block with the [main case](plan.md). The design below includes future variants. The current yard and robbery fights use the street approach. The tow is a handoff. Vehicle damage, manual towing, stolen-sedan pursuits, delegated calls and alternate entrances remain planned. The lane incident, vehicle checks and civilian reports use authored dialogue. The cart starts tipped and clearance is immediate.
 
 ## Normal police shift
 

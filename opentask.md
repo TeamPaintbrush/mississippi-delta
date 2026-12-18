@@ -37,7 +37,9 @@ Each needs a file and a backstory in [docs/story/characters/](docs/story/charact
 - [x] Connect the first three pause views to the existing story, neighbor request and patrol call.
 - [x] Save and resume individual mission parts per officer and allow switching leads across a combined shift.
 - [x] Connect the first Moss Motor encounter, five-part Porch Light story, Picture House alarm and Crates in the Road event.
-- [ ] Expand the garage with an on-screen Eli, protection and aid, alternate exits, pursuit and a link to The Missing Tow Truck.
+- [x] Add on-screen Eli, aid, escort and a link to The Missing Tow Truck.
+- [x] Connect Field Command pins and notebook evidence trails.
+- [ ] Add alternate exits and pursuit, plus tow damage and recovery variants.
+- [x] Connect first playable versions of the remaining [Chapter One activities](docs/story/chapter-01-the-last-delivery/activities.md), including the other calls and world events.
 - [ ] Build [the alley chase](docs/story/chapter-01-the-last-delivery/plan.md#the-alley-chase) from the Moss Motor fight, using the [map](docs/world/locations/bayou-main-street/maps/README.md). Start with the back alley and one ambush.
-- [ ] Connect the remaining [Chapter One activities](docs/story/chapter-01-the-last-delivery/activities.md), including the other calls and world events.
 - [ ] Review every ending, clue reveal, arrest, retry and handoff in the packaged PC game.

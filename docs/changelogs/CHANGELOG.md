@@ -5,6 +5,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Playable Chapter One encounters on Main Street. Escort Eli at Moss Motor, treat injuries, investigate The Missing Tow Truck and respond to three additional dispatch calls and two new street events.
+- Selectable Field Command pins and Detective Notebook evidence trails. Case steps, custody results and scene reports save by officer.
 - Reference image gallery at the bottom of the Delta Loop map page, with click-to-enlarge.
 - Two-way links between the Delta Loop map and the Bayou Main Street maps (town, road, swamp-town and Chapter One block).
 - Delta Loop map of all six locations with highlighted boundaries, in `docs/world/maps/`.

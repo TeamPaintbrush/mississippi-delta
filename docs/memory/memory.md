@@ -11,7 +11,7 @@ An original Mississippi Delta police crime drama with an angled overhead 3D view
 Drug runs toward Memphis; the buyer's identity is a [spoiler kept in the story files](../story/overall-storyline.md). The player never arrives: see [the finale](../story/finale.md).
 
 ## Now
-Playable: Main Street, combat encounters, Swamp Run, part of Chapter One. Open work is in [open tasks](../../opentask.md); the build order is in [game mechanics](../mechanics/build-order.md#build-order-for-codex).
+Main Street now has playable versions of both Chapter One side stories, all four dispatch types and three street events. Eli can be injured and escorted. The field map tracks objectives on one block and the notebook connects discovered clues. The larger Delta Loop is still a design reference. The alley pursuit and alternate exits remain open. Combat encounters and Swamp Run remain separate. Open work is in [open tasks](../../opentask.md); the build order is in [game mechanics](../mechanics/build-order.md#build-order-for-codex).
 
 ## Where things live
 - [Mechanics](../mechanics/README.md): rules by topic, the build order, [world persistence](../mechanics/world-persistence.md), and standalone research in `inspiration/`.

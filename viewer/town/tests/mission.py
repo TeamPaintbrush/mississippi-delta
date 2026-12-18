@@ -9,6 +9,7 @@ from playwright.sync_api import sync_playwright
 patrol="--patrol" in sys.argv
 porch="--porch" in sys.argv
 spill="--spill" in sys.argv
+activities="--activities" in sys.argv
 root=Path(__file__).resolve().parents[3]
 with ZipFile(root/'Deputy.zip') as bundle:
     files={name:bundle.read(name) for name in ('Deputy.html','Town.html')}
@@ -25,7 +26,7 @@ with sync_playwright() as pw:
         if(!window.walking)return original.apply(this,args)
       }
     }""")
-    page.add_init_script('''if(location.search.includes('scene=garage')){
+    page.add_init_script('''if(location.search.includes('scene=')){
       window.walking=true
       const queue=[]
       window.requestAnimationFrame=f=>queue.push(f)
@@ -34,8 +35,24 @@ with sync_playwright() as pw:
         while(n--){stamp+=62.5;queue.splice(0).forEach(f=>f(stamp))}
       }
     }''')
-    if porch or patrol or spill:
+    if porch or patrol or spill or activities:
         page.add_init_script('window.walking=true')
+        if activities:
+            page.add_init_script('''if(!location.search.includes('scene=')){
+              localStorage.setItem('delta.shift.v1.deputy',JSON.stringify({step:4,rescue:['Surrendered','Surrendered','Escaped']}))
+              const raf=window.requestAnimationFrame
+              let time=performance.now(),id=0
+              const callbacks=new Map()
+              window.requestAnimationFrame=fn=>{callbacks.set(++id,fn);return id}
+              function frame(){
+                time+=50
+                const tasks=[...callbacks.values()]
+                callbacks.clear()
+                for(const fn of tasks)fn(time)
+                raf(frame)
+              }
+              raf(frame)
+            }''')
         page.goto('http://localhost:3456/Town.html')
         page.wait_for_selector('body[data-ready=true]')
     else:
@@ -56,7 +73,7 @@ with sync_playwright() as pw:
         page.select_option('#unit',label='Municipal interceptor')
     page.click('#enter')
     page.wait_for_function("townStudy.getState().nearest")
-    if not (porch or patrol or spill):page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
+    if not (porch or patrol or spill or activities):page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
     def action(choice=0):
         assert page.evaluate("townStudy.getState().nearest"),page.evaluate("townStudy.getState().player")
         page.keyboard.press('KeyE')
@@ -86,6 +103,96 @@ with sync_playwright() as pw:
             throw Error(JSON.stringify(townStudy.getState()))
           }finally{input([]);window.walking=false}
         }""",[x,z])
+    if activities:
+        def track(title):
+            page.keyboard.press('Escape')
+            page.locator('#caseSheet article').filter(has_text=title).locator('button').click()
+        def clear(scene_name):
+            frame=page.frame_locator('#garage')
+            frame.locator('#begin:enabled').click()
+            scene=next(f for f in page.frames if 'scene='+scene_name in f.url)
+            scene.evaluate('tick()')
+            for i in [0,1]:
+                point=scene.evaluate(f'combatStudy.getState().foes[{i}].screen')
+                page.mouse.move(point['x'],point['y'])
+                page.keyboard.press('x')
+                scene.evaluate('tick(24)')
+            page.keyboard.press('Enter')
+            scene.evaluate('tick(20)')
+            assert scene.evaluate('combatStudy.getState().result')=='Street secured',scene.evaluate('combatStudy.getState().foes')
+            frame.locator('#begin').click()
+            page.wait_for_selector('#garage',state='detached')
+        track('The Missing Tow Truck')
+        walk(-30,-6.66)
+        walk(20,-6.66)
+        action()
+        walk(3,-6.66)
+        action()
+        page.keyboard.press('Escape')
+        page.click('#pausePanel nav button:nth-child(2)')
+        tow=page.locator('#caseSheet article').filter(has_text='The Missing Tow Truck')
+        tow.locator('summary').click()
+        tow.locator('details button').last.click()
+        assert 'C05' in tow.locator('details p').inner_text()
+        page.click('#pausePanel nav button:last-child')
+        page.locator('#streetMap button[title*="Missing Tow Truck"]').click()
+        page.locator('#streetMap section:last-of-type button').first.click()
+        walk(31,-6.66)
+        walk(31,12)
+        action(2)
+        walk(39,12)
+        action()
+        clear('yard')
+        walk(31,12)
+        walk(31,-6.66)
+        walk(20,-6.66)
+        action()
+        assert page.evaluate('townStudy.getState().records.tow.length===5')
+        print('Tow recovery and evidence links passed',flush=True)
+        track('Suspicious Vehicle')
+        walk(31,-6.66)
+        walk(31,12)
+        action()
+        walk(31,9)
+        walk(26,9)
+        action()
+        action()
+        page.keyboard.press('r')
+        page.click('#decisions button')
+        assert page.evaluate('townStudy.getState().records.vehicle.length===4')
+        walk(31,9)
+        walk(31,-6.66)
+        walk(11,-6.66)
+        action()
+        action()
+        action()
+        assert page.evaluate('townStudy.getState().records.lane.length===3')
+        print('Plate check and diner lane passed',flush=True)
+        track('Disturbance at Magnolia Diner')
+        walk(3,-6.66)
+        action()
+        action()
+        action(1)
+        page.keyboard.press('r')
+        page.click('#decisions button')
+        track('Robbery at Delta General')
+        walk(-14,-6.66)
+        action()
+        clear('robbery')
+        action()
+        page.keyboard.press('r')
+        page.click('#decisions button')
+        assert page.evaluate('townStudy.getState().records.robbery.length===3')
+        print('Diner and robbery reports passed',flush=True)
+        walk(-38.1,-6.66)
+        walk(-38.1,8)
+        action()
+        action()
+        assert page.evaluate('townStudy.getState().records.motorist.length===2')
+        assert not errors,errors
+        print('Roadside assistance passed')
+        b.close()
+        sys.exit(0)
     if spill:
         assert page.evaluate('townStudy.getState().spill===0')
         walk(-30,-6.66)
@@ -109,7 +216,7 @@ with sync_playwright() as pw:
         page.keyboard.press('Escape')
         page.click('#pausePanel nav button:last-child')
         assert 'warrant' not in page.inner_text('#caseSheet').lower()
-        page.click('#caseSheet button')
+        page.locator('#caseSheet article').filter(has_text='Picture House Alarm').locator('button').click()
         page.click('#decisions button')
         page.reload()
         page.click('#enter')
@@ -244,7 +351,16 @@ with sync_playwright() as pw:
                     scene.evaluate('tick(24)')
                     assert scene.evaluate(f'combatStudy.getState().foes[{i}].outcome')=='Surrendered',scene.evaluate('combatStudy.getState().foes')
                 page.keyboard.press('Enter')
-                scene.evaluate('tick(20)')
+                scene.evaluate('tick(2)')
+                assert scene.evaluate('combatStudy.getState().eli.escort')
+                page.keyboard.down('w')
+                scene.evaluate('tick(19)')
+                page.keyboard.up('w')
+                page.keyboard.down('a')
+                scene.evaluate('tick(26)')
+                page.keyboard.up('a')
+                scene.evaluate('tick(40)')
+                assert scene.evaluate('combatStudy.getState().eli.safe'),scene.evaluate('combatStudy.getState().eli')
                 assert scene.evaluate('combatStudy.getState().result')=='Street secured'
                 frame.locator('#begin').click()
                 page.wait_for_function('townStudy.getState().step===4')

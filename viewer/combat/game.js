@@ -1,3 +1,4 @@
+import {witness,updateRescue} from './rescue.js'
 import {progress,physicalEvidence} from './progress.js'
 import {box} from '../fleet/parts.js'
 import {equipment} from '../people/equipment.js'
@@ -19,7 +20,10 @@ const projected=new T.Vector3()
 export async function combat(scene,renderer,world,loadModels){
   document.body.classList.add('fight')
   const params=new URLSearchParams(location.search)
-  const garage=params.get('scene')==='garage'&&window.parent!==window
+  const operation=window.parent!==window?params.get('scene'):null
+  const garage=operation==='garage'
+  const embedded=garage||operation==='yard'||operation==='robbery'
+  const site=garage?'Moss Motor':operation==='yard'?'Loading Yard':'Delta General'
   const kit={cool:params.get('lamp')==='cool',actor:params.get('actor')==='investigator'?'investigator':'deputy',vest:params.get('armor')==='vest',pouch:params.get('utility')==='pouch'}
   const gun=Object.hasOwn(pistols,params.get('sidearm'))?pistols[params.get('sidearm')]:pistols.delta
   const save=progress(kit.actor,gun)
@@ -87,19 +91,20 @@ export async function combat(scene,renderer,world,loadModels){
     {title:'Broken Freight',tip:'Break crates and glass to open firing lanes. One suspect blends into the crowd. Watch for REACHING.'},
     {title:'Hard Angles',tip:'Glancing hits on cars, drums and masonry now ricochet. Watch for MOVEMENT before a hidden suspect emerges.'}
   ]
-  if(garage){
-    world.root.position.x=-17
-    for(const obstacle of world.obstacles)obstacle.x-=17
-    missions.splice(0,3,{title:'Moss Motor',tip:'Eli is behind the steel partition. Hold the street until his ride can leave. Aim and press X to order surrender. B calls backup. The runner may escape. Press Enter once the street is clear.'})
+  if(embedded){
+    const offset=garage?17:operation==='yard'?33:-14
+    world.root.position.x=-offset
+    for(const obstacle of world.obstacles)obstacle.x-=offset
+    missions.splice(0,3,{title:site,tip:(garage?'Protect Eli by the crates. Hold T near him if hurt. Stay with him as he walks west to safety.':operation==='yard'?'Two guards hold the street leading to the wrecker. Clear the approach to recover the keys.':'The grocer and customer are inside. Stop the two armed suspects outside.')+' Aim and press X to order surrender. B calls backup. Enter hands off a clear street.'})
     $('locker').hidden=true
     $('introFight').style.gridTemplateColumns='1fr'
     const leave=$('fightMain').querySelector('a')
-    leave.textContent='Return to Moss Motor'
+    leave.textContent='Return to Main Street'
     leave.onclick=e=>{e.preventDefault();returnToStreet()}
   }
   const firstBrief=$('brief').textContent
-  let stage=garage?0:save.resume,shake=0,deflections=0,started=false
-  const issue=choice=>garage?{guns:[gun],reserves:{[gun.name]:gun.mag},kits:kit.pouch?2:1}:save.loadout(stage,kit.pouch,choice)
+  let stage=embedded?0:save.resume,shake=0,deflections=0,started=false
+  const issue=choice=>embedded?{guns:[gun],reserves:{[gun.name]:gun.mag},kits:kit.pouch?2:1}:save.loadout(stage,kit.pouch,choice)
   let issued=issue()
   const resetStreet=street(scene,world)
   let solids=resetStreet(stage)
@@ -130,6 +135,12 @@ export async function combat(scene,renderer,world,loadModels){
     $('combatUI').append(label)
     return {...create(cast,scene),label,cast}
   })
+  const eli=garage?create(15,scene):null
+  if(eli){
+    eli.label=document.createElement('span')
+    eli.label.className='civilian'
+    $('combatUI').append(eli.label)
+  }
   const disguise=create(crew[2],scene)
   const opponents=crew.map(c=>fighter(scene,sources[c.base],c,kit))
   const models=[hero,...opponents]
@@ -147,20 +158,25 @@ export async function combat(scene,renderer,world,loadModels){
   const cursor=new T.Vector2(),aim=new T.Vector3()
   let firing=false,tap=false,paused=true,clock=0,hit=0,ending=0,last=0,redraw=true
   function startGame(){
-    const match=encounter(solids,issued.guns[0],kit.vest,stage,kit.pouch,issued)
-    if(garage){
+    const match=encounter(solids,issued.guns[0],kit.vest,stage,kit.pouch,issued,embedded&&!garage)
+    if(embedded){
       const [lookout,leader,runner]=match.state.foes
       lookout.cool=4
       leader.x=-3.1
       leader.cool=6
       leader.morale=6
-      Object.assign(runner,{mode:'Flee',escape:5})
+      if(garage){
+        match.state.eli=witness()
+        Object.assign(runner,{mode:'Flee',escape:5})
+      }
     }
     return match
   }
   function returnToStreet(){
     const report=game.state.result==='Street secured'?game.state.foes.map(a=>a.outcome||(a.stable?'Stabilized':'Injured')):null
-    window.parent.postMessage({type:'garage-return',report},'*')
+    const {police,eli}=game.state
+    const sceneReport={backup:!!police.partner,aid:!!eli?.treated,secured:police.drops.filter(item=>item.secured).length}
+    window.parent.postMessage({type:'garage-return',report,sceneReport},'*')
   }
   let game=startGame()
   const cases=game.state.medical.supplies.map(p=>{
@@ -279,12 +295,12 @@ export async function combat(scene,renderer,world,loadModels){
     solids=resetStreet(stage)
     game=startGame()
     const mission=missions[stage]
-    $('fightTag').textContent=garage?'The Last Delivery / Protect Eli':'Mississippi Delta / Combat demo'
+    $('fightTag').textContent=embedded?'Dispatch / '+site:'Mississippi Delta / Combat demo'
     $('missionName').textContent=$('fightTitle').textContent=mission.title
     document.title=mission.title+' · Mississippi Delta'
     $('brief').textContent=mission.tip||firstBrief
     $('kitName').textContent=officer+' · '+game.state.player.gun.name+' · '+game.state.player.ammo+' rounds'
-    $('begin').textContent=garage?'Protect Eli':stage<save.cleared?'Replay encounter':stage?'Continue encounter':'Start encounter'
+    $('begin').textContent=embedded?(garage?'Protect Eli':'Respond'):stage<save.cleared?'Replay encounter':stage?'Continue encounter':'Start encounter'
     redraw=true
     inventory()
   }
@@ -330,11 +346,11 @@ export async function combat(scene,renderer,world,loadModels){
       'Take cover during reloads. A red AIM warning means a suspect has lined up a shot.'
     $('introFight').querySelector('.keys').hidden=end
     $('begin').textContent=end?'Play again':'Resume'
-    if(garage){
-      $('fightTag').textContent='The Last Delivery / Moss Motor'
+    if(embedded){
+      $('fightTag').textContent=(end?'After action / ':'Paused / ')+site
       if(s.result==='Street secured'){
-        $('begin').textContent='Escort Eli to safety'
-        $('brief').textContent+=' · The mechanic is ready to drive Eli home.'
+        $('begin').textContent='Return to patrol'
+        if(garage)$('brief').textContent+=' · Eli reached the mechanic safely.'
       }
     }
     $('again').hidden=end
@@ -363,7 +379,7 @@ export async function combat(scene,renderer,world,loadModels){
     audio.start().catch(()=>{})
     last=performance.now()
   }
-  $('begin').onclick=()=>garage&&game.state.result==='Street secured'?returnToStreet():play(!!game.state.result)
+  $('begin').onclick=()=>embedded&&game.state.result==='Street secured'?returnToStreet():play(!!game.state.result)
   $('nextFight').onclick=()=>{
     if(!paused||game.state.result!=='Street secured'||!missions[stage+1])return
     stage++
@@ -393,11 +409,14 @@ export async function combat(scene,renderer,world,loadModels){
       clock+=dt;hit=Math.max(0,hit-dt)
       ray.setFromCamera(cursor,camera);ray.ray.intersectPlane(plane,aim)
       if(!game.state.result){
-        game.step(dt,{...keys.read(yaw),aim,fire:tap||firing,reload:keys.consume('KeyR'),
-          heal:keys.keys.has('KeyM'),assist:keys.keys.has('KeyT'),
+        const casualty=game.state.eli
+        const aiding=casualty?.injured&&Math.hypot(player.x-casualty.x,player.z-casualty.z)<=1.8&&keys.keys.has('KeyT')
+        game.step(dt,{...keys.read(yaw),aim,fire:!aiding&&(tap||firing),reload:keys.consume('KeyR'),
+          heal:keys.keys.has('KeyM'),assist:!aiding&&keys.keys.has('KeyT'),
           evacuate:keys.consume('KeyZ'),order:keys.consume('KeyX'),backup:keys.consume('KeyB'),cuff:keys.keys.has('KeyE'),
           recover:keys.consume('KeyG'),finish:keys.consume('Enter'),holster:keys.consume('KeyH'),light:keys.consume('KeyF'),switchGun:keys.consume('KeyQ'),crouch:keys.keys.has('KeyC')})
-        if(!garage&&game.state.result==='Street secured')save.complete(stage,game.state)
+        if(casualty)updateRescue(casualty,game.state,dt,aiding)
+        if(!embedded&&game.state.result==='Street secured')save.complete(stage,game.state)
         tap=false
       }else{
         ending+=dt
@@ -415,7 +434,16 @@ export async function combat(scene,renderer,world,loadModels){
     })
     const {civilians,crowd}=game.state
     const driver=foes[2]
-    disguise.model.visible=driver.concealed==='Undercover'||!!(driver.concealed&&driver.revealAt)
+    if(eli){
+      const a=game.state.eli
+      const walking=a.escort&&Math.hypot(player.x-a.x,player.z-a.z)<3.5
+      eli.update(dt,a.x,a.z,a.escort?-Math.PI/2:0,a.injured?'Wounded':walking?'Walk':a.escort?'Look around':'Duck',.05)
+      const pos=screen(a,2.05)
+      eli.label.style.left=pos.x+'px'
+      eli.label.style.top=pos.y+'px'
+      eli.label.textContent=a.injured?'ELI · HOLD T · '+Math.ceil(a.remaining)+' s':a.safe?'ELI · SAFE':a.escort?'ELI · ESCORT':'ELI'
+    }
+    disguise.model.visible=driver?.concealed==='Undercover'||!!(driver?.concealed&&driver.revealAt)
     if(disguise.model.visible)disguise.update(dt,driver.x,driver.z,driver.heading,driver.revealAt?'Work':'Look around',.05)
     for(const ped of pedestrians){
       const a=civilians.find(c=>c.profile.cast===ped.cast)
@@ -527,7 +555,8 @@ export async function combat(scene,renderer,world,loadModels){
     $('healthFill').style.background=critical?'#ff755b':med.bleeding?'#ffab62':'#efca8f'
     $('dispatchText').textContent=med.time?med.notice:police.time?police.notice:police.eta?'Backup · '+police.eta.toFixed(1)+'s':''
     $('policeAction').textContent=med.prompt||[police.prompt,med.available].filter(Boolean).join(' · ')
-    $('handoff').textContent=police.clear?'Street clear · Enter to hand off and return to station':''
+    const rescue=game.state.eli
+    $('handoff').textContent=rescue?.injured?'Hold T near Eli · '+Math.floor(rescue.aid/1.25*100)+'%':rescue?.escort?'Stay close to Eli · Escort west ←':police.clear?'Street clear · Enter to hand off and return to station':''
     const pending=police.drops.filter(d=>d.secured).length
     $('onScene').textContent='Evidence '+pending+(pending?' !':'')
     $('onScene').classList.toggle('unfiled',pending>0)
@@ -556,11 +585,11 @@ export async function combat(scene,renderer,world,loadModels){
     renderer.render(scene,camera)
   }
   document.body.dataset.ready='true'
-  if(garage)window.parent.postMessage({type:'garage-ready'},'*')
+  if(embedded)window.parent.postMessage({type:'garage-ready'},'*')
   requestAnimationFrame(update)
   window.combatStudy={getState:()=>({
     crowd:{...game.state.crowd},civilians:game.state.civilians.map(({x,z,mode,clip,reason,reported})=>({x,z,mode,clip,reason,reported,screen:screen({x,z},1.18)})),
-    cleared:save.cleared,inventory:game.state.inventory(),medical:game.state.medical,police:game.state.police,stage,shake,deflections,mission:missions[stage].title,
+    eli:game.state.eli,cleared:save.cleared,inventory:game.state.inventory(),medical:game.state.medical,police:game.state.police,stage,shake,deflections,mission:missions[stage].title,
     props:solids.filter(b=>b.mesh).map(b=>({material:b.material,x:b.x,z:b.z,screen:screen(b,1.18)})),
     pickups:game.state.pickups.map(p=>({...p})),paused,actor:kit.actor,gun:game.state.player.gun.name,player:{...game.state.player},result:game.state.result,
     shots:game.state.shots,hits:game.state.hits,elapsed:game.state.elapsed,

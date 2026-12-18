@@ -89,8 +89,8 @@ test('both rigs support every shift gesture without changing their original clip
     const original=idle.tracks.find(track=>track.name==='Pelvis.position')
     const height=original.values[1]
     const all=socialClips(animations)
-    assert.equal(all.length,animations.length+8)
-    for(const name of new Set(['Comply','Eat','Startle','Phone','Duck',...cast.flatMap(c=>c.routine)])){
+    assert.equal(all.length,animations.length+9)
+    for(const name of new Set(['Comply','Eat','Startle','Phone','Duck','Wounded',...cast.flatMap(c=>c.routine)])){
       const clip=all.find(c=>c.name===name)
       assert.ok(clip.validate(),name)
     }
@@ -378,4 +378,61 @@ test('a filed alarm restores the last tracked investigation after reload',()=>{
   for(const action of ['collect','question','detain','arrest','file'])assert.ok(load().respond(action))
   assert.equal(load().tracked,'porch')
   assert.equal(load().reports.length,1)
+})
+
+import {witness,updateRescue} from '../combat/rescue.js'
+import {activities} from './activities.js'
+test('Eli needs aid after incoming fire and waits for the escort',()=>{
+  const eli=witness(),state={player:{hp:90,x:0,z:0},events:[{type:'shot',a:{x:-5,z:-5},end:{x:-5,z:0}}]}
+  updateRescue(eli,state,.05,false)
+  assert.ok(eli.injured)
+  state.events=[]
+  state.result='Street secured'
+  updateRescue(eli,state,1,true)
+  assert.equal(state.result,'')
+  assert.equal(eli.aid,0)
+  state.player.x=-5
+  updateRescue(eli,state,1.3,true)
+  assert.ok(eli.treated)
+  for(let i=0;i<120;i++){state.player.x=eli.x;updateRescue(eli,state,.05,false)}
+  assert.equal(state.result,'Street secured')
+  const critical=witness()
+  critical.injured=true
+  updateRescue(critical,state,36,false)
+  assert.match(state.result,/Retry/)
+})
+test('new case steps survive reloads and reject duplicate or out-of-order work',()=>{
+  let db
+  const load=()=>shift('deputy',true,()=>({getItem:()=>db,setItem:(_,v)=>{db=v}}))
+  assert.equal(load().discover('tow'),false)
+  assert.equal(load().discover('lane'),false)
+  for(const place of [0,1,2,3])assert.ok(load().advance(false,place,0,['Escaped','Arrested','Surrendered']))
+  for(const [id,{steps,kind}] of Object.entries(activities)){
+    if(id!=='tow')assert.ok(load().discover(id))
+    if(kind==='call')assert.equal(load().accept(),false)
+    for(const [point,,,,,fight] of steps){
+      assert.equal(load().progress(id,'wrong',0),false)
+      if(fight)assert.equal(load().progress(id,point,0),false)
+      assert.ok(load().progress(id,point,0,fight?['Arrested','Surrendered']:undefined))
+    }
+    assert.equal(load().available(id),false)
+    assert.equal(load().discover(id),false)
+    assert.equal(load().records[id].length,steps.length)
+  }
+})
+
+test('rescue details and both guard outcomes stay attached to their own cases',()=>{
+  const db=new Map()
+  const load=()=>shift('investigator',true,()=>({getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)}))
+  for(const place of [0,1,2])assert.ok(load().advance(false,place))
+  const aid={aid:true,backup:true,secured:1}
+  assert.ok(load().advance(false,3,0,['Arrested','Surrendered','Escaped'],aid))
+  for(const point of ['garage','diner','yard'])assert.ok(load().progress('tow',point,0))
+  const guards={aid:false,backup:false,secured:2}
+  assert.ok(load().progress('tow','bay',0,['Arrested','Arrested'],guards))
+  assert.deepEqual(load().details,aid)
+  assert.deepEqual(load().records.tow[3].details,guards)
+  assert.equal(load().progress('tow','bay',0,['Escaped','Escaped'],guards),false)
+  assert.equal(load().accept(),true)
+  assert.equal(load().discover('vehicle'),false)
 })

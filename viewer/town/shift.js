@@ -1,10 +1,11 @@
+import {activities,activitiesFor,validFight,sceneSummary} from './activities.js'
 import {assignment,outcomes} from './delivery.js'
 import {porchCase} from './evening.js'
 import {callout} from './patrol.js'
 import {members} from '../people/crews.js'
 
 const candidates=[members[1],members[5],members[9],members[13]]
-const leads=['delivery','porch','alarm','spill']
+const leads=['delivery','porch','alarm','spill',...Object.keys(activities)]
 const clearance={help:'Helped the shopkeeper clear the lane.',assist:'Road assistance cleared the lane.'}
 
 // Rebuild only legal actions. No positions, scene objects or player-supplied
@@ -22,7 +23,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
   let spill=Number.isInteger(data.spill)&&data.spill>=1&&data.spill<=3?data.spill:0
   let method=Object.hasOwn(clearance,data.method)?data.method:null
   if(spill===3&&!method)spill=2
-  let rescue=null
+  let rescue=null,details=sceneSummary(data.details)
   let choices=[],actions=[],next=Number.isInteger(data.next)&&candidates[data.next]?data.next:log.length%4
   let tracked=leads.includes(data.tracked)?data.tracked:story?'delivery':'porch'
   if(Number.isInteger(data.step)&&data.step>=0&&data.step<=6&&(data.step<4||validRescue(data.rescue))){
@@ -46,12 +47,18 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       }
     }
   }
+  const records=activitiesFor(data.records)
+  if(rescue)records.tow??=[]
+  function activeCall(){
+    return Object.keys(records).find(id=>activities[id].kind==='call'&&available(id))
+  }
   function available(id){
+    if(Object.hasOwn(records,id))return records[id].length<activities[id].steps.length
     if(id==='spill')return spill===1||spill===2
     return id==='delivery'?!!job.current:id==='porch'?!!porch.current:id==='alarm'&&!!call.stage
   }
   // Returning from a call should resume the interrupted investigation.
-  const defaults=story?leads:['porch','delivery','alarm','spill']
+  const defaults=story?leads:['porch',...leads.filter(id=>id!=='porch')]
   let recent=Array.isArray(data.recent)?data.recent.filter(id=>leads.includes(id)).slice(0,4):[]
   function fallback(){
     if(!available(tracked))tracked=recent.find(available)||defaults.find(available)||null
@@ -62,11 +69,32 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
     fallback()
     try{
       storage().setItem(key,JSON.stringify({tracked,recent,step:job.step,ending:outcomes.indexOf(job.result),
-        spill,method,rescue,choices,actions,person:call.stage?call.person.id:null,next,reports:log}))
+        records,spill,method,rescue,details,choices,actions,person:call.stage?call.person.id:null,next,reports:log}))
       warning=''
     }catch{warning='Storage unavailable. Progress is session only.'}
   }
   return {
+    records,available,activeCall,
+    discover(id){
+      if(!Object.hasOwn(activities,id)||records[id]||id==='tow')return false
+      if(id==='lane'&&job.step<3)return false
+      const dispatch=activities[id].kind==='call'
+      if(dispatch&&(call.stage||activeCall()))return false
+      records[id]=[]
+      if(dispatch)tracked=id
+      save()
+      return true
+    },
+    progress(id,point,choice,fight,summary){
+      if(!Object.hasOwn(records,id))return false
+      const step=activities[id].steps[records[id].length]
+      if(!step||step[0]!==point||!Number.isInteger(choice)||!step[3][choice])return false
+      if(step[5]&&!validFight(fight))return false
+      records[id].push({choice,fight:step[5]?fight:undefined,details:step[5]?sceneSummary(summary):undefined})
+      tracked=id
+      save()
+      return true
+    },
     get spill(){return spill},
     get spillResult(){return spill===3?clearance[method]:null},
     discoverSpill(){
@@ -89,6 +117,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       save()
       return true
     },
+    get details(){return details},
     get rescue(){return rescue},
     get job(){return job},get porch(){return porch},call,
     get tracked(){return tracked},get warning(){return warning},
@@ -100,15 +129,15 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       return true
     },
     replay(id){
-      if(id==='delivery'&&job.result){job=assignment(true);rescue=null}
+      if(id==='delivery'&&job.result){job=assignment(true);rescue=null;details=null}
       else if(id==='porch'&&porch.result){porch=porchCase();choices=[]}
       else return false
       return this.track(id)
     },
-    advance(inside,place,choice,report){
+    advance(inside,place,choice,report,summary){
       if(job.step===3&&!validRescue(report))return false
       if(!job.advance(inside,place,choice))return false
-      if(job.step===4)rescue=report
+      if(job.step===4){rescue=report;details=sceneSummary(summary);records.tow??=[]}
       tracked='delivery'
       save()
       return true
@@ -121,7 +150,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       return true
     },
     accept(){
-      if(!call.start(candidates[next]))return false
+      if(activeCall()||!call.start(candidates[next]))return false
       next=(next+1)%candidates.length
       tracked='alarm'
       save()

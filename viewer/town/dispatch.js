@@ -1,8 +1,9 @@
+import {activities} from './activities.js'
 import {response} from './reactions.js'
 import {vehicle,crewCars} from '../fleet/vehicles.js'
 import {members} from '../people/crews.js'
 
-export function dispatch(scene,world,create,player,open,announce,shift){
+export function dispatch(scene,world,create,player,open,announce,shift,activity){
   const {call}=shift,cache=new Map()
   const lot={x:42,z:-12.15,w:2,d:5.55}
   const cars=new Map()
@@ -28,19 +29,30 @@ export function dispatch(scene,world,create,player,open,announce,shift){
     world.obstacles.splice(world.obstacles.indexOf(lot),1)
   }
   function radio(){
+    const current=shift.activeCall()
+    if(current){
+      const step=activities[current].steps[shift.records[current].length]
+      if(step[0]==='radio')return activity(current)
+      return open(activities[current].title,step[1],[['Track call',()=>shift.track(current)]])
+    }
     if(call.stage===5){
       open('Incident report',call.report(),[['File report',()=>{
         if(shift.respond('file'))announce(shift.warning||'Dispatch · Report filed')
       }]])
     }else if(call.stage)open('Dispatch · Picture House',call.goal+' at the closed theater on the east end of Main.',[])
     else{
-      const options=[['Accept call',()=>{
+      const options=[['Accept · Picture House Alarm',()=>{
         if(!shift.accept())return
         arrive(call.person)
         announce('Dispatch · Check the theater door')
       }]]
+      for(const [id,entry] of Object.entries(activities)){
+        if(entry.kind==='call'&&!shift.records[id])options.push(['Accept · '+entry.title,()=>{
+          if(shift.discover(id))announce(entry.steps[0][1])
+        }])
+      }
       if(shift.reports.length)options.push(['Read last report',()=>open('Last report',shift.reports.at(-1),[])])
-      open('Dispatch · Door alarm','Bayou Picture House just sent a silent alarm. Four people are outside. Check the door camera and identify the person at the lock.',options)
+      open('Dispatch · Available calls','A silent door alarm came in from Bayou Picture House. Choose one assignment.',options)
     }
   }
   function contact(){

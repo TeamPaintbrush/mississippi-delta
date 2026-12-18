@@ -33,7 +33,7 @@ The atmosphere slider spans 17:30–23:30. Street shifts and the three Magnolia 
 
 Play and Explore Town share a shift. The per-officer key `delta.shift.v1.<actor>` records completed actions, choices, dispatch progress, filed reports, the tracked lead and the curb event. The loader replays legal steps and reads earlier patrol logs. The garage runs in a temporary combat frame while the street is paused. Returning without a successful handoff keeps the garage objective open. The combat demo keeps its own progression.
 
-Run `python3 viewer/town/tests/mission.py` to check the no-shots garage route and final decision. Use `--porch` for switching leads across a reload, `--patrol` for dispatch recovery and `--spill` for the curb incident.
+Run `python3 viewer/town/tests/mission.py` to check the no-shots garage route and final decision. Use `--activities` for a shift seeded after the rescue that tests the yard, case links, dispatch and roadside work. Use `--porch` for switching leads across a reload, `--patrol` for dispatch recovery and `--spill` for the curb incident.
 
 ## Architecture for later mobile input
 

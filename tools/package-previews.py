@@ -29,7 +29,9 @@ Choose Play or Explore Town for a shared shift. Escape opens case tracking.
 Cases save at completed steps per officer in this browser. Re-enter at the station.
 Select a completed case in the notebook to replay it.
 At Moss Motor, press X while aiming to order surrender, B for backup, or click to fire.
-Enter hands off a clear scene. Choose Escort Eli to safety to resume your shift.
+Hold T near injured Eli. Enter hands off a clear scene. Stay close as he walks west.
+Afterward, ask the mechanic about the missing tow truck.
+Choose numbered pins in Field Command. Review Evidence trail in the notebook.
 Choose Combat in Deputy.html for Last Light. Choose your character and sidearm first in Characters.
 WASD move, Shift run, C crouch, mouse aim, left click or hold to fire, R reload, Esc pause.
 H draw or holster, F weapon light, Q switch pistols after winning Last Light.

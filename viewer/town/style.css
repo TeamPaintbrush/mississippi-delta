@@ -93,3 +93,16 @@ dialog button[hidden],#environment[hidden]{display:none}
 #caseSheet[data-view=field] small{color:#ffbe61}
 #garage{position:fixed;inset:0;z-index:100;width:100%;height:100%;border:none;background:#111a1b}
 #cancelGarage{position:fixed;z-index:101;left:5%;bottom:5%}
+#streetMap{grid-column:1/-1;padding:12px 20px;background:#172726;border:1px solid #ac9562}
+#streetMap small{color:#f1cf89}
+#streetMap>section:first-of-type{position:relative;height:175px;margin:6px 0;background:linear-gradient(transparent 33%,#91846a 33% 34%,#443f38 34% 48%,#91846a 48% 49%,transparent 49%),repeating-linear-gradient(90deg,#c0ac7d18 0 1px,transparent 1px 32px),repeating-linear-gradient(#c0ac7d18 0 1px,transparent 1px 32px);border:1px solid #eee2b440}
+#streetMap strong{position:absolute;top:41%;left:50%;transform:translate(-50%,-50%);font:11px monospace;letter-spacing:.23em;color:#eee2b4;white-space:pre}
+#streetMap i,#streetMap>section:first-of-type button{position:absolute;margin:0;transform:translate(-50%,-50%);border-radius:50%;width:27px;height:27px;padding:0;border:1px solid #ffcb68;box-shadow:0 2px 6px #0009}
+#streetMap i{background:#fff;border-radius:0;border:2px solid #222;width:12px;height:12px;transform:translate(6px,-18px) rotate(45deg);z-index:2;pointer-events:none}
+#streetMap>section:last-of-type{display:flex;gap:6px}
+#streetMap>section:last-of-type button{font-size:12px;margin:0;padding:5px}
+#caseSheet details{clear:both}
+#caseSheet summary{cursor:pointer;font:15px Delta;color:#743b25}
+#caseSheet details section{border-left:2px solid #8d331d;padding-left:14px}
+#caseSheet details button{position:relative;text-align:left;padding:5px 10px;font-size:12px}
+#caseSheet details button:before{content:'';position:absolute;left:-20px;top:40%;width:8px;height:8px;border-radius:50%;background:#912c16}

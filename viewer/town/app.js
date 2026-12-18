@@ -7,6 +7,8 @@ import {dispatch} from './dispatch.js'
 import {visitors,roomLighting} from './visitors.js'
 import {evening} from './evening.js'
 import {optimizeActor} from './batch.js'
+import {activities,activityNotes} from './activities.js'
+import {locations} from './locations.js'
 import {handcart} from './spill.js'
 import {shift} from './shift.js'
 import {outcomes} from './delivery.js'
@@ -46,7 +48,7 @@ else if(mission==='combat'){
 
 async function explore(){
 const cruiser=world.cruiser
-let driving=false,radio,signal=0
+let driving=false,radio,sites,signal=0
 const unit=$('unit')
 fleet.forEach(([name],index)=>unit.add(new Option(name,index)))
 unit.onchange=()=>{world.selectUnit(unit.selectedIndex);redraw=true}
@@ -221,7 +223,7 @@ $('runLink').onclick=()=>{
 }
 const cases=shift(actor,story)
 const road=handcart(scene,world,cases,announce,radioPanel)
-const refreshBoards=investigation(popup,cases,()=>radio,actor,resume)
+const refreshBoards=investigation(popup,cases,()=>radio,actor,resume,()=>sites.places,()=>indoors?world.places[building]:player)
 const objective=$('objective')
 const caseLabel='The Last Delivery'
 const hudTitle=document.querySelector('#hud .eyebrow')
@@ -237,14 +239,20 @@ waypoint.visible=false
 function briefing(){
   const call=radio.call
   const {tracked,job,porch}=cases
-  const title=leadTitles[tracked]||'Exploring'
+  const extra=sites.target(tracked)
+  const title=activities[tracked]?.title||leadTitles[tracked]||'Exploring'
   if(hudTitle.textContent!==title)hudTitle.textContent=title
+  if(extra&&!extra.place){
+    waypoint.visible=false
+    objective.textContent=extra.goal
+    return
+  }
   if(tracked==='alarm'&&call.stage===5){
     waypoint.visible=false
     objective.textContent=call.goal
     return
   }
-  const beat=tracked==='spill'?{goal:cases.spill===1?'Mark the blocked curb':'Clear the crates'}:tracked==='alarm'?{place:4,goal:call.goal}:tracked==='porch'?porch.current:job.current
+  const beat=extra?{place:world.places.indexOf(extra.place),goal:extra.goal}:tracked==='spill'?{goal:cases.spill===1?'Mark the blocked curb':'Clear the crates'}:tracked==='alarm'?{place:4,goal:call.goal}:tracked==='porch'?porch.current:job.current
   if(!beat){
     waypoint.visible=false
     objective.textContent=porch.result|| (job.result?'Case closed · '+job.result[0]:indoors?'E to inspect or leave · T to talk.':'Use E at storefronts. F toggles your light.')
@@ -252,7 +260,7 @@ function briefing(){
   }
   const counter=indoors&&building>0&&!beat.inside&&beat.place===building
   const here=indoors?building===0&&beat.inside:!beat.inside
-  const target=tracked==='spill'&&!indoors?road.place:counter?room.places[0]:here?(indoors?room:world).places[beat.place]:indoors?room.places.at(-1):world.places[0]
+  const target=extra&&!indoors?extra.place:tracked==='spill'&&!indoors?road.place:counter?room.places[0]:here?(indoors?room:world).places[beat.place]:indoors?room.places.at(-1):world.places[0]
   const dx=target.x-player.x,dz=target.z-player.z
   const distance=Math.hypot(dx,dz)
   const direction=Math.atan2(dz,dx)+cameraYaw
@@ -266,31 +274,45 @@ function briefing(){
 }
 // Keep the paused street and its officer in memory, including on file://
 // where separate pages may not share local storage.
-function garage(){
+function activity(id){
+  const {step}=sites.target(id)
+  const [key,goal,description,options,,fight]=step
+  const detail=key==='radio'?' '+activityNotes(id,cases.records[id]).join(' '):''
+  radioPanel(goal,description+detail,options.map((label,choice)=>[label,()=>{
+    if(fight){setPause(true);garage(fight,id);return}
+    if(cases.progress(id,key,choice))announce(sites.target(id)?.goal||activities[id].title+' · Filed')
+  }]))
+}
+function garage(operation='garage',id){
   const frame=document.createElement('iframe')
   frame.id='garage'
-  frame.title='The Last Delivery · Moss Motor'
+  frame.title=activities[id]?.title||'The Last Delivery · Moss Motor'
   const url=new URL(location.href)
   url.searchParams.set('mission','combat')
-  url.searchParams.set('scene','garage')
+  url.searchParams.set('scene',operation)
   frame.src=url.href
   placePanel.close()
   const cancel=document.createElement('button')
   cancel.id='cancelGarage'
-  cancel.textContent='Return to Moss Motor'
+  cancel.textContent='Return to patrol'
   cancel.onclick=()=>close(false)
   function close(won){
     window.removeEventListener('message',receive)
     frame.remove()
     cancel.remove()
     resume()
+    if(id)return announce(sites.target(id)?.goal||'Return to patrol')
     announce(won?'Eli is safe. Take the envelope to the station.':'Eli is waiting at Moss Motor.')
   }
   function receive(event){
     if(event.source!==frame.contentWindow||event.origin!==location.origin)return
     if(event.data?.type==='garage-ready')cancel.remove()
     if(event.data?.type==='garage-return'){
-      if(event.data.report&&!cases.advance(false,3,undefined,event.data.report))return
+      const report=event.data.report
+      if(report){
+        const saved=id?cases.progress(id,sites.target(id).step[0],0,report,event.data.sceneReport):cases.advance(false,3,undefined,report,event.data.sceneReport)
+        if(!saved)return
+      }
       close(!!event.data.report)
     }
   }
@@ -316,6 +338,10 @@ function describe(place){
   if(!indoors&&radio.call.stage>0&&radio.call.stage<5&&index===4)return radio.contact()
   const mainHere=beat&&!!beat.inside===station&&beat.place===stop
   const porchHere=!station&&porch.current?.place===stop
+  const at=station?null:indoors?world.places[stop]:place
+  const matches=Object.keys(cases.records).filter(id=>at&&sites.target(id)?.place===at)
+  if(matches.includes(cases.tracked))return activity(cases.tracked)
+  if(matches.length&&!mainHere&&!porchHere)return activity(matches[0])
   if(porchHere&&(!mainHere||cases.tracked==='porch')){
     const scene=porch.current
     $('placeTitle').textContent=scene.title
@@ -351,6 +377,8 @@ function describe(place){
       }
       choices.append(button)
     })
+  }else if(!indoors&&index===3&&cases.records.tow?.length===5){
+    $('placeText').textContent='“You got my wrecker back. Pull in any time and I’ll check those brakes for you.”'
   }else if(!indoors&&porch.result&&[6,7].includes(index)){
     $('placeText').textContent=index===6?'A collection slip hangs from the empty porch. Batch 17B picked up.':
       porch.result.startsWith('Routine')?'“The box is gone. Why did you tell them it was routine?”':'“Thank you for getting that address checked.”'
@@ -428,7 +456,9 @@ try{
   torch.visible=false
   model.add(torch,torch.target)
   createResident=residentFactory(both)
-  radio=dispatch(scene,world,createResident,player,radioPanel,announce,cases)
+  sites=locations(scene,world,cases,createResident,announce)
+  sites.places.spill=road.place
+  radio=dispatch(scene,world,createResident,player,radioPanel,announce,cases,activity)
   residents=neighborhood(scene,createResident)
   updateVisitors=visitors(world,scene,interiors,createResident)
   for(const area of interiors)area.updates=area.staff.map(([id,x,z,name])=>{
@@ -512,8 +542,9 @@ function loop(now){
       day.value=dayClock
     }else dayClock=Number(day.value)
     updateLabels()
-    if(!indoors)road.update(player)
+    if(!indoors){road.update(player);sites.update(dt,player)}
     nearest=driving?null:nearestPlace(player,indoors?room.places:world.places)
+    if(!indoors&&!driving&&!nearest)nearest=nearestPlace(player,sites.nearby())
     if(!indoors&&!driving&&cases.spill<3&&!nearest)nearest=nearestPlace(player,[road.place])
     $('interact').hidden=!nearest
     if(nearest)$('placeName').textContent=nearest.title
@@ -579,7 +610,7 @@ requestAnimationFrame(loop)
 window.townStudy={getState:()=>({
   unit:unit.value,signal,team:radio?.team,driving,cruiser:{...cruiser},call:radio?.call.stage,report:radio?.call.report(),
   visit,doors:world.doors.map(d=>d.rotation.y),porchStep:cases.porch.step,porchResult:cases.porch.result,
-  ready:visible,tracked:cases.tracked,spill:cases.spill,step:cases.job.step,result:cases.job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
+  ready:visible,tracked:cases.tracked,records:cases.records,spill:cases.spill,step:cases.job.step,result:cases.job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
   motion:activeMotion,time,nearest:nearest?.title||null,
   building:indoors?room.title:null,wagon:{...wagon},car:{...car},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
   audio:audio.ctx?.state||"idle",night:Number(day.value)/100,rain:Number(rain.value)/100,environment:environmentState,fps:lastFPS,occluded,buildings:world.places.length,obstacleCount:world.obstacles.length
