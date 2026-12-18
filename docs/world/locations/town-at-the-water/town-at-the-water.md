@@ -2,7 +2,7 @@
 
 A working label for the southern end of the road. Held by the **Black Bayou Reapers** (Vera Holt), based at a cold storage pier. Product arrives here. Everything below is a proposal for discussion.
 
-The [bottom panel](README.md) of the concept sheet shows a corner store, raised homes, porches, docks and a small boat. The painted Rivermill sign could name a business, a former mill or the settlement itself.
+The [bottom panel](../README.md) of the concept sheet shows a corner store, raised homes, porches, docks and a small boat. The painted Rivermill sign could name a business, a former mill or the settlement itself.
 
 ## Example building count
 
@@ -64,4 +64,4 @@ Several roads so chases and escapes have choices. Distances are first guesses to
 
 ## Next decision
 
-Do most people here earn a living on the water or commute across the swamp? That choice shapes the docks, the store and the traffic on the [crossing](swamp-crossing.md).
+Do most people here earn a living on the water or commute across the swamp? That choice shapes the docks, the store and the traffic on the [crossing](../swamp-crossing/swamp-crossing.md).

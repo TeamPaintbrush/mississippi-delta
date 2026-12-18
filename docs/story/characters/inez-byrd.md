@@ -10,7 +10,7 @@
 | **Age** | About 49 |
 | **Look** | Brimmed hat, revolver, burnt orange and denim |
 | **Temper** | Unflappable |
-| **Territory** | Warehouse row and the freight line on [Bayou Main Street](../../world/locations/bayou-main-street.md) |
+| **Territory** | Warehouse row and the freight line on [Bayou Main Street](../../world/locations/bayou-main-street/bayou-main-street.md) |
 
 ## Backstory
 
@@ -32,7 +32,7 @@ To keep the depot, the keys and the officer.
 
 - Loads are packed in her warehouses before they go north.
 - In [Judah's story](judah-jenkins.md), exposing her officer may expose him too.
-- The depot is a candidate for a hidden location. See the open item in the [maps](../../world/maps/README.md).
+- The depot is a candidate for a hidden location. See the open item in the [maps](../../world/locations/bayou-main-street/maps/README.md).
 
 ## Open questions
 

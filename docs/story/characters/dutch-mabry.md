@@ -17,7 +17,7 @@ Everything below is a proposal.
 | **Age** | About 61 |
 | **Look** | Big, slow-moving, reading glasses on a cord, a faded fleet jacket |
 | **Seen as** | A driver with thirty years on the road and a clean logbook |
-| **Where** | [Rest stops](../../world/locations/rest-stops.md) on the road to Memphis |
+| **Where** | [Rest stops](../../world/locations/rest-stops/rest-stops.md) on the road to Memphis |
 | **Temper** | Unhurried. Never in a hurry, so no one pushes him |
 
 ## Backstory

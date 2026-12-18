@@ -217,7 +217,7 @@ The walk rolls from heel to toe with both feet down during weight transfer. The 
 - [Game mechanics](docs/mechanics/README.md) — how the game works, by topic. The [main design](docs/mechanics/game-mechanics-system.md) holds the decisions for discussion.
 - [Improvement backlog](docs/Development/improvements.md)
 - [Two towns and a crossing](docs/world/locations/README.md)
-- [Bayou Main Street](docs/world/locations/bayou-main-street.md) — Town 1 has 75–120 planned buildings including a police station. It combines active shops, older neighborhoods and neglected outskirts separated by open stretches of road.
+- [Bayou Main Street](docs/world/locations/bayou-main-street/bayou-main-street.md) — Town 1 has 75–120 planned buildings including a police station. It combines active shops, older neighborhoods and neglected outskirts separated by open stretches of road.
 
 - [AGENTS.md](AGENTS.md) — instructions for coding agents working in this repository.
 - [Project context](docs/PROJECT_CONTEXT.md) — current direction, known facts, open decisions, and guidance for future work.

@@ -85,7 +85,7 @@ Three men arrive. One calls, “Give us what the driver handed you.” One visib
 
 #### The alley chase
 
-**Added 2026-12-17, not yet built.** The third suspect runs from Moss Motor into the back alleys and leads the officer into ambushes. See the [alley pieces](../../world/locations/bayou-main-street-alleys.md) and the [map](../../world/maps/chapter-one-map.html).
+**Added 2026-12-17, not yet built.** The third suspect runs from Moss Motor into the back alleys and leads the officer into ambushes. See the [alley pieces](../../world/locations/bayou-main-street/bayou-main-street-alleys.md) and the [map](../../world/locations/bayou-main-street/maps/chapter-one-map.html).
 
 | Leg | What happens | Warning the player can notice |
 | --- | --- | --- |

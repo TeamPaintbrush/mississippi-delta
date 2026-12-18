@@ -15,7 +15,7 @@ One large truck stop and two small rest areas, 12 structures for discussion.
 
 ## Key site: the truck stop
 
-The Long Haulers' meeting place. The diner never closes, and Mabry has a regular booth. The motel is a likely setting for [the Big Meeting](../../story/overall-storyline.md#story-in-five-chapters).
+The Long Haulers' meeting place. The diner never closes, and Mabry has a regular booth. The motel is a likely setting for [the Big Meeting](../../../story/overall-storyline.md#story-in-five-chapters).
 
 ## Proposed layout
 

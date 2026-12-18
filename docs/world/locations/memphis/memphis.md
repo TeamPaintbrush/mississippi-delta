@@ -1,6 +1,6 @@
 # Memphis
 
-The destination that is **never reached** (decided 2026-12-16). The player drives toward it and is stopped on the highway. See [the finale](../../story/finale.md), which contains spoilers.
+The destination that is **never reached** (decided 2026-12-16). The player drives toward it and is stopped on the highway. See [the finale](../../../story/finale.md), which contains spoilers.
 
 Memphis is not a place to build. It appears as a name on road signs, mileage markers that count down, something people talk about, and a glow on the horizon during the last drive.
 

@@ -4,7 +4,7 @@
 
 Town 1 is a medium town of **75–120 buildings, including a police station**. It mixes functioning businesses, older neighborhoods and forgotten areas. Leave noticeable distance between them. Include places where a local crew gathers, including drug houses and warehouses. Bayou Main Street is a working label.
 
-The [top panel of the concept sheet](README.md) gives us brick storefronts, a general merchandise store, pickups, a water tower and wetlands behind the buildings.
+The [top panel of the concept sheet](../README.md) gives us brick storefronts, a general merchandise store, pickups, a water tower and wetlands behind the buildings.
 
 ## Example building count
 
@@ -21,7 +21,7 @@ This 96-building example is for discussion. Count each freestanding building onc
 
 ## Police station
 
-Proposed site — one block behind the general store, with the water tower visible from the front steps. The station would sit between the commercial street and the road to the older homes. The [mechanics draft](../../mechanics/game-mechanics-system.md) explores a front desk, briefing room and records room. Decide whether the station is a mandatory shift hub or a place the player visits by choice. Its agency, interiors and staffing remain open. No particular asset pack is required.
+Proposed site — one block behind the general store, with the water tower visible from the front steps. The station would sit between the commercial street and the road to the older homes. The [mechanics draft](../../../mechanics/game-mechanics-system.md) explores a front desk, briefing room and records room. Decide whether the station is a mandatory shift hub or a place the player visits by choice. Its agency, interiors and staffing remain open. No particular asset pack is required.
 
 ## Proposed layout
 
@@ -45,7 +45,7 @@ flowchart TD
 - **The last houses.** Past a bend where the sidewalks end, a pair of rental houses have become drug houses. Keep the rest of the neighborhood lived in. The closed drive-in down the road is a possible gathering place for the crew.
 - **Warehouse row.** Beyond the tracks, an operating farm-equipment repair yard shares the road with shuttered cotton warehouses. One old freight shed could be the crew’s regular hangout.
 
-On the way to [Swamp Crossing](swamp-crossing.md), let the last porch disappear behind trees before the bridge comes into view. Leave enough open road for the player to feel they have left town before [Town at the Water](town-at-the-water.md) appears.
+On the way to [Swamp Crossing](../swamp-crossing/swamp-crossing.md), let the last porch disappear behind trees before the bridge comes into view. Leave enough open road for the player to feel they have left town before [Town at the Water](../town-at-the-water/town-at-the-water.md) appears.
 
 ## Next decision
 

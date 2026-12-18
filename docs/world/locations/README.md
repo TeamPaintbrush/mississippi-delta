@@ -4,17 +4,17 @@
 
 The [environment brief](../../vision.md) records the visual direction. We are discussing the top and bottom panels as separate communities and the middle panel as a possible road between them. These are working labels. Names, distance, layout, period and the total number of towns are open.
 
-1. [Bayou Main Street](bayou-main-street.md) — the top panel, with its [back alleys](bayou-main-street-alleys.md)
-2. [Swamp Crossing](swamp-crossing.md) — the middle panel
-3. [Town at the Water](town-at-the-water.md) — the bottom panel
+1. [Bayou Main Street](bayou-main-street/bayou-main-street.md) — the top panel, with its [back alleys](bayou-main-street/bayou-main-street-alleys.md)
+2. [Swamp Crossing](swamp-crossing/swamp-crossing.md) — the middle panel
+3. [Town at the Water](town-at-the-water/town-at-the-water.md) — the bottom panel
 
 Three more follow the road north, as drafts:
 
-4. [Levee Road](levee-road.md)
-5. [Highway Rest Stops](rest-stops.md)
-6. [Memphis](memphis.md)
+4. [Levee Road](levee-road/levee-road.md)
+5. [Highway Rest Stops](rest-stops/rest-stops.md)
+6. [Memphis](memphis/memphis.md)
 
-See the [Chapter One map](../maps/README.md).
+See the [Chapter One map](bayou-main-street/maps/README.md).
 
 See [gangs and territory](gangs-and-territory.md) for who holds each area and how they connect on the road to Memphis.
 

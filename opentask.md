@@ -25,6 +25,6 @@ The project owner wants to keep GPT-6.3 Astra selected until all six areas below
 - [x] Save and resume individual mission parts per officer and allow switching leads across a combined shift.
 - [x] Connect the first Moss Motor encounter, five-part Porch Light story, Picture House alarm and Crates in the Road event.
 - [ ] Expand the garage with an on-screen Eli, protection and aid, alternate exits, pursuit and a link to The Missing Tow Truck.
-- [ ] Build [the alley chase](docs/story/chapter-01-the-last-delivery/plan.md#the-alley-chase) from the Moss Motor fight, using the [map](docs/world/maps/README.md). Start with the back alley and one ambush.
+- [ ] Build [the alley chase](docs/story/chapter-01-the-last-delivery/plan.md#the-alley-chase) from the Moss Motor fight, using the [map](docs/world/locations/bayou-main-street/maps/README.md). Start with the back alley and one ambush.
 - [ ] Connect the remaining [Chapter One activities](docs/story/chapter-01-the-last-delivery/activities.md), including the other calls and world events.
 - [ ] Review every ending, clue reveal, arrest, retry and handoff in the packaged PC game.

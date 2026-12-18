@@ -10,7 +10,7 @@
 | **Age** | About 47 |
 | **Look** | Hunting vest, rifle, moss green waxed gear, a patient stare |
 | **Temper** | Patient |
-| **Territory** | [Swamp Crossing](../../world/locations/swamp-crossing.md) |
+| **Territory** | [Swamp Crossing](../../world/locations/swamp-crossing/swamp-crossing.md) |
 
 ## Backstory
 

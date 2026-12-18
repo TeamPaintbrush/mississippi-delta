@@ -10,7 +10,7 @@
 | **Age** | About 66 |
 | **Look** | Wide-brimmed hat, revolver, oxide red and brass. The gang's colors are on his jacket lining |
 | **Temper** | Measured |
-| **Territory** | [Levee road](../../world/locations/levee-road.md) and the farm country around it |
+| **Territory** | [Levee road](../../world/locations/levee-road/levee-road.md) and the farm country around it |
 
 ## Backstory
 

@@ -129,7 +129,7 @@ Build an original Mississippi crime story around these presentation principles. 
 
 ## 4. Town, travel and police station
 
-Use the [Town 1 plan](../world/locations/bayou-main-street.md) for building counts and district spacing. One proposed journey runs from the station through the storefronts, past the drainage canal and into the old neighborhood. Warehouse Row is a separate destination across the tracks. The [swamp road](../world/locations/swamp-crossing.md) leads toward [Town 2](../world/locations/town-at-the-water.md).
+Use the [Town 1 plan](../world/locations/bayou-main-street/bayou-main-street.md) for building counts and district spacing. One proposed journey runs from the station through the storefronts, past the drainage canal and into the old neighborhood. Warehouse Row is a separate destination across the tracks. The [swamp road](../world/locations/swamp-crossing/swamp-crossing.md) leads toward [Town 2](../world/locations/town-at-the-water/town-at-the-water.md).
 
 - **Station as a hub.** A public desk introduces residents, a briefing room presents open leads, and a records room lets the player revisit decisions. A shift summary shows who was affected. Station ownership, staffing, interiors and compulsory visits are undecided.
 - **Building access.** Classify addresses as exterior scenery, doorstep interaction or enterable interior. Give each a readable cue. The town count includes all three types.

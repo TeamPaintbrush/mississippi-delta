@@ -10,7 +10,7 @@
 | **Age** | About 54 |
 | **Look** | Dark glasses, service pistol, river blue and silver. A canvas coat that has seen weather |
 | **Temper** | Calculating |
-| **Territory** | [Town at the Water](../../world/locations/town-at-the-water.md): docks and landing |
+| **Territory** | [Town at the Water](../../world/locations/town-at-the-water/town-at-the-water.md): docks and landing |
 
 ## Backstory
 

@@ -10,9 +10,9 @@ The Mississippi Delta is the flat farm country in the northwest of the state, be
 
 | Gang | Boss | Territory | How they make a living | Why they matter to the run north |
 |---|---|---|---|---|
-| Piney Woods Outlaws | Inez Byrd | [Bayou Main Street](bayou-main-street.md): warehouse row and the freight line | Stolen freight, storage, street selling | Where loads are packed. They have their own officer on the payroll |
-| Gator Boys | Russ Cade | [Swamp Crossing](swamp-crossing.md) | Poaching, hijacking, guiding through the back water | Control the short way between the two towns |
-| Black Bayou Reapers | Vera Holt | [Town at the Water](town-at-the-water.md): docks and landing | River smuggling behind a working dock business | Where the product arrives |
+| Piney Woods Outlaws | Inez Byrd | [Bayou Main Street](bayou-main-street/bayou-main-street.md): warehouse row and the freight line | Stolen freight, storage, street selling | Where loads are packed. They have their own officer on the payroll |
+| Gator Boys | Russ Cade | [Swamp Crossing](swamp-crossing/swamp-crossing.md) | Poaching, hijacking, guiding through the back water | Control the short way between the two towns |
+| Black Bayou Reapers | Vera Holt | [Town at the Water](town-at-the-water/town-at-the-water.md): docks and landing | River smuggling behind a working dock business | Where the product arrives |
 | Levee Kings | Otis Vale | Levee road and farm country | Tolls, protection, fencing farm equipment | Tax the long road north |
 | Long Haulers | Dutch Mabry | Rest stops on the highway to Memphis | Hauling and lookouts | Carry the big loads. They arrive in chapter 3 |
 
