@@ -5,11 +5,11 @@
 ## Design package
 
 - This document defines the main story, every main-case choice and the chapter's decision framework.
-- [Side stories, police shifts and world events](chapter-one/activities.md) defines optional chains and ordinary duties.
-- [Environment, investigation screens and art](chapter-one/presentation.md) defines the locations, discovered information and image briefs.
-- [Generated location reference](../../art/chapter-one-locations.png) illustrates the nine locations for art review.
-- [Mission catalogue](chapter-one/catalogue.json) provides stable mission, part, clue, place and image identifiers for future menu work. It is a design reference, not an implemented quest system.
-- [Investigation menu roles](investigation-menus.md) defines the shared pause menu.
+- [Side stories, police shifts and world events](activities.md) defines optional chains and ordinary duties.
+- [Environment, investigation screens and art](presentation.md) defines the locations, discovered information and image briefs.
+- [Generated location reference](../../../art/chapter-one-locations.png) illustrates the nine locations for art review.
+- [Mission catalogue](catalogue.json) provides stable mission, part, clue, place and image identifiers for future menu work. It is a design reference, not an implemented quest system.
+- [Investigation menu roles](../../mechanics/investigation-menus.md) defines the shared pause menu.
 
 ## Story and pacing
 
@@ -85,7 +85,7 @@ Three men arrive. One calls, “Give us what the driver handed you.” One visib
 
 #### The alley chase
 
-**Added 2026-12-17, not yet built.** The third suspect runs from Moss Motor into the back alleys and leads the officer into ambushes. See the [alley pieces](../world/locations/bayou-main-street-alleys.md) and the [map](../world/maps/chapter-one-map.html).
+**Added 2026-12-17, not yet built.** The third suspect runs from Moss Motor into the back alleys and leads the officer into ambushes. See the [alley pieces](../../world/locations/bayou-main-street-alleys.md) and the [map](../../world/maps/chapter-one-map.html).
 
 | Leg | What happens | Warning the player can notice |
 | --- | --- | --- |

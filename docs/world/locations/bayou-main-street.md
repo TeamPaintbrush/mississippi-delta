@@ -21,7 +21,7 @@ This 96-building example is for discussion. Count each freestanding building onc
 
 ## Police station
 
-Proposed site — one block behind the general store, with the water tower visible from the front steps. The station would sit between the commercial street and the road to the older homes. The [mechanics draft](../../GAME_MECHANICS_SYSTEM.md) explores a front desk, briefing room and records room. Decide whether the station is a mandatory shift hub or a place the player visits by choice. Its agency, interiors and staffing remain open. No particular asset pack is required.
+Proposed site — one block behind the general store, with the water tower visible from the front steps. The station would sit between the commercial street and the road to the older homes. The [mechanics draft](../../mechanics/game-mechanics-system.md) explores a front desk, briefing room and records room. Decide whether the station is a mandatory shift hub or a place the player visits by choice. Its agency, interiors and staffing remain open. No particular asset pack is required.
 
 ## Proposed layout
 

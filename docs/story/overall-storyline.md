@@ -113,7 +113,7 @@ The last two are in the newest version on GitHub.
 
 ## Criminals and civilians
 
-**Wanted (2026-12-16), not yet built:** criminals blend in with civilians, some come out of hiding shooting, and civilians run and hide when a gunfight starts. The [rules](../GAME_MECHANICS_SYSTEM.md#criminals-and-civilians-in-a-gunfight) are proposed there. In the story:
+**Wanted (2026-12-16), not yet built:** criminals blend in with civilians, some come out of hiding shooting, and civilians run and hide when a gunfight starts. The [rules](../mechanics/civilians-and-gunfights.md#criminals-and-civilians-in-a-gunfight) are proposed there. In the story:
 
 | Chapter | On the street |
 |---|---|

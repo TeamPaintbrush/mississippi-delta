@@ -73,7 +73,7 @@ Several roads so chases and escapes have choices. Distances are first guesses to
 
 - **Who can catch you:** mostly the Gator Boys.
 - **Loot:** cash in the juke joint, parts at the tire shops, hijacked loads in the boat shed.
-- **Finishing the boss:** arrest, set up, shoot or deal, as in the [gang boss waves](../../comparison-SoD2vsMissDelta.md#plague-hearts-become-gang-bosses).
+- **Finishing the boss:** arrest, set up, shoot or deal, as in the [gang boss waves](../../mechanics/inspiration/comparison-SoD2vsMissDelta.md#plague-hearts-become-gang-bosses).
 
 ## Next decision
 

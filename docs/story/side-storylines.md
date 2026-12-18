@@ -52,8 +52,8 @@ For each future story, record its entry point, characters, connection to the mai
 
 ## Chapter One application
 
-The user selected The Last Delivery as the first full story mission. The [Chapter One plan](chapter-one-the-last-delivery.md) applies these layers through a main case, a proposed five-part mechanic story and independent dispatch assignments. Each chain can advance at the player’s pace, preserving completed parts while another mission is tracked.
+The user selected The Last Delivery as the first full story mission. The [Chapter One plan](chapter-01-the-last-delivery/plan.md) applies these layers through a main case, a proposed five-part mechanic story and independent dispatch assignments. Each chain can advance at the player’s pace, preserving completed parts while another mission is tracked.
 
 ## Current development pause
 
-This document preserves the user's examples for later planning. It does not schedule all five layers for immediate production. Chapter One now has a complete design draft covering the main case, two optional chains, ordinary shifts, four dispatch types, three world events and environmental storytelling. See the [design package](chapter-one-the-last-delivery.md). New authored content remains a proposal for review. The three pause views now share the first playable cases. Remaining activities and the full chapter are in development.
+This document preserves the user's examples for later planning. It does not schedule all five layers for immediate production. Chapter One now has a complete design draft covering the main case, two optional chains, ordinary shifts, four dispatch types, three world events and environmental storytelling. See the [design package](chapter-01-the-last-delivery/plan.md). New authored content remains a proposal for review. The three pause views now share the first playable cases. Remaining activities and the full chapter are in development.

@@ -7,7 +7,7 @@
 - Judah Jenkins is a Black detective and undercover cop.
 - He works both sides. At night he makes runs for a crime boss nobody knows.
 - He sets up any other gang that gets in his way.
-- Different cops can have their own stories. [The Last Delivery](../GAME_MECHANICS_SYSTEM.md) stays.
+- Different cops can have their own stories. [The Last Delivery](../mechanics/game-mechanics-system.md) stays.
 
 Everything below is a proposal to accept, change or throw out.
 

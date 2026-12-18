@@ -4,7 +4,7 @@
 
 ![Chapter One map](chapter-one-map.png)
 
-A top-down plan of [The Last Delivery](../../story/chapter-one-the-last-delivery.md) on Bayou Main Street. To change it, edit `build_chapter_one_map.py` and run it; it rewrites the SVG and HTML. The PNG is a screenshot of the SVG.
+A top-down plan of [The Last Delivery](../../story/chapter-01-the-last-delivery/plan.md) on Bayou Main Street. To change it, edit `build_chapter_one_map.py` and run it; it rewrites the SVG and HTML. The PNG is a screenshot of the SVG.
 
 ## Roads
 
@@ -29,7 +29,7 @@ A top-down plan of [The Last Delivery](../../story/chapter-one-the-last-delivery
 - **Units** match `viewer/town/world.js`: x runs east, z runs south, and the road is centered on z = 0.
 - **Solid shapes** are built today, at their in-game positions and sizes.
 - **Dashed shapes** are proposals, with rough positions to adjust in play.
-- The **alley chase** is part of [Chapter One](../../story/chapter-one-the-last-delivery.md#the-alley-chase) and is not built yet.
+- The **alley chase** is part of [Chapter One](../../story/chapter-01-the-last-delivery/plan.md#the-alley-chase) and is not built yet.
 
 ## Suggested order
 

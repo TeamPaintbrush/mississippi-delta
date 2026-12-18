@@ -14,6 +14,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Location and gang documents, game mechanics and a State of Decay 2 comparison.
 
 ### Changed
+- Docs reorganized: game rules split by topic into `docs/mechanics/`, and Chapter One's plan, activities, presentation and catalogue moved into `docs/story/chapter-01-the-last-delivery/`. Old paths `docs/GAME_MECHANICS_SYSTEM.md`, `docs/story/chapter-one*` and `docs/story/investigation-menus.md` no longer exist.
 - Cypress Hounds, Switchyard Nine and Cutbank Union are now Gator Boys, Piney Woods Outlaws and Black Bayou Reapers.
 
 ### Fixed

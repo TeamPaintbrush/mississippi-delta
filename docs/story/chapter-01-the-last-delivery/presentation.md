@@ -1,6 +1,6 @@
 # Chapter One presentation and image plan
 
-**Status — production design draft.** This accompanies the [main case](../chapter-one-the-last-delivery.md) and [activities](activities.md). It defines art to generate and gameplay states to build. These assets are briefs, not a claim that finished images or interfaces already exist. Use the [catalogue](catalogue.json) for IDs.
+**Status — production design draft.** This accompanies the [main case](plan.md) and [activities](activities.md). It defines art to generate and gameplay states to build. These assets are briefs, not a claim that finished images or interfaces already exist. Use the [catalogue](catalogue.json) for IDs.
 
 ## Generated location reference
 

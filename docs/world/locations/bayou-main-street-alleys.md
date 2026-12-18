@@ -20,7 +20,7 @@ Main Street plays through its alleys: shootouts in alleys and behind buildings, 
 
 ## The chase
 
-The third suspect from the [Moss Motor fight](../../story/chapter-one-the-last-delivery.md#the-alley-chase) runs for the warehouses (added to Chapter One, 2026-12-17).
+The third suspect from the [Moss Motor fight](../../story/chapter-01-the-last-delivery/plan.md#the-alley-chase) runs for the warehouses (added to Chapter One, 2026-12-17).
 
 | Leg | What happens | The trap | How an alert player avoids it |
 |---|---|---|---|

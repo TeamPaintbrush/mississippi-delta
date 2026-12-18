@@ -20,4 +20,4 @@ The road-planning notes identify concept images and third-party asset references
 
 ## GitHub screenshot reference
 
-The [deadfall folder](../deadfall/) contains 11 screenshots added in commit 035bea5. Reviewed as still images. See the [mechanics draft](GAME_MECHANICS_SYSTEM.md) for observations and open decisions. The actual game files and a playable Deadfall build were not reviewed.
+The [deadfall folder](../deadfall) contains 11 screenshots added in commit 035bea5. Reviewed as still images. See the [mechanics draft](mechanics/game-mechanics-system.md) for observations and open decisions. The actual game files and a playable Deadfall build were not reviewed.

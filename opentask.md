@@ -2,7 +2,8 @@
 
 ## Where things live
 
-- [Build order](docs/GAME_MECHANICS_SYSTEM.md#build-order-for-codex): steps 1 to 5 are prototyped; 6 (gang boss waves) is not started; 7 is partly done.
+- [Game mechanics index](docs/mechanics/README.md): rules by topic. [Chapter One](docs/story/chapter-01-the-last-delivery/plan.md): its plan, activities, presentation and catalogue. Add each new chapter as `docs/story/chapter-NN-name/`.
+- [Build order](docs/mechanics/build-order.md#build-order-for-codex): steps 1 to 5 are prototyped; 6 (gang boss waves) is not started; 7 is partly done.
 - [Improvement backlog](docs/Development/improvements.md) and [future ideas](docs/Development/future-ideas.MD): proposals not yet scheduled.
 - [Deferred](docs/memory/later_roadmaps.md) · [Changelog](docs/changelogs/CHANGELOG.md) · [The build](docs/changelogs/THE_BUILD.md) · [Memory](docs/memory/memory.md)
 
@@ -23,6 +24,6 @@ The project owner wants to keep GPT-6.3 Astra selected until all six areas below
 - [x] Save and resume individual mission parts per officer and allow switching leads across a combined shift.
 - [x] Connect the first Moss Motor encounter, five-part Porch Light story, Picture House alarm and Crates in the Road event.
 - [ ] Expand the garage with an on-screen Eli, protection and aid, alternate exits, pursuit and a link to The Missing Tow Truck.
-- [ ] Build [the alley chase](docs/story/chapter-one-the-last-delivery.md#the-alley-chase) from the Moss Motor fight, using the [map](docs/world/maps/README.md). Start with the back alley and one ambush.
-- [ ] Connect the remaining [Chapter One activities](docs/story/chapter-one/activities.md), including the other calls and world events.
+- [ ] Build [the alley chase](docs/story/chapter-01-the-last-delivery/plan.md#the-alley-chase) from the Moss Motor fight, using the [map](docs/world/maps/README.md). Start with the back alley and one ambush.
+- [ ] Connect the remaining [Chapter One activities](docs/story/chapter-01-the-last-delivery/activities.md), including the other calls and world events.
 - [ ] Review every ending, clue reveal, arrest, retry and handoff in the packaged PC game.

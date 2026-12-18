@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-Before planning or changing the project, read [docs/PROJECT_CONTEXT.md](./docs/PROJECT_CONTEXT.md). It distinguishes current direction from older proposals and lists unresolved decisions.
+Before planning or changing the project, read [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). It distinguishes current direction from older proposals and lists unresolved decisions.
 
 ## Project constraints
 

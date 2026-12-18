@@ -12,11 +12,11 @@ This repository is in pre-production. The first PC character study is available 
 
 ## Stories
 
-[Side storylines and world storytelling](docs/story/side-storylines.md) records the five narrative layers for future planning. The [Chapter One plan](docs/story/chapter-one-the-last-delivery.md) develops The Last Delivery with missions that progress in parts at the player’s pace. The chapter design package includes the full main case, two side stories, dispatch, world events, decision outcomes and a [board image catalogue](docs/story/chapter-one/presentation.md). Press **Escape** in Play or Explore Town to try the first three investigation views. The combined chapter remains in development.
+[Side storylines and world storytelling](docs/story/side-storylines.md) records the five narrative layers for future planning. The [Chapter One plan](docs/story/chapter-01-the-last-delivery/plan.md) develops The Last Delivery with missions that progress in parts at the player’s pace. The chapter design package includes the full main case, two side stories, dispatch, world events, decision outcomes and a [board image catalogue](docs/story/chapter-01-the-last-delivery/presentation.md). Press **Escape** in Play or Explore Town to try the first three investigation views. The combined chapter remains in development.
 
 The [main storyline](docs/story/overall-storyline.md) follows drug runs through the Delta to Memphis. Different officers can have their own stories within it. [The Last Delivery](#the-last-delivery) is playable. [Judah Jenkins: Both Sides](docs/story/judah-jenkins.md) is a story draft about a detective working both sides.
 
-[Investigation menu plan](docs/story/investigation-menus.md) assigns available work to the station board, current and past cases to the notebook, and proposes dispatch operations for the field board.
+[Investigation menu plan](docs/mechanics/investigation-menus.md) assigns available work to the station board, current and past cases to the notebook, and proposes dispatch operations for the field board.
 
 ## Swamp Run · gym bag and patrol test
 
@@ -214,16 +214,16 @@ The walk rolls from heel to toe with both feet down during weight transfer. The 
 
 - [Asset reference guide](docs/asset-reference-guide.md) and [detailed art guides](docs/reference/README.md) cover original characters, vehicles, environments and equipment. [Synty packs](docs/syntystore-assets.md) remain reference-only.
 
-- [Game mechanics system](docs/GAME_MECHANICS_SYSTEM.md) — working design and decisions for discussion.
+- [Game mechanics](docs/mechanics/README.md) — how the game works, by topic. The [main design](docs/mechanics/game-mechanics-system.md) holds the decisions for discussion.
 - [Improvement backlog](docs/Development/improvements.md)
 - [Two towns and a crossing](docs/world/locations/README.md)
 - [Bayou Main Street](docs/world/locations/bayou-main-street.md) — Town 1 has 75–120 planned buildings including a police station. It combines active shops, older neighborhoods and neglected outskirts separated by open stretches of road.
 
-- [AGENTS.md](./AGENTS.md) — instructions for coding agents working in this repository.
-- [Project context](./docs/PROJECT_CONTEXT.md) — current direction, known facts, open decisions, and guidance for future work.
-- [References and source notes](./docs/REFERENCES.md) — what the supplied screenshots and gameplay recording establish, and what they do not.
-- [Road-network guide](./docs/world/road-network/README.md) — detailed legacy road and environment planning.
-- [Five-town network draft](./docs/world/drafts/five-town-network/README.md) — an unapproved layout proposal with concept images.
+- [AGENTS.md](AGENTS.md) — instructions for coding agents working in this repository.
+- [Project context](docs/PROJECT_CONTEXT.md) — current direction, known facts, open decisions, and guidance for future work.
+- [References and source notes](docs/REFERENCES.md) — what the supplied screenshots and gameplay recording establish, and what they do not.
+- [Road-network guide](docs/world/road-network/README.md) — detailed legacy road and environment planning.
+- [Five-town network draft](docs/world/drafts/five-town-network/README.md) — an unapproved layout proposal with concept images.
 
 ## Project records
 

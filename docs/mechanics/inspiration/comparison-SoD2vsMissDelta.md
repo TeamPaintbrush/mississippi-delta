@@ -30,7 +30,7 @@ The biggest difference: in State of Decay 2 the danger is outside your community
 
 ## Resources: rucksacks become bags
 
-State of Decay 2 has five rucksacks: food, medicine, ammunition, materials and fuel. Our five (chosen 2026-12-16; [the rules](GAME_MECHANICS_SYSTEM.md#resources-the-five-bags) hold the details):
+State of Decay 2 has five rucksacks: food, medicine, ammunition, materials and fuel. Our five (chosen 2026-12-16; [the rules](../resources-and-loot.md#resources-the-five-bags) hold the details):
 
 | Bag | Get it from | Spend it on | Risk of holding it |
 |---|---|---|---|

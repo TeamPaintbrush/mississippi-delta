@@ -2,7 +2,7 @@
 
 **Status — first playable pause views.** The user chose to use all three visual concepts. The Station Case Board represents available missions. The Detective Notebook holds current and past missions. The Field Command Board is proposed here as the live dispatch and response view. Press Escape in Play or Explore Town. The station board switches between leads in the shared shift. The notebook shows completed dialogue, the current lead, the officer’s last saved story choice and up to eight filed patrol reports. Field Command opens the radio and tracks the curb incident after discovery. Partial cases resume per officer. Location photos use the concept sheet. The full chapter, map and remaining cases are planned.
 
-[Station Case Board in the PC prototype](chapter-one/station-preview.png)
+[Station Case Board in the PC prototype](../story/chapter-01-the-last-delivery/station-preview.png)
 
 ## Shared pause menu
 
@@ -38,7 +38,7 @@ A received but unaccepted call appears here. It may also be offered on the Stati
 
 ## Chapter One content handoff
 
-The [completed design package](chapter-one-the-last-delivery.md) and [mission catalogue](chapter-one/catalogue.json) define the cards, parts and clues. The [presentation plan](chapter-one/presentation.md) assigns each image, its discovery timing and the exact review states for all three screens. The catalogue is a planning source. It is not connected to the running game yet.
+The [completed design package](../story/chapter-01-the-last-delivery/plan.md) and [mission catalogue](../story/chapter-01-the-last-delivery/catalogue.json) define the cards, parts and clues. The [presentation plan](../story/chapter-01-the-last-delivery/presentation.md) assigns each image, its discovery timing and the exact review states for all three screens. The catalogue is a planning source. It is not connected to the running game yet.
 
 ## Chapter One example
 
