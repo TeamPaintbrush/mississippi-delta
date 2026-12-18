@@ -14,6 +14,8 @@ Three more follow the road north, as drafts:
 5. [Highway Rest Stops](rest-stops.md)
 6. [Memphis](memphis.md)
 
+See the [Chapter One map](../maps/README.md).
+
 See [gangs and territory](gangs-and-territory.md) for who holds each area and how they connect on the road to Memphis.
 
 Start with what brings people into each town on an ordinary morning. Then decide who needs the crossing and how often.

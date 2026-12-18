@@ -24,3 +24,11 @@ Remote `origin` is `https://github.com/TeamPaintbrush/mississippi-delta.git`. Pu
 - **Fallback:** a fine-grained personal access token (Contents read/write, this repo only), entered at the password prompt. Never write a token to a file, commit, or chat.
 - **Verify** after the user pushes: `git fetch origin`, then `git status -sb` must show `main...origin/main` with no "ahead", and `git ls-remote origin main` must match `git rev-parse HEAD`.
 - The repo is currently **public**. Ask the user before pushing anything new that contains concept art or planning material they may want private.
+
+## Keeping the project records current
+
+- At the start of a session, pull, then read [memory](docs/memory/memory.md) and [open tasks](opentask.md).
+- Tick or add items in `opentask.md` when work is finished or found.
+- For any change in behavior or content, add a line under `[Unreleased]` in [the changelog](docs/changelogs/CHANGELOG.md).
+- When a tool, library or build profile changes, update [the build](docs/changelogs/THE_BUILD.md).
+- When decisions or status change, refresh `docs/memory/memory.md`.

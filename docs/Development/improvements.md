@@ -1,5 +1,7 @@
 # Mississippi Delta improvement backlog
 
+Scheduled work is in [open tasks](../../opentask.md). This file holds proposals.
+
 These are proposed next steps for the PC prototype. The order below is a recommendation. The engine, gameplay and mission scope remain open. See the [project brief](../PROJECT_CONTEXT.md) and [future ideas](future-ideas.MD).
 
 The current viewer has separate deputy and investigator screens, 30 clips per character, camera controls, a flashlight scene and equipment previews. Both characters are stylized first passes. Menu weather, ambience and transitions already have working prototypes.

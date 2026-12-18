@@ -225,6 +225,10 @@ The walk rolls from heel to toe with both feet down during weight transfer. The 
 - [Road-network guide](./docs/world/road-network/README.md) — detailed legacy road and environment planning.
 - [Five-town network draft](./docs/world/drafts/five-town-network/README.md) — an unapproved layout proposal with concept images.
 
+## Project records
+
+[Open tasks](opentask.md) · [Changelog](docs/changelogs/CHANGELOG.md) · [The build](docs/changelogs/THE_BUILD.md) · [Memory](docs/memory/memory.md) · [Improvement backlog](docs/Development/improvements.md) · [Future ideas](docs/Development/future-ideas.MD)
+
 ## Repository notes
 
 Keep decisions and status current in `docs/PROJECT_CONTEXT.md`. Check asset licenses before adding third-party packs or reference imagery. Private conversation screenshots, original upload archives, and the large screen recording are retained locally under `local-only/` and excluded from Git.

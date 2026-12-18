@@ -1,0 +1,39 @@
+# The Build
+
+Last updated: 2026-12-17
+
+What the project is built with today. History is in the [changelog](CHANGELOG.md).
+
+## Profiles
+
+| Profile | Purpose | Status | Where it runs | Notes |
+|---|---|---|---|---|
+| local-dev | Development | Active | Vite server on this PC | No env file needed |
+| PC download | Playtesting | Active | `Deputy.zip`, `Town.zip`, opened in a browser | |
+| developer tools | Cast and asset review | Active | `viewer/developer/` | Not part of player builds |
+| production | Released game | Not decided | | Engine and platform open; PC first |
+
+## Tech stack
+
+| Layer | Choice | Version | Notes |
+|---|---|---|---|
+| Language | JavaScript | ES modules | Python for packaging and browser tests |
+| 3D | Three.js | 0.180 | |
+| Bundler | Vite | 7 | Needs Node 22.12+ |
+| Fonts | Oswald, Rye | Fontsource 5 | |
+| Testing | Node test runner; Playwright | | |
+| Saves | Browser storage | | |
+| Game engine | Not decided | | |
+
+## Commands
+
+| Task | Command (from the project root) |
+|---|---|
+| Install | `npm --prefix viewer ci` (stop the dev server first) |
+| Run | `npm --prefix viewer run dev -- --port 5199 --strictPort --host 127.0.0.1` |
+| Test | `npm --prefix viewer run test:town` |
+| Build | `npm --prefix viewer run build` and `build:town` |
+
+## Known gaps
+
+- Gang boss fights, upgrades and debts: see [open tasks](../../opentask.md).

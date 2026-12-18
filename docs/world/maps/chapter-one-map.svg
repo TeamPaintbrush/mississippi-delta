@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="1398" viewBox="0 0 1260 1398" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1260" height="1398" fill="#242c24"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#f1e8d0">Chapter One · The Last Delivery</text>
+<text x="24" y="56" font-size="13" fill="#c9bd93">Bayou Main Street, to scale in game units. Dashed areas are proposals for Phase 5.</text>
+<rect x="63" y="705" width="1134" height="97" rx="2" fill="#4a504e" stroke="#1b211d" stroke-width="2"/>
+<text x="126" y="763" font-size="15" fill="#f1e8d0" text-anchor="middle" font-weight="bold">MAIN STREET</text>
+<rect x="63" y="668" width="1134" height="38" rx="2" fill="#8d8874" stroke="#1b211d" stroke-width="2"/>
+<rect x="63" y="803" width="1134" height="38" rx="2" fill="#8d8874" stroke="#1b211d" stroke-width="2"/>
+<rect x="306" y="574" width="108" height="90" rx="2" fill="#8a5a40" stroke="#1b211d" stroke-width="2"/>
+<text x="360" y="624" font-size="12" fill="#f1e8d0" text-anchor="middle" font-weight="bold">Sheriff's Office</text>
+<rect x="441" y="560" width="126" height="104" rx="2" fill="#8a5a40" stroke="#1b211d" stroke-width="2"/>
+<text x="504" y="616" font-size="12" fill="#f1e8d0" text-anchor="middle" font-weight="bold">Delta General</text>
+<rect x="603" y="574" width="108" height="90" rx="2" fill="#8a5a40" stroke="#1b211d" stroke-width="2"/>
+<text x="657" y="624" font-size="12" fill="#f1e8d0" text-anchor="middle" font-weight="bold">Magnolia Diner</text>
+<rect x="752" y="556" width="117" height="108" rx="2" fill="#8a5a40" stroke="#1b211d" stroke-width="2"/>
+<text x="810" y="614" font-size="12" fill="#f1e8d0" text-anchor="middle" font-weight="bold">Moss Motor</text>
+<rect x="900" y="565" width="90" height="99" rx="2" fill="#8a5a40" stroke="#1b211d" stroke-width="2"/>
+<text x="945" y="619" font-size="12" fill="#f1e8d0" text-anchor="middle" font-weight="bold">Picture House</text>
+<rect x="333" y="871" width="108" height="90" rx="2" fill="#8a5a40" stroke="#1b211d" stroke-width="2"/>
+<text x="387" y="920" font-size="12" fill="#f1e8d0" text-anchor="middle" font-weight="bold">River Mercantile</text>
+<rect x="616" y="898" width="81" height="72" rx="2" fill="#8a5a40" stroke="#1b211d" stroke-width="2"/>
+<text x="657" y="938" font-size="12" fill="#f1e8d0" text-anchor="middle" font-weight="bold">Willow Cottage</text>
+<rect x="765" y="902" width="90" height="81" rx="2" fill="#8a5a40" stroke="#1b211d" stroke-width="2"/>
+<text x="810" y="948" font-size="12" fill="#f1e8d0" text-anchor="middle" font-weight="bold">The Porch</text>
+<g id="planned">
+<rect x="63" y="344" width="1134" height="63" rx="2" fill="#3c4140" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="126" y="383" font-size="13" fill="#f1e8d0" text-anchor="middle">DEPOT STREET</text>
+<rect x="63" y="1020" width="1134" height="63" rx="2" fill="#3c4140" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="126" y="1058" font-size="13" fill="#f1e8d0" text-anchor="middle">CHURCH STREET</text>
+<rect x="171" y="313" width="54" height="810" rx="2" fill="#3c4140aa" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="198" y="988" font-size="12" fill="#f1e8d0" text-anchor="middle">Canal Rd</text>
+<rect x="1035" y="313" width="54" height="810" rx="2" fill="#3c4140aa" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1062" y="988" font-size="12" fill="#f1e8d0" text-anchor="middle">Gin Rd</text>
+<rect x="225" y="511" width="810" height="36" rx="2" fill="#2c302c" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="297" y="536" font-size="11" fill="#f1e8d0" text-anchor="middle">BACK ALLEY</text>
+<rect x="420" y="547" width="23" height="126" rx="2" fill="#2c302c" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="569" y="547" width="23" height="126" rx="2" fill="#2c302c" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="722" y="547" width="23" height="126" rx="2" fill="#2c302c" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="870" y="547" width="23" height="126" rx="2" fill="#2c302c" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="729" y="416" width="198" height="81" rx="2" fill="#5b5138" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="828" y="466" font-size="12" fill="#f1e8d0" text-anchor="middle">A08 Loading yard (fenced)</text>
+<rect x="770" y="512" width="81" height="31" rx="2" fill="#6d4a36" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="810" y="534" font-size="11" fill="#f1e8d0" text-anchor="middle">Service bay</text>
+<rect x="306" y="416" width="216" height="81" rx="2" fill="#49503a" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="414" y="466" font-size="12" fill="#f1e8d0" text-anchor="middle">Laundry yards and sheds</text>
+<polyline points="63,304 1197,304" fill="none" stroke="#777" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="63,286 1197,286" fill="none" stroke="#777" stroke-width="3" stroke-linejoin="round"/>
+<text x="162" y="272" font-size="12" fill="#f1e8d0" text-anchor="middle">Freight line</text>
+<rect x="297" y="133" width="162" height="108" rx="2" fill="#4d4136" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="378" y="196" font-size="12" fill="#f1e8d0" text-anchor="middle">Freight depot</text>
+<rect x="540" y="133" width="144" height="108" rx="2" fill="#4d4136" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="612" y="196" font-size="12" fill="#f1e8d0" text-anchor="middle">Warehouse</text>
+<rect x="747" y="133" width="198" height="108" rx="2" fill="#4d4136" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="846" y="196" font-size="12" fill="#f1e8d0" text-anchor="middle">Cotton warehouse</text>
+<rect x="68" y="1114" width="81" height="72" rx="2" fill="#54604f" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="248" y="1114" width="81" height="72" rx="2" fill="#54604f" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="374" y="1114" width="81" height="72" rx="2" fill="#54604f" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="500" y="1114" width="81" height="72" rx="2" fill="#54604f" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="626" y="1114" width="81" height="72" rx="2" fill="#54604f" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="752" y="1114" width="81" height="72" rx="2" fill="#54604f" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="878" y="1114" width="81" height="72" rx="2" fill="#54604f" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="1112" y="1114" width="81" height="72" rx="2" fill="#54604f" stroke="#c9bd93" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="351" y="1222" font-size="13" fill="#f1e8d0" text-anchor="middle">Old neighborhood: cottages and porches</text>
+<rect x="1112" y="596" width="81" height="81" rx="2" fill="#5b5138" stroke="#e0c46c" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1152" y="646" font-size="12" fill="#f1e8d0" text-anchor="middle">A09</text>
+<text x="1152" y="666" font-size="11" fill="#f1e8d0" text-anchor="middle">Lay-by</text>
+</g>
+<g id="main">
+<polyline points="360,682 504,682 657,682 810,682" fill="none" stroke="#e8b84b" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="810,664 810,700 360,700 360,664" fill="none" stroke="#e8b84b" stroke-width="3" stroke-linejoin="round" stroke-dasharray="10 7"/>
+<circle cx="324" cy="664" r="13" fill="#d9a441" stroke="#111" stroke-width="2"/>
+<text x="324" y="668" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">1</text>
+<circle cx="549" cy="664" r="13" fill="#d9a441" stroke="#111" stroke-width="2"/>
+<text x="549" y="668" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">2</text>
+<circle cx="693" cy="664" r="13" fill="#d9a441" stroke="#111" stroke-width="2"/>
+<text x="693" y="668" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">3</text>
+<circle cx="765" cy="664" r="13" fill="#d9a441" stroke="#111" stroke-width="2"/>
+<text x="765" y="668" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">4</text>
+<circle cx="405" cy="664" r="13" fill="#d9a441" stroke="#111" stroke-width="2"/>
+<text x="405" y="668" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">5</text>
+</g>
+<g id="chase">
+<polyline points="810,556 702,529 580,529 414,529 414,457 522,457 522,376 756,376 828,448 846,241" fill="none" stroke="#e0524a" stroke-width="4" stroke-linejoin="round" stroke-dasharray="10 7"/>
+<g class="leg" data-leg="1">
+<circle cx="702" cy="529" r="13" fill="#e0524a" stroke="#111" stroke-width="2"/>
+<text x="702" y="533" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">R1</text>
+</g>
+<g class="leg" data-leg="2">
+<circle cx="580" cy="529" r="13" fill="#e0524a" stroke="#111" stroke-width="2"/>
+<text x="580" y="533" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">R2</text>
+</g>
+<g class="leg" data-leg="3">
+<circle cx="414" cy="457" r="13" fill="#e0524a" stroke="#111" stroke-width="2"/>
+<text x="414" y="461" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">R3</text>
+</g>
+<g class="leg" data-leg="4">
+<circle cx="828" cy="448" r="13" fill="#e0524a" stroke="#111" stroke-width="2"/>
+<text x="828" y="452" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">R4</text>
+</g>
+<g class="leg" data-leg="5">
+<circle cx="846" cy="241" r="13" fill="#e0524a" stroke="#111" stroke-width="2"/>
+<text x="846" y="245" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">R5</text>
+</g>
+</g>
+<g id="side">
+<circle cx="846" cy="889" r="13" fill="#8fc4c9" stroke="#111" stroke-width="2"/>
+<text x="846" y="893" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">P1</text>
+<circle cx="684" cy="880" r="13" fill="#8fc4c9" stroke="#111" stroke-width="2"/>
+<text x="684" y="884" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">P2</text>
+<circle cx="981" cy="664" r="13" fill="#8fc4c9" stroke="#111" stroke-width="2"/>
+<text x="981" y="668" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">D1</text>
+<circle cx="477" cy="711" r="13" fill="#8fc4c9" stroke="#111" stroke-width="2"/>
+<text x="477" y="715" font-size="11" font-weight="bold" fill="#111" text-anchor="middle">W</text>
+</g>
+<rect x="24" y="1275" width="14" height="14" fill="#8a5a40" stroke="#f1e8d0"/><text x="48" y="1287" font-size="13" fill="#f1e8d0">Built today (solid)</text>
+<rect x="24" y="1297" width="14" height="14" fill="#2c302c" stroke="#f1e8d0"/><text x="48" y="1309" font-size="13" fill="#f1e8d0">Planned (dashed)</text>
+<rect x="24" y="1319" width="14" height="14" fill="#e8b84b" stroke="#f1e8d0"/><text x="48" y="1331" font-size="13" fill="#f1e8d0">Main case: 1 call · 2 store · 3 diner · 4 garage · 5 reception</text>
+<rect x="24" y="1341" width="14" height="14" fill="#8fc4c9" stroke="#f1e8d0"/><text x="48" y="1353" font-size="13" fill="#f1e8d0">P1, P2 Porch Light · D1 alarm · W crates in the road</text>
+<rect x="24" y="1363" width="14" height="14" fill="#e0524a" stroke="#f1e8d0"/><text x="48" y="1375" font-size="13" fill="#f1e8d0">Alley chase from Moss Motor · R1 to R5, one ambush per leg</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1430" height="890" viewBox="0 0 1430 890" font-family="Segoe UI, Arial, sans-serif"><rect width="1430" height="890" fill="#242c24"/><rect x="10" y="587" width="1421" height="29" fill="#3f5d5c" stroke="#3f5d5c" stroke-width="1.5"><title>Drainage canal</title></rect>
+<text x="208" y="608" font-size="12" fill="#f1e8d0" text-anchor="middle" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Drainage canal</text>
+<polyline points="0,384 1430,384" fill="none" stroke="#5d6562" stroke-width="35" stroke-linejoin="round" stroke-linecap="square"><title>Main Street</title></polyline>
+<polyline points="1056,384 1056,26" fill="none" stroke="#77756a" stroke-width="26" stroke-linejoin="round" stroke-linecap="square"><title>North Highway</title></polyline>
+<polyline points="384,64 384,490" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>West End Road</title></polyline>
+<polyline points="1056,384 1056,490" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>East Road</title></polyline>
+<polyline points="384,250 1056,250" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>Depot Street</title></polyline>
+<polyline points="384,490 1056,490" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>Church Street</title></polyline>
+<polyline points="566,141 566,864" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>Canal Road</title></polyline>
+<polyline points="874,141 874,864" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>Gin Road</title></polyline>
+<polyline points="384,141 1056,141" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>Warehouse Row</title></polyline>
+<polyline points="432,675 1008,675" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Porch Lane</title></polyline>
+<polyline points="432,733 1008,733" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Chapel Lane</title></polyline>
+<polyline points="432,790 1008,790" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Ballfield Lane</title></polyline>
+<polyline points="80,384 80,528" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Bottom Road</title></polyline>
+<polyline points="80,459 384,459" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>First Bottom</title></polyline>
+<polyline points="80,520 342,520 342,459" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Second Bottom</title></polyline>
+<polyline points="112,384 112,326" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Drive-in Road</title></polyline>
+<polyline points="1056,490 1360,490" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Farm Road</title></polyline>
+<polyline points="566,304 874,304" fill="none" stroke="#8a7440" stroke-width="10" stroke-linejoin="round" stroke-linecap="square"><title>Back Alley</title></polyline>
+<line x1="0" y1="221" x2="1430" y2="221" stroke="#999" stroke-width="2"/>
+<line x1="0" y1="214" x2="1430" y2="214" stroke="#999" stroke-width="2"/>
+<rect x="541" y="285" width="358" height="179" fill="none" stroke="#e8b84b" stroke-width="1.5"><title>Chapter One block</title></rect>
+<text x="720" y="70" font-size="15" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">INDUSTRIAL DISTRICT · warehouses and freight depot (Piney Woods Outlaws)</text>
+<text x="720" y="870" font-size="15" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">OLD NEIGHBORHOOD · porches, church, ball field</text>
+<text x="272" y="346" font-size="15" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">FORGOTTEN STREETS</text>
+<text x="227" y="576" font-size="12" fill="#f1e8d0" text-anchor="middle" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Drug houses at the far end</text>
+<text x="1251" y="589" font-size="15" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">OUTSKIRTS · motel, gas, farms</text>
+<rect x="38" y="250" width="147" height="77" fill="#2f342f" stroke="#c9bd93" stroke-width="1.5" stroke-dasharray="6 4"><title>Closed drive-in</title></rect>
+<text x="112" y="291" font-size="13" fill="#f1e8d0" text-anchor="middle" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Closed drive-in</text>
+<text x="86" y="352" font-size="13" fill="#8fc4c9" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">← Swamp Crossing</text>
+<text x="1200" y="38" font-size="13" fill="#8fc4c9" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">North to Levee Road ↑</text>
+<text x="240" y="389" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Main Street</text>
+<text x="1130" y="90" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">North Highway</text>
+<text x="384" y="192" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">West End Road</text>
+<text x="1056" y="442" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">East Road</text>
+<text x="720" y="254" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Depot Street</text>
+<text x="720" y="494" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Church Street</text>
+<text x="566" y="570" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Canal Road</text>
+<text x="874" y="570" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Gin Road</text>
+<text x="720" y="146" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Warehouse Row</text>
+<text x="720" y="680" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Porch Lane</text>
+<text x="720" y="738" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Chapel Lane</text>
+<text x="720" y="795" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Ballfield Lane</text>
+<text x="80" y="557" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Bottom Road</text>
+<text x="234" y="462" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">First Bottom</text>
+<text x="214" y="523" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Second Bottom</text>
+<text x="112" y="317" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Drive-in Road</text>
+<text x="1248" y="494" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Farm Road</text>
+<text x="720" y="309" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Back Alley</text>
+<text x="240" y="208" font-size="13" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Freight line</text>
+<circle cx="384" cy="218" r="9" fill="#e8b84b" stroke="#111"><title>Rail crossing</title></circle>
+<circle cx="566" cy="218" r="9" fill="#e8b84b" stroke="#111"><title>Rail crossing</title></circle>
+<circle cx="874" cy="218" r="9" fill="#e8b84b" stroke="#111"><title>Rail crossing</title></circle>
+<circle cx="1056" cy="218" r="9" fill="#e8b84b" stroke="#111"><title>Rail crossing</title></circle>
+<circle cx="566" cy="602" r="9" fill="#8fc4c9" stroke="#111"><title>Canal bridge</title></circle>
+<circle cx="874" cy="602" r="9" fill="#8fc4c9" stroke="#111"><title>Canal bridge</title></circle>
+<text x="208" y="704" font-size="13" fill="#f1e8d0" text-anchor="middle" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Yellow dot: rail crossing · Blue dot: canal bridge</text></svg>

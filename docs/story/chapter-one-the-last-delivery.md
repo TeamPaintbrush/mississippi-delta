@@ -79,9 +79,23 @@ Three men arrive. One calls, “Give us what the driver handed you.” One visib
 | Order civilians to cover | Nearby people use available shelter. Eli remains protected during the opening. |
 | Issue surrender commands while keeping distance | A hesitant assailant complies. The armed leader may refuse. Identified threats who surrender are cuffable. |
 | Fight active armed threats | Responsive cover combat resolves the confrontation. Each remaining suspect still has surrender or flight conditions. |
-| Follow the runner | The pursuit stays in the local service yard. Backup can watch the garage. A dropped job slip gives the next optional lead if the runner escapes. |
+| Follow the runner | [The alley chase](#the-alley-chase) begins. Backup can stay to watch the garage. A dropped job slip gives the next optional lead if the runner escapes. |
 | Stay with Eli | The runner may escape. Record that escape, preserving the envelope and core progress. |
 | Clear all threats | Secure weapons, cuff surrendered suspects and provide aid before departure. The existing handoff action lets backup finish outstanding scene tasks. |
+
+#### The alley chase
+
+**Added 2026-12-17, not yet built.** The third suspect runs from Moss Motor into the back alleys and leads the officer into ambushes. See the [alley pieces](../world/locations/bayou-main-street-alleys.md) and the [map](../world/maps/chapter-one-map.html).
+
+| Leg | What happens | Warning the player can notice |
+| --- | --- | --- |
+| 1. Behind the garage | The runner knocks over bins and slips through a gate. A diner cook steps into the line of fire | The diner's back door swings open |
+| 2. The narrow cut | Two gunmen, one at each end | He runs past something without slowing |
+| 3. Laundry yards | He vanishes among hanging sheets, with a shooter behind one | Feet and shadows under the sheets |
+| 4. Loading yard | A truck backs across the exit; shooters on the dock | Its reverse lamps come on |
+| 5. Warehouse yard | He stops running because others are waiting | He looks up at the dock doors |
+
+The player can follow, go around by Depot Street to see an ambush from behind, stop and call for backup, or let him go. Letting him go records an escape and leaves the job slip behind. Losing the chase never removes the envelope or blocks reception. Dying restarts at the start of the chase with Eli already safe. Gunmen in the alleys are unidentified; their colors can be a clue to who sent them.
 
 **Fair outcomes.** Eli is not exposed to a hidden countdown or off-screen death. If he is struck after the initial warning, he takes shelter and the encounter becomes an urgent protection task. Reaching him and holding the existing aid action stabilizes him without requiring a consumable kit for this story task. Failure to protect him ends the encounter and retries its starting checkpoint. A casualty is not silently rewritten as a successful rescue. A player death similarly retries this encounter without deleting other mission progress.
 

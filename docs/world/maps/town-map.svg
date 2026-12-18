@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1430" height="890" viewBox="0 0 1430 890" font-family="Segoe UI, Arial, sans-serif"><rect width="1430" height="890" fill="#242c24"/><rect x="10" y="587" width="1421" height="29" fill="#3f5d5c" stroke="#3f5d5c" stroke-width="1.5"><title>Drainage canal</title></rect>
+<text x="208" y="608" font-size="12" fill="#f1e8d0" text-anchor="middle" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Drainage canal</text>
+<polyline points="0,384 1430,384" fill="none" stroke="#5d6562" stroke-width="35" stroke-linejoin="round" stroke-linecap="square"><title>Main Street</title></polyline>
+<polyline points="1056,384 1056,26" fill="none" stroke="#77756a" stroke-width="26" stroke-linejoin="round" stroke-linecap="square"><title>North Highway</title></polyline>
+<polyline points="384,64 384,490" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>West End Road</title></polyline>
+<polyline points="1056,384 1056,490" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>East Road</title></polyline>
+<polyline points="384,250 1056,250" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>Depot Street</title></polyline>
+<polyline points="384,490 1056,490" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>Church Street</title></polyline>
+<polyline points="566,141 566,864" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>Canal Road</title></polyline>
+<polyline points="874,141 874,864" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>Gin Road</title></polyline>
+<polyline points="384,141 1056,141" fill="none" stroke="#565d5a" stroke-width="19" stroke-linejoin="round" stroke-linecap="square"><title>Warehouse Row</title></polyline>
+<polyline points="432,675 1008,675" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Porch Lane</title></polyline>
+<polyline points="432,733 1008,733" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Chapel Lane</title></polyline>
+<polyline points="432,790 1008,790" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Ballfield Lane</title></polyline>
+<polyline points="80,384 80,528" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Bottom Road</title></polyline>
+<polyline points="80,459 384,459" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>First Bottom</title></polyline>
+<polyline points="80,520 342,520 342,459" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Second Bottom</title></polyline>
+<polyline points="112,384 112,326" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Drive-in Road</title></polyline>
+<polyline points="1056,490 1360,490" fill="none" stroke="#6b6652" stroke-width="13" stroke-linejoin="round" stroke-linecap="square"><title>Farm Road</title></polyline>
+<polyline points="566,304 874,304" fill="none" stroke="#8a7440" stroke-width="10" stroke-linejoin="round" stroke-linecap="square"><title>Back Alley</title></polyline>
+<line x1="0" y1="221" x2="1430" y2="221" stroke="#999" stroke-width="2"/>
+<line x1="0" y1="214" x2="1430" y2="214" stroke="#999" stroke-width="2"/>
+<g id="buildings">
+<rect x="605" y="320" width="38" height="32" fill="#b0714f" stroke="#f1e8d0" stroke-width="1.5"><title>Sheriff's Office</title></rect>
+<rect x="653" y="315" width="45" height="37" fill="#b0714f" stroke="#f1e8d0" stroke-width="1.5"><title>Delta General</title></rect>
+<rect x="710" y="320" width="38" height="32" fill="#b0714f" stroke="#f1e8d0" stroke-width="1.5"><title>Magnolia Diner</title></rect>
+<rect x="763" y="314" width="42" height="38" fill="#b0714f" stroke="#f1e8d0" stroke-width="1.5"><title>Moss Motor</title></rect>
+<rect x="816" y="317" width="32" height="35" fill="#b0714f" stroke="#f1e8d0" stroke-width="1.5"><title>Picture House</title></rect>
+<rect x="614" y="426" width="38" height="32" fill="#b0714f" stroke="#f1e8d0" stroke-width="1.5"><title>River Mercantile</title></rect>
+<rect x="715" y="435" width="29" height="26" fill="#b0714f" stroke="#f1e8d0" stroke-width="1.5"><title>Willow Cottage</title></rect>
+<rect x="768" y="437" width="32" height="29" fill="#b0714f" stroke="#f1e8d0" stroke-width="1.5"><title>The Porch</title></rect>
+<rect x="440" y="322" width="35" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="485" y="322" width="35" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="901" y="322" width="35" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="952" y="322" width="35" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="435" y="427" width="32" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="480" y="427" width="32" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="518" y="427" width="32" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="582" y="427" width="32" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="666" y="427" width="32" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="819" y="427" width="32" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="902" y="427" width="32" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="954" y="427" width="32" height="29" fill="#8a5a40" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Downtown</title></rect>
+<rect x="422" y="154" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="499" y="154" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="576" y="154" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="653" y="154" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="730" y="154" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="806" y="154" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="883" y="154" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="960" y="154" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="422" y="90" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="499" y="90" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="576" y="90" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="653" y="90" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="730" y="90" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="806" y="90" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="883" y="90" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="960" y="90" width="58" height="38" fill="#6b5744" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Industrial district</title></rect>
+<rect x="450" y="634" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="510" y="634" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="571" y="634" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="632" y="634" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="693" y="634" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="754" y="634" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="814" y="634" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="875" y="634" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="936" y="634" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="450" y="691" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="510" y="691" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="571" y="691" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="632" y="691" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="693" y="691" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="754" y="691" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="814" y="691" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="875" y="691" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="936" y="691" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="450" y="749" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="510" y="749" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="571" y="749" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="632" y="749" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="693" y="749" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="754" y="749" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="814" y="749" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="875" y="749" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="450" y="806" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="510" y="806" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="571" y="806" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="632" y="806" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="693" y="806" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="754" y="806" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="814" y="806" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="875" y="806" width="29" height="26" fill="#5f7357" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Old neighborhood</title></rect>
+<rect x="104" y="416" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="158" y="416" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="213" y="416" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="267" y="416" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="322" y="416" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="104" y="477" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="158" y="477" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="213" y="477" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="267" y="477" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="322" y="477" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="104" y="538" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="158" y="538" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="213" y="538" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="267" y="538" width="29" height="26" fill="#66605a" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Forgotten streets</title></rect>
+<rect x="1077" y="318" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Gas station</title></rect>
+<rect x="1154" y="318" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Motel</title></rect>
+<rect x="1230" y="318" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>House</title></rect>
+<rect x="1307" y="318" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>House</title></rect>
+<rect x="1099" y="430" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>House</title></rect>
+<rect x="1176" y="430" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>House</title></rect>
+<rect x="1253" y="430" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>House</title></rect>
+<rect x="1330" y="430" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>House</title></rect>
+<rect x="1099" y="520" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Barn</title></rect>
+<rect x="1176" y="520" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Farm shed</title></rect>
+<rect x="1253" y="520" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Equipment shed</title></rect>
+<rect x="1330" y="520" width="42" height="29" fill="#7a7048" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"><title>Farmhouse</title></rect>
+</g>
+<rect x="541" y="285" width="358" height="179" fill="none" stroke="#e8b84b" stroke-width="1.5"><title>Chapter One block</title></rect>
+<text x="720" y="394" font-size="16" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">MAIN STREET</text>
+<text x="720" y="272" font-size="14" fill="#e8b84b" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Chapter One block</text>
+<text x="490" y="256" font-size="11" fill="#f1e8d0" text-anchor="middle" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Depot Street</text>
+<text x="490" y="499" font-size="11" fill="#f1e8d0" text-anchor="middle" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Church Street</text>
+<text x="320" y="214" font-size="11" fill="#f1e8d0" text-anchor="middle" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Freight line</text>
+<text x="720" y="70" font-size="15" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">INDUSTRIAL DISTRICT · warehouses and freight depot (Piney Woods Outlaws)</text>
+<text x="720" y="870" font-size="15" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">OLD NEIGHBORHOOD · porches, church, ball field</text>
+<text x="272" y="346" font-size="15" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">FORGOTTEN STREETS</text>
+<text x="227" y="576" font-size="12" fill="#f1e8d0" text-anchor="middle" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Drug houses at the far end</text>
+<text x="1251" y="589" font-size="15" fill="#f1e8d0" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">OUTSKIRTS · motel, gas, farms</text>
+<rect x="38" y="250" width="147" height="77" fill="#2f342f" stroke="#c9bd93" stroke-width="1.5" stroke-dasharray="6 4"><title>Closed drive-in</title></rect>
+<text x="112" y="291" font-size="13" fill="#f1e8d0" text-anchor="middle" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">Closed drive-in</text>
+<text x="86" y="352" font-size="13" fill="#8fc4c9" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">← Swamp Crossing</text>
+<text x="1200" y="38" font-size="13" fill="#8fc4c9" text-anchor="middle" font-weight="bold" style="paint-order:stroke;stroke:#1b211d;stroke-width:3px">North to Levee Road ↑</text></svg>

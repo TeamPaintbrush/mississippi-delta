@@ -1,3 +1,5 @@
+Scheduled work is in [open tasks](../../opentask.md). This file holds ideas.
+
 Mississippi Delta — future ideas
 Purpose and status
 Keep promising ideas available while the main game takes shape. Entries here are proposals for later discussion. They are not scheduled features or requirements for the first playable version.

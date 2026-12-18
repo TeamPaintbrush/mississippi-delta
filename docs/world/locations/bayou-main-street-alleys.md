@@ -20,11 +20,11 @@ Main Street plays through its alleys: shootouts in alleys and behind buildings, 
 
 ## The chase
 
-A suspect runs from the diner and heads for the warehouses.
+The third suspect from the [Moss Motor fight](../../story/chapter-one-the-last-delivery.md#the-alley-chase) runs for the warehouses (added to Chapter One, 2026-12-17).
 
 | Leg | What happens | The trap | How an alert player avoids it |
 |---|---|---|---|
-| 1. Behind the diner | He knocks over bins and slips through a gate | A cook steps out in the line of fire | Hold fire |
+| 1. Behind the garage and diner | He knocks over bins and slips through a gate | A cook steps out in the line of fire | Hold fire |
 | 2. The narrow cut | A tight gap between two brick stores | Two gunmen, one at each end | Notice he ran past something without slowing |
 | 3. Laundry yard | Sheets on lines; he vanishes | A shooter behind a sheet | Look for feet and shadows |
 | 4. Loading dock | A truck backs across the exit | Shooters on the dock and the stairs | Go through the store instead |
