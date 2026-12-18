@@ -4,6 +4,17 @@ A working label for the southern end of the road. Held by the **Black Bayou Reap
 
 The [bottom panel](../README.md) of the concept sheet shows a corner store, raised homes, porches, docks and a small boat. The painted Rivermill sign could name a business, a former mill or the settlement itself.
 
+## Look and feel
+
+Matches the [concept image](../../../../references/concepts/towns-and-swamp-lands.png) (bottom panel).
+
+- **Palette:** soft gold light, whitewashed and pale yellow siding, rust orange tin, silver-gray boards, olive reeds, brown-green water.
+- **Buildings:** raised wooden houses with deep porches, a corner store with a tin roof and a hand-painted sign, small sheds. Spanish moss overhead.
+- **Water:** the bayou touches the town. Boardwalks link yards, docks run out into the reeds, and a flat boat is tied at the nearest pier.
+- **Ground:** packed dirt paths and plank walks, not paved streets.
+- **Sound:** water against pilings, boat engines far off, a screen door, wind in the reeds.
+- **The pier district** is the one place with industry: cold storage, steel doors and floodlights, in the same rusted palette.
+
 ## Example building count
 
 A small town of 48 buildings for discussion.

@@ -6,13 +6,19 @@ A half-drowned swamp town between Town at the Water and Bayou Main Street. It is
 
 A real swamp-town feel: old buildings, an abandoned gas station, tire shops and the like. The town itself is what stands between the player and the boss. Counts, names and layout below are proposals.
 
-## Look and sound
+**Updated 2026-12-17 to match the [concept image](../../../../references/concepts/towns-and-swamp-lands.png):** the crossing starts with a wooden bridge and causeway over open swamp, and everything in the town is built from the same weathered wood and rust.
 
-- Peeling paint, rusted tin roofs, sagging porches and boarded windows.
-- Faded hand-painted signs, a dead neon tube, a leaning water tank.
-- Water standing in the streets, moss on everything, vines through broken walls.
-- Junk cars on blocks, stacks of tires, an old school bus going back to the swamp.
-- Frogs and insects that **go quiet when someone is moving nearby**, a generator humming far off, dogs.
+## Look and feel
+
+Matches the [concept image](../../../../references/concepts/towns-and-swamp-lands.png) (middle panel), pushed toward decay. The picture is mood only: warm haze, not the final game art.
+
+- **Palette:** pale gold light through haze, faded gray-green wood, rust orange tin, olive and straw-yellow reeds, brown water, dull yellow and black hazard stripes.
+- **The way in:** a plank bridge with rail posts and a dirt causeway that winds over open water. Reed islands, lily pads, cypress and pine on both sides, with moss in the branches. No building is close to the bridge.
+- **The town:** low wooden buildings and tin roofs. Peeling paint, sagging porches, boarded windows. Brick is rare, and only the closed bank is brick.
+- **Ground:** dirt road with puddles, then standing water in the streets. Reeds grow through the fences.
+- **Signs of people:** faded hand-painted signs, a dead neon tube, a leaning water tank, junk cars on blocks, stacks of tires, an old school bus going back to the swamp.
+- **Sound:** frogs and insects that **go quiet when someone is moving nearby**, a generator humming far off, dogs, water against planks.
+- **Rule of thumb:** if a prop would not look at home in the concept image under a coat of rust, it doesn't belong.
 
 ## Buildings
 
@@ -25,11 +31,23 @@ A real swamp-town feel: old buildings, an abandoned gas station, tire shops and 
 | Hunting lodge | 5 | 1 lodge, 1 boat shed, 1 skinning shed, 1 generator hut, 1 watch tower |
 | **Total** | **35** | |
 
+**Materials:** weathered wood and corrugated tin throughout. Brick only for the bank. See [look and feel](#look-and-feel).
+
+## Getting there: the bridge and causeway
+
+The crossing is first a long, open approach. The image shows a plank bridge on concrete piers, a dirt causeway curving through reeds, and open water on both sides.
+
+- **Length:** about 200 m of open approach before the first building. Proposed.
+- **Danger:** nothing to hide behind but rail posts and reed islands. The lookout at the gas station sees headlights or a lantern from the far end.
+- **Ways across:** cross at night with no lights, drive fast and take the fire, go under the bridge by boat, or wade the reed islands.
+- **What it teaches:** this is where the player learns the crossing is not safe, before any building appears.
+- **Chase use:** the causeway is a good place to lose a car or to run someone off the planks.
+
 ## The way to the boss
 
 ```mermaid
 flowchart TD
-    A[Low bridge] --- G[1 Gas station]
+    A[Wooden bridge and causeway] --- G[1 Gas station]
     G -->|Main road| T[2 Tire and junk row]
     T -->|Main road| M[3 Old main street]
     M --> X[To Bayou Main Street]
@@ -43,6 +61,7 @@ flowchart TD
 
 | Stage | The obstacle | Ways past it | What waits there |
 |---|---|---|---|
+| 0. Bridge and causeway | One plank road over open water, seen from the gas station | Night crossing, fast drive, boat under the bridge or reed islands on foot | A lookout who sees the approach |
 | 1. Gas station | The road is blocked by a wreck and a chain | Push through, climb the canopy or wade around | A lookout. Stop the radio call and later stages are easier |
 | 2. Tire and junk row | A maze of tire stacks and dead cars | Weave through, topple a stack to make cover, cut through the garage | Ambushers hiding among the wrecks, and dogs |
 | 3. Old main street | Open street under rooftop shooters | Go building to building, or cross behind the school bus | Long-range shooter and regulars |
@@ -67,7 +86,7 @@ Several roads so chases and escapes have choices. Distances are first guesses to
 | Dirt track | The long way to the lodge, the only one a car can take |
 | Back water | On foot or by boat |
 
-**Spread:** About 600 m from the bridge to the lodge, with swamp and tree lines separating the five stages.
+**Spread:** About 200 m of bridge and causeway, then about 600 m from the first building to the lodge, with swamp and tree lines separating the five stages.
 
 ## Play
 

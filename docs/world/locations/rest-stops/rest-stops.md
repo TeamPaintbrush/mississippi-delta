@@ -2,6 +2,16 @@
 
 A working label for the stops on the highway to Memphis. Held by the **Long Haulers** (Dutch Mabry), who arrive in chapter 3. Everything below is a proposal for discussion.
 
+## Look and feel
+
+Not in the [concept image](../../../../references/concepts/towns-and-swamp-lands.png), so this extends it. It is the first place the swamp mood gives way to the highway.
+
+- **Palette:** the same warm haze, but with sodium-orange lights at night, faded paint on truck stop signs, rust on guardrails.
+- **Buildings:** a low diner and shop with a tin awning, a fuel canopy, a motel strip. Worn, not new.
+- **Ground:** cracked asphalt, painted lines gone pale, weeds in the seams, pine and swamp on the edges.
+- **Props:** parked trailers that make walls and narrow lanes, dead neon, a payphone, a rusted water tower.
+- **Sound:** idling diesels, air brakes, a radio from a cab, cicadas.
+
 ## Example building count
 
 One large truck stop and two small rest areas, 12 structures for discussion.

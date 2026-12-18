@@ -2,6 +2,16 @@
 
 A working label for the road through farm country, north of Bayou Main Street. Held by the **Levee Kings** (Otis Vale), based at a floodwall garage. Everything below is a proposal for discussion.
 
+## Look and feel
+
+Not in the [concept image](../../../../references/concepts/towns-and-swamp-lands.png), so this extends it with the same palette and materials.
+
+- **Palette:** golden haze over flat fields, dry straw, red-brown oxide, rust and weathered gray wood.
+- **The levee:** a grass-topped earth wall with a gravel road along the crest. Flood-line marks on posts and gates.
+- **Buildings:** a few farmhouses with tin roofs, grain bins, equipment sheds and the floodwall garage. Wood and corrugated metal, with concrete only in the floodwall.
+- **Wide open:** long straight views, and headlights can be seen for miles. The swamp stays visible on the water side.
+- **Sound:** crickets, a distant tractor, gravel under tires, wind.
+
 ## Example building count
 
 Spread far apart. 18 structures for discussion.

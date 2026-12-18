@@ -14,6 +14,8 @@ Three more follow the road north, as drafts:
 5. [Highway Rest Stops](rest-stops/rest-stops.md)
 6. [Memphis](memphis/memphis.md)
 
+Each town has a look and feel section tied to the concept image above. Bayou Main Street's is in [its own file](bayou-main-street/look-and-feel.md).
+
 See the [Chapter One map](bayou-main-street/maps/README.md).
 
 See [gangs and territory](gangs-and-territory.md) for who holds each area and how they connect on the road to Memphis.

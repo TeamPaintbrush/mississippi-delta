@@ -15,6 +15,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Location and gang documents, game mechanics and a State of Decay 2 comparison.
 
 ### Changed
+- Swamp Crossing now opens with a wooden bridge and causeway over open water, with every building in weathered wood and rust, to match the concept image. All six locations gained a look and feel section.
 - Each of the six locations now has its own folder in `docs/world/locations/`. The town, road, swamp-town and Chapter One maps and their build scripts moved to `docs/world/locations/bayou-main-street/maps/`.
 - Docs reorganized: game rules split by topic into `docs/mechanics/`, and Chapter One's plan, activities, presentation and catalogue moved into `docs/story/chapter-01-the-last-delivery/`. Old paths `docs/GAME_MECHANICS_SYSTEM.md`, `docs/story/chapter-one*` and `docs/story/investigation-menus.md` no longer exist.
 - Cypress Hounds, Switchyard Nine and Cutbank Union are now Gator Boys, Piney Woods Outlaws and Black Bayou Reapers.

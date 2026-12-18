@@ -6,6 +6,10 @@ An addition to [Bayou Main Street](bayou-main-street.md), which stays unchanged.
 
 Main Street plays through its alleys: shootouts in alleys and behind buildings, and a chase where the suspect runs and **leads the player into ambushes**. Everything below is a proposal.
 
+## Look and feel
+
+Wood fences, sheds and clutter, packed dirt and reeds, as set out in [look and feel](look-and-feel.md).
+
 ## Alley pieces
 
 | Piece | What it does in a fight |

@@ -8,6 +8,16 @@ Memphis is not a place to build. It appears as a name on road signs, mileage mar
 
 These are built instead. Details are proposals.
 
+## Look and feel
+
+Not in the [concept image](../../../../references/concepts/towns-and-swamp-lands.png). These are the finale areas, so the mood turns hard and tense while the palette stays related.
+
+- **Highway:** open asphalt, headlight glare, guardrails, traffic with civilians.
+- **Broken bridge:** concrete and rebar with the same rust, hanging cables and dark water below.
+- **Back swamp:** knee-deep brown water, cypress and moss, mist, little light. The place closest to the concept image.
+- **Rail yard:** rusted cars and tracks overgrown with reeds, a tin-roofed depot.
+- **Sound:** traffic fading behind, water, a train horn, then silence.
+
 ## Areas and structures
 
 | Area | Structures | Example mix |
