@@ -1,7 +1,7 @@
 """Draws delta-loop-map.svg and .html: all six locations on a Delta Loop layout, each with a highlighted boundary.
 A proposed, compressed layout (metres, about 2.6 km by 1.7 km). Run: python build_delta_loop_map.py
 Layout idea from references/concepts/Mississippi Delta_ Delta Loop Map-1.png (inspiration only)."""
-import math, random
+import json, math, random
 from pathlib import Path
 from xml.sax.saxutils import escape
 R = random.Random(11)
@@ -73,9 +73,15 @@ LOC = {
                sub=[('Bluff approach (Map 03, optional)', [(1180,62),(1420,62),(1420,108),(1180,108)], 0)]),
 }
 loop = smooth_closed(M([(760,70),(900,110),(1000,145),(1070,150),(1110,170),(1140,210),(1220,300),(1280,340),(1330,400),(1340,470),(1315,520),(1280,560),(1230,585),(1170,605),(1120,630),(1105,670),(1070,730),(1000,765),(900,790),(800,805),(720,808),(640,815),(560,812),(500,805),(450,800),(390,785),(330,765),(290,735),(240,715),(180,695),(130,670),(80,630),(60,580),(65,535),(85,500),(115,470),(150,452),(190,442),(215,420),(230,390),(265,365),(320,340),(375,315),(405,285),(425,245),(445,205),(485,175),(540,150),(600,128),(650,105),(700,88)]), 6)
-river = smooth(M([(905,0),(900,100),(940,200),(985,340),(1060,430),(1135,505),(1140,570),(1090,610),(1035,600),(980,625),(940,645),(880,690),(870,740),(900,800),(950,880),(960,1024)]), 10)
-creek = smooth(M([(0,235),(70,270),(120,330),(170,390),(150,437),(125,500),(135,570),(150,640)]), 8)
-creek2 = smooth(M([(445,300),(432,400),(415,463),(430,540),(470,610),(520,660)]), 8)
+# Water traced from the reference image (trace_reference_roads.py)
+WATER = [M(pts) for pts in json.loads((Path(__file__).with_name('delta-loop-water.json')).read_text(encoding='utf-8'))]
+from PIL import Image, ImageDraw
+_wm = Image.new('L', (W_U // 4, H_U // 4), 0); _d = ImageDraw.Draw(_wm)
+for pg in WATER: _d.polygon([(x / 4, z / 4) for x, z in pg], fill=255)
+def in_water(x, z):
+    i, j = int(x / 4), int(z / 4)
+    return 0 <= i < _wm.width and 0 <= j < _wm.height and _wm.getpixel((i, j)) > 0
+def near_water(x, z, r=45): return any(in_water(x + dx, z + dz) for dx, dz in ((r,0),(-r,0),(0,r),(0,-r)))
 # Roads traced from the reference image (see trace_reference_roads.py and the red/yellow overlay in debug-ref.svg)
 ROADS_REF = [
  ('west',   'county', 'West road to the Rivermill bridge', [(610,452),(567,447),(511,442),(470,450),(436,456),(405,461),(386,466),(322,463),(280,450),(231,428)]),
@@ -103,12 +109,9 @@ rail = smooth(M([(300,200),(440,300),(560,400),(640,470)]), 8)
 
 # ---- ground, water, swamp, fields
 layers['ground'].append(f'<rect width="{W_U*S:.0f}" height="{H_U*S:.0f}" fill="#d3dba4"/>')
-bay = smooth_closed(M([(0,700),(100,730),(230,790),(360,830),(430,890),(470,1024),(0,1024)]), 8)
-layers['water'].append(f'<polygon points="{" ".join(f"{X(x):.0f},{Y(z):.0f}" for x,z in bay)}" fill="#3e6d78"/>')
-poly('water', river, '#3e6d78', 60); poly('water', river, '#8dbcc0', 44); poly('water', creek, '#3e6d78', 40); poly('water', creek, '#8dbcc0', 28); poly('water', creek2, '#3e6d78', 26); poly('water', creek2, '#8dbcc0', 16)
-swamp_zones = [(*Mp(c[:2]), c[2]*KX, c[3]*KZ) for c in [(80,300,120,110),(100,630,80,50),(590,860,160,70),(1000,880,120,70),(1010,690,150,70),(380,520,90,50),(1250,880,110,60)]]
-for cx, cz, rx, rz in swamp_zones:
-    layers['swamp'].append(f'<ellipse cx="{X(cx):.0f}" cy="{Y(cz):.0f}" rx="{rx*S:.0f}" ry="{rz*S:.0f}" fill="#a3b284" stroke="#6f8156" stroke-width="2"/>')
+for pg in WATER:
+    pts = ' '.join(f'{X(x):.0f},{Y(z):.0f}' for x, z in pg)
+    layers['water'].append(f'<polygon points="{pts}" fill="#8dbcc0" stroke="#3e6d78" stroke-width="3" stroke-linejoin="round"/>')
 fields = []
 for x0, y0, x1, y1 in [(505,240,700,300),(300,320,500,410),(180,325,310,375),(570,640,680,700),(1180,410,1400,500),(1140,320,1260,370),(1250,85,1360,190),(1370,200,1460,270),(940,880,1100,960),(1270,890,1400,960),(1370,0,1500,110)]:
     fields.append(((x0+x1)/2*KX, (y0+y1)/2*KZ, (x1-x0)*KX, (y1-y0)*KZ))
@@ -124,17 +127,18 @@ poly('roads', loop, '#2a2a2a', 20); poly('roads', loop, '#e0b63d', 1.6, 'stroke-
 for key, (line, kind, name) in roads.items():
     col, w = RC[kind]; poly('roads', line, col, w, f'><title>{escape(name)}</title></polyline' if False else '')
 allroad = [loop] + [r[0] for r in roads.values()]
-for nm, line, wr in [('River bridge', river, 70), ('Creek bridge', creek, 40), ('Creek bridge', creek2, 26)]:
+BRIDGES = [(150,437),(415,463),(985,340),(1135,506),(940,645),(1035,598)]   # where the reference image shows bridges
+for bx, bz in BRIDGES:
+    bx, bz = Mp((bx, bz)); best = None
     for rl in allroad:
-        for i in range(0, len(rl) - 1):
-            for j in range(0, len(line) - 1):
-                h = seg_hit(rl[i], rl[i+1], line[j], line[j+1])
-                if h:
-                    ang = math.degrees(math.atan2(rl[i+1][1]-rl[i][1], rl[i+1][0]-rl[i][0]))
-                    layers['bridges'].append(f'<g transform="translate({X(h[0]):.0f} {Y(h[1]):.0f}) rotate({ang:.0f})"><rect x="{-22*S:.0f}" y="{-8*S:.0f}" width="{44*S:.0f}" height="{16*S:.0f}" fill="#8a5a2b" stroke="#3b2412" stroke-width="1.5"><title>Bridge</title></rect></g>')
+        for i in range(len(rl) - 1):
+            d = math.hypot(rl[i][0] - bx, rl[i][1] - bz)
+            if best is None or d < best[0]: best = (d, rl[i], rl[i+1])
+    (_, a, b) = best; ang = math.degrees(math.atan2(b[1]-a[1], b[0]-a[0]))
+    layers['bridges'].append(f'<g transform="translate({X(a[0]):.0f} {Y(a[1]):.0f}) rotate({ang:.0f})"><rect x="{-22*S:.0f}" y="{-8*S:.0f}" width="{44*S:.0f}" height="{16*S:.0f}" fill="#8a5a2b" stroke="#3b2412" stroke-width="1.5"><title>Bridge</title></rect></g>')
 
 # ---- trees
-road_pts = loop[::2] + [p for r in roads.values() for p in r[0][::2]] + river[::2] + creek[::2] + creek2[::2]
+road_pts = loop[::2] + [p for r in roads.values() for p in r[0][::2]]
 zones_poly = {k: smooth_closed(v['pts'], 6) for k, v in LOC.items()}
 subs_poly = {(k, s[0]): smooth_closed(s[1], 6) for k, v in LOC.items() for s in v['sub']}
 extras_poly = [smooth_closed(e, 6) for e in LOC['rest']['extra']]
@@ -142,11 +146,11 @@ town_polys = list(zones_poly.values()) + list(subs_poly.values()) + extras_poly
 tcount = 0; tries = 0
 while tcount < 1900 and tries < 30000:
     tries += 1; x, z = R.uniform(10, W_U - 10), R.uniform(10, H_U - 10)
-    near_sw = any(((x-cx)/rx)**2 + ((z-cz)/rz)**2 < 1 for cx, cz, rx, rz in swamp_zones)
+    if in_water(x, z): continue
+    near_sw = near_water(x, z)
     if not near_sw and R.random() < .35: continue
     if dist(road_pts, x, z) < 32 or any(inside((x, z), p) for p in town_polys): continue
     if any(cx-w/2-10 < x < cx+w/2+10 and cz-d/2-10 < z < cz+d/2+10 for cx, cz, w, d in fields if w): continue
-    if inside((x, z), bay): continue
     r = R.uniform(6, 11); cyp = near_sw
     layers['trees'].append(f'<circle cx="{X(x):.0f}" cy="{Y(z):.0f}" r="{r*S:.1f}" fill="{"#4e6a3c" if cyp else "#5f8244"}" stroke="#2f4426" stroke-width=".8" opacity=".9"/>')
     tcount += 1
@@ -163,7 +167,7 @@ def place(loc, polygon, n, name):
     placed = []
     while c < n and tries < 20000:
         tries += 1; x, z = R.uniform(minx, maxx), R.uniform(minz, maxz)
-        if not inside((x, z), polygon) or dist(river[::2] + creek[::2] + creek2[::2], x, z) < 40: continue
+        if not inside((x, z), polygon) or in_water(x, z): continue
         if any(math.hypot(x-a, z-b) < 22 for a, b in placed): continue
         placed.append((x, z)); c += 1
         w, d = R.uniform(10, 17), R.uniform(8, 13); rot = R.choice([0, 0, 0, 90, 12, -15])
@@ -209,7 +213,8 @@ if os.environ.get('REFDEBUG'):
     layers['ground'].append(f'<image href="{os.environ["REFDEBUG"]}" x="0" y="0" width="{W_U*S:.0f}" height="{H_U*S:.0f}"/>')
     poly('roads', loop, '#ff0033', 3)
     for key, (line, kind, name) in roads.items(): poly('roads', line, '#ffee00' if kind != 'dirt' else '#00e5ff', 2.2)
-    poly('roads', river, '#ff00ff', 2.2); poly('roads', creek, '#ff00ff', 2.2); poly('roads', creek2, '#ff00ff', 2.2)
+    for pg in WATER:
+        layers['roads'].append('<polygon points="' + ' '.join(f'{X(x):.0f},{Y(z):.0f}' for x, z in pg) + '" fill="none" stroke="#ff00ff" stroke-width="2"/>')
     for k, v in LOC.items():
         for shape in [v['pts']] + v.get('extra', []) + [s[1] for s in v['sub']]:
             pts = ' '.join(f'{X(x):.0f},{Y(z):.0f}' for x, z in smooth_closed(shape, 6))

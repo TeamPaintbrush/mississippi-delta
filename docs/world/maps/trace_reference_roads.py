@@ -1,5 +1,5 @@
-"""Traces the beige (dirt and county) roads in the Delta Loop concept image into polylines, in image pixels.
-Writes delta-loop-roads.json next to this file. The highway loop is hand-traced in build_delta_loop_map.py.
+"""Traces the beige (dirt and county) roads and the blue-green water in the Delta Loop concept image, in image pixels.
+Writes delta-loop-roads.json and delta-loop-water.json next to this file. The highway loop is hand-traced in build_delta_loop_map.py.
 Run from the project root: python docs/world/maps/trace_reference_roads.py
 The image is used for layout inspiration only."""
 import json, sys
@@ -56,3 +56,19 @@ for p in paths:
     if len(ap) >= 2: out.append([[int(x), int(y)] for x, y in ap])
 (here / "delta-loop-roads.json").write_text(json.dumps(out), encoding="utf-8")
 print(len(out), "road pieces,", sum(len(p) for p in out), "points")
+
+# ---- water: dull teal pixels, cleaned and turned into outlines
+w = ((hsv[..., 0] >= 76) & (hsv[..., 0] <= 106) & (hsv[..., 1] >= 28) & (hsv[..., 1] <= 160) & (hsv[..., 2] >= 38)).astype(np.uint8) * 255
+w = cv2.morphologyEx(w, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+w = cv2.morphologyEx(w, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))   # wide enough to join river pieces hidden by trees and bridges
+for x0, y0, x1, y1 in [(0,0,480,115),(15,860,490,1024),(1230,790,1536,1024),(1400,30,1536,130),(740,55,810,100),(40,510,100,555),(700,780,765,830),
+                       (230,220,380,295),(1225,210,1385,290),(625,450,820,540),(130,700,300,785),(1180,710,1340,795),(760,960,1160,1024)]:
+    w[y0:y1, x0:x1] = 0
+cs, _ = cv2.findContours(w, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+water = []
+for c in cs:
+    if cv2.contourArea(c) < 600: continue
+    ap = cv2.approxPolyDP(c, 2.0, True).reshape(-1, 2)
+    if len(ap) >= 3: water.append([[int(x), int(y)] for x, y in ap])
+(here / "delta-loop-water.json").write_text(json.dumps(water), encoding="utf-8")
+print(len(water), "water shapes")
