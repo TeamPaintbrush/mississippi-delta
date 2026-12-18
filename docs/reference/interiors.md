@@ -1,6 +1,6 @@
 # Interiors: the sheriff's office, room by room
 
-The Town 1 police station as a set of **modular rooms** that cut away for the overhead camera. It is a small-town county sheriff's office in an older building, not a big-city precinct. See the [style bible](style-bible.md) and [Bayou Main Street](../world/locations/bayou-main-street.md).
+The Town 1 police station as a set of **modular rooms** that cut away for the overhead camera. It is a small-town county sheriff's office in an older building, not a big-city precinct. See the [style bible](style-bible.md) and [Bayou Main Street](../world/locations/bayou-main-street/bayou-main-street.md).
 
 ## 1. Shared rules
 

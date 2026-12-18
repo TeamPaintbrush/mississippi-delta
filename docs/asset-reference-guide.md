@@ -74,7 +74,7 @@ Atmosphere targets: old fluorescent lights that flicker, humid air, water stains
 
 ## 3. Exterior and street kit
 
-The sheet of modular pieces (#9) shows the right way to split buildings: wall panels, windows in several sizes, doors (plain, barred, metal), columns, trim, fencing, curbs, and road markings. Build our own set for **Bayou Main Street** ([Town 1 notes](world/locations/bayou-main-street.md)).
+The sheet of modular pieces (#9) shows the right way to split buildings: wall panels, windows in several sizes, doors (plain, barred, metal), columns, trim, fencing, curbs, and road markings. Build our own set for **Bayou Main Street** ([Town 1 notes](world/locations/bayou-main-street/bayou-main-street.md)).
 
 - **Station exterior:** an older brick or block building with a flagpole, a covered entry, a sign, barred windows, a side lot for cruisers, a few bollards.
 - **Storefronts:** brick, painted block, corrugated metal, covered walkways, hand-painted signs, faded awnings.

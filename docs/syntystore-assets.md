@@ -29,7 +29,7 @@ Each pack ships as source files (FBX/OBJ/Maya plus textures), a Unity package, a
 
 | Pack | Size | What it contains | Fit for Mississippi Delta |
 |---|---|---|---|
-| **SIMPLE Town** | 36 MB | 176 FBX + 168 OBJ, 39 textures. Houses (15+), shops, garages, cinema, coffee shop, barber, gym, auto repair, apartments, mall, offices, road pieces, fences, trees, bushes, graves, plus bus, ambulance, cop car and other vehicles | **Best fit.** Good for blocking out Town 1 ([Bayou Main Street](world/locations/bayou-main-street.md)). Style is a generic modern town, so it needs a Southern reskin (porches, tin roofs, brick storefronts, weathering) |
+| **SIMPLE Town** | 36 MB | 176 FBX + 168 OBJ, 39 textures. Houses (15+), shops, garages, cinema, coffee shop, barber, gym, auto repair, apartments, mall, offices, road pieces, fences, trees, bushes, graves, plus bus, ambulance, cop car and other vehicles | **Best fit.** Good for blocking out Town 1 ([Bayou Main Street](world/locations/bayou-main-street/bayou-main-street.md)). Style is a generic modern town, so it needs a Southern reskin (porches, tin roofs, brick storefronts, weathering) |
 | **SIMPLE Props / Items / Icons** | 60 MB | ~198 props (ATM, benches, billboards, bus stop, boxes, air conditioners...), ~183 items, ~330 icons | **Strong.** Street dressing, interiors, and item/inventory art |
 | **SIMPLE People** | 11 MB | ~22 FBX characters with animations: businessman, doctor, firefighter, hobo, housewife, and more | **Good for background civilians** (NPCs). Not for the deputy or investigator, which are original |
 | **SIMPLE Cars** | 15 MB | 44 FBX: family van, forklift, container, and others | **Useful.** Traffic and parked vehicles. Check which models are rural-appropriate (pickups, vans) |

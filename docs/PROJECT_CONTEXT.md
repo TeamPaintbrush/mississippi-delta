@@ -31,7 +31,7 @@ The user chose all three investigation interface concepts. The Station Case Boar
 
 ## Town 1 direction
 
-[Bayou Main Street](world/locations/bayou-main-street.md) is a medium town with 75–120 buildings including a police station. It combines working businesses, older neighborhoods and forgotten areas with space between them. Include specific criminal hangouts, drug houses and warehouses. The town name, exact layout, distances and story connections remain open.
+[Bayou Main Street](world/locations/bayou-main-street/bayou-main-street.md) is a medium town with 75–120 buildings including a police station. It combines working businesses, older neighborhoods and forgotten areas with space between them. Include specific criminal hangouts, drug houses and warehouses. The town name, exact layout, distances and story connections remain open.
 
 ## Character and menu direction
 

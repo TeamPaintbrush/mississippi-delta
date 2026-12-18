@@ -1,6 +1,6 @@
 # Exterior kit and props catalog
 
-The street, buildings, nature, and every prop group. The station exterior and **Bayou Main Street** ([Town 1](../world/locations/bayou-main-street.md)) come first. See the [style bible](style-bible.md).
+The street, buildings, nature, and every prop group. The station exterior and **Bayou Main Street** ([Town 1](../world/locations/bayou-main-street/bayou-main-street.md)) come first. See the [style bible](style-bible.md).
 
 ## Part A: Exterior and street kit
 
