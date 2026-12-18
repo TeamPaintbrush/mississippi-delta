@@ -14,7 +14,7 @@ This repository is in pre-production. The first PC character study is available 
 
 [Side storylines and world storytelling](docs/story/side-storylines.md) records the five narrative layers for future planning. The [Chapter One plan](docs/story/chapter-01-the-last-delivery/plan.md) develops The Last Delivery with missions that progress in parts at the player’s pace. The chapter design package includes the full main case, two side stories, dispatch, world events, decision outcomes and a [board image catalogue](docs/story/chapter-01-the-last-delivery/presentation.md). Press **Escape** in Play or Explore Town to try the first three investigation views. The combined chapter remains in development.
 
-The [main storyline](docs/story/overall-storyline.md) follows drug runs through the Delta to Memphis. Different officers can have their own stories within it. [The Last Delivery](#the-last-delivery) is playable. [Judah Jenkins: Both Sides](docs/story/judah-jenkins.md) is a story draft about a detective working both sides.
+The [main storyline](docs/story/overall-storyline.md) follows drug runs through the Delta to Memphis. Different officers can have their own stories within it. [The Last Delivery](#the-last-delivery) is playable. [Judah Jenkins: Both Sides](docs/story/characters/judah-jenkins.md) is a story draft about a detective working both sides.
 
 [Investigation menu plan](docs/mechanics/investigation-menus.md) assigns available work to the station board, current and past cases to the notebook, and proposes dispatch operations for the field board.
 

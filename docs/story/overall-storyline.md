@@ -125,7 +125,7 @@ The last two are in the newest version on GitHub.
 
 ## How the other stories fit
 
-- **[Judah Jenkins](judah-jenkins.md)** is the lead candidate for the main character. His night runs are the escorts, and the Caller is his boss. His twist: an undercover cop inside someone else's undercover operation.
+- **[Judah Jenkins](characters/judah-jenkins.md)** is the lead candidate for the main character. His night runs are the escorts, and the Caller is his boss. His twist: an undercover cop inside someone else's undercover operation.
 - **The Last Delivery** is a small case on the side of the pipeline. The missing flood money and crates show who was already for sale.
 
 ## What we take from the real case

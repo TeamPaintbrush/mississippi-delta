@@ -7,7 +7,7 @@
 - Judah Jenkins is a Black detective and undercover cop.
 - He works both sides. At night he makes runs for a crime boss nobody knows.
 - He sets up any other gang that gets in his way.
-- Different cops can have their own stories. [The Last Delivery](../mechanics/game-mechanics-system.md) stays.
+- Different cops can have their own stories. [The Last Delivery](../chapter-01-the-last-delivery/plan.md) stays.
 
 Everything below is a proposal to accept, change or throw out.
 
@@ -81,7 +81,7 @@ These four already exist in the developer cast.
 
 ## Ending
 
-**Decided (2026-12-16):** no one gets away. Judah's story ends in [the finale](finale.md): arrest, jail and a mugshot listing his charges.
+**Decided (2026-12-16):** no one gets away. Judah's story ends in [the finale](../finale.md): arrest, jail and a mugshot listing his charges.
 
 His choices decide the list and what it costs him:
 
@@ -98,7 +98,7 @@ The same county, seen by different officers. The missing flood crates in The Las
 ## Writing rules
 
 - Judah is a whole person, clever and compromised. His choices come from his life, not from his race.
-- No real names, counties, agencies, amounts or dates, apart from Memphis. The real case inspires the shape of the [main storyline](overall-storyline.md) only.
+- No real names, counties, agencies, amounts or dates, apart from Memphis. The real case inspires the shape of the [main storyline](../overall-storyline.md) only.
 - Keep it grounded: rural Southern police drama, not superhero crime.
 
 ## Questions to answer next

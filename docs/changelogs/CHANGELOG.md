@@ -11,6 +11,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Civilians who run and hide, and disguised or hidden suspects.
 - Swamp Run: gym bag, cruiser trunk, patrol checkpoint, swamp road, suspicion and case file.
 - Story documents: the road to Memphis, Judah Jenkins, the finale.
+- Character folder `docs/story/characters/`: a file and backstory for Judah, Keaton, the Caller, the informant, Dutch Mabry, the four gang bosses and all 12 crew members.
 - Location and gang documents, game mechanics and a State of Decay 2 comparison.
 
 ### Changed
