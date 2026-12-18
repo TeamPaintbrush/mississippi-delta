@@ -8,6 +8,8 @@ The visual and production reference is Matt Wolfe's *Deadfall*. The project will
 
 ## Status
 
+[PC roadmap](opentask.md#pc-roadmap) priorities 5–7 are in progress on Main Street.
+
 This repository is in pre-production. The first PC character study is available below. The PC prototype includes one walkable block, a cutaway sheriff’s office and a first mission. The game engine, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.
 
 ## Stories
@@ -148,6 +150,10 @@ Walk with WASD or arrow keys, hold Shift to run, press **E** at doors and counte
 Choose one of six patrol vehicles on the Main Street welcome screen. Each alarm brings [a four-person crew and its vehicle](art/crew-response.jpg). Approach quietly or use **L** while driving to compare how early the group reacts to lights and siren.
 
 In **Play** or **Explore town**, press **R** to accept the Picture House alarm. Investigate with **E** at the theater, then use **R** to file the incident report. Press **V** beside your vehicle across from the station. Use **W/S** for forward and reverse, **A/D** to shift lanes, then stop and press **V** to exit.
+
+**Personal booking walkthrough** — Bring the cruiser east to the Picture House. Clear the tipped crates with **E** on foot if they block your lane. Confirm the warrant, choose **Cuff and book personally**, then press **E** to search and choose what happens to the items. Escort the subject to the cruiser and use **E** to load. Press **V**, reverse west with **S**, stop alongside the sheriff’s office, then **V** and **E** to unload. Use **E** at the office entrance, Reception and Holding. At Holding press **E** again for county transfer or a court release. File with **R**. Backup transport and release pending review are still available at the theater.
+
+Press **I** to check [patrol bags and suspicion](docs/mechanics/resources-and-loot.md#main-street-patrol-prototype). Reloading restores the custody step. A passenger resumes at the last parked checkpoint. An escort on foot resumes outside the theater before loading or at the office after unloading.
 
 In **Explore town**, follow the marker to **The Porch on Main** and press **E** to begin **The Porch Light**. Photograph the label at Willow Cottage, compare the register at Delta General, return to the neighbor and file a report outside the station. Visit the porch afterward to hear the response.
 

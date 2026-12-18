@@ -1,5 +1,5 @@
 import {studio} from './inspect.js'
-import {socialClips} from '../people/social.js'
+import {socialClips,wristBands} from '../people/social.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -92,12 +92,13 @@ function actor(c){
   const seat=new T.Mesh(new T.BoxGeometry(.47,.49*c.height,.41),new T.MeshStandardMaterial({color:0x614739}))
   seat.position.set(0,.245*c.height,-.08)
   root.add(seat)
-  const item={c,model,root,seat,mixer:new T.AnimationMixer(model),clips:templates[c.base].animations}
+  const item={c,model,root,seat,bands:wristBands(model),mixer:new T.AnimationMixer(model),clips:templates[c.base].animations}
   cache.set(c.id,item)
   return item
 }
 function motion(){
-  for(const {mixer,clips,seat} of active){
+  for(const {mixer,clips,seat,bands} of active){
+    bands($('motion').value)
     seat.visible=['Sit','Eat'].includes($('motion').value)
     mixer.stopAllAction()
     mixer.clipAction(T.AnimationClip.findByName(clips,$('motion').value)).reset().play()
@@ -106,8 +107,9 @@ function motion(){
 }
 $('motion').onchange=()=>{$('routine').selectedIndex=0;motion()}
 $('routine').onchange=()=>{
-  for(const {mixer,clips,seat,c} of active){
+  for(const {mixer,clips,seat,c,bands} of active){
     const name=c.routine[$('routine').selectedIndex-1]||$('motion').value
+    bands(name)
     seat.visible=['Sit','Eat'].includes(name)
     mixer.stopAllAction()
     mixer.clipAction(T.AnimationClip.findByName(clips,name)).reset().play()

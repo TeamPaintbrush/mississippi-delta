@@ -1,3 +1,4 @@
+import {duty} from './duty.js'
 import {activities,activitiesFor,validFight,sceneSummary} from './activities.js'
 import {assignment,outcomes} from './delivery.js'
 import {porchCase} from './evening.js'
@@ -8,8 +9,8 @@ const candidates=[members[1],members[5],members[9],members[13]]
 const leads=['delivery','porch','alarm','spill',...Object.keys(activities)]
 const clearance={help:'Helped the shopkeeper clear the lane.',assist:'Road assistance cleared the lane.'}
 
-// Rebuild only legal actions. No positions, scene objects or player-supplied
-// dialogue enter the simulation from storage.
+// Replay only legal actions. The street validates parked coordinates against
+// its collision bounds before applying a transport checkpoint.
 export function shift(actor,story,storage=()=>globalThis.localStorage){
   const key='delta.shift.v1.'+actor
   let data={},warning='',legacy=[]
@@ -41,12 +42,14 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
     const person=candidates.find(c=>c.id===data.person)
     if(person){
       call.start(person)
-      for(const action of data.actions.slice(0,4)){
+      for(const action of data.actions.slice(0,10)){
         if(typeof action!=='string'||action==='file'||!call.act(action))break
         actions.push(action)
       }
     }
   }
+  let parked=[6,7,8].includes(call.stage)?data.parked:null
+  const ledger=duty(data.bags)
   const records=activitiesFor(data.records)
   if(rescue)records.tow??=[]
   function activeCall(){
@@ -69,12 +72,23 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
     fallback()
     try{
       storage().setItem(key,JSON.stringify({tracked,recent,step:job.step,ending:outcomes.indexOf(job.result),
-        records,spill,method,rescue,details,choices,actions,person:call.stage?call.person.id:null,next,reports:log}))
+        parked,bags:ledger.bags,records,spill,method,rescue,details,choices,actions,person:call.stage?call.person.id:null,next,reports:log}))
       warning=''
     }catch{warning='Storage unavailable. Progress is session only.'}
   }
   return {
-    records,available,activeCall,
+    records,available,activeCall,bags:ledger.bags,
+    get parked(){return parked},
+    park({x,z}){
+      if(call.stage!==8)return
+      parked={x,z}
+      save()
+    },
+    spend(action){
+      if(!['supply','restock','refuel','sell','reserve','drive'].includes(action)||!ledger.apply(action))return false
+      save()
+      return true
+    },
     discover(id){
       if(!Object.hasOwn(activities,id)||records[id]||id==='tow')return false
       if(id==='lane'&&job.step<3)return false
@@ -156,10 +170,16 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       save()
       return true
     },
-    respond(action){
+    respond(action,car){
       const report=call.report()
-      if(!call.act(action))return false
+      if(!call.allows(action))return false
+      if(['seal','divert'].includes(action)&&!ledger.apply(action))return false
+      call.act(action)
+      if((action==='cuff'||action==='load')&&car)parked={x:car.x,z:car.z}
+      if(action==='unload')parked=null
       if(action==='file'){
+        if(call.seizure==='seal')ledger.apply('clean')
+        ledger.apply('file')
         log.push(report)
         if(log.length>8)log.shift()
         actions=[]

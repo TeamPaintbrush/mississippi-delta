@@ -1,5 +1,32 @@
 # Open tasks
 
+## PC roadmap
+
+Start with **5 → 6 → 7** on the existing block. The numbers below stay fixed for future reviews and are separate from the mechanics build order.
+
+| ID | Milestone | Next work |
+| --- | --- | --- |
+| 1 | World streaming, despawning and persistence | Save important actors, cap pedestrians and vehicles, test loading boundaries. |
+| 2 | Performance testing | Measure PC frame times, memory and long sessions before expanding the map. |
+| 3 | Complete Chapter One and alley chase | Pursuit, alternate exits, tow damage and outcome review. |
+| 4 | Four-wave gang boss combat | Reinforcements, tactics, injuries and encounter balance. |
+| **5** | **Complete police arrest-to-booking system** | Extend the Picture House route to other arrests, resistance, backup and traffic stops. |
+| **6** | **Resources, economy and corrupt officer gameplay** | Link patrol, combat and Swamp Run inventories. Expand into bribes, vehicle theft, stash houses and relationship consequences. |
+| **7** | **Character and animation improvements** | Refine cuff contact, searches, seating, entry and exit, injuries, faces, outfits and movement styles. |
+| 8 | Build the complete Bayou Main Street town | Expand in tested blocks after the streaming and performance checks. |
+| 9 | Expand into the remaining Delta Loop locations | Connect routes and settlements. Revisit gang territories and hideouts here. |
+| 10 | Build remaining story chapters | Connect case arcs, dispatch, side stories and consequences. |
+| 11 | Final presentation and optimization | Art, audio, controls, accessibility and stability review. |
+| 12 | PC release | Test packaged builds and save migration, verify developer content stays separate. |
+
+### First pass on priorities 5–7
+
+- [x] Picture House personal custody, search, rear seat, Reception, Holding, disposition and radio report.
+- [x] Per-officer patrol bags, fuel, spending, seizure choices, suspicion and withheld pay.
+- [x] Cuff, Search, Book, Cuffed and Cuffed walk on both rigs, with developer previews.
+- [ ] Review paired hand placement, door transitions and each vehicle with both leads.
+- [ ] Playtest the economy and review threshold before extending beyond patrol.
+
 ## Where things live
 
 - [Characters](docs/story/characters/README.md): one file and backstory each; the README lists who is still unwritten.

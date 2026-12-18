@@ -5,6 +5,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Picture House personal custody through search, cruiser transport, booking, holding, release or transfer and filing. Patrol bags, suspicion and pay save separately for each officer. Five new custody motions are available in the developer viewer.
 - Playable Chapter One encounters on Main Street. Escort Eli at Moss Motor, treat injuries, investigate The Missing Tow Truck and respond to three additional dispatch calls and two new street events.
 - Selectable Field Command pins and Detective Notebook evidence trails. Case steps, custody results and scene reports save by officer.
 - Reference image gallery at the bottom of the Delta Loop map page, with click-to-enlarge.

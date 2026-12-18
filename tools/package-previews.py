@@ -16,6 +16,11 @@ T: talk to a nearby resident or staff member
 V: enter a nearby cruiser or exit when stopped. W/S forward and reverse, A/D change lanes.
 L: cycle emergency lights, lights with siren, and off while driving.
 R: dispatch and reports in Play and Explore Town. E: work the call at Bayou Picture House.
+I: patrol bags, fuel, seal supplies, product and suspicion.
+Personal booking: bring the cruiser east, verify the warrant, cuff and search with E.
+E at the cruiser loads the passenger. V enters, S reverses west. Stop at the office.
+V exits. E unloads, enters the office, books at Reception and places in Holding.
+E again for transfer or court release. R files the report.
 Shift: run
 E: interact at a door or room sign
 F: toggle light

@@ -3,8 +3,8 @@ import * as T from 'three'
 // Add gestures to copies of Idle. Each track keeps the original rig's rest rotation.
 export function socialClips(clips){
   const idle=T.AnimationClip.findByName(clips,'Idle')
-  const gestures=['Talk','Work','Sit','Eat','Comply','Startle','Duck','Phone','Wounded'].map(name=>{
-    const clip=idle.clone()
+  const gestures=['Talk','Work','Sit','Eat','Comply','Startle','Duck','Phone','Wounded','Cuff','Search','Book','Cuffed','Cuffed walk'].map(name=>{
+    const clip=(name==='Cuffed walk'?T.AnimationClip.findByName(clips,'Walk'):idle).clone()
     clip.name=name
     const delta=new T.Quaternion()
     for(const track of clip.tracks){
@@ -15,8 +15,25 @@ export function socialClips(clips){
         if((name==='Sit'||name==='Eat')&&track.name==='Pelvis.position')track.values[i*3+1]-=.42
         if((name==='Duck'||name==='Wounded')&&track.name==='Pelvis.position')track.values[i*3+1]-=.34
         if(channel!=='quaternion')continue
-        let x=0,y=0
-        if(name==='Wounded'){
+        let x=0,y=0,z=0
+        if(name.startsWith('Cuffed')){
+          if(joint==='Spine')x=.14
+          if(joint==='Head')x=.22
+          // Override the stride's opposing arm swing so the wrists stay paired.
+          if(/^(Arm|Forearm)[LR]$/.test(joint)){
+            const side=joint.endsWith('L')?1:-1
+            const angles=joint.startsWith('Arm')?[-Math.PI+.74,0,-side*.08]:[-.76,0,side*.91]
+            delta.setFromEuler(new T.Euler(...angles)).toArray(track.values,i*4)
+            continue
+          }
+        }else if(['Cuff','Search','Book'].includes(name)){
+          const side=joint.endsWith('L')?1:-1
+          const reach=name==='Search'?.32*Math.sin(t*2):name==='Book'?.1*wave:.16*wave
+          if(joint==='Head')x=.28
+          if(joint==='Spine')x=name==='Search'?.44+reach:.16
+          if(joint.startsWith('Arm')){x=-.79+side*reach;z=-side*(name==='Search'?.09:.4)}
+          if(joint.startsWith('Forearm'))x=(name==='Book'?-1.05:-.65)-reach
+        }else if(name==='Wounded'){
           if(joint.startsWith('Thigh'))x=-1.02
           if(joint.startsWith('Shin'))x=1.94
           if(joint.startsWith('Foot'))x=-.92
@@ -65,10 +82,24 @@ export function socialClips(clips){
           if(joint==='Head')y=.71*beat
           if(joint.startsWith('Forearm'))x=-1.7*beat
         }
-        if(x||y)delta.setFromEuler(new T.Euler(x,y,0)).multiply(new T.Quaternion().fromArray(track.values,i*4)).toArray(track.values,i*4)
+        if(x||y||z)delta.setFromEuler(new T.Euler(x,y,z)).multiply(new T.Quaternion().fromArray(track.values,i*4)).toArray(track.values,i*4)
       }
     }
     return clip
   })
   return clips.concat(gestures)
+}
+
+// A steel band at each wrist follows the skeleton through the full stride.
+export function wristBands(model){
+  const steel=new T.MeshStandardMaterial({color:0xb0bbc0,metalness:.54,roughness:.36})
+  const band=new T.TorusGeometry(.043,.009,6,16)
+  const pair=['L','R'].map(side=>{
+    const mesh=new T.Mesh(band,steel)
+    mesh.rotation.x=Math.PI/2
+    mesh.visible=false
+    model.getObjectByName('Hand'+side).add(mesh)
+    return mesh
+  })
+  return name=>{for(const mesh of pair)mesh.visible=name.startsWith('Cuffed')}
 }

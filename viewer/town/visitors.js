@@ -6,7 +6,9 @@ export function visitors(world,street,interiors,create){
   let seconds=7
   const collider={x:90,z:-4,w:4.6,d:1.9}
   world.obstacles.push(collider)
-  return (dt,time,night,player,area,nearby,reduced)=>{
+  return (dt,time,night,player,area,nearby,reduced,reserveCurb=false)=>{
+    // Defer new courier trips during the alarm. Let visits already in view finish.
+    if(reserveCurb&&Math.abs(visitAt(seconds).x)>45)seconds=Math.floor(seconds/56)*56
     seconds=visitClock(seconds,dt,area===-1?player:{x:0,z:100})
     const v=visitAt(seconds)
     world.courier.position.set(v.x,.04,v.z)

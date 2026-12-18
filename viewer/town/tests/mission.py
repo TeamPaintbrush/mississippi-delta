@@ -19,6 +19,8 @@ with sync_playwright() as pw:
     page.set_default_timeout(65000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    if patrol:
+        page.on('pageerror',lambda e:print(str(e),flush=True))
     page.route('**/*',lambda r:r.fulfill(body=files[r.request.url.split('?')[0].split('/')[-1]],content_type='text/html'))
     page.add_init_script("""for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
       const original=WebGL2RenderingContext.prototype[name]
@@ -37,9 +39,10 @@ with sync_playwright() as pw:
     }''')
     if porch or patrol or spill or activities:
         page.add_init_script('window.walking=true')
-        if activities:
+        if activities or patrol:
+            if activities:
+                page.add_init_script("""if(!location.search.includes('scene='))localStorage.setItem('delta.shift.v1.deputy',JSON.stringify({step:4,rescue:['Surrendered','Surrendered','Escaped']}))""")
             page.add_init_script('''if(!location.search.includes('scene=')){
-              localStorage.setItem('delta.shift.v1.deputy',JSON.stringify({step:4,rescue:['Surrendered','Surrendered','Escaped']}))
               const raf=window.requestAnimationFrame
               let time=performance.now(),id=0
               const callbacks=new Map()
@@ -75,6 +78,7 @@ with sync_playwright() as pw:
     page.wait_for_function("townStudy.getState().nearest")
     if not (porch or patrol or spill or activities):page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
     def action(choice=0):
+        if patrol:print('Interact',page.evaluate('[townStudy.getState().call,townStudy.getState().nearest]'),flush=True)
         assert page.evaluate("townStudy.getState().nearest"),page.evaluate("townStudy.getState().player")
         page.keyboard.press('KeyE')
         page.locator('#decisions button').nth(choice).click()
@@ -103,6 +107,7 @@ with sync_playwright() as pw:
             throw Error(JSON.stringify(townStudy.getState()))
           }finally{input([]);window.walking=false}
         }""",[x,z])
+        if patrol:page.evaluate('window.walking=true')
     if activities:
         def track(title):
             page.keyboard.press('Escape')
@@ -213,6 +218,13 @@ with sync_playwright() as pw:
         b.close()
         sys.exit(0)
     if patrol:
+        # Clear the curb in the live game before using the westbound lane.
+        walk(-30,-6.66)
+        walk(-17,-6.66)
+        action()
+        action(1)
+        assert page.evaluate('townStudy.getState().spill===3')
+        walk(-30,-6.66)
         page.keyboard.press('Escape')
         page.click('#pausePanel nav button:last-child')
         assert 'warrant' not in page.inner_text('#caseSheet').lower()
@@ -232,9 +244,9 @@ with sync_playwright() as pw:
         page.evaluate('window.walking=true')
         page.keyboard.down('KeyA')
         page.keyboard.down('KeyW')
-        page.wait_for_function("townStudy.getState().cruiser.z<2")
+        page.wait_for_function("townStudy.getState().cruiser.z < -3.75")
         page.keyboard.up('KeyA')
-        page.wait_for_function("townStudy.getState().cruiser.x>-26")
+        page.wait_for_function("townStudy.getState().cruiser.x>32")
         page.keyboard.up('KeyW')
         page.wait_for_function("townStudy.getState().cruiser.speed===0")
         page.keyboard.press('KeyV')
@@ -245,24 +257,65 @@ with sync_playwright() as pw:
         # before turning across the parked car's lane.
         behind=page.evaluate('townStudy.getState().cruiser.x')-4.4
         walk(behind,parked['z'])
-        walk(behind,0)
         walk(behind,-6.66)
         walk(35,-6.66)
         page.wait_for_function("townStudy.getState().team[3]?.state==='waiting at vehicle'")
         assert page.evaluate('townStudy.getState().signal===0 && townStudy.getState().team.length===4')
+        page.evaluate('window.walking=false')
         page.screenshot(path=root/'viewer/town-dist/response.jpg')
-        for stage in range(2,6):
+        page.evaluate('window.walking=true')
+        for stage in [2,3,4,6,7]:
             action()
             assert page.evaluate('townStudy.getState().call')==stage
             if stage==4:
                 page.wait_for_function("townStudy.getState().team[1].activity==='Comply'")
         assert page.evaluate('townStudy.getState().team.length===0')
+        assert page.evaluate('townStudy.getState().bags.evidence===2')
+        page.wait_for_function("townStudy.getState().motion==='Search'")
+        walk(behind,-6.66)
+        walk(behind,parked['z'])
+        walk(parked['x'],parked['z'])
+        action()
+        assert page.evaluate('townStudy.getState().call===8')
+        page.reload()
+        page.click('#enter')
+        page.wait_for_function('townStudy.getState().call===8')
+        assert abs(page.evaluate('townStudy.getState().cruiser.x')-parked['x'])<.01
+        page.keyboard.press('KeyV')
+        page.wait_for_function('townStudy.getState().driving')
+        page.keyboard.down('KeyS')
+        page.wait_for_function('townStudy.getState().cruiser.x < -29')
+        page.keyboard.up('KeyS')
+        page.wait_for_function('townStudy.getState().cruiser.speed===0')
+        page.keyboard.press('KeyV')
+        page.wait_for_function('!townStudy.getState().driving && townStudy.getState().nearest')
+        action()
+        assert page.evaluate('townStudy.getState().call===9')
+        pos=page.evaluate('townStudy.getState().player')
+        walk(-26,pos['z'])
+        walk(-26,-6.66)
+        walk(-30,-6.66)
+        page.keyboard.press('KeyE')
+        page.wait_for_function('townStudy.getState().indoors')
+        walk(-3,3.85)
+        action()
+        walk(-3,0)
+        walk(9,0)
+        walk(9,-3.85)
+        action()
+        assert page.evaluate('townStudy.getState().call===11')
+        action(1)
+        assert page.evaluate('townStudy.getState().call===5')
         page.keyboard.press('KeyR')
         page.click('#decisions button')
         assert 'Arrest' in page.evaluate('townStudy.getState().report')
         assert page.evaluate('townStudy.getState().call===0')
         assert not errors,errors
-        print('Dispatch, driving, arrest and report passed')
+        page.keyboard.press('KeyI')
+        page.wait_for_selector('#placePanel[open]')
+        assert 'Cash $65' in page.inner_text('#placeText')
+        assert 'Released by court' in page.evaluate('townStudy.getState().report')
+        print('Dispatch, driving, arrest, search, transport, booking, court release and report passed')
         b.close()
         sys.exit(0)
     if porch:

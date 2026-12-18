@@ -2,6 +2,17 @@
 
 Part of the [game mechanics](README.md).
 
+## Main Street patrol prototype
+
+Press **I** in Play or Explore Town. Each officer starts with $40, three seals and a full tank. The following values are provisional. Combat and Swamp Run balances remain separate.
+
+- The Picture House search offers marked cash and a packet of suspected pills. Use one seal to record two clean items, or divert both for $60, one packet and 25 suspicion. The incident report names the subject, source and condition.
+- Selling a packet pays $90 and adds 35 suspicion. At 60 or more, review blocks sales and report pay. Filing a clean personal booking removes 10 suspicion before the pay check. A payable Picture House report earns $25 once.
+- A refill costs $15. Driving consumes one fuel point per ten metres within the current session. A seal restock costs $10. At zero fuel request a free reserve in the bags. When out of seals request one during a search.
+- Counts survive reopening. The notebook retains details of the last eight alarm reports. The court release and county transfer options both close custody and require filing.
+
+## Campaign reference
+
 
 **Decided (2026-12-16):** the resources are **Cash, Product, Evidence, Gear and Fuel**. Product, Evidence and Gear each come in many types. The details below are campaign proposals.
 

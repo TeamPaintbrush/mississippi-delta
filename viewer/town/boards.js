@@ -129,7 +129,7 @@ export function investigation(panel,cases,dispatch,actor,resume,places,position)
         cases.spillResult?null:'Track obstruction',()=>follow('spill'))
     }
     const alarm='Picture House Alarm'
-    const status=['Available','Responding','On scene','On scene','Identity confirmed','Report pending'][call.stage]
+    const status=['Available','Responding','On scene','On scene','Identity confirmed','Report pending'][call.stage]||call.goal
     if(view==='station'&&!cases.activeCall()){
       card(6,alarm,status,[call.goal||'East end of Main Street'],'Field command',()=>render('field'))
     }else if(view==='notebook'){
@@ -143,7 +143,7 @@ export function investigation(panel,cases,dispatch,actor,resume,places,position)
         call.stage===5?'Review report':'Open radio',openRadio)
       if(call.stage&&tracked!=='alarm')add(sheet.lastChild,'button','Track call').onclick=()=>follow('alarm')
     }
-    if(!cases.activeCall())leads.push(['alarm',alarm,call.stage===5?locations.station:locations.theater,call.stage&&call.stage!==5?null:openRadio])
+    if(!cases.activeCall())leads.push(['alarm',alarm,call.stage===5||call.stage>=8?locations.station:locations.theater,call.stage&&call.stage!==5?null:openRadio])
     for(const [id,entry] of Object.entries(activities)){
       const record=cases.records[id]
       const offered=!record&&entry.kind==='call'&&!call.stage&&!cases.activeCall()

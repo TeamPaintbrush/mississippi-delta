@@ -54,10 +54,12 @@ Keep the arrest-to-booking loop on the existing block first. The checkboxes desc
 
 ### Phase 1 · Police interactions
 
+The completed steps below apply to the Picture House warrant. Other calls and combat arrests still need individual handoffs.
+
 - [ ] Animate handcuffing and arrests for both leads, including surrender, flight and resistance responses.
-- [ ] Add suspect searches and record collected items in the existing incident report.
-- [ ] Escort a detained person to the patrol vehicle, seat them and transport them to the station.
-- [ ] Complete intake, booking and holding-cell placement. Verify the full sequence and the release branch.
+- [x] Add suspect searches and record collected items in the existing incident report.
+- [x] Escort a detained person to the patrol vehicle, seat them and transport them to the station.
+- [x] Complete intake, booking and holding-cell placement. Verify the full sequence and the release branch.
 
 ### Phase 2 · Functional equipment
 

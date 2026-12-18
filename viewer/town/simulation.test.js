@@ -84,15 +84,26 @@ import {socialClips} from '../people/social.js'
 test('both rigs support every shift gesture without changing their original clips',async()=>{
   for(const file of ['officer','investigator']){
     const data=await readFile(new URL('../public/'+file+'.glb',import.meta.url))
-    const {animations}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')
+    const {animations,scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')
     const idle=animations.find(clip=>clip.name==='Idle')
     const original=idle.tracks.find(track=>track.name==='Pelvis.position')
     const height=original.values[1]
     const all=socialClips(animations)
-    assert.equal(all.length,animations.length+9)
-    for(const name of new Set(['Comply','Eat','Startle','Phone','Duck','Wounded',...cast.flatMap(c=>c.routine)])){
+    assert.equal(all.length,animations.length+14)
+    for(const name of new Set(['Comply','Eat','Startle','Phone','Duck','Wounded','Cuffed','Cuffed walk','Search','Cuff','Book',...cast.flatMap(c=>c.routine)])){
       const clip=all.find(c=>c.name===name)
       assert.ok(clip.validate(),name)
+    }
+    const mixer=new AnimationMixer(scene)
+    for(const name of ['Cuffed','Cuffed walk']){
+      const clip=all.find(c=>c.name===name)
+      mixer.stopAllAction()
+      mixer.clipAction(clip).play()
+      for(let i=0;i<16;i++){
+        mixer.setTime(clip.duration*i/16)
+        const [left,right]=['L','R'].map(side=>scene.getObjectByName('Hand'+side).getWorldPosition(new Vector3()))
+        assert.ok(left.distanceTo(right)<.14&&left.z<-.12&&right.z<-.12,file+' '+name)
+      }
     }
     assert.equal(original.values[1],height)
     const sitting=all.find(c=>c.name==='Sit').tracks.find(track=>track.name==='Pelvis.position')
@@ -101,7 +112,7 @@ test('both rigs support every shift gesture without changing their original clip
 })
 
 import {optimizeActor} from './batch.js'
-import {AnimationMixer} from 'three'
+import {AnimationMixer,Vector3} from 'three'
 test('street meshes retain both skeletons, vertex colors and valid animated bounds',async()=>{
   for(const file of ['officer','investigator']){
     const data=await readFile(new URL('../public/'+file+'.glb',import.meta.url))
@@ -435,4 +446,62 @@ test('rescue details and both guard outcomes stay attached to their own cases',(
   assert.equal(load().progress('tow','bay',0,['Escaped','Escaped'],guards),false)
   assert.equal(load().accept(),true)
   assert.equal(load().discover('vehicle'),false)
+})
+
+test('personal custody survives every checkpoint without duplicating seizures or pay',()=>{
+  const db=new Map(),storage=()=>({getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)})
+  const load=()=>shift('deputy',false,storage)
+  assert.ok(load().accept())
+  for(const step of ['collect','question','detain','cuff','seal','load','unload','book','hold','transfer']){
+    assert.equal(load().respond('file'),false)
+    assert.ok(load().respond(step),step)
+    assert.equal(load().respond(step),false)
+  }
+  assert.equal(load().call.stage,5)
+  assert.equal(load().bags.evidence,2)
+  assert.ok(load().respond('file'))
+  assert.equal(load().respond('file'),false)
+  assert.equal(load().bags.cash,65)
+  assert.equal(load().bags.gear,2)
+  assert.match(load().reports[0],/sealed clean.*Booked.*Holding.*County transfer/)
+  assert.equal(shift('investigator',false,storage).bags.evidence,0)
+  assert.ok(load().spend('restock'))
+  assert.equal(load().spend('restock'),false)
+  assert.equal(load().bags.cash,55)
+})
+
+test('corruption triggers review, then clean work restores report pay',()=>{
+  let data
+  const load=()=>shift('investigator',false,()=>({getItem:()=>data,setItem:(_,v)=>{data=v}}))
+  function process(search){
+    assert.ok(load().accept())
+    for(const key of ['collect','question','detain','cuff',search,'load','unload','book','hold','discharge'])assert.ok(load().respond(key))
+  }
+  process('divert')
+  assert.equal(load().bags.product,1)
+  assert.equal(load().bags.cash,100)
+  assert.ok(load().spend('sell'))
+  assert.equal(load().bags.suspicion,60)
+  assert.ok(load().respond('file'))
+  assert.match(load().reports[0],/tampered.*Released by court/)
+  assert.equal(load().bags.cash,190)
+  process('seal')
+  assert.ok(load().respond('file'))
+  assert.equal(load().bags.suspicion,50)
+  assert.equal(load().bags.cash,215)
+  assert.equal(load().spend('sell'),false)
+})
+
+test('a depleted shift can always request reserve fuel and one evidence seal',()=>{
+  let data=JSON.stringify({bags:{fuel:1,gear:0,cash:0,suspicion:-99,product:'3'}})
+  const load=()=>shift('deputy',false,()=>({getItem:()=>data,setItem:(_,v)=>{data=v}}))
+  assert.equal(load().bags.suspicion,0)
+  assert.equal(load().bags.product,0)
+  assert.equal(load().spend('refuel'),false)
+  for(const key of ['drive','reserve','supply']){
+    assert.ok(load().spend(key))
+    assert.equal(load().spend(key),false)
+  }
+  assert.equal(load().bags.fuel,15)
+  assert.equal(load().bags.gear,1)
 })

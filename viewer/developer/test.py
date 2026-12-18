@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     page.click('#front')
     page.goto(url+'#character/diner-server')
     page.wait_for_function("document.querySelector('#role').textContent==='Diner server'")
-    for motion in ['Sit','Eat','Talk','Startle','Work']:
+    for motion in ['Sit','Eat','Talk','Startle','Work','Cuff','Search','Book','Cuffed','Cuffed walk']:
         page.select_option('#motion',motion)
     page.select_option('#routine',label='Night')
     for i in [1,2,3,4,0]:

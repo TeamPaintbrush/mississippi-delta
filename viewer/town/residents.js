@@ -4,7 +4,7 @@ import {optimizeActor} from './batch.js'
 import * as T from 'three'
 import {cast} from '../people/cast.js'
 import {dress,prepare} from '../people/models.js'
-import {socialClips} from '../people/social.js'
+import {socialClips,wristBands} from '../people/social.js'
 
 export function residentFactory(templates){
   for(const g of templates){
@@ -17,7 +17,7 @@ export function residentFactory(templates){
     optimizeActor(model)
     parent.add(model)
     const mixer=new T.AnimationMixer(model)
-    let action,previousX,previousZ,phone
+    let action,previousX,previousZ,phone,bands
     function update(dt,x,z,rotation,name,y=.22){
       model.position.set(x,y,z)
       if(name==='Phone'&&!phone){
@@ -31,11 +31,13 @@ export function residentFactory(templates){
       model.rotation.y+=turn*(previousX===undefined||moved>1?1:1-Math.exp(-12*dt))
       previousX=x;previousZ=z
       if(action?.getClip().name!==name){
+        if(name.startsWith('Cuffed'))bands??=wristBands(model)
+        bands?.(name)
         const next=mixer.clipAction(T.AnimationClip.findByName(g.animations,name)).reset().play()
         if(action)action.fadeOut(.18)
         action=next.setEffectiveWeight(1).fadeIn(.18)
       }
-      const stride=name==='Walk'?1.32:name==='Run'?3:0
+      const stride=(name==='Walk'||name==='Cuffed walk')?1.32:name==='Run'?3:0
       if(stride&&dt>0&&moved<1)action.timeScale=T.MathUtils.clamp(moved/(dt*stride*c.height),.25,1.55)
       mixer.update(dt)
     }

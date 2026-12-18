@@ -1,8 +1,9 @@
+import {custody} from './custody.js'
 import {investigation} from "./boards.js"
 import {playRun} from './play-run.js'
 import {combat} from '../combat/game.js'
 import {fleet} from '../fleet/vehicles.js'
-import {drive,exitPoint} from './patrol.js'
+import {drive,exitPoint,clearLane} from './patrol.js'
 import {dispatch} from './dispatch.js'
 import {visitors,roomLighting} from './visitors.js'
 import {evening} from './evening.js'
@@ -48,7 +49,8 @@ else if(mission==='combat'){
 
 async function explore(){
 const cruiser=world.cruiser
-let driving=false,radio,sites,signal=0
+let driving=false,radio,sites,signal=0,escort,fuelDistance=0
+cruiser.title='Cruiser · rear seat'
 const unit=$('unit')
 fleet.forEach(([name],index)=>unit.add(new Option(name,index)))
 unit.onchange=()=>{world.selectUnit(unit.selectedIndex);redraw=true}
@@ -59,11 +61,13 @@ beam.position.set(2.6,.85,0);beam.target.position.set(10,0,0)
 world.patrol.add(spill,beam,beam.target)
 function toggleCar(){
   if(indoors)return
+  if([6,7,9,10].includes(cases.call.stage))return announce(cases.call.goal+' · E')
   if(driving){
     if(Math.abs(cruiser.speed)>.3)return announce('Stop before stepping out')
     const spot=exitPoint(cruiser,world.obstacles,[car,wagon])
     if(!spot)return announce('Both doors are blocked')
     Object.assign(player,spot)
+    cases.park(cruiser)
     cruiser.speed=0;signal=0
     driving=false
   }else if(Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3){
@@ -192,6 +196,7 @@ for(const dialog of [popup,placePanel]){
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()})
 }
 $('reset').onclick=()=>{
+  if(cases.call.stage>=6){resume();return announce('Finish custody before relocating')}
   if(indoors)changeArea(false)
   driving=false;signal=0
   Object.assign(cruiser,{x:-30,z:4.3,speed:0})
@@ -222,7 +227,18 @@ $('runLink').onclick=()=>{
   location.search=params.toString()
 }
 const cases=shift(actor,story)
+// Resume open personal transports at predictable, unobstructed checkpoints.
+if([6,7].includes(cases.call.stage))Object.assign(player,{x:35,z:-7.6})
 const road=handcart(scene,world,cases,announce,radioPanel)
+if([6,7,8].includes(cases.call.stage)){
+  const {x,z}=cases.parked||{}
+  const valid=clearLane(cruiser,x,z,world.obstacles,[car,wagon])
+  Object.assign(cruiser,valid?{x,z}:{x:35,z:-3.95})
+  const spot=exitPoint(cruiser,world.obstacles,[car,wagon])
+  if(!spot)Object.assign(cruiser,{x:35,z:-3.95})
+  world.patrol.position.set(cruiser.x,.06,cruiser.z)
+  if(cases.call.stage===8)Object.assign(player,spot||{x:35,z:-5.55})
+}
 const refreshBoards=investigation(popup,cases,()=>radio,actor,resume,()=>sites.places,()=>indoors?world.places[building]:player)
 const objective=$('objective')
 const caseLabel='The Last Delivery'
@@ -241,6 +257,21 @@ function briefing(){
   const {tracked,job,porch}=cases
   const extra=sites.target(tracked)
   const title=activities[tracked]?.title||leadTitles[tracked]||'Exploring'
+  if(call.stage>=6){
+    const target=call.stage===8&&!driving?cruiser:escort.target(indoors)
+    const atCar=target===cruiser
+    const goal=call.stage===8?(driving?(escort.nearOffice()?'Stop · V to exit':cruiser.x<world.places[0].x?'W east to station':'S reverse west to station'):escort.nearOffice()?'Remove passenger':'V · Drive cruiser to station'):
+      call.stage>=9&&!indoors?'Enter sheriff’s office':call.goal
+    const distance=Math.hypot(target.x-player.x,target.z-player.z)
+    objective.textContent=!cases.bags.fuel&&driving?'I · Request fuel':goal+' · '+(target===nearest?'E':Math.ceil(distance)+' m')
+    const label='Custody · '+call.person.name
+    if(hudTitle.textContent!==label)hudTitle.textContent=label
+    const parent=indoors?room.scene:scene
+    if(waypoint.parent!==parent)parent.add(waypoint)
+    waypoint.visible=target!==nearest&&!(driving&&atCar)
+    waypoint.position.set(target.x,2.15,target.z)
+    return
+  }
   if(hudTitle.textContent!==title)hudTitle.textContent=title
   if(extra&&!extra.place){
     waypoint.visible=false
@@ -322,6 +353,12 @@ function garage(operation='garage',id){
 }
 function describe(place){
   if(place===road.place)return road.contact()
+  if(cases.call.stage>=6){
+    if(!indoors&&place===world.places[0]&&cases.call.stage>=9)return changeArea(true,0)
+    if(place===escort.target(indoors))return escort.interact()
+    if(indoors&&place===room.places.at(-1))return changeArea(false)
+    return announce(cases.call.goal)
+  }
   const choices=$('decisions')
   choices.replaceChildren()
   $('placeTitle').textContent=place.title
@@ -458,7 +495,8 @@ try{
   createResident=residentFactory(both)
   sites=locations(scene,world,cases,createResident,announce)
   sites.places.spill=road.place
-  radio=dispatch(scene,world,createResident,player,radioPanel,announce,cases,activity)
+  escort=custody(cases,player,world,interiors[0],radioPanel,announce,createResident,scene)
+  radio=dispatch(scene,world,createResident,player,radioPanel,announce,cases,activity,escort)
   residents=neighborhood(scene,createResident)
   updateVisitors=visitors(world,scene,interiors,createResident)
   for(const area of interiors)area.updates=area.staff.map(([id,x,z,name])=>{
@@ -473,7 +511,7 @@ try{
   model.traverse(node=>{if(node.isMesh){node.castShadow=node.receiveShadow=true}})
   mixer=new T.AnimationMixer(model)
   clips=gltf.animations
-  actions=Object.fromEntries(['Idle','Walk','Run'].map(name=>[name,mixer.clipAction(T.AnimationClip.findByName(clips,name))]))
+  actions=Object.fromEntries(['Idle','Walk','Run','Cuff','Search','Book'].map(name=>[name,mixer.clipAction(T.AnimationClip.findByName(clips,name))]))
   actions.Idle.play()
   visible=true
   $('enter').textContent='Enter Main Street';$('enter').disabled=false
@@ -508,6 +546,7 @@ function loop(now){
   if(!paused){
     time+=dt
     if(input.consume('Escape')){$('pauseButton').click();return}
+    if(input.consume('KeyI')){escort.inventory();return}
     if(input.consume('KeyR')){
       radio.radio()
       return
@@ -520,7 +559,12 @@ function loop(now){
     if(input.consume('KeyF')&&!driving)torch.visible=!torch.visible
     const intent=input.read(cameraYaw)
     if(driving){
-      drive(cruiser,input.drive(),dt,world.obstacles,[car,wagon])
+      drive(cruiser,cases.bags.fuel?input.drive():{throttle:0,steer:0},dt,world.obstacles,[car,wagon])
+      fuelDistance+=Math.hypot(player.x-cruiser.x,player.z-cruiser.z)
+      if(fuelDistance>=10){
+        fuelDistance-=10
+        if(cases.spend('drive')&&!cases.bags.fuel)announce('Out of fuel · I for emergency reserve')
+      }
       player.x=cruiser.x;player.z=cruiser.z
       world.patrol.position.set(player.x,.06,player.z)
     }
@@ -533,7 +577,7 @@ function loop(now){
       actions[activeMotion].timeScale=strideTime/dt
       walkDistance+=(intent.run?2.8:2.1)*strideTime
       if(walkDistance>1){audio.footstep(indoors?'pavement':surfaceAt(player.x,player.z));walkDistance%=1}
-    }else motion('Idle')
+    }else motion(escort.motion||'Idle')
     if(mixer)mixer.update(dt)
     fadeLeft-=dt
     if(previousAction&&fadeLeft<=0){previousAction.stop();previousAction=null;actions[activeMotion].stopFading().setEffectiveWeight(1)}
@@ -546,6 +590,12 @@ function loop(now){
     nearest=driving?null:nearestPlace(player,indoors?room.places:world.places)
     if(!indoors&&!driving&&!nearest)nearest=nearestPlace(player,sites.nearby())
     if(!indoors&&!driving&&cases.spill<3&&!nearest)nearest=nearestPlace(player,[road.place])
+    if(cases.call.stage>=6&&!driving){
+      const target=escort.target(indoors)
+      if(cases.call.stage===8&&!escort.nearOffice())nearest=cases.spill<3?nearestPlace(player,[road.place]):null
+      else if(target===cruiser)nearest=nearestPlace(player,[target])
+      else if(nearest!==target&&nearest!==room.places.at(-1))nearest=null
+    }
     $('interact').hidden=!nearest
     if(nearest)$('placeName').textContent=nearest.title
     if(input.consume('KeyE')&&nearest){
@@ -566,12 +616,13 @@ function loop(now){
     if(indoors)nearby=room.updates.map(update=>update(dt))
     else nearby=residents(dt,time,night,wet,atmosphere.thunderCount,player,quality.value==='low',radio.call.stage>0&&radio.call.stage<5,signal,[car,wagon,cruiser],intent.run&&distance>.001)
     if(indoors)room.light(night)
-    visit=updateVisitors(dt,time,night,player,indoors?building:-1,nearby,reduced.checked)
+    visit=updateVisitors(dt,time,night,player,indoors?building:-1,nearby,reduced.checked,!!cases.call.stage)
     world.unitLights(time,dt,night,signal>0,reduced.checked)
     spill.intensity=signal?9:0
     spill.color.setHex(reduced.checked?0x9b96ff:Math.floor(time*4)%2?0xff2822:0x254aff)
     beam.intensity=driving?night*54:0
     audio.engine(time,Math.abs(cruiser.speed),driving,signal===2)
+    escort.update(dt,indoors)
     if(!indoors)radio.update(dt,signal)
     const speaker=driving?null:closestSpeaker(player,nearby)
     $('talkPrompt').hidden=paused||!speaker
@@ -581,7 +632,7 @@ function loop(now){
     flashRequest=false
     audio.update(time,night,wet,indoors?0:Math.max(0,1-Math.min(Math.abs(car.x-player.x),Math.abs(wagon.x-player.x))/22),atmosphere.train)
     if(time>noticeUntil)$('event').classList.remove('show')
-    if(!indoors&&!driving&&Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3&&!nearest)
+    if(cases.call.stage<6&&!indoors&&!driving&&Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3&&!nearest)
       objective.textContent='V · Enter '+fleet[unit.selectedIndex][0]
     $('district').textContent=driving?'Patrol · '+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:player.z>12?'The porches':player.x>24?'The quiet end of Main':'Bayou Main Street'
   }
@@ -608,7 +659,7 @@ for(const id of ['storm','survey'])$(id).disabled=true
 requestAnimationFrame(loop)
 // Read-only diagnostics used by the reproducible smoke test.
 window.townStudy={getState:()=>({
-  unit:unit.value,signal,team:radio?.team,driving,cruiser:{...cruiser},call:radio?.call.stage,report:radio?.call.report(),
+  bags:{...cases.bags},unit:unit.value,signal,team:radio?.team,driving,cruiser:{...cruiser},call:radio?.call.stage,report:radio?.call.report(),
   visit,doors:world.doors.map(d=>d.rotation.y),porchStep:cases.porch.step,porchResult:cases.porch.result,
   ready:visible,tracked:cases.tracked,records:cases.records,spill:cases.spill,step:cases.job.step,result:cases.job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
   motion:activeMotion,time,nearest:nearest?.title||null,

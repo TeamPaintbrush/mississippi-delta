@@ -1,5 +1,7 @@
 # Memory
 
+Current priority is [PC roadmap 5, 6 and 7](../../opentask.md#pc-roadmap). The first personal custody route is the Picture House alarm on Main Street. Patrol bags and review consequences persist per officer. Combat and Swamp Run still use separate saves. Keep the existing block for this work.
+
 Last full sync: 2026-12-17 (after the docs reorganization)
 
 Read this first. It points to the sources; if they disagree, the source wins.

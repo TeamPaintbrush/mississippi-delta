@@ -8,7 +8,7 @@ export class KeyboardInput {
       if(this.disabled||e.ctrlKey||e.metaKey||e.altKey)return
       // Keep native slider, select and button navigation while allowing WASD.
       if(['INPUT','SELECT','BUTTON','SUMMARY','TEXTAREA'].includes(e.target.tagName)
-        && !['KeyW','KeyA','KeyS','KeyD','KeyE','KeyT','KeyF','KeyR','KeyV','KeyL','ShiftLeft','ShiftRight','Escape'].includes(e.code))return
+        && !['KeyW','KeyA','KeyS','KeyD','KeyE','KeyT','KeyF','KeyR','KeyV','KeyI','KeyL','ShiftLeft','ShiftRight','Escape'].includes(e.code))return
       if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()
       if(!e.repeat)this.once.add(e.code)
       this.keys.add(e.code)

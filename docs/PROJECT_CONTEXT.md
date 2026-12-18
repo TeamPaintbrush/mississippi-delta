@@ -8,6 +8,8 @@ This brief consolidates the material available in the supplied project documents
 
 ## Current direction
 
+- Start [PC roadmap items 5, 6 and 7](../opentask.md#pc-roadmap) together on the current block. Use the Picture House warrant for the first personal booking, patrol economy and paired animation pass. The other calls still have their own outcomes.
+
 - Create an original game set in the Mississippi Delta, drawing on swamps, bayous, levees, farmland, rural roads, bridges, flooding, and small communities.
 - The desired presentation is an angled, top-down 3D game with expressive character animation, detailed environments, atmospheric lighting and effects, responsive and readable action, and polished interfaces.
 - The user referenced Matt Wolfe's *Deadfall* for its look, animation, polish, and iterative development approach. Build an original story, characters, places, and identity; do not reproduce the reference game's protected content.
