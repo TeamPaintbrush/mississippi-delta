@@ -192,7 +192,7 @@ const categories={
 let category, power=true
 const beam=byId('beam')
 function updateScene(){
-  loadouts.pose()
+  loadouts.pose(mixers[selected].time,action.getClip().name)
   const pulse=reduced.matches?0:Math.max(0,1-Math.abs(action.time*24%24-8)/2,(!paused&&performance.now()<flashUntil)?1:0)
   spark.intensity=category==='Weapons'&&verb==='Fire'?pulse**2*.85:0
   const equip=select.value==='Light equip'

@@ -1,3 +1,4 @@
+import {schedule} from './living.js'
 // The atmosphere slider spans the six hours from 17:30 to 23:30.
 export function evening(night){
   const minutes=1050+Math.round(360*night)
@@ -8,8 +9,8 @@ export function evening(night){
 
 // Booth bookings by shift. The seat determines direction and meal timing.
 const bookings=[[20,21,23],[7,22,24],[6,14,28]]
-export function diners(night,time){
-  return bookings[evening(night).shift].map((id,i)=>{
+export function diners(night,time,period){
+  return (period===undefined?bookings[evening(night).shift]:schedule(period).slice(10)).map((id,i)=>{
     const [x,z,side]=[[-4,-2.1,1],[-4,-2.1,-1],[4,1.85,1]][i]
     return {id,x,z:z+side*.92,heading:side>0?Math.PI:0,activity:(time+i*4)%13<8?'Eat':'Sit'}
   })

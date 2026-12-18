@@ -3,8 +3,8 @@ import * as T from 'three'
 // Add gestures to copies of Idle. Each track keeps the original rig's rest rotation.
 export function socialClips(clips){
   const idle=T.AnimationClip.findByName(clips,'Idle')
-  const gestures=['Talk','Work','Sit','Eat','Comply','Startle','Duck','Phone','Wounded','Cuff','Search','Book','Cuffed','Cuffed walk'].map(name=>{
-    const clip=(name==='Cuffed walk'?T.AnimationClip.findByName(clips,'Walk'):idle).clone()
+  const gestures=['Talk','Work','Sit','Eat','Comply','Startle','Duck','Phone','Wounded','Cuff','Search','Book','Cuffed','Cuffed walk','Enter car','Exit car','Escort','Limp','Loot'].map(name=>{
+    const clip=(['Cuffed walk','Escort','Limp'].includes(name)?T.AnimationClip.findByName(clips,'Walk'):idle).clone()
     clip.name=name
     const delta=new T.Quaternion()
     for(const track of clip.tracks){
@@ -14,9 +14,35 @@ export function socialClips(clips){
         const wave=Math.sin(t*3),beat=Math.pow(Math.max(0,Math.sin(t)),4)
         if((name==='Sit'||name==='Eat')&&track.name==='Pelvis.position')track.values[i*3+1]-=.42
         if((name==='Duck'||name==='Wounded')&&track.name==='Pelvis.position')track.values[i*3+1]-=.34
+        const vehicle=name==='Enter car'||name==='Exit car'
+        const bend=vehicle?.5-.5*Math.cos(t*.5):.5-.5*Math.cos(t)
+        const weight=name==='Exit car'?1-bend:bend
+        if(track.name==='Pelvis.position'){
+          if(vehicle)track.values[i*3+1]-=.39*weight
+          if(name==='Loot')track.values[i*3+1]-=.19*weight
+          if(name==='Limp')track.values[i*3+1]-=.075*beat
+        }
         if(channel!=='quaternion')continue
         let x=0,y=0,z=0
-        if(name.startsWith('Cuffed')){
+        if(vehicle||name==='Loot'){
+          const side=joint.endsWith('L')?1:-1
+          if(joint.startsWith('Thigh'))x=-(vehicle?1.48:.8)*weight
+          if(joint.startsWith('Shin'))x=1.47*weight
+          if(joint.startsWith('Foot')&&!vehicle)x=-.67*weight
+          if(joint==='Spine'){x=vehicle?.5*Math.sin(Math.PI*weight):.74*weight;y=.24*weight}
+          if(joint.startsWith('Arm'))x=vehicle?-.76*weight:-.5+side*.26*wave
+          if(joint.startsWith('Forearm'))x=vehicle?-.64*weight:-.56-.36*wave
+        }else if(name==='Limp'){
+          if(joint==='Spine'){x=.18;z=-.13-.13*beat}
+          if(joint==='ShinL')x=.32*beat
+          if(joint==='ForearmR')x=-1.5
+          if(joint==='ArmR')z=.42
+        }else if(name==='Escort'){
+          if(joint==='Spine')y=-.23
+          if(joint==='Head')y=-.26-.09*wave
+          if(joint==='ArmR')x=.62
+          if(joint==='ForearmR')x=-.58
+        }else if(name.startsWith('Cuffed')){
           if(joint==='Spine')x=.14
           if(joint==='Head')x=.22
           // Override the stride's opposing arm swing so the wrists stay paired.
@@ -84,6 +110,10 @@ export function socialClips(clips){
         }
         if(x||y||z)delta.setFromEuler(new T.Euler(x,y,z)).multiply(new T.Quaternion().fromArray(track.values,i*4)).toArray(track.values,i*4)
       }
+    }
+    if(name==='Enter car'||name==='Exit car'){
+      for(const track of clip.tracks)track.scale(.9/clip.duration)
+      clip.resetDuration()
     }
     return clip
   })

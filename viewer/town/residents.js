@@ -1,5 +1,5 @@
 import {streetReaction} from './street-reaction.js'
-import {evening} from './evening.js'
+import {schedule} from './living.js'
 import {optimizeActor} from './batch.js'
 import * as T from 'three'
 import {cast} from '../people/cast.js'
@@ -37,7 +37,7 @@ export function residentFactory(templates){
         if(action)action.fadeOut(.18)
         action=next.setEffectiveWeight(1).fadeIn(.18)
       }
-      const stride=(name==='Walk'||name==='Cuffed walk')?1.32:name==='Run'?3:0
+      const stride=['Walk','Cuffed walk','Limp'].includes(name)?1.32:name==='Run'?3:0
       if(stride&&dt>0&&moved<1)action.timeScale=T.MathUtils.clamp(moved/(dt*stride*c.height),.25,1.55)
       mixer.update(dt)
     }
@@ -45,35 +45,38 @@ export function residentFactory(templates){
   }
 }
 
-// Each slot has a sunset, dusk and night shift. Door visits include a stay inside.
+// Shift assignments come from the district clock. Door visits include a stay inside.
 export function neighborhood(scene,create){
   const slots=[
-    [[27,28,29],-30,-14,'shop'],[[14,17,25],-14,3,'shop'],
-    [[16,25,27],3,20,'shop'],[[5,19,26],20,20,'job'],
-    [[0,2,0],34,34,'meet'],[[3,1,3],36,36,'meet'],
-    [[7,21,24],-23,-23,'bench'],[[6,20,23],19,20,'porch'],
-    [[22,18,17],21,20,'porch'],[[10,26,19],-33,-33,'job']
+    [-30,-14,'shop'],[-14,3,'shop'],
+    [3,20,'shop'],[20,20,'job'],
+    [34,34,'meet'],[36,36,'meet'],
+    [-23,-23,'bench'],[19,20,'porch'],
+    [21,20,'porch'],[-33,-33,'job']
   ]
   let shift=-1,actors=[],stormUntil=0,lastThunder=0
   const cache=new Map()
-  return (dt,t,night,rain,thunder,player,low,incident=false,signal=0,traffic=[],sprinting=false)=>{
-    const phase=evening(night).shift
+  return (dt,t,night,rain,thunder,player,low,incident=false,signal=0,traffic=[],sprinting=false,period=5)=>{
+    const phase=period
     if(phase!==shift){
       shift=phase
-      for(const a of actors)a.model.visible=false
-      actors=slots.map(([ids])=>{
-        const id=ids[shift]
+      for(const a of actors)if(a)a.model.visible=false
+      actors=slots.map((_,i)=>{
+        const id=schedule(shift)[i]
+        if(id===null)return null
         if(!cache.has(id))cache.set(id,create(id,scene))
         return {...cache.get(id),react:streetReaction(id),travel:t,workTime:t}
       })
     }
     if(thunder!==lastThunder){lastThunder=thunder;stormUntil=t+1.85}
     const visible=[]
-    actors.forEach(({c,model,update,react},i)=>{
-      const [,a,b,kind]=slots[i]
+    actors.forEach((actor,i)=>{
+      if(!actor)return
+      const {c,model,update,react}=actor
+      const [a,b,kind]=slots[i]
       if(incident&&kind==='meet'){model.visible=false;return}
       const resident=actors[i]
-      let x=a,z=-8.6,angle=0,name=c.routine[phase],inside=false
+      let x=a,z=-8.6,angle=0,name=c.routine[phase%3],inside=false
       if(kind==='shop'){
         const d=b-a+6,cycle=2*d+16
         const u=(resident.travel*(1.12+c.index%4*.08)+i*7+4)%cycle
@@ -105,6 +108,8 @@ export function neighborhood(scene,create){
           name='Look around'
         }
       }
+      if(rain<.45&&kind==='porch'&&phase===3)name='Eat'
+      if(kind==='meet'&&phase===2)name=i%2?'Phone':'Look around'
       const reaction=react(dt,{x,z,kind},player,signal,t<stormUntil,incident,traffic,sprinting)
       // A person making a call or stepping back pauses their own walk clock.
       if(inside||!reaction.activity){

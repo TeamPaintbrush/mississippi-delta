@@ -27,11 +27,15 @@ Open **Combat** from the menu or visit `/town.html?mission=combat` on the develo
 - Choose personal booking at the confirmed warrant. Use E to search, load, unload by the station, enter, book at Reception, place in Holding and process the disposition. Bring the vehicle to the theater first for the full return drive. Clear the tipped crates on foot if necessary.
 - I opens the [patrol bags](../../docs/mechanics/resources-and-loot.md#main-street-patrol-prototype). Run `python3 viewer/town/tests/corruption.py` for the investigator’s alternate search, sale and review across a reload.
 - Escape pauses. Returning to the station from the pause screen is disabled during personal custody.
-- Atmosphere controls include time of day, automatic sunset into night, rain, volume, effects quality, reduced motion, a storm preview and an overview.
+- Atmosphere controls include time of day, automatic 24-hour lighting and changing weather, rain, volume, effects quality, reduced motion, a storm preview and an overview.
 
-## Evening routines
+## Daily routines
 
-The atmosphere slider spans 17:30–23:30. Street shifts and the three Magnolia booth guests change at 19:36 and 22:00. Work, breaks and meals use separate repeating timers. The courier alternates between shops every 56 simulation seconds, waiting when a pedestrian blocks the lane. New courier trips wait off the block during the alarm. The time slider changes the shift and lighting independently of the courier timer. Exterior doors swing on approach. Use E to transfer between separate scenes. Reduced motion skips the fade and snaps the door into position.
+The clock advances two game minutes per active second. Shifts start at 00:00, 05:00, 08:00, 11:30, 14:00, 17:30, 19:36 and 22:00. The street and diner share one roster. Relief workers take over the office, store and diner from 19:36 to 05:00 so mission counters stay open. Rain, time and emergency activity change traffic speeds. The time and rain sliders each disable their own automatic control.
+
+The per-officer key `delta.district.v1.<actor>` saves the clock, weather controls, elapsed time, resident memories, conversations and the west-lot incident. Embedded encounters receive a snapshot of the atmosphere and return elapsed time. Standalone combat and Swamp Run advance the sky and save on page exit. Swamp Run uses the deputy's settings. The incident timer only advances while playing Main Street. At 18 seconds a prowler approaches a parked sedan west of the station across Main. Get within four metres or sound the siren within 16 metres before the 911 call at 24 seconds to interrupt the theft. Unit 32 arrives and interviews Mabel Reed. Speak to her with T to record her account. Use `python3 viewer/town/tests/mission.py --living` to check intervention, physical response, the notebook, reloading and midnight.
+
+Work, breaks and meals use separate repeating timers. The courier alternates between shops every 56 simulation seconds, waiting when a pedestrian blocks the lane. New courier trips wait off the block during the alarm. The time slider changes the shift and lighting independently of the courier timer. Exterior doors swing on approach. Use E to transfer between separate scenes. Reduced motion skips the fade and snaps the door into position.
 
 Play and Explore Town share a shift. The per-officer key `delta.shift.v1.<actor>` records completed actions, choices, dispatch progress, filed reports, the tracked lead, curb event, patrol balances and custody parking checkpoint. The loader replays legal steps and reads earlier patrol logs. The garage runs in a temporary combat frame while the street is paused. Returning without a successful handoff keeps the garage objective open. The combat demo keeps its own progression.
 

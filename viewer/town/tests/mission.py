@@ -6,6 +6,7 @@ from zipfile import ZipFile
 from shutil import which
 from playwright.sync_api import sync_playwright
 
+living="--living" in sys.argv
 patrol="--patrol" in sys.argv
 porch="--porch" in sys.argv
 spill="--spill" in sys.argv
@@ -37,9 +38,9 @@ with sync_playwright() as pw:
         while(n--){stamp+=62.5;queue.splice(0).forEach(f=>f(stamp))}
       }
     }''')
-    if porch or patrol or spill or activities:
+    if porch or patrol or spill or activities or living:
         page.add_init_script('window.walking=true')
-        if activities or patrol:
+        if activities or patrol or living:
             if activities:
                 page.add_init_script("""if(!location.search.includes('scene='))localStorage.setItem('delta.shift.v1.deputy',JSON.stringify({step:4,rescue:['Surrendered','Surrendered','Escaped']}))""")
             page.add_init_script('''if(!location.search.includes('scene=')){
@@ -76,7 +77,7 @@ with sync_playwright() as pw:
         page.select_option('#unit',label='Municipal interceptor')
     page.click('#enter')
     page.wait_for_function("townStudy.getState().nearest")
-    if not (porch or patrol or spill or activities):page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
+    if not (porch or patrol or spill or activities or living):page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
     def action(choice=0):
         if patrol:print('Interact',page.evaluate('[townStudy.getState().call,townStudy.getState().nearest]'),flush=True)
         assert page.evaluate("townStudy.getState().nearest"),page.evaluate("townStudy.getState().player")
@@ -108,6 +109,46 @@ with sync_playwright() as pw:
           }finally{input([]);window.walking=false}
         }""",[x,z])
         if patrol:page.evaluate('window.walking=true')
+    if living:
+        walk(-30,-6.66)
+        walk(-36,-6.66)
+        walk(-36,5.9)
+        page.evaluate('window.walking=true')
+        page.wait_for_function("townStudy.getState().nearby.some(p=>p.activity==='Loot')")
+        walk(-36,7.6)
+        page.evaluate('window.walking=true')
+        page.wait_for_function("townStudy.getState().nearby.some(p=>p.role==='Mabel Reed' && p.activity==='Phone')")
+        page.wait_for_function("townStudy.getState().nearby.some(p=>p.role==='Deputy Bell' && p.activity==='Book')")
+        page.keyboard.press('KeyT')
+        page.wait_for_selector('#placePanel[open]')
+        assert 'Mabel Reed' in page.inner_text('#placeTitle'),page.inner_text('#placeTitle')
+        page.get_by_role('button',name='Record witness statement').click()
+        assert 'empty-handed' in page.inner_text('#placeText')
+        page.reload()
+        page.click('#enter')
+        page.keyboard.press('Escape')
+        page.get_by_role('button',name='Detective Notebook').click()
+        assert 'empty-handed' in page.inner_text('#caseSheet')
+        page.keyboard.press('Escape')
+        page.click('#environment summary')
+        page.fill('#day','50')
+        page.wait_for_function("townStudy.getState().clock.clock==='12:00'")
+        assert page.evaluate('townStudy.getState().night===0')
+        page.fill('#day','99.99')
+        page.check('#autoDay')
+        page.wait_for_function("townStudy.getState().clock.period===0")
+        page.click('#environment summary')
+        # The first door interaction offers The Last Delivery before entry.
+        page.wait_for_function('townStudy.getState().nearest && !townStudy.getState().paused')
+        action()
+        page.wait_for_function('townStudy.getState().step===1')
+        page.keyboard.press('KeyE')
+        page.click('#transfer')
+        page.wait_for_function("townStudy.getState().nearby.some(p=>p.id===36)")
+        assert not errors,errors
+        print('West lot, witness, unit response, saved statement, midnight and relief staff passed')
+        b.close()
+        sys.exit(0)
     if activities:
         def track(title):
             page.keyboard.press('Escape')

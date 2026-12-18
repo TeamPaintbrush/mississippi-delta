@@ -56,7 +56,8 @@ export function setupLoadouts(roster,onChange){
       apply()
       panel(false)
     },
-    pose(){
+    pose(t,name){
+      kit.animate(t,name,reduce.matches)
       // The mixer writes a uniform reveal scale. Derive length from X so
       // paused redraws never accumulate a scale change.
       kit.prop.scale.y=kit.prop.scale.x*variant.length

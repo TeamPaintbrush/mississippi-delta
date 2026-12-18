@@ -1,3 +1,4 @@
+import {district} from '../town/living.js'
 import {witness,updateRescue} from './rescue.js'
 import {progress,physicalEvidence} from './progress.js'
 import {box} from '../fleet/parts.js'
@@ -26,6 +27,10 @@ export async function combat(scene,renderer,world,loadModels){
   const site=garage?'Moss Motor':operation==='yard'?'Loading Yard':'Delta General'
   const kit={cool:params.get('lamp')==='cool',actor:params.get('actor')==='investigator'?'investigator':'deputy',vest:params.get('armor')==='vest',pouch:params.get('utility')==='pouch'}
   const gun=Object.hasOwn(pistols,params.get('sidearm'))?pistols[params.get('sidearm')]:pistols.delta
+  // A file URL frame may not share storage with its parent. Only the parent
+  // writes district history when an embedded encounter hands back control.
+  const life=embedded?district(kit.actor,()=>({getItem:()=>params.get('atmosphere')})):district(kit.actor)
+  if(!embedded)window.addEventListener('pagehide',life.save)
   const save=progress(kit.actor,gun)
   const officer=kit.actor==='deputy'?'Deputy':'Investigator'
   const dest=document.documentElement.hasAttribute('data-offline')?'Deputy.html':'index.html'
@@ -176,7 +181,7 @@ export async function combat(scene,renderer,world,loadModels){
     const report=game.state.result==='Street secured'?game.state.foes.map(a=>a.outcome||(a.stable?'Stabilized':'Injured')):null
     const {police,eli}=game.state
     const sceneReport={backup:!!police.partner,aid:!!eli?.treated,secured:police.drops.filter(item=>item.secured).length}
-    window.parent.postMessage({type:'garage-return',report,sceneReport},'*')
+    window.parent.postMessage({type:'garage-return',report,sceneReport,seconds:clock},'*')
   }
   let game=startGame()
   const cases=game.state.medical.supplies.map(p=>{
@@ -425,8 +430,9 @@ export async function combat(scene,renderer,world,loadModels){
         if(ending>.86){panel(true);return}
       }
     }
-    const ambience=weather.update(clock,dt,player,.34,.52,$('calm').checked,false)
-    audio.update(clock,.34,.52,0,ambience.train)
+    const sky=life.advanceSky(paused?0:dt)
+    const ambience=weather.update(clock,dt,player,sky.night,life.rain,$('calm').checked,false,false,sky.sun)
+    audio.update(clock,sky.night,life.rain,0,ambience.train)
     const units=[player,...foes]
     models.forEach((model,i)=>{
       model.pivot.visible=!!units[i]&&!units[i].concealed&&units[i].outcome!=='Escaped'
@@ -437,7 +443,7 @@ export async function combat(scene,renderer,world,loadModels){
     if(eli){
       const a=game.state.eli
       const walking=a.escort&&Math.hypot(player.x-a.x,player.z-a.z)<3.5
-      eli.update(dt,a.x,a.z,a.escort?-Math.PI/2:0,a.injured?'Wounded':walking?'Walk':a.escort?'Look around':'Duck',.05)
+      eli.update(dt,a.x,a.z,a.escort?-Math.PI/2:0,a.injured?'Wounded':walking?(a.treated?'Limp':'Walk'):a.escort?'Look around':'Duck',.05)
       const pos=screen(a,2.05)
       eli.label.style.left=pos.x+'px'
       eli.label.style.top=pos.y+'px'

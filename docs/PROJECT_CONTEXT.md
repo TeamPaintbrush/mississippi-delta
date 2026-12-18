@@ -49,6 +49,8 @@ Introduce advanced shooting skills gradually in later missions. The current PC c
 
 ## Civilian behavior
 
+Main Street now runs a 24-hour clock across street and diner shifts, weather, traffic and lighting. The first independent emergency is a west-lot break-in. The witness calls for help, a unit responds and proximity or siren use can change the statement. See the [living world checklist](../opentask.md#npc-intelligence-and-living-world). The named characters and timings are prototype choices.
+
 Combat supports five independent bystanders, warnings between neighbors, Z to clear the street, cover seeking, witness calls and a return to routines. Gunfire reports shorten backup arrival within the encounter. Direct fire is held for civilians and unidentified people. The wheelman starts disguised in Broken Freight and hidden in Hard Angles. Explore Town residents react to nearby activity and briefly remember incidents, sirens and thunder in conversation. These reactions do not change campaign saves.
 
 ## Direct screenshot review

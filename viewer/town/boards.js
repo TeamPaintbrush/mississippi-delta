@@ -4,7 +4,7 @@ import {delivery} from './delivery.js'
 import {porchStory} from './evening.js'
 
 // Read the live cases on pause. Only completed conversations enter the journal.
-export function investigation(panel,cases,dispatch,actor,resume,places,position){
+export function investigation(panel,cases,dispatch,actor,resume,places,position,life){
   let lastDelivery
   try{lastDelivery=localStorage.getItem('delta.lastDelivery.'+actor)}catch{}
   const pages=['station','notebook','field']
@@ -158,6 +158,14 @@ export function investigation(panel,cases,dispatch,actor,resume,places,position)
       card(points[location][1],entry.title,status,[step?.[1],...(view==='notebook'?notes:[])],
         step&&(offered?'Accept call':step[0]==='radio'?'File by radio':'Track lead'),action)
       if(view==='notebook')evidence(sheet.lastChild,notes.map((line,i)=>[entry.steps[i][1],line]))
+    }
+    if(life.elapsed>=24&&view!=='station'){
+      const phase=life.incident.phase
+      const status={calling:'911 call',responding:'Unit 32 en route',interview:'Unit 32 on scene',departing:'Unit 32 leaving',cleared:'Unit 32 clear'}[phase]
+      card(0,'West lot break-in',status,[
+        'Across from the sheriff’s office · Mabel Reed',
+        life.statement?life.account:'Press T by the west sedan to record a statement. Mabel returns at 05:00.'
+      ])
     }
     if(view==='field')map(leads,follow)
     if(!sheet.children.length)add(sheet,'p','No entries yet. Take an assignment to start your notes.')

@@ -5,6 +5,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Main Street daily shifts, six overnight relief workers and traffic changes. The 24-hour clock and changing weather carry into combat and Swamp Run. A west-lot theft triggers a witness call and Unit 32 response. Record the statement in the Detective Notebook.
+- New lead expressions, vest and pouch movement, enter and exit motions, escort walk, looting and injury reactions. The developer viewer adds five motion previews.
 - Picture House personal custody through search, cruiser transport, booking, holding, release or transfer and filing. Patrol bags, suspicion and pay save separately for each officer. Five new custody motions are available in the developer viewer.
 - Playable Chapter One encounters on Main Street. Escort Eli at Moss Motor, treat injuries, investigate The Missing Tow Truck and respond to three additional dispatch calls and two new street events.
 - Selectable Field Command pins and Detective Notebook evidence trails. Case steps, custody results and scene reports save by officer.

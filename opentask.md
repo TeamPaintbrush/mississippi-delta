@@ -27,6 +27,34 @@ Start with **5 → 6 → 7** on the existing block. The numbers below stay fixed
 - [ ] Review paired hand placement, door transitions and each vehicle with both leads.
 - [ ] Playtest the economy and review threshold before extending beyond patrol.
 
+## NPC intelligence and living world
+
+These checklists track the current Main Street work without renumbering the PC roadmap. Checked items apply to the playable prototype. Future districts still need these systems.
+
+- [ ] Full daily civilian schedules. Eight shifts and six relief workers cover the day. Add individual trips home and off-duty activities as the town expands.
+- [x] Expanded pedestrian behaviors. Morning calls, porch meals, storm responses and returning conversations.
+- [x] Dynamic traffic. Vary travel speeds by period, rain, sirens and dispatch response.
+- [x] Civilian emergency calls. Mabel reports the west-lot break-in.
+- [x] Witness memory across sessions. Keep recent memories and the recorded west-lot statement by officer.
+- [x] Police units responding physically to emergencies. Unit 32 drives in and the officer walks up to Mabel.
+- [x] Criminal activities independent of the player. The prowler acts even when the player is away.
+- [x] Persistent named characters. Mabel Reed and Deputy Bell retain their incident and conversation history.
+- [x] Dynamic weather throughout the playable world. Main Street, combat and Swamp Run share a rain cycle, lighting and ambient audio.
+- [x] Complete day-and-night cycle integration for the current scenes. Main Street passes its clock to embedded encounters and receives elapsed time on return.
+- [ ] Add more independent incidents, dispatch routes, callers and outcomes.
+
+## 9. Characters and animations
+
+- [ ] Finalize both playable character models after a close-up art and rig review.
+- [x] Improve facial details and expressions with blinking, brow movement and focused poses.
+- [x] Improve clothing and equipment movement with stride-driven vest and pouch motion.
+- [x] Vehicle entry and exit animations. Refine door and seat contact on all six vehicles.
+- [x] Arrest and escort animations. Restrained walking is paired with the officer’s escort gait.
+- [x] Searching and looting animations. Test search on the Picture House call and looting at the west sedan.
+- [x] Expanded injury animations. Hit reactions and Eli’s post-treatment limp.
+- [x] Additional civilian and criminal variations. West lot witness and prowler use distinct outfits and builds.
+- [ ] Review facial seams, cloth clipping and hand contact with both leads in daylight and night lighting.
+
 ## Where things live
 
 - [Characters](docs/story/characters/README.md): one file and backstory each; the README lists who is still unwritten.

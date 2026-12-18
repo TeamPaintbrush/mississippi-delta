@@ -42,10 +42,11 @@ export function fighter(scene,gltf,person,kit){
   const dressing=person?null:new T.Mesh(new T.CylinderGeometry(.046,.046,.115,12),
     new T.MeshStandardMaterial({color:0xf1e9cf}))
   if(dressing){dressing.rotation.z=Math.PI/2;pivot.add(dressing)}
-  let pistol
+  let pistol,animate
   if(!person){
     body.traverse(n=>{if(n.isMesh)n.material=n.material.clone()})
     const gear=wardrobe(body,kit.actor==='deputy'?'SHERIFF':'POLICE')
+    animate=gear.animate
     gear.vest.visible=kit.vest;gear.pouch.visible=kit.pouch
   }else{
     pistol=equipment(person.gun)
@@ -93,6 +94,7 @@ export function fighter(scene,gltf,person,kit){
     })
     for(const [node,q] of local)node.quaternion.copy(q)
     mixer.update(dt)
+    animate?.(mixer.time,a.hurt?'Hurt':a.pace>4?'Run':a.pace>.08?'Walk':'Aim',false)
     for(const [node,q] of local)q.copy(node.quaternion)
     pivot.position.set(a.x,(Math.abs(a.z)>5.45?.22:.05)+fall*.2,a.z)
     pivot.rotation.set(-fall*1.54,a.heading,0,'YXZ')
@@ -104,6 +106,8 @@ export function fighter(scene,gltf,person,kit){
     orient(pelvis,turn.multiply(rot(pelvis)))
     orient(spine,upper)
     spine.rotateX(.07+.16*reload-.35*a.hurt)
+    if(a.hurt)spine.rotateZ(.22*a.hurt)
+    if(fall&&a.outcome!=='Arrested')spine.rotateZ(.1*fall*Math.sin(3*mixer.time))
     if(a.packing)spine.rotateX(a.packing.bend*.63)
     prop.scale.setScalar(person?1:.00001)
     spark.scale.setScalar(.00001)

@@ -1,3 +1,4 @@
+import {district} from './living.js'
 import {caseFile} from './case-file.js'
 import {residentFactory} from './residents.js'
 import {members} from '../people/crews.js'
@@ -33,6 +34,8 @@ export async function playRun(scene,renderer,loadModels){
   }
   resize()
   window.addEventListener('resize',resize)
+  const life=district('deputy')
+  window.addEventListener('pagehide',life.save)
   const light=causeway(scene)
   const cruiser=vehicle(fleet[0])
   scene.add(cruiser.root)
@@ -99,10 +102,11 @@ export async function playRun(scene,renderer,loadModels){
     pack(s,deputy.pivot,time)
     cruiser.root.position.set(car.x,.04,car.z)
     cruiser.root.rotation.y=-Math.atan2(road(car.x+.1,s.route==='Swamp road')-car.z,.1)
-    cruiser.update(time,car.speed,dt,.44,false,false)
-    light(car.x,time,dt)
+    const sky=life.advanceSky(dt)
+    cruiser.update(time,car.speed,dt,sky.night,false,false)
+    light(car.x,time,dt,sky,life.rain,s.driving?car:player)
     audio.engine(time,car.speed,s.driving&&!s.result,false)
-    audio.update(time,.3,0,0,0)
+    audio.update(time,sky.night,life.rain,0,0)
     zoom=T.MathUtils.lerp(zoom,Number(s.driving),1-Math.exp(-dt*4))
     const focus=new T.Vector3(player.x+.6,.81,player.z).lerp(new T.Vector3(car.x+3,0,car.z),zoom)
     camera.position.copy(focus).add(new T.Vector3(-2-zoom*5,2.2+zoom*7,4+zoom*6))

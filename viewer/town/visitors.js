@@ -6,7 +6,7 @@ export function visitors(world,street,interiors,create){
   let seconds=7
   const collider={x:90,z:-4,w:4.6,d:1.9}
   world.obstacles.push(collider)
-  return (dt,time,night,player,area,nearby,reduced,reserveCurb=false)=>{
+  return (dt,time,night,player,area,nearby,reduced,reserveCurb=false,period)=>{
     // Defer new courier trips during the alarm. Let visits already in view finish.
     if(reserveCurb&&Math.abs(visitAt(seconds).x)>45)seconds=Math.floor(seconds/56)*56
     seconds=visitClock(seconds,dt,area===-1?player:{x:0,z:100})
@@ -32,7 +32,7 @@ export function visitors(world,street,interiors,create){
     }
     for(const actor of seats.values())actor.model.visible=false
     if(area===2){
-      for(const seat of diners(night,time)){
+      for(const seat of diners(night,time,period)){
         if(!seats.has(seat.id))seats.set(seat.id,create(seat.id,interiors[2].scene))
         const guest=seats.get(seat.id)
         show(guest,seat.x,seat.z,seat.heading,seat.activity,.56-.46*guest.c.height)

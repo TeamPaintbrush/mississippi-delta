@@ -143,7 +143,7 @@ To switch officers, open **Characters**, inspect the deputy or investigator and 
 
 Download [Town.zip](Town.zip), extract it, then open Town.html in Chrome or Edge. Choose **Enter Main Street** to enable movement and audio. The full [Deputy.zip](Deputy.zip) package also includes this file and connects it to **Explore town** on the main menu.
 
-Walk with WASD or arrow keys, hold Shift to run, press **E** at doors and counters, use **T** to talk to nearby residents and use the mouse wheel to zoom. Escape pauses. **Atmosphere** controls sunset into night, rain, sound volume, reduced motion and effect quality. Try the thunderstorm and the survey view.
+Walk with WASD or arrow keys, hold Shift to run, press **E** at doors and counters, use **T** to talk to nearby residents and use the mouse wheel to zoom. Escape pauses. **Atmosphere** controls a 24-hour clock, changing weather, rain, sound volume, reduced motion and effect quality. Try the thunderstorm and the survey view.
 
 [View the vehicle collection](art/fleet.jpg) · [View the new police equipment](art/police-equipment.jpg)
 
@@ -157,7 +157,11 @@ Press **I** to check [patrol bags and suspicion](docs/mechanics/resources-and-lo
 
 In **Explore town**, follow the marker to **The Porch on Main** and press **E** to begin **The Porch Light**. Photograph the label at Willow Cottage, compare the register at Delta General, return to the neighbor and file a report outside the station. Visit the porch afterward to hear the response.
 
-Move the time slider from 17:30 to 23:30 to compare three shifts. Watch the teal sedan park at the diner and general store. Follow the courier inside, or stop by a booth to talk with the dinner crowd.
+Move the time slider across a full day to compare eight shifts. One automatic day takes 12 minutes of active play. Adjusting a slider pauses its corresponding automatic control.
+
+**West lot break-in** — On a fresh officer save, cross Main Street from the sheriff’s office and go west to the parked sedan. The prowler appears about 18 seconds into active play. Approach quickly or sound the siren to interrupt the theft. Mabel Reed calls 911 and Unit 32 arrives. Press **T** near Mabel, choose **Record witness statement**, then open **Escape → Detective Notebook**. The event plays once per officer. If you missed it, Mabel is at the lot from 05:00 to 22:00.
+
+Watch the teal sedan park at the diner and general store. Follow the courier inside, or stop by a booth to talk with the dinner crowd.
 
 The block contains eight exterior buildings including the police station, general store, diner, garage, vacant businesses and porch homes. It includes moving Spanish moss, rain splashes, fog, insects and birds, delayed thunder, a pickup and wagon traveling in opposite directions and a distant train. Sound is synthesized. This is a stylized environment study for judging scale and mood before building the larger town. The sheriff’s office has eight walkable areas. [Delta General Store](art/store.jpg) and [Magnolia Diner](art/diner.jpg) have staffed interiors. During **The Last Delivery**, you can collect clues inside or use the storefront shortcut. Mobile support remains future work.
 

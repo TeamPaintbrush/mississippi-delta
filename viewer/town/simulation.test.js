@@ -89,8 +89,8 @@ test('both rigs support every shift gesture without changing their original clip
     const original=idle.tracks.find(track=>track.name==='Pelvis.position')
     const height=original.values[1]
     const all=socialClips(animations)
-    assert.equal(all.length,animations.length+14)
-    for(const name of new Set(['Comply','Eat','Startle','Phone','Duck','Wounded','Cuffed','Cuffed walk','Search','Cuff','Book',...cast.flatMap(c=>c.routine)])){
+    assert.equal(all.length,animations.length+19)
+    for(const name of new Set(['Comply','Eat','Startle','Phone','Duck','Wounded','Cuffed','Cuffed walk','Enter car','Exit car','Escort','Limp','Loot','Search','Cuff','Book',...cast.flatMap(c=>c.routine)])){
       const clip=all.find(c=>c.name===name)
       assert.ok(clip.validate(),name)
     }
@@ -504,4 +504,106 @@ test('a depleted shift can always request reserve fuel and one evidence seal',()
   }
   assert.equal(load().bags.fuel,15)
   assert.equal(load().bags.gear,1)
+})
+
+import {daylight,district,schedule,trafficSpeed,westLot} from './living.js'
+
+test('daily roster covers midnight through closing with no double bookings',()=>{
+  const periods=new Set()
+  for(let m=0;m<1440;m++){
+    const {period,night}=daylight(m)
+    periods.add(period)
+    assert.ok(night>=0&&night<=1)
+    const active=schedule(period).filter(id=>id!==null)
+    assert.equal(new Set(active).size,active.length)
+    assert.ok(active.every(id=>cast[id]))
+    assert.deepEqual(diners(night,0,period).map(p=>p.id),schedule(period).slice(10))
+  }
+  assert.equal(periods.size,8)
+  assert.equal(daylight(1440).clock,'00:00')
+  assert.equal(daylight(720).night,0)
+  assert.equal(daylight(0).night,1)
+})
+
+test('district clock, witness and incident persist separately for each officer',()=>{
+  const db=new Map()
+  const load=(id='deputy')=>district(id,()=>({getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)}))
+  const d=load()
+  d.setTime(1439)
+  assert.equal(d.tick(1,true).clock,'00:01')
+  const rain=d.rain
+  d.tick(24,false)
+  assert.equal(d.minutes,1)
+  assert.notEqual(d.rain,rain)
+  assert.equal(load().record(30).memory,'West lot')
+  d.remember(22,'Siren')
+  assert.equal(d.speak(22).visits,0)
+  assert.deepEqual(load().record(22),{visits:1,memory:'Siren'})
+  assert.equal(load('investigator').record(22).visits,0)
+  d.tick(60,true)
+  d.save()
+  assert.equal(load().incident.phase,'cleared')
+  assert.equal(load().record(30).memory,'West lot')
+})
+
+test('an emergency progresses without the player and affects traffic',()=>{
+  assert.deepEqual([0,20,27,33,40,57,62].map(t=>westLot(t).phase),
+    ['quiet','break-in','calling','responding','interview','departing','cleared'])
+  assert.equal(westLot(33).travel,.5)
+  assert.equal(westLot(42).officer,1)
+  assert.equal(westLot(61).travel,0)
+  assert.ok(trafficSpeed(4,2,1,true)<trafficSpeed(4,2,1,false))
+  assert.ok(trafficSpeed(4,2,1,false)<trafficSpeed(4,2,0,false))
+})
+
+test('approach interrupts the theft and changes the saved witness statement',()=>{
+  let raw
+  const load=()=>district('deputy',()=>({getItem:()=>raw,setItem:(_,s)=>{raw=s}}))
+  const d=load()
+  d.tick(19,true)
+  d.observe({x:-39,z:8},false)
+  assert.equal(d.interview(),false)
+  d.tick(6,true)
+  assert.ok(d.incident.interrupted)
+  assert.equal(d.incident.flee,1)
+  assert.ok(d.interview())
+  assert.ok(load().statement)
+  assert.match(load().account,/empty-handed/)
+  assert.equal(load().interview(),false)
+})
+
+test('embedded scenes share weather and time without consuming Main Street incidents',()=>{
+  const parent=district('deputy',()=>({getItem:()=>null,setItem:()=>{}}))
+  parent.tick(17)
+  const frame=district('deputy',()=>({getItem:()=>JSON.stringify(parent.atmosphere)}))
+  frame.advanceSky(40)
+  parent.advanceSky(40)
+  assert.equal(frame.minutes,parent.minutes)
+  assert.equal(frame.rain,parent.rain)
+  assert.equal(parent.incident.phase,'quiet')
+  parent.configure(false,.88)
+  const minute=parent.minutes
+  parent.advanceSky(70)
+  assert.equal(parent.rain,.88)
+  assert.equal(parent.minutes,minute)
+})
+
+import {staffedRoom} from './staff.js'
+test('six counters change staff at night and restore their day workers without duplicates',()=>{
+  const staff=[4,13,12,9,8,11].map(id=>[id,0,0,'Work'])
+  const models=[]
+  const shifts=staffedRoom({staff},source=>{
+    const c=typeof source==='number'?cast[source]:source
+    const model={visible:true}
+    models.push(model)
+    return {model,c,update(){}}
+  },{x:4,z:4})
+  for(const period of [5,6,7,0,1]){
+    const workers=shifts.map(update=>update(.1,period,30))
+    assert.equal(models.filter(m=>m.visible).length,6)
+    assert.equal(new Set(workers.map(p=>p.id)).size,6)
+    assert.ok(workers.every(p=>(p.id>=33)===(period===0||period>=6)))
+    for(const worker of workers)assert.ok(conversation(worker.id,0,0,0).reply)
+  }
+  assert.equal(models.length,12)
 })

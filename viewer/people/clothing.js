@@ -63,5 +63,36 @@ export function wardrobe(figure,patch){
   figure.traverse(node=>{
     if(node.material?.name==='333940')finish=node.material
   })
-  return {vest,pouch,prop,flash,finish}
+  // Measurements follow the two lead rigs in head-local metres.
+  const small=patch==='POLICE',face=new T.Group()
+  figure.getObjectByName('Head').add(face)
+  const lids=[],brows=[]
+  for(const side of [-1,1]){
+    const lid=new T.Mesh(new T.SphereGeometry(1,12,8),new T.MeshStandardMaterial({color:small?0xc1876b:0xb67857}))
+    lid.position.set(side*(small?.033:.038),small?.131:.138,small?.095:.103)
+    lid.scale.set(small?.02:.023,.008,.0028)
+    const brow=new T.Mesh(new T.BoxGeometry(small?.034:.038,.004,.003),new T.MeshStandardMaterial({color:small?0x2b2123:0x432d22}))
+    brow.position.copy(lid.position)
+    brow.rotation.y=side*.25
+    face.add(lid,brow)
+    lids.push(lid);brows.push(brow)
+  }
+  function animate(t,motion,reduced){
+    const stride=reduced?0:motion==='Run'?1:['Escort','Walk'].includes(motion)?.48:0
+    const cycle=t*(motion==='Run'?14:8.6)
+    vest.rotation.z=.025*stride*Math.sin(cycle)
+    vest.position.y=.006*stride*Math.cos(cycle*2)
+    pouch.rotation.x=.13*stride*Math.sin(cycle-.45)
+    pouch.rotation.z=.09*stride*Math.cos(cycle)
+    const focus=/Fire|Aim|Search|Cuff|Hurt/.test(motion)
+    const blink=reduced?0:Math.max(0,1-Math.abs(t%3.85-1.17)/.103)
+    lids.forEach((lid,i)=>{
+      const side=i?1:-1
+      lid.visible=blink>.02||motion==='Hurt'
+      lid.scale.y=.008*(motion==='Hurt'?1:blink)
+      brows[i].position.y=lid.position.y+(focus?.012:.017)
+      brows[i].rotation.z=side*(focus?.18:-.08)
+    })
+  }
+  return {vest,pouch,prop,flash,finish,animate}
 }

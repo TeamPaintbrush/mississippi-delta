@@ -1,5 +1,7 @@
 # Memory
 
+Main Street’s [living world and character pass](../../opentask.md#npc-intelligence-and-living-world) adds a daily roster, weather, witness records, the west-lot emergency and new rig motions. The district save is separate from case saves. The west-lot incident plays once per officer. Combat and Swamp Run advance the shared sky without consuming the street event. Swamp Run uses the deputy’s clock. Both lead models need art review.
+
 Current priority is [PC roadmap 5, 6 and 7](../../opentask.md#pc-roadmap). The first personal custody route is the Picture House alarm on Main Street. Patrol bags and review consequences persist per officer. Combat and Swamp Run still use separate saves. Keep the existing block for this work.
 
 Last full sync: 2026-12-17 (after the docs reorganization)
