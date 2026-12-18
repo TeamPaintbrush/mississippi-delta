@@ -90,7 +90,7 @@ here.with_name('town-map.svg').write_text(svg, encoding='utf-8')
 rows = ''.join(f'<tr><td>{k}</td><td>{v}</td></tr>' for k, v in counts.items())
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bayou Main Street town map</title>
 <style>body{{margin:0;padding:16px;background:#1b211d;color:#f1e8d0;font:14px "Segoe UI",Arial,sans-serif}}svg{{width:100%;height:auto}}td{{padding:2px 16px 2px 0}}a{{color:#e8b84b}}</style></head><body>
-<h1>Bayou Main Street · whole town</h1><p>{sum(counts.values())} buildings. Bright outlines are built today; dashed buildings are proposed. Hover for names. <a href="chapter-one-map.html">Chapter One block in detail</a></p>
+<p><a href="../../../maps/delta-loop-map.html">◀ Delta Loop: all six locations</a></p><h1>Bayou Main Street · whole town</h1><p>{sum(counts.values())} buildings. Bright outlines are built today; dashed buildings are proposed. Hover for names. <a href="chapter-one-map.html">Chapter One block in detail</a></p>
 {svg}<table>{rows}</table></body></html>"""
 here.with_name('town-map.html').write_text(page, encoding='utf-8')
 print(sum(counts.values()), counts)
@@ -115,4 +115,4 @@ road_svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.0f}" height="{H
 here.with_name('road-map.svg').write_text(road_svg, encoding='utf-8')
 here.with_name('road-map.html').write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bayou Main Street road map</title>
 <style>body{{margin:0;padding:16px;background:#1b211d;color:#f1e8d0;font:14px "Segoe UI",Arial,sans-serif}}svg{{width:100%;height:auto}}a{{color:#e8b84b}}</style></head><body>
-<h1>Bayou Main Street · roads</h1><p>Proposed road network. <a href="town-map.html">Town with buildings</a> · <a href="chapter-one-map.html">Chapter One block</a></p>{road_svg}</body></html>""", encoding='utf-8')
+<p><a href="../../../maps/delta-loop-map.html">◀ Delta Loop: all six locations</a></p><h1>Bayou Main Street · roads</h1><p>Proposed road network. <a href="town-map.html">Town with buildings</a> · <a href="chapter-one-map.html">Chapter One block</a></p>{road_svg}</body></html>""", encoding='utf-8')

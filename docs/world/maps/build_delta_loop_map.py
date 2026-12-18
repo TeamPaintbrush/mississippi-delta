@@ -38,7 +38,7 @@ def seg_hit(a, b, c, d):
     t = ((c[0]-a[0])*s[1] - (c[1]-a[1])*s[0]) / den; u = ((c[0]-a[0])*r[1] - (c[1]-a[1])*r[0]) / den
     return (a[0] + t*r[0], a[1] + t*r[1]) if 0 <= t <= 1 and 0 <= u <= 1 else None
 
-layers = {k: [] for k in ('ground','swamp','fields','water','rail','roads','bridges','areas','shadow','roofs','trees','route','labels')}
+layers = {k: [] for k in ('ground','swamp','fields','water','rail','roads','bridges','areas','shadow','roofs','trees','route','labels','links')}
 def poly(layer, line, color, w, extra='', cap='round'):
     pts = ' '.join(f'{X(x):.0f},{Y(z):.0f}' for x, z in line)
     layers[layer].append(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="{w*S:.1f}" stroke-linecap="{cap}" stroke-linejoin="round" {extra}/>')
@@ -220,7 +220,17 @@ if os.environ.get('REFDEBUG'):
             pts = ' '.join(f'{X(x):.0f},{Y(z):.0f}' for x, z in smooth_closed(shape, 6))
             layers['areas'].append(f'<polygon points="{pts}" fill="none" stroke="#ffffff" stroke-width="2.5"/>')
         label(*v['c'], v['name'], 14, True, '#000', 'labels')
-order = ['ground','swamp','fields','water','rail','roads','bridges','areas','shadow','roofs','trees','route','labels']
+# links to the Bayou Main Street maps (the only location with HTML maps so far)
+TOWN = '../locations/bayou-main-street/maps/'
+def link_poly(shape, href, title):
+    pts = ' '.join(f'{X(x):.0f},{Y(z):.0f}' for x, z in smooth_closed(shape, 10))
+    layers['links'].append(f'<a href="{href}"><polygon points="{pts}" fill="transparent" stroke="none" pointer-events="all" style="cursor:pointer"><title>{escape(title)}</title></polygon></a>')
+link_poly(LOC['main']['pts'], TOWN + 'town-map.html', 'Open the Bayou Main Street town map')
+link_poly(LOC['main']['sub'][0][1], TOWN + 'town-map.html', 'Open the Bayou Main Street town map (industrial district)')
+cbx, cbz = Mp((735, 462)); cw, cd = 126, 90
+layers['links'].append(f'<a href="{TOWN}chapter-one-map.html"><rect x="{X(cbx-cw/2):.0f}" y="{Y(cbz-cd/2):.0f}" width="{cw*S:.0f}" height="{cd*S:.0f}" fill="#c0562f" fill-opacity=".12" stroke="#c0562f" stroke-width="3" stroke-dasharray="8 5" style="cursor:pointer"><title>Open the Chapter One block (Main Street, 126 m)</title></rect></a>')
+label(cbx, cbz + cd/2 + 22, 'Chapter One block', 11, True, '#a03c1c')
+order = ['ground','swamp','fields','water','rail','roads','bridges','areas','shadow','roofs','trees','route','labels','links']
 body = '\n'.join(f'<g id="{k}">{"".join(layers[k])}</g>' for k in order)
 svg = (f'<svg id="map" xmlns="http://www.w3.org/2000/svg" width="{W_U*S:.0f}" height="{H_U*S:.0f}" viewBox="0 0 {W_U*S:.0f} {H_U*S:.0f}" font-family="Georgia, serif">{body}</svg>')
 here = Path(__file__)
@@ -231,14 +241,14 @@ css_focus = ''.join(f'#map[data-focus="{k}"] .area[data-loc="{k}"]{{fill-opacity
 html = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delta Loop: the six locations</title>
 <style>body{margin:0;padding:16px;background:#1b211d;color:#f1e8d0;font:14px "Segoe UI",Arial,sans-serif}svg{width:100%;height:auto;border:2px solid #4b2a1d}a{color:#e8b84b}label{margin-right:14px}
 .wrap{display:grid;grid-template-columns:230px 1fr;gap:14px}.side{display:flex;flex-direction:column;gap:6px}button{background:#2a332d;color:#f1e8d0;border:0;padding:8px 10px;text-align:left;cursor:pointer;font:inherit}button:hover,button.on{background:#43503f}
-#map[data-focus] .area{fill-opacity:.06;stroke-opacity:.35}__CSS__ .note{font-size:12px;opacity:.8}</style></head><body>
+#map[data-focus] .area{fill-opacity:.06;stroke-opacity:.35}__CSS__ .note{font-size:12px;opacity:.8}.side a{padding:6px 10px;background:#2a332d}.side a:hover{background:#43503f}</style></head><body>
 <h1>Delta Loop · the six locations</h1>
-<p>A proposed, compressed layout (about 2.6 km by 1.7 km). Boundaries, roads and distances are first guesses. Solid outlines are locations; dashed outlines are areas inside them. The route north is numbered 1 to 6. <a href="../locations/README.md">Locations</a></p>
+<p>A proposed, compressed layout (about 2.6 km by 1.7 km). Boundaries, roads and distances are first guesses. Solid outlines are locations; dashed outlines are areas inside them. The route north is numbered 1 to 6. <b>Click Bayou Main Street on the map to open its town map, or the red box to open the Chapter One block.</b> <a href="../locations/README.md">Locations</a></p>
 <p><label><input type="checkbox" checked data-g="trees"> Trees</label><label><input type="checkbox" checked data-g="fields"> Fields</label><label><input type="checkbox" checked data-g="roofs"> Buildings</label><label><input type="checkbox" checked data-g="areas"> Boundaries</label><label><input type="checkbox" checked data-g="route"> Route</label><label><input type="checkbox" checked data-g="labels"> Labels</label></p>
-<div class="wrap"><div class="side"><b>Click a location to highlight it</b>__BTN__<button id="all">Show all</button><p class="note">Memphis is never reached. Its box is the exit at the top of the map, and the bluff approach is optional.</p></div>__SVG__</div>
+<div class="wrap"><div class="side"><b>Click a location to highlight it</b>__BTN__<button id="all">Show all</button><b>Bayou Main Street maps</b><a href="__T__town-map.html">Whole town</a><a href="__T__road-map.html">Roads</a><a href="__T__swamp-town-map.html">Spread out in the swamp</a><a href="__T__chapter-one-map.html">Chapter One block</a><p class="note">Memphis is never reached. Its box is the exit at the top of the map, and the bluff approach is optional.</p></div>__SVG__</div>
 <script>const m=document.getElementById('map');document.querySelectorAll('[data-g]').forEach(c=>c.onchange=()=>document.getElementById(c.dataset.g).style.display=c.checked?'':'none');
 document.querySelectorAll('button[data-loc]').forEach(b=>b.onclick=()=>{m.dataset.focus=b.dataset.loc;document.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 document.getElementById('all').onclick=()=>{delete m.dataset.focus;document.querySelectorAll('button').forEach(x=>x.classList.remove('on'))}</script></body></html>'''
-html = html.replace('__CSS__', css_focus).replace('__BTN__', btn).replace('__SVG__', svg)
+html = html.replace('__T__', TOWN).replace('__CSS__', css_focus).replace('__BTN__', btn).replace('__SVG__', svg)
 here.with_name('debug-ref.html' if os.environ.get('REFDEBUG') else 'delta-loop-map.html').write_text(html, encoding='utf-8')
 print(counts, tcount, 'trees')

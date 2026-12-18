@@ -98,6 +98,7 @@ label{display:block;padding:3px 0}button{margin:0 4px 4px 0;padding:7px 11px;bac
 button.on{background:#e0524a;color:#111}#story{min-height:110px;border-left:3px solid #e0524a;padding-left:10px}
 .leg{cursor:pointer}.leg.on circle{stroke:#fff;stroke-width:5}
 </style></head><body><main>__SVG__</main><aside>
+<p><a href="../../../maps/delta-loop-map.html" style="color:#e8b84b">◀ Delta Loop: all six locations</a><br><a href="town-map.html" style="color:#e8b84b">Whole town map</a> · <a href="road-map.html" style="color:#e8b84b">Road map</a></p>
 <h2>Show</h2>
 <label><input type="checkbox" data-layer="planned" checked> Planned areas</label>
 <label><input type="checkbox" data-layer="main" checked> Main case</label>

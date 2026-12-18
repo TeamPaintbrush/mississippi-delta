@@ -148,7 +148,7 @@ here = Path(__file__)
 here.with_name('swamp-town-map.svg').write_text(svg, encoding='utf-8')
 here.with_name('swamp-town-map.html').write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bayou Main Street, spread out</title>
 <style>body{{margin:0;padding:16px;background:#1b211d;color:#f1e8d0;font:14px "Segoe UI",Arial,sans-serif}}svg{{width:100%;height:auto;border:2px solid #4b2a1d}}a{{color:#e8b84b}}label{{margin-right:14px}}</style></head><body>
-<h1>Bayou Main Street · spread out in the swamp</h1><p>{sum(counts.values())} buildings. Layout study only; hover roads and buildings for names. <a href="road-map.html">Road map</a> · <a href="town-map.html">Schematic town</a> · <a href="chapter-one-map.html">Chapter One block</a></p>
+<p><a href="../../../maps/delta-loop-map.html">◀ Delta Loop: all six locations</a></p><h1>Bayou Main Street · spread out in the swamp</h1><p>{sum(counts.values())} buildings. Layout study only; hover roads and buildings for names. <a href="road-map.html">Road map</a> · <a href="town-map.html">Schematic town</a> · <a href="chapter-one-map.html">Chapter One block</a></p>
 <p><label><input type="checkbox" checked data-g="trees"> Trees</label><label><input type="checkbox" checked data-g="fields"> Fields</label><label><input type="checkbox" checked data-g="labels"> Labels</label></p>{svg}
 <script>document.querySelectorAll('[data-g]').forEach(c=>c.onchange=()=>document.getElementById(c.dataset.g).style.display=c.checked?'':'none')</script></body></html>""", encoding='utf-8')
 print(counts, len(layers['trees']), 'trees')
