@@ -11,6 +11,7 @@ Build in the existing PC browser prototype, one reviewable step at a time. The f
 5. Civilians who run and hide, then disguised and hidden criminals.
 6. One gang boss fight in four waves (see the [comparison](inspiration/comparison-SoD2vsMissDelta.md#plague-hearts-become-gang-bosses)).
 7. Cash upgrades and debts, allies, traits, wounds, vehicle damage and calls.
+8. A spawn and despawn bubble with caps for pedestrians and cars, loading chunks near the player, and a frame-rate check on a low-end laptop. See [world persistence](world-persistence.md). Do this before the map grows beyond one block.
 
 Ask the user before starting anything this list does not cover.
 

@@ -9,8 +9,10 @@ How the game works. Rules live here; places live in [world](../world/locations/R
 | [resources-and-loot.md](resources-and-loot.md) | The five bags (Cash, Product, Evidence, Gear, Fuel), cash and debt, duffel bags, saving the loot. |
 | [suspicion-and-getting-caught.md](suspicion-and-getting-caught.md) | Law and street suspicion, and who can catch a dirty cop where. |
 | [case-file-recovery-and-death.md](case-file-recovery-and-death.md) | Case file, wounds, allies, traits, vehicles, saving, death and restarts. |
+| [world-persistence.md](world-persistence.md) | The rings around the player, what loads, what despawns, and what never does. Caps to test. |
 | [build-order.md](build-order.md) | The order Codex builds the systems in. |
 | [investigation-menus.md](investigation-menus.md) | Station board, notebook and field dispatch menus. |
 | [inspiration/comparison-SoD2vsMissDelta.md](inspiration/comparison-SoD2vsMissDelta.md) | Standalone research on State of Decay 2. Not a design document. |
+| [inspiration/despawning-research.md](inspiration/despawning-research.md) | Standalone research on how games despawn people and cars. |
 
 Chapter-specific missions, activities and screens live with their chapter, for example [Chapter One](../story/chapter-01-the-last-delivery/plan.md).

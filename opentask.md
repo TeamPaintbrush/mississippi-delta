@@ -4,7 +4,7 @@
 
 - [Characters](docs/story/characters/README.md): one file and backstory each; the README lists who is still unwritten.
 - [Game mechanics index](docs/mechanics/README.md): rules by topic. [Chapter One](docs/story/chapter-01-the-last-delivery/plan.md): its plan, activities, presentation and catalogue. Add each new chapter as `docs/story/chapter-NN-name/`.
-- [Build order](docs/mechanics/build-order.md#build-order-for-codex): steps 1 to 5 are prototyped; 6 (gang boss waves) is not started; 7 is partly done.
+- [Build order](docs/mechanics/build-order.md#build-order-for-codex): steps 1 to 5 are prototyped; 6 (gang boss waves) is not started; 7 is partly done; 8 (despawn bubble and frame-rate check) is new and not started.
 - [Improvement backlog](docs/Development/improvements.md) and [future ideas](docs/Development/future-ideas.MD): proposals not yet scheduled.
 - [Deferred](docs/memory/later_roadmaps.md) · [Changelog](docs/changelogs/CHANGELOG.md) · [The build](docs/changelogs/THE_BUILD.md) · [Memory](docs/memory/memory.md)
 
