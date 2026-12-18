@@ -45,60 +45,74 @@ def poly(layer, line, color, w, extra='', cap='round'):
 def label(x, z, s, size=14, bold=False, color='#2b2a1f', layer='labels'):
     layers[layer].append(f'<text x="{X(x):.0f}" y="{Y(z):.0f}" font-size="{size}" fill="{color}" text-anchor="middle"{" font-weight=\"bold\"" if bold else ""} style="paint-order:stroke;stroke:#f3ecd2;stroke-width:3.5px">{escape(s)}</text>')
 
-# ---- the six locations (boundaries are proposals)
+# ---- geometry is traced from the reference image (1536 x 1024 px) and converted to metres
+REF = "references/concepts/Mississippi Delta_ Delta Loop Map-1.png"
+KX, KZ = 2600 / 1536, 1700 / 1024
+def M(pts): return [(x * KX, y * KZ) for x, y in pts]
+def Mp(pt): return (pt[0] * KX, pt[1] * KZ)
+
 LOC = {
  'main':  dict(name='Bayou Main Street', gang='Piney Woods Outlaws', color='#b56a2d', n=96, num=3,
-               pts=[(820,650),(1050,590),(1290,640),(1330,800),(1180,930),(900,920),(790,790)], c=(1060,770),
-               sub=[('Industrial outskirts (Map 05)',[(560,470),(760,440),(820,560),(700,650),(540,600)],16)]),
+               pts=M([(590,400),(700,370),(830,380),(880,440),(870,520),(780,555),(660,545),(600,490)]), c=Mp((735,460)),
+               sub=[('Industrial outskirts (Map 05, ref. T1 Rivermill)', M([(160,200),(240,120),(400,105),(430,180),(400,230),(250,250)]), 16)]),
  'water': dict(name='Town at the Water', gang='Black Bayou Reapers', color='#355d80', n=51, num=1,
-               pts=[(250,1130),(520,1090),(760,1200),(780,1380),(560,1470),(280,1420),(190,1280)], c=(500,1280),
-               sub=[('Floodplain road (Map 06)',[(800,1230),(990,1260),(1000,1370),(800,1400)],3)]),
+               pts=M([(130,650),(250,600),(380,640),(440,730),(380,800),(250,790),(150,740)]), c=Mp((280,700)),
+               sub=[('Floodplain road (Map 06)', M([(450,745),(570,750),(580,800),(455,815)]), 3)]),
  'swamp': dict(name='Swamp Crossing', gang='Gator Boys', color='#516537', n=40, num=2,
-               pts=[(1060,1200),(1330,1150),(1600,1230),(1640,1420),(1360,1500),(1080,1430)], c=(1340,1320),
-               sub=[('Ghost hamlet (Map 07)',[(1650,1330),(1830,1300),(1910,1420),(1750,1500),(1650,1450)],5)]),
+               pts=M([(800,620),(940,600),(1060,650),(1070,740),(960,800),(830,780),(790,700)]), c=Mp((930,700)),
+               sub=[('Ghost hamlet (Map 07, ref. T5 Hollow Creek)', M([(1150,650),(1260,630),(1400,660),(1440,740),(1330,780),(1190,760)]), 5)]),
  'levee': dict(name='Levee Road', gang='Levee Kings', color='#973f38', n=24, num=4,
-               pts=[(1900,420),(2150,360),(2330,600),(2350,1000),(2180,1160),(1990,1080),(1960,760)], c=(2150,760),
-               sub=[('Farm grid (Map 04)',[(2020,900),(2260,880),(2290,1080),(2090,1110)],6)]),
+               pts=M([(1110,200),(1250,230),(1340,330),(1370,470),(1330,560),(1230,520),(1150,420),(1090,300)]), c=Mp((1240,400)), lab=Mp((1225,612)),
+               sub=[('Farm grid (Map 04, ref. T2 Pine Grove)', M([(1200,60),(1370,50),(1440,170),(1390,290),(1240,300),(1190,170)]), 6)]),
  'rest':  dict(name='Highway Rest Stops', gang='Long Haulers', color='#7a6a8f', n=16, num=5,
-               pts=[(1640,150),(1960,140),(1990,330),(1650,330)], c=(1810,240),
-               extra=[[(700,170),(900,170),(900,320),(700,320)],[(1990,1290),(2200,1300),(2210,1430),(2000,1440)]],
-               sub=[('Service row (Map 11)',[(1700,340),(1960,350),(1960,410),(1700,400)],4)]),
+               pts=M([(840,70),(980,110),(985,180),(850,165)]), c=Mp((915,125)), lab=Mp((1075,90)),
+               extra=[M([(520,120),(610,110),(620,185),(525,195)]), M([(540,790),(660,785),(670,850),(550,855)])],
+               sub=[('Service row (Map 11)', M([(870,190),(985,205),(990,250),(880,240)]), 4)]),
  'memphis': dict(name='Memphis (never reached)', gang='Finale areas, off the map', color='#5b6770', n=0, num=6,
-               pts=[(1050,0),(1400,0),(1400,95),(1050,95)], c=(1225,45),
-               sub=[('Bluff approach (Map 03, optional)',[(1130,100),(1370,100),(1370,215),(1130,215)],0)]),
+               pts=[(1100,0),(1500,0),(1500,55),(1100,55)], c=(1287,28), lab=(1690,34),
+               sub=[('Bluff approach (Map 03, optional)', [(1180,62),(1420,62),(1420,108),(1180,108)], 0)]),
 }
-loop = smooth_closed([(1300,230),(1800,240),(2250,380),(2420,760),(2300,1200),(1900,1500),(1300,1590),(700,1530),(300,1230),(190,760),(380,380),(800,250)], 12)
-river = smooth([(1520,0),(1560,230),(1560,450),(1600,700),(1470,940),(1250,1100),(950,1200),(700,1290),(420,1400),(150,1520)], 14)
-creek = smooth([(560,980),(900,970),(1150,1010),(1250,1100)], 10)
-roads = {
- 'main_west': (smooth([(1050,780),(700,770),(190,760)]), 'county', 'Main Street west road'),
- 'main_east': (smooth([(1050,780),(1300,775),(1585,760),(1950,745),(2420,760)]), 'county', 'Main Street east road'),
- 'main_north': (smooth([(1100,650),(1190,450),(1300,230)]), 'county', 'North road to Memphis'),
- 'main_south': (smooth([(1100,920),(1150,1060),(1230,1190),(1320,1320),(1300,1590)]), 'county', 'Main road through Swamp Crossing'),
- 'causeway': (smooth([(700,1320),(900,1290),(1100,1260),(1230,1230)]), 'county', 'Causeway'),
- 'water_loop': (smooth([(480,1300),(380,1340),(300,1232)]), 'dirt', 'Water town road'),
- 'levee': (smooth([(1950,320),(2120,520),(2150,800),(2140,1100),(2000,1250)]), 'gravel', 'Levee crest road'),
- 'north_hwy': (smooth([(1300,230),(1300,110),(1300,0)]), 'hwy', 'Highway to Memphis'),
- 'ghost': (smooth([(1480,1420),(1650,1405),(1760,1350),(1850,1400),(1760,1460),(1650,1440)]), 'dirt', 'Ghost hamlet loop'),
- 'farm1': (smooth([(1960,790),(2100,860),(2150,900)]), 'dirt', 'Farm track'),
- 'farm2': (smooth([(600,760),(560,600),(620,480)]), 'dirt', 'Service road to the industrial outskirts'),
- 'farm3': (smooth([(1300,780),(1400,900),(1470,940)]), 'dirt', 'Back track'),
- 'truckstop': (smooth([(1800,240),(1830,330),(1830,400)]), 'county', 'Service lane'),
-}
-rail = smooth([(480,420),(660,540),(850,690),(1050,800)], 8)
+loop = smooth_closed(M([(760,70),(900,110),(1000,145),(1070,150),(1110,170),(1140,210),(1220,300),(1280,340),(1330,400),(1340,470),(1315,520),(1280,560),(1230,585),(1170,605),(1120,630),(1105,670),(1070,730),(1000,765),(900,790),(800,805),(720,808),(640,815),(560,812),(500,805),(450,800),(390,785),(330,765),(290,735),(240,715),(180,695),(130,670),(80,630),(60,580),(65,535),(85,500),(115,470),(150,452),(190,442),(215,420),(230,390),(265,365),(320,340),(375,315),(405,285),(425,245),(445,205),(485,175),(540,150),(600,128),(650,105),(700,88)]), 6)
+river = smooth(M([(905,0),(900,100),(940,200),(985,340),(1060,430),(1135,505),(1140,570),(1090,610),(1035,600),(980,625),(940,645),(880,690),(870,740),(900,800),(950,880),(960,1024)]), 10)
+creek = smooth(M([(0,235),(70,270),(120,330),(170,390),(150,437),(125,500),(135,570),(150,640)]), 8)
+creek2 = smooth(M([(445,300),(432,400),(415,463),(430,540),(470,610),(520,660)]), 8)
+# Roads traced from the reference image (see trace_reference_roads.py and the red/yellow overlay in debug-ref.svg)
+ROADS_REF = [
+ ('west',   'county', 'West road to the Rivermill bridge', [(610,452),(567,447),(511,442),(470,450),(436,456),(405,461),(386,466),(322,463),(280,450),(231,428)]),
+ ('sw',     'county', 'South-west road to Bayou Point',    [(600,495),(564,513),(535,550),(517,561),(497,566),(473,577),(458,599),(441,613),(388,634),(360,659),(330,680),(295,692)]),
+ ('nw',     'county', 'North-west road to Rivermill',      [(612,440),(618,405),(594,395),(584,372),(579,338),(563,325),(524,319),(504,308),(490,285),(470,255),(442,228)]),
+ ('ne',     'county', 'North-east road to Pine Grove',     [(840,450),(866,420),(895,392),(939,374),(989,345),(1029,324),(1043,307),(1066,270),(1099,257),(1145,241),(1164,223),(1202,205),(1215,177),(1215,163),(1199,130),(1200,105),(1223,96)]),
+ ('east',   'county', 'East road over the bayou bridge',   [(880,490),(932,493),(974,488),(1026,475),(1071,487),(1116,505),(1160,508),(1193,519),(1242,505),(1320,473),(1351,471),(1417,483),(1437,494),(1499,473)]),
+ ('se',     'county', 'South-east road to the loop',       [(850,520),(870,545),(878,570),(887,599),(886,610),(905,634),(925,641),(934,646),(968,666),(991,680),(1030,686),(1079,688),(1089,678),(1104,650),(1118,632)]),
+ ('north',  'dirt',   'North lane',                        [(668,352),(673,301),(695,267),(692,225),(702,195),(740,165),(775,150)]),
+ ('bridges','dirt',   'Dirt road over the south bridges',  [(887,599),(925,592),(975,602),(999,596),(1050,604),(1100,630)]),
+ ('link',   'dirt',   'Link between the east and south roads', [(974,488),(978,531),(977,573),(999,596)]),
+ ('ghost',  'dirt',   'Road to Hollow Creek',              [(1079,688),(1130,695),(1190,705),(1250,720),(1330,735),(1420,725)]),
+ ('east2',  'dirt',   'East lane',                         [(1320,548),(1368,566),(1420,575),(1486,589)]),
+ ('south',  'dirt',   'South road from the loop',          [(668,812),(666,821),(653,832),(648,849),(630,869),(623,891),(621,921),(590,946)]),
+ ('south2', 'dirt',   'Farm lane',                         [(624,897),(595,886),(539,875),(513,871)]),
+ ('rivermill','dirt', 'Rivermill access',                  [(272,196),(299,207),(340,205),(395,205),(428,232)]),
+ ('rivermill2','dirt','Rivermill docks road',              [(168,309),(195,292),(223,271),(299,207)]),
+ ('pinegrove','dirt', 'Pine Grove loop',                   [(1062,216),(1092,230),(1099,257)]),
+ ('levee',  'gravel', 'Levee crest road',                  [(1202,205),(1215,260),(1195,330),(1180,400),(1190,450),(1160,508)]),
+ ('bayou_pt','dirt',  'Bayou Point lanes',                 [(328,712),(363,730),(400,750)]),
+]
+roads = {k: (smooth(M(pts), 8), kind, name) for k, kind, name, pts in ROADS_REF}
+roads['north_hwy'] = (smooth([Mp((760,70)), (1287,60), (1287,0)], 6), 'hwy', 'Highway to Memphis')
+rail = smooth(M([(300,200),(440,300),(560,400),(640,470)]), 8)
 
 # ---- ground, water, swamp, fields
 layers['ground'].append(f'<rect width="{W_U*S:.0f}" height="{H_U*S:.0f}" fill="#d3dba4"/>')
-bay = smooth_closed([(0,1330),(240,1380),(470,1470),(520,1600),(300,1700),(0,1700)], 8)
+bay = smooth_closed(M([(0,700),(100,730),(230,790),(360,830),(430,890),(470,1024),(0,1024)]), 8)
 layers['water'].append(f'<polygon points="{" ".join(f"{X(x):.0f},{Y(z):.0f}" for x,z in bay)}" fill="#3e6d78"/>')
-poly('water', river, '#3e6d78', 70); poly('water', river, '#8dbcc0', 52); poly('water', creek, '#3e6d78', 34); poly('water', creek, '#8dbcc0', 22)
-ponds = [(1380,1330,260,160),(1540,1060,120,90),(2250,1440,170,90),(220,420,150,110),(2200,260,110,80),(900,1480,140,70)]
-for cx, cz, rx, rz in ponds:
+poly('water', river, '#3e6d78', 60); poly('water', river, '#8dbcc0', 44); poly('water', creek, '#3e6d78', 40); poly('water', creek, '#8dbcc0', 28); poly('water', creek2, '#3e6d78', 26); poly('water', creek2, '#8dbcc0', 16)
+swamp_zones = [(*Mp(c[:2]), c[2]*KX, c[3]*KZ) for c in [(80,300,120,110),(100,630,80,50),(590,860,160,70),(1000,880,120,70),(1010,690,150,70),(380,520,90,50),(1250,880,110,60)]]
+for cx, cz, rx, rz in swamp_zones:
     layers['swamp'].append(f'<ellipse cx="{X(cx):.0f}" cy="{Y(cz):.0f}" rx="{rx*S:.0f}" ry="{rz*S:.0f}" fill="#a3b284" stroke="#6f8156" stroke-width="2"/>')
-swamp_zones = [(1380,1330,330,200),(1560,1060,200,140),(250,450,230,170),(2250,1440,260,140),(850,1500,230,110)]
-fields = [(1980,880,260,220),(2060,480,150,100),(450,640,150,110),(1700,640,240,160),(980,1080,0,0),(700,1050,170,100),(2350,1050,0,0),(1050,200,190,60)]
+fields = []
+for x0, y0, x1, y1 in [(505,240,700,300),(300,320,500,410),(180,325,310,375),(570,640,680,700),(1180,410,1400,500),(1140,320,1260,370),(1250,85,1360,190),(1370,200,1460,270),(940,880,1100,960),(1270,890,1400,960),(1370,0,1500,110)]:
+    fields.append(((x0+x1)/2*KX, (y0+y1)/2*KZ, (x1-x0)*KX, (y1-y0)*KZ))
 for cx, cz, w, d in fields:
-    if not w: continue
     layers['fields'].append(f'<rect x="{X(cx-w/2):.0f}" y="{Y(cz-d/2):.0f}" width="{w*S:.0f}" height="{d*S:.0f}" fill="#c9b66d" stroke="#8a7a3b" stroke-width="1.5" opacity=".75"/>')
     for k in range(1, int(d / 28)):
         layers['fields'].append(f'<line x1="{X(cx-w/2):.0f}" y1="{Y(cz-d/2+k*28):.0f}" x2="{X(cx+w/2):.0f}" y2="{Y(cz-d/2+k*28):.0f}" stroke="#8a7a3b" stroke-width=".8" opacity=".6"/>')
@@ -110,7 +124,7 @@ poly('roads', loop, '#2a2a2a', 20); poly('roads', loop, '#e0b63d', 1.6, 'stroke-
 for key, (line, kind, name) in roads.items():
     col, w = RC[kind]; poly('roads', line, col, w, f'><title>{escape(name)}</title></polyline' if False else '')
 allroad = [loop] + [r[0] for r in roads.values()]
-for nm, line, wr in [('River bridge', river, 70)]:
+for nm, line, wr in [('River bridge', river, 70), ('Creek bridge', creek, 40), ('Creek bridge', creek2, 26)]:
     for rl in allroad:
         for i in range(0, len(rl) - 1):
             for j in range(0, len(line) - 1):
@@ -118,10 +132,9 @@ for nm, line, wr in [('River bridge', river, 70)]:
                 if h:
                     ang = math.degrees(math.atan2(rl[i+1][1]-rl[i][1], rl[i+1][0]-rl[i][0]))
                     layers['bridges'].append(f'<g transform="translate({X(h[0]):.0f} {Y(h[1]):.0f}) rotate({ang:.0f})"><rect x="{-22*S:.0f}" y="{-8*S:.0f}" width="{44*S:.0f}" height="{16*S:.0f}" fill="#8a5a2b" stroke="#3b2412" stroke-width="1.5"><title>Bridge</title></rect></g>')
-label(1290, 1070, 'Bayou', 14, False, '#2d5560')
 
 # ---- trees
-road_pts = loop[::2] + [p for r in roads.values() for p in r[0][::2]] + river[::2] + creek[::2]
+road_pts = loop[::2] + [p for r in roads.values() for p in r[0][::2]] + river[::2] + creek[::2] + creek2[::2]
 zones_poly = {k: smooth_closed(v['pts'], 6) for k, v in LOC.items()}
 subs_poly = {(k, s[0]): smooth_closed(s[1], 6) for k, v in LOC.items() for s in v['sub']}
 extras_poly = [smooth_closed(e, 6) for e in LOC['rest']['extra']]
@@ -150,7 +163,7 @@ def place(loc, polygon, n, name):
     placed = []
     while c < n and tries < 20000:
         tries += 1; x, z = R.uniform(minx, maxx), R.uniform(minz, maxz)
-        if not inside((x, z), polygon) or dist(river[::2] + creek[::2], x, z) < 40: continue
+        if not inside((x, z), polygon) or dist(river[::2] + creek[::2] + creek2[::2], x, z) < 40: continue
         if any(math.hypot(x-a, z-b) < 22 for a, b in placed): continue
         placed.append((x, z)); c += 1
         w, d = R.uniform(10, 17), R.uniform(8, 13); rot = R.choice([0, 0, 0, 90, 12, -15])
@@ -170,30 +183,44 @@ for k, v in LOC.items():
         else: counts[k] = place(k, zones_poly[k], own, v['name'])
         for sname, spts, sn in v['sub']:
             if sn: counts[k] += place(k, subs_poly[(k, sname)], sn, f"{v['name']} · {sname}")
-    cx, cz = v['c']
-    label(cx, cz - (170 if k in ('main','swamp','levee','water') else 0) + (-40 if k == 'rest' else 0), v['name'], 20, True, v['color'], 'labels')
-    label(cx, cz - (146 if k in ('main','swamp','levee','water') else -22) + (-40 if k == 'rest' else 0), v['gang'], 13, False, '#3b2f20', 'labels')
+    top = min(p[1] for p in v['pts']); mx = sum(p[0] for p in v['pts']) / len(v['pts'])
+    lx, lz = v.get('lab', (mx, top - 30))
+    label(lx, lz, v['name'], 20, True, v['color'], 'labels')
+    label(lx, lz + 18, v['gang'], 13, False, '#3b2f20', 'labels')
     for sname, spts, sn in v['sub']:
         sx = sum(p[0] for p in spts) / len(spts); sz = sum(p[1] for p in spts) / len(spts)
         label(sx, sz, sname, 12, False, '#3b2f20', 'labels')
-label(800, 150, 'North rest area', 12); label(2100, 1280, 'South rest area', 12)
+label(*Mp((570,100)), 'North rest area', 12); label(*Mp((600,880)), 'South rest area', 12)
 
 # ---- route north (numbers)
-rt = smooth([LOC[k]['c'] for k in ('water','swamp','main','levee')] + [(1810,240),(1300,60)], 14)
+rt = smooth([LOC[k]['c'] for k in ('water','swamp','main','levee')] + [Mp((915,125)),(1287,40)], 14)
 poly('route', rt, '#c0562f', 5, 'stroke-dasharray="16 10" opacity=".85"')
 for k, v in LOC.items():
     cx, cz = v['c']
     layers['route'].append(f'<g><circle cx="{X(cx):.0f}" cy="{Y(cz):.0f}" r="15" fill="#c0562f" stroke="#fff" stroke-width="2"/><text x="{X(cx):.0f}" y="{Y(cz)+5:.0f}" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">{v["num"]}</text></g>')
 # scale bar and compass
-sbx, sbz = 80, 1640
+sbx, sbz = 700, 1650
 layers['labels'].append(f'<g><rect x="{X(sbx):.0f}" y="{Y(sbz):.0f}" width="{500*S:.0f}" height="7" fill="#2b2a1f"/><rect x="{X(sbx+500):.0f}" y="{Y(sbz):.0f}" width="{500*S:.0f}" height="7" fill="#f3ecd2" stroke="#2b2a1f"/><text x="{X(sbx):.0f}" y="{Y(sbz)-6:.0f}" font-size="12" fill="#2b2a1f" style="paint-order:stroke;stroke:#f3ecd2;stroke-width:3px">0</text><text x="{X(sbx+1000):.0f}" y="{Y(sbz)-6:.0f}" font-size="12" text-anchor="end" fill="#2b2a1f" style="paint-order:stroke;stroke:#f3ecd2;stroke-width:3px">1 km (compressed layout)</text></g>')
 layers['labels'].append(f'<g font-size="14" font-weight="bold" fill="#2b2a1f" style="paint-order:stroke;stroke:#f3ecd2;stroke-width:3px"><text x="{X(2490):.0f}" y="{Y(1560):.0f}" text-anchor="middle">N</text><path d="M{X(2490):.0f} {Y(1580):.0f} l-8 26 l8 -7 l8 7 z" fill="#2b2a1f"/></g>')
 
+import os
+if os.environ.get('REFDEBUG'):
+    for k in layers: layers[k] = []
+    layers['ground'].append(f'<image href="{os.environ["REFDEBUG"]}" x="0" y="0" width="{W_U*S:.0f}" height="{H_U*S:.0f}"/>')
+    poly('roads', loop, '#ff0033', 3)
+    for key, (line, kind, name) in roads.items(): poly('roads', line, '#ffee00' if kind != 'dirt' else '#00e5ff', 2.2)
+    poly('roads', river, '#ff00ff', 2.2); poly('roads', creek, '#ff00ff', 2.2); poly('roads', creek2, '#ff00ff', 2.2)
+    for k, v in LOC.items():
+        for shape in [v['pts']] + v.get('extra', []) + [s[1] for s in v['sub']]:
+            pts = ' '.join(f'{X(x):.0f},{Y(z):.0f}' for x, z in smooth_closed(shape, 6))
+            layers['areas'].append(f'<polygon points="{pts}" fill="none" stroke="#ffffff" stroke-width="2.5"/>')
+        label(*v['c'], v['name'], 14, True, '#000', 'labels')
 order = ['ground','swamp','fields','water','rail','roads','bridges','areas','shadow','roofs','trees','route','labels']
 body = '\n'.join(f'<g id="{k}">{"".join(layers[k])}</g>' for k in order)
 svg = (f'<svg id="map" xmlns="http://www.w3.org/2000/svg" width="{W_U*S:.0f}" height="{H_U*S:.0f}" viewBox="0 0 {W_U*S:.0f} {H_U*S:.0f}" font-family="Georgia, serif">{body}</svg>')
 here = Path(__file__)
-here.with_name('delta-loop-map.svg').write_text(svg.replace(' id="map"', ''), encoding='utf-8')
+if os.environ.get('REFDEBUG'): here.with_name('debug-ref.svg').write_text(svg.replace(' id="map"', ''), encoding='utf-8')
+if not os.environ.get('REFDEBUG'): here.with_name('delta-loop-map.svg').write_text(svg.replace(' id="map"', ''), encoding='utf-8')
 btn = ''.join(f'<button data-loc="{k}" style="border-left:12px solid {v["color"]}"><b>{v["num"]}. {v["name"]}</b><br><small>{escape(v["gang"])}{"" if not v["n"] else " · " + str(v["n"]) + " buildings"}</small></button>' for k, v in LOC.items())
 css_focus = ''.join(f'#map[data-focus="{k}"] .area[data-loc="{k}"]{{fill-opacity:.5;stroke-width:8}}' for k in LOC)
 html = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delta Loop: the six locations</title>
@@ -208,5 +235,5 @@ html = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 document.querySelectorAll('button[data-loc]').forEach(b=>b.onclick=()=>{m.dataset.focus=b.dataset.loc;document.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 document.getElementById('all').onclick=()=>{delete m.dataset.focus;document.querySelectorAll('button').forEach(x=>x.classList.remove('on'))}</script></body></html>'''
 html = html.replace('__CSS__', css_focus).replace('__BTN__', btn).replace('__SVG__', svg)
-here.with_name('delta-loop-map.html').write_text(html, encoding='utf-8')
+here.with_name('debug-ref.html' if os.environ.get('REFDEBUG') else 'delta-loop-map.html').write_text(html, encoding='utf-8')
 print(counts, tcount, 'trees')

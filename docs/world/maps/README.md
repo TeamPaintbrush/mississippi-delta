@@ -21,4 +21,6 @@ The red dashed line is the route north, 1 to 6.
 
 **Status:** a proposed, compressed layout of about 2.6 km by 1.7 km. Boundaries, roads and distances are first guesses, and nothing here is built. Building counts match the location docs (96, 51, 40, 24, 16). The layout idea comes from the Delta Loop concept image in `references/concepts/`, used for inspiration only.
 
+**How the roads were drawn:** from the Delta Loop concept image (`references/concepts/Mississippi Delta_ Delta Loop Map-1.png`), traced over and over until they matched. The highway loop is hand-traced. The county and dirt roads come from the image's beige roads (found by [trace_reference_roads.py](trace_reference_roads.py), saved in [delta-loop-roads.json](delta-loop-roads.json), then joined by hand). [delta-loop-road-check.jpg](delta-loop-road-check.jpg) draws our roads over the image: red is the highway, yellow is county roads, cyan is dirt roads, white outlines are the location boundaries. Rivers are only roughly placed, tied to the bridges in the image.
+
 **To rebuild:** `python build_delta_loop_map.py` in this folder. For the picture, use headless Edge on the HTML file.
