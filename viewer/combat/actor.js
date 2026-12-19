@@ -77,8 +77,8 @@ export function fighter(scene,gltf,person,kit){
   const muzzle=vec()
   function pose(a,dt){
     const fall=Math.min(1,a.down/.42)
-    const recoil=Math.sin(Math.PI*a.kick/.145)*(a.gun?.impulse??1)
-    const reload=a.loading?Math.sin(Math.PI*a.loading/1.65):a.reload?Math.sin(Math.PI*a.reload/a.gun.reload):0
+    const recoil=Math.sin(Math.PI*a.kick/.145)*(a.recoil??a.gun?.impulse??1)
+    const reload=a.loading?Math.sin(Math.PI*a.loading/(a.arm?.reload??1.65)):a.reload?Math.sin(Math.PI*a.reload/a.gun.reload):0
     const yielding=a.outcome==='Surrendered'
     const fleeing=a.mode==='Flee'
     const crouch=a.crouch||!!a.treating
@@ -121,7 +121,12 @@ export function fighter(scene,gltf,person,kit){
     const handPos=new T.Vector3()
     for(const [i,bones] of arms.entries()){
       const side=i?1:-1
-      const target=pivot.localToWorld(new T.Vector3(side*.036,grip-i*(.035+reload*.165),z+i*.019))
+      // A long gun: trigger hand back by the shoulder, the other out on the fore-end,
+      // which a pump action draws back after each shot.
+      const long=pistol?.userData.long
+      const slide=a.pump?Math.sin(Math.PI*a.pump/a.arm.pump)*.11:0
+      const target=pivot.localToWorld(long?new T.Vector3(side*.03,grip-i*(.02+reload*.165),z+(i?.17-slide:-.12)):
+        new T.Vector3(side*.036,grip-i*(.035+reload*.165),z+i*.019))
       if(lower){
         const hip=pivot.worldToLocal(pos(pelvis))
         const rest=pivot.localToWorld(new T.Vector3(side*.212,hip.y+(i?-.095:.008),.059))
@@ -156,9 +161,11 @@ export function fighter(scene,gltf,person,kit){
         }
       })
       pistol.visible=!!a.hp&&!a.outcome&&!fleeing
-      pistol.position.set(-.025,grip+.066,z+.122)
-      pistol.rotation.x=pitch
-      muzzle.set(-.025,grip+.066,z+.225)
+      const long=pistol.userData.long
+      pistol.position.set(-.025,grip+(long?.052:.066),z+(long?.06:.122))
+      // Long guns are drawn along x like pistols, so pitch turns about their own side axis.
+      pistol.rotation.set(pitch,-Math.PI/2,0,'XYZ')
+      muzzle.set(-.025,grip+.066,z+(long?.58:.225))
       pivot.localToWorld(muzzle)
     }else{
       dressing.visible=!!a.treating

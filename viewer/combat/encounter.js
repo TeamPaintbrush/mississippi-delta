@@ -1,3 +1,4 @@
+import {arm,gunFor} from './arms.js'
 import {bystanders} from './civilians.js'
 import {rammer} from './rammer.js'
 import {firstAid} from './medical.js'
@@ -200,7 +201,8 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     const dist=advance(a,{x,z},dt*speed/1.32,solids)
     a.x=Math.max(bounds.left,Math.min(bounds.right,a.x))
     a.z=Math.max(bounds.back,Math.min(bounds.front,a.z))
-    if(roster.some(b=>a!==b&&hostile(b)&&range(a,b)<.8&&range(a,b)<range(before,b))){
+    // A gunman stuck out of sight for a while squeezes past the others.
+    if(!(a.blind>6)&&roster.some(b=>a!==b&&hostile(b)&&range(a,b)<.8&&range(a,b)<range(before,b))){
       a.x=before.x;a.z=before.z
     }
     a.pace=dt?range(a,before)/dt:0
@@ -232,7 +234,9 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     a.kick=.145
     if(end.hit){
       const b=end.hit
-      const damage=user?player.gun.damage:b!==player?20:rules?(vest?7:9):(vest?11:14)
+      // Buckshot loses its punch with distance.
+      const spread=a.arm?.pump&&range(a,b)>5?.45:1
+      const damage=user?player.gun.damage:b!==player?20:a.arm?a.arm.damage*spread*(vest?.8:1):rules?(vest?7:9):(vest?11:14)
       b.hp=Math.max(0,b.hp-Math.round(damage*end.energy))
       b.hurt=.26
       if(user){
@@ -271,6 +275,9 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
   function join(points){
     for(const [i,{x,z,door}] of points.entries()){
       const next=suspect(unit(x,z,Math.atan2(player.x-x,player.z-z)),foes.length)
+      if(rules.leg!=null)arm(next,gunFor(rules.leg,foes.length))
+      // A vehicle's crew can land just past the edge, where no route starts.
+      if(bounds){next.x=Math.max(bounds.left,Math.min(bounds.right,x));next.z=Math.max(bounds.back,Math.min(bounds.front,z))}
       Object.assign(next,{cool:1.2+i*.35,morale:6,from:door&&{x:door.x,z:door.z,at:state.elapsed}})
       // A hurt driver gives up where they are. Cuffing them is worth a lead.
       if(points[i].hurt){
@@ -295,6 +302,18 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
   // In the alleys backup can be shot down, and each call starts a cooldown.
   const officers=()=>[state.police.partner,...state.support].filter(Boolean)
   state.backupWait=0
+  // A wreck or a shoved dumpster can land on someone. Put them on the nearest open ground.
+  function unstick(){
+    for(const a of [...roster,...officers()]){
+      if(a.concealed||!blocked(a.x,a.z,solids))continue
+      search:for(let r=.25;r<=6;r+=.25)for(let i=0;i<16;i++){
+        const x=a.x+Math.sin(i*Math.PI/8)*r,z=a.z+Math.cos(i*Math.PI/8)*r
+        if(x<bounds.left||x>bounds.right||z<bounds.back||z>bounds.front||blocked(x,z,solids))continue
+        a.x=x;a.z=z
+        break search
+      }
+    }
+  }
   let second=0,volley=0,treat=0
   function call(want){
     if(state.backupWait>0)return crowd.announce('Backup unavailable · '+Math.ceil(state.backupWait)+' s')
@@ -354,6 +373,7 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     return {...input,assist:false,fire:false,heal:false}
   }
   // Extra officers called in after going down. They stay close and return fire.
+  if(rules?.leg!=null)for(const [i,a] of foes.entries())arm(a,gunFor(rules.leg,i))
   state.support=[]
   state.leadText=rules?.lead
   function support(dt){
@@ -453,6 +473,7 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     if(shot!==undefined)shoot(player,shot)
     if(player.hp&&rules){
       ram?.update(dt)
+      if(ram)unstick()
       if(state.events.some(e=>e.type==='rev'))crowd.announce('Vehicle! Get clear!')
       reinforce(dt);support(dt);restock(dt)}
     respond(dt)

@@ -2,7 +2,7 @@
 
 The owner paused expansion to focus on finishing Chapter One. The [remaining-work list](../../opentask.md#current-focus--finish-chapter-one) is the current priority. Keep the larger PC roadmap and deferred music production in their existing files for later.
 
-The alley chase now has waves, vehicle ambushes and downable backup (2026-12-19). It passes the logic tests but has had only partial on-screen play. The download zips do not include it yet. [Later ambush ideas](../mechanics/ambushes.md) are saved for other missions.
+The alley chase now has waves, vehicle ambushes, downable backup and six gunman weapons (2026-12-19). Downloaded sounds are local only until their licence is confirmed. It passes the logic tests but has had only partial on-screen play. The download zips do not include it yet. [Later ambush ideas](../mechanics/ambushes.md) are saved for other missions.
 
 Focus on Chapter One. Defer recorded music, arena continuity and additional gang scoring until the next audio pass. Keep [controls.html](../mechanics/controls.html) aligned with the standard browser gamepad map for Xbox and PlayStation.
 

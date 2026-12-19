@@ -31,7 +31,7 @@ function parked(leg,luck=Math.random){
 // Fuel drums standing where a charging vehicle may plough through them.
 export const drums=[[-3,14.8],[3.2,-5],[-6,2.2]].map(([x,z])=>({x,z}))
 export function rush(leg){return {bounds:arenaBounds,entries,spots,cars:parked(leg),waves:legs[leg].waves.slice(1),
-  ambushes:leg===4?2:1,lead:leads[leg]}}
+  ambushes:leg===4?2:1,leg,lead:leads[leg]}}
 
 export function alley(scene,leg,route){
   const lot=new T.Group(),walls=[],depot=route==='depot'
@@ -368,7 +368,8 @@ export function alley(scene,leg,route){
         model.flashTime=.09
       }
       model.flash.visible=(model.flashTime-=dt)>0
-      const burning=car.mode==='burning'
+      // A burnt-out wreck keeps burning low.
+      const burning=car.mode==='burning'||car.mode==='burnt'
       for(const [list,on,speed] of [[model.smoke,stopped,.6],[model.fire,burning,2.2]]){
         for(const [j,puff] of list.entries()){
           puff.visible=on

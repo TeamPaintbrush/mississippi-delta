@@ -2,6 +2,8 @@ import {battle} from '../music/director.js'
 import {playerMusic} from '../music/player.js'
 import {guidance} from '../town/guidance.js'
 import {gunfire} from './gunfire.js'
+import {samples} from './samples.js'
+import {gunFor} from './arms.js'
 import {shift} from '../town/shift.js'
 import {alley,rush} from './alleys.js'
 import {legs,routes,towCondition,total,chaseTotals,reviewLine} from '../town/pursuit.js'
@@ -96,7 +98,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
         </div>
       </aside>
     </section>`)
-  const audio=new TownAudio(),shots=gunfire(audio),keys=new KeyboardInput('combat')
+  const audio=new TownAudio(),shots=gunfire(audio),effectsAudio=samples(audio),keys=new KeyboardInput('combat')
   const music=playerMusic($('fightVolume').parentElement,audio,embedded)
   keys.disabled=true
   const guide=guidance($('fightGuide'),$('fightVolume').parentElement,audio,embedded)
@@ -169,7 +171,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   const other=kit.actor==='deputy'?'investigator':'deputy'
   const partner=fighter(scene,sources[Number(other==='investigator')],null,{actor:other,vest:true})
   // A chase needs a model for every gunman across its waves.
-  const roster=Array.from({length:chase?total(legs[leg])+10:crew.length},(_,i)=>crew[i%crew.length])
+  const roster=Array.from({length:chase?total(legs[leg])+10:crew.length},(_,i)=>chase?{...crew[i%crew.length],gun:gunFor(leg,i)}:crew[i%crew.length])
   const drops=roster.map(c=>{
     const model=equipment(c.gun)
     model.rotation.x=Math.PI/2
@@ -292,6 +294,19 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     cursor.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
   }
   const officerTags=[]
+  // Floating tags never cover the panels or each other: first aid wins, then ammo, then guns.
+  function declutter(){
+    const boxes=[...document.querySelectorAll('#combatUI section,#custody>*,#bagStrip')]
+      .map(e=>e.getBoundingClientRect()).filter(r=>r.width)
+    const rank=e=>e.classList.contains('aid')?0:e.textContent==='AMMO'?1:2
+    const tags=[...document.querySelectorAll('#combatUI .ammoLabel,#combatUI .evidence')]
+      .filter(e=>!e.hidden).sort((a,b)=>rank(a)-rank(b))
+    for(const tag of new Set(tags)){
+      const t=tag.getBoundingClientRect()
+      if(boxes.some(r=>t.left<r.right&&t.right>r.left&&t.top<r.bottom&&t.bottom>r.top))tag.hidden=true
+      else boxes.push(t)
+    }
+  }
   canvas.addEventListener('pointermove',pointer)
   canvas.addEventListener('pointerdown',e=>{
     // Right click reloads, the same as R.
@@ -495,7 +510,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     keys.clear();keys.disabled=false;paused=false
     canvas.tabIndex=0;canvas.focus()
     music.pause(false)
-    audio.start().then(shots.prepare).catch(()=>{})
+    audio.start().then(()=>{shots.prepare();effectsAudio.prepare()}).catch(()=>{})
     last=performance.now()
   }
   $('begin').onclick=()=>{
@@ -634,6 +649,8 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       b.mesh.rotation.y=b.yaw
     }
     supply.tick(dt,game.state.pickups)
+    const fires=[...(game.state.cars??[]).filter(c=>c.mode==='burning'||c.mode==='burnt'),...solids.filter(b=>b.fuse>0)]
+    effectsAudio.fire(paused||game.state.result?0:Math.max(0,...fires.map(f=>1/(1+.14*Math.hypot(f.x-player.x,f.z-player.z)))))
     effects.tick(paused?0:dt,(stage===2||chase)&&solids.find(b=>b.fuse>0))
     const allowShake=(stage>0||chase)&&!$('calm').checked
     shake=allowShake?shake*Math.exp(-16*dt):0
@@ -645,6 +662,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       }
       if(event.type==='squeal'){audio.chirp(1900,.5,1.3,.8);audio.noise(.5,3000,.6);continue}
       if(event.type==='driveby'){audio.noise(.12,2600,1.3);audio.noise(.2,700,.8);continue}
+      if((event.type==='reload'||event.type==='ready')&&effectsAudio.play(event.type,.9))continue
       if(event.type==='dive'){audio.noise(.22,700,.5);continue}
       if(event.type==='tire'){audio.noise(.12,3600,1);audio.chirp(1500,.1,1.2);continue}
       if(event.type==='rev'||event.type==='crash'||event.type==='smash'){
@@ -670,7 +688,10 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       const own=event.a===player
       if(own)supply.eject(hero.muzzle,player)
       if(own&&event.end.hit)hit=.135
-      shots.play(own?player.gun.name:null,event.a,player,own?player.gun.pitch:.78)
+      const theirs=!own&&event.a.arm
+      const heard=theirs&&effectsAudio.play(theirs.sound,.9/(1+.07*Math.hypot(event.a.x-player.x,event.a.z-player.z)))
+      if(heard&&theirs.pump)effectsAudio.play('pump',.6,.45)
+      if(!heard)shots.play(own?player.gun.name:null,event.a,player,own?player.gun.pitch:.78)
       effects.emit((helpers[game.state.support.indexOf(event.a)]??models[units.indexOf(event.a)]).muzzle,event.path,own,stage)
       deflections+=event.path.length-1
       if(allowShake)shake=Math.max(shake,own?.085*player.gun.impulse:event.end.hit?.17:.026)
@@ -707,11 +728,14 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       marker.querySelector('u').style.width=a.hp+'%'
       marker.firstChild.textContent=a.wind?'AIM':a.hurt?'HIT':
         a.mode==='Move'||a.mode==='Watch'?(chase?(leg===4&&i===2?'RUNNER':''):(i===1?'BOSS':'')):a.mode.toUpperCase()
+      // Heavy guns stay named whatever their owner is doing.
+      if(a.arm?.tag&&!a.outcome)marker.firstChild.textContent=[marker.firstChild.textContent,a.arm.tag].filter(Boolean).join(' · ')
     })
     for(const [i,{model,label}] of drops.entries()){
       const d=police.drops.find(d=>d.id===i)
       model.visible=!!d&&!d.secured
-      label.hidden=!model.visible
+      // Tag a dropped gun only when the officer is near it, or once the shooting is over.
+      label.hidden=!model.visible||!police.clear&&Math.hypot(d.x-player.x,d.z-player.z)>4
       if(!model.visible)continue
       model.position.set(d.x,Math.abs(d.z)>5.45?.27:.105,d.z)
       const pt=screen(d,.1)
@@ -794,6 +818,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       label.style.left=pt.x+'px';label.style.top=pt.y+'px'
     })
     $('reserve').textContent=player.reserve
+    declutter()
     $('weapon').textContent=player.gun.name+(stage?' · Q switch':'')+(player.light?' · Light':'')
     $('statusText').textContent=player.action==='lower'?'HOLSTERING':player.action?'DRAWING':
       !player.raised?'H · DRAW':player.reload?'RELOADING '+player.reload.toFixed(1)+' s':
@@ -811,7 +836,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   if(chase){
     window.focus();play(false)
     // Browsers may hold sound until the first press in a new frame.
-    for(const type of ['keydown','pointerdown'])window.addEventListener(type,()=>audio.start().then(shots.prepare).catch(()=>{}),{once:true})
+    for(const type of ['keydown','pointerdown'])window.addEventListener(type,()=>audio.start().then(()=>{shots.prepare();effectsAudio.prepare()}).catch(()=>{}),{once:true})
   }
   if(embedded)window.parent.postMessage({type:'garage-ready'},'*')
   requestAnimationFrame(update)

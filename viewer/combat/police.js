@@ -88,7 +88,7 @@ export function policing(state,solids,trace,move,unit){
     player.cuffing=false
     for(const [i,a] of foes.entries()){
       if(armed(a)||p.drops.some(d=>d.id===i))continue
-      p.drops.push({x:a.x,z:a.z,id:i,weapon:crew[i%crew.length].gun,secured:''})
+      p.drops.push({x:a.x,z:a.z,id:i,weapon:a.weapon??crew[i%crew.length].gun,secured:''})
     }
     if(!player.hp)return
     const drop=near(p.drops.filter(d=>!d.secured&&close(player,d)),player)

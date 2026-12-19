@@ -17,6 +17,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Call one officer (B, 60 second cooldown) or two (Shift + B, 90 seconds).
 - Right click now reloads; Q switches pistols. R still reloads.
 - You now leave the cruiser by the driver’s door, and walk round to it to get in.
+- Recorded reload and ready sounds, and fire crackling for burning wrecks and drums. The files are local only until their licence is confirmed.
+- Alley gunmen carry different guns: compact and service pistols, revolvers, pump shotguns, carbines and hunting rifles, each with its own damage, range, warning time, sound and hold. Heavier guns appear as the chase goes on.
 - Dive out of the way: Space, or crouch while running (LT + B on a controller).
 - Chapter One controls guide with Xbox, PlayStation and keyboard diagrams in each download. Fixed combat movement triggering D-pad commands.
 - Adaptive music in the menu, Main Street, combat and district driving. Twelve cue sketches and four gang motifs react to mission and encounter state. Added Music volume and automatic ducking under command events.
@@ -68,6 +70,9 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Cypress Hounds, Switchyard Nine and Cutbank Union are now Gator Boys, Piney Woods Outlaws and Black Bayou Reapers.
 
 ### Fixed
+- A wreck or shoved dumpster can no longer freeze the officer or a gunman in place.
+- Alley gunmen who lose sight of the officer now walk the long way round instead of waiting.
+- Weapon and ammo tags no longer cover the combat panels or each other; weapon tags show only nearby or after the fight.
 - Alley backup now follows you through the bigger lot and returns fire. Gunmen spread around you instead of piling up, and half of them fight from cover.
 
 ### Removed

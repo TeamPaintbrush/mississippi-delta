@@ -96,6 +96,7 @@ export function reactions(state,stage,solids,roster,trace,move,shoot,spawn){
         }
       }
       const sight=visible.includes(a)
+      if(sight)a.blind=0
       const shared=visible.some(b=>dist(a,b)<9)
       if(rush||sight||shared||heard&&dist(a,player)<19){
         a.memory={...position(player),until:now+(sight||shared?4:2.6),source:sight?'seen':shared?'crew':'heard'}
@@ -131,13 +132,25 @@ export function reactions(state,stage,solids,roster,trace,move,shoot,spawn){
         a.loading=Math.max(0,a.loading-dt)
         if(!a.loading)a.ammo=a.capacity
       }
+      a.pump=Math.max(0,(a.pump??0)-dt)
+      // The rest of a burst follows the first round on the same line.
+      if(a.burst>0){
+        if((a.burstWait-=dt)<=0){
+          a.burst--;a.burstWait=.12
+          shoot(a,a.lock+(a.burst%2?.05:-.04));a.ammo--
+          if(!a.burst&&a.ammo<=0){a.loading=a.arm.reload;a.cool=a.arm.reload+.45}
+        }
+        continue
+      }
       if(a.wind>0){
         a.heading=a.lock
         a.wind=Math.max(0,a.wind-dt)
         if(!a.wind){
           shoot(a,a.lock)
-          a.ammo--;a.cool=rush?.95+(i%4)*.18:1.9+i*.27
-          if(!a.ammo){a.loading=1.65;a.cool=2.1}
+          a.ammo--;a.cool=a.arm?a.arm.cool+(i%4)*.12:rush?.95+(i%4)*.18:1.9+i*.27
+          if(a.arm?.burst){a.burst=a.arm.burst-1;a.burstWait=.12}
+          if(a.arm?.pump)a.pump=a.arm.pump
+          if(a.ammo<=0){a.loading=a.arm?.reload??1.65;a.cool=(a.arm?.reload??1.65)+.45}
         }
         continue
       }
@@ -165,19 +178,22 @@ export function reactions(state,stage,solids,roster,trace,move,shoot,spawn){
         const hiding=p=>sees(p,target)?12:0
         travel(a,a.loading?'Reload':a.hp<100?'Retreat':'Cover',p=>
           hiding(p)+Math.max(0,dist(a,target)-dist(p,target))*1.5,dt,2.6)
-      }else if(sight&&dist(a,target)<15&&!a.cool&&foes.filter(b=>b.wind>(rush?.3:.48)).length<(rush?2:1)){
-        a.mode='Aim';a.wind=rush?.6:.8;a.lock=a.heading;a.aimLow=player.crouch
+      }else if(sight&&dist(a,target)<(a.arm?.range??15)&&!a.cool&&foes.filter(b=>b.wind>(rush?.3:.48)).length<(rush?2:1)){
+        a.mode='Aim';a.wind=a.arm?.wind??(rush?.6:.8);a.lock=a.heading;a.aimLow=player.crouch
       }else if(!sight){
         if(rush){
           const side=slot(i)
-          travel(a,'Move',p=>dist(p,side)*1.2+(sees(p,target)?0:4)+crowd(a,p)*2,dt,3.1)
+          a.blind=(a.blind??0)+dt
+          // Out of sight too long: take the long way round to any spot with a shot.
+          const hunt=p=>sees(p,target)?dist(p,target)*.1:100+dist(p,target)*.1
+          travel(a,'Move',a.blind>4?hunt:p=>dist(p,side)*1.2+(sees(p,target)?0:4)+crowd(a,p)*2,dt,3.1)
           a.goal=a.route[0]??position(a)
         }else travel(a,target.source==='heard'?'Check noise':'Search',p=>dist(p,target)*1.8,dt,1.95)
       }else{
         const flank=stage>0&&i===2
         const side=a.side*(Math.floor(now/2)%2?1:-1)
         const angle=a.heading
-        const forward=flank?.45:dist(a,target)>(rush?5.5:11)?(rush?1:.7):dist(a,target)<3?-.9:0
+        const forward=flank?.45:dist(a,target)>(a.arm?.keep??(rush?5.5:11))?(rush?1:.7):dist(a,target)<3?-.9:0
         const lateral=flank?-a.side:side*.58
         let dx=Math.sin(angle)*forward+Math.cos(angle)*lateral
         let dz=Math.cos(angle)*forward-Math.sin(angle)*lateral

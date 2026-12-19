@@ -904,3 +904,33 @@ test('a downed officer is lost if nobody reaches them in 30 seconds',()=>{
   run(1.5)
   assert.equal(officer.dead,true)
 })
+
+test('nobody stays stuck inside something that lands on them',()=>{
+  const solids=[]
+  const game=encounter(solids,pistols.delta,false,0,false,null,true,[[0,-7]],
+    {bounds:{left:-20,right:20,back:-20,front:20},entries:[],waves:[],cars:[{x:12,z:12,heading:0,kind:0}],luck:()=>.99})
+  const {state}=game
+  state.foes[0].cool=999
+  Object.assign(state.player,{x:0,z:0})
+  solids.push({x:0,z:0,w:4,d:4,material:'metal'})
+  game.step(.05,{x:0,z:0,aim:{x:0,z:0}})
+  assert.equal(blocked(state.player.x,state.player.z,solids),false)
+})
+
+test('alley gunmen carry different guns that behave differently',async()=>{
+  const {arms,gunFor}=await import('./arms.js')
+  assert.ok([0,1,2,3].every(i=>!['Pump shotgun','Carbine','Hunting rifle'].includes(gunFor(0,i))),'first stretch is pistols only')
+  assert.deepEqual(new Set([0,1,2,3,4,5,6].map(i=>gunFor(4,i))),new Set(Object.keys(arms)))
+  for(const [name,gun] of Object.entries(arms)){
+    const game=encounter([],pistols.delta,false,0,false,null,true,[[0,0]],{bounds:{left:-20,right:20,back:-20,front:20},entries:[],waves:[]})
+    const {state}=game,foe=state.foes[0]
+    Object.assign(state.player,{x:0,z:Math.min(6,gun.range-1),hp:100})
+    Object.assign(foe,{arm:gun,weapon:name,capacity:gun.capacity,ammo:gun.capacity,cool:0})
+    let rounds=0
+    for(let i=0;i<80&&foe.ammo===gun.capacity;i++)game.step(.05,{x:0,z:0,aim:{x:0,z:0}})
+    for(let i=0;i<8;i++)game.step(.05,{x:0,z:0,aim:{x:0,z:0}})
+    rounds=gun.capacity-foe.ammo
+    assert.equal(rounds,gun.burst??1,name)
+    assert.ok(state.player.hp<100,name+' can hit')
+  }
+})

@@ -9,3 +9,8 @@
 /syntystore/
 /viewer/cast-dist/
 /viewer/dev-dist/
+
+# Sound downloads: licence unconfirmed, repository is public.
+docs/sounds/**/*.mp3
+docs/sounds/**/*.wav
+viewer/combat/sounds/local/
