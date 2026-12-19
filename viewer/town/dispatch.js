@@ -39,7 +39,8 @@ export function dispatch(scene,world,create,player,open,announce,shift,activity,
       open('Incident report',call.report(),[['File report',()=>{
         if(shift.respond('file'))announce(shift.warning||(shift.bags.suspicion>=60?'Under review · Pay withheld':'Report filed · +$25'))
       }]])
-    }else if(call.stage)open('Dispatch · Picture House',call.stage>=6?call.goal:call.goal+' at the closed theater on the east end of Main.',[])
+    }else if(call.stage)open('Dispatch · '+call.title,call.stage>=6?call.goal:call.goal+' at the closed theater on the east end of Main.',
+      call.allows('backup')?[['Request backup',()=>shift.respond('backup')]]:[])
     else{
       const options=[['Accept · Picture House Alarm',()=>{
         if(!shift.accept())return
@@ -51,6 +52,12 @@ export function dispatch(scene,world,create,player,open,announce,shift,activity,
           if(shift.discover(id))announce(entry.steps[0][1])
         }])
       }
+      const take=(source)=>()=>{
+        if(shift.take(source,world.cruiser))announce(call.goal)
+      }
+      const pickup=shift.pickups[0]
+      if(pickup)options.push(['Custody pickup · '+pickup.title+' · '+pickup.people.length,take('pickup')])
+      options.push(['Traffic stop · Signal violation',take('signal')],['Traffic stop · Wanted sedan',take('wanted')])
       if(shift.reports.length)options.push(['Read last report',()=>open('Last report',shift.reports.at(-1),[])])
       open('Dispatch · Available calls','A silent door alarm came in from Bayou Picture House. Choose one assignment.',options)
     }

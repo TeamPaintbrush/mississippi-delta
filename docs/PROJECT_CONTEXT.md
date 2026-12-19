@@ -6,6 +6,8 @@ See [open tasks and the owner’s model preference](../opentask.md) before miles
 
 This brief consolidates the material available in the supplied project documents and conversation screenshots. It separates the user's direction from ideas and technical assumptions in older road-planning notes.
 
+The district driving prototype has six road blocks and twelve intersections. It opens separately from the original walkable block. A pursuit or moving traffic stop hands off to the Main Street curb. Personal booking supports two occupants and records each filed arrest. The officer's five balances now span gameplay modes. Physical cargo, combat loadouts and case checkpoints retain their own data.
+
 ## Current direction
 
 - Start [PC roadmap items 5, 6 and 7](../opentask.md#pc-roadmap) together on the current block. Use the Picture House warrant for the first personal booking, patrol economy and paired animation pass. The other calls still have their own outcomes.

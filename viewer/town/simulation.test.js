@@ -765,3 +765,163 @@ test('each pursuit leg preserves mixed outcomes in spawn order for all routes',(
     }
   }
 })
+
+import {roads,green,crash,junctions} from './roads.js'
+import {repairCost} from './accounts.js'
+
+function precinct(){
+  const db=new Map()
+  return (id='deputy')=>shift(id,false,()=>({getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)}))
+}
+function processCall(load,actions){
+  for(const a of actions)assert.ok(load().respond(a),a)
+}
+test('warning and citation are filed without a criminal record',()=>{
+  for(const action of ['warn','cite']){
+    const load=precinct()
+    assert.ok(load().take('signal'))
+    assert.equal(load().respond('confirm'),false)
+    processCall(load,['check',action,'file'])
+    assert.equal(load().history.length,0)
+    assert.equal(load().bags.cash,65)
+  }
+})
+test('warrant stop keeps escape, backup, two-person search and separate dispositions across reloads',()=>{
+  for(const outcome of ['talk','catch','lose']){
+    const load=precinct()
+    assert.ok(load().take('wanted'))
+    processCall(load,['check','confirm'])
+    assert.equal(load().respond('secure'),false)
+    if(outcome!=='talk')processCall(load,['press','backup'])
+    processCall(load,[outcome,'secure','search'])
+    if(outcome!=='lose'){
+      assert.equal(load().respond('load'),false)
+      processCall(load,['search'])
+    }
+    processCall(load,['load','unload','book','hold','transfer'])
+    if(outcome!=='lose')processCall(load,['discharge'])
+    processCall(load,['file'])
+    assert.deepEqual(load().history.map(x=>x.outcome),outcome==='lose'?['County transfer']:['County transfer','Court release'])
+    assert.equal(load().respond('file'),false)
+    assert.equal(load('investigator').history.length,0)
+    if(outcome==='lose')assert.match(load().reports[0],/escaped/)
+  }
+})
+test('combat cuffs create transport batches, while surrenders and casualties stay off arrest history',()=>{
+  const load=precinct()
+  for(const place of [0,1,2,3])assert.ok(load().advance(false,place,0,['Arrested','Arrested','Arrested']))
+  assert.deepEqual(load().pickups.map(p=>p.people.length),[2,1])
+  assert.ok(load().take('pickup'))
+  assert.equal(load().take('pickup'),false)
+  processCall(load,['search','search','load','unload','book','hold','transfer','discharge','file'])
+  assert.ok(load().take('pickup'))
+  processCall(load,['search','load','unload','book','hold','discharge','file'])
+  assert.equal(load().history.length,3)
+  assert.equal(load().take('pickup'),false)
+  assert.ok(load().discover('robbery'))
+  assert.ok(load().progress('robbery','general',0,['Surrendered','Injured']))
+  assert.equal(load().pickups.length,0)
+})
+test('standalone first clear carries weapons and custody into patrol only once',()=>{
+  const load=precinct()
+  const state={police:{drops:[{secured:true},{secured:false}]},foes:[{outcome:'Arrested'}]}
+  assert.ok(load().clearCombat(0,state))
+  assert.equal(load().clearCombat(0,state),false)
+  assert.equal(load().bags.evidence,1)
+  assert.equal(load().pickups.length,1)
+})
+test('salary, operating expenses and investigation persist without duplicate bribes',()=>{
+  const load=precinct()
+  for(let i=0;i<3;i++){
+    assert.ok(load().take('signal'))
+    processCall(load,['check','warn','file'])
+    if(i<2){
+      assert.ok(load().transact('bribe'))
+      assert.equal(load().transact('bribe'),false)
+    }
+  }
+  assert.equal(load().bags.salary,0)
+  assert.equal(load().bags.expenses,15)
+  assert.equal(load().bags.bribes,2)
+  assert.ok(load().transact('review'))
+  assert.equal(load().transact('review'),false)
+  assert.equal(load().bags.trust,0)
+  assert.equal(load().bags.debt,65)
+  assert.ok(load().transact('repay'))
+  assert.ok(load().transact('upgrade'))
+  for(let i=0;i<3;i++){
+    load().take('signal')
+    processCall(load,['check','cite','file'])
+  }
+  assert.equal(load().bags.salary,95)
+})
+test('stash transfers, loans and vehicle changes conserve cash and preserve damage',()=>{
+  const load=precinct()
+  assert.ok(load().transact('loan'))
+  assert.equal(load().transact('loan'),false)
+  assert.ok(load().transact('delivery'))
+  const before=load().bags.cash
+  for(const key of ['deposit','hide','collect','withdraw'])assert.ok(load().transact(key))
+  assert.equal(load().bags.cash,before)
+  assert.equal(load().transact('withdraw'),false)
+  assert.equal(load().transact('collect'),false)
+  assert.equal(load().transact('select',4),false)
+  assert.ok(load().transact('steal',4))
+  assert.equal(load().transact('steal',4),false)
+  assert.ok(load().transact('impact',15))
+  assert.ok(repairCost(load().bags)>0)
+  assert.ok(load().transact('buy',1))
+  assert.equal(repairCost(load().bags),0)
+  assert.ok(load().transact('select',4))
+  assert.ok(load().transact('repair'))
+  assert.equal(repairCost(load().bags),0)
+})
+test('district intersections cycle, collision transfers speed and pursuit leads to custody handoff',()=>{
+  for(const p of junctions)assert.notEqual(green(p,0),green(p,6))
+  const a={x:0,z:0,speed:12,angle:0},b={x:4,z:0,speed:3,angle:0}
+  assert.equal(crash(a,b),9)
+  assert.ok(a.speed<0&&b.speed<3)
+  const load=precinct(),sim=roads(load())
+  assert.ok(sim.pursuit())
+  for(let i=0;i<113;i++)sim.tick(.05,{throttle:i<37?1:0,steer:0,brake:i>=78})
+  assert.ok(sim.state.stop)
+  assert.equal(sim.interact(),'return')
+  assert.equal(load().call.stage,12)
+})
+test('a lighted stop on a moving sedan requires a stop before returning to Main Street',()=>{
+  const load=precinct(),sim=roads(load())
+  sim.state.lights=true
+  sim.state.car.x=sim.state.traffic[0].x-10
+  sim.state.car.speed=6
+  sim.interact()
+  assert.equal(sim.state.stop,sim.state.traffic[0])
+  assert.equal(sim.interact(),undefined)
+  sim.state.car.speed=0
+  assert.equal(sim.interact(),'return')
+  assert.equal(load().call.detail.source,'signal')
+})
+test('separate stash houses and review costs survive reloading',()=>{
+  const load=precinct()
+  assert.ok(load().transact('delivery'))
+  assert.ok(load().transact('hide','porch'))
+  assert.equal(load().transact('collect'),false)
+  assert.ok(load().transact('collect','porch'))
+  assert.ok(load().transact('steal',1))
+  assert.ok(load().transact('steal',2))
+  assert.equal(load().transact('audit'),false)
+  assert.ok(load().clearCombat(2,{police:{drops:Array(4).fill({secured:true})},foes:[]}))
+  assert.ok(load().transact('audit'))
+  assert.equal(load().bags.evidence,0)
+  assert.equal(load().bags.suspicion,45)
+  assert.equal(load().transact('audit'),false)
+})
+test('restarting a pursuit cannot duplicate the same cuff or evidence handoff',()=>{
+  const load=rescuedShift('alley')
+  for(let i=0;i<2;i++){
+    assert.ok(load().pursue(0,'clear',[],handoff))
+    assert.ok(load().pursue(1,'clear',['Arrested','Surrendered'],{...handoff,secured:1}))
+    assert.ok(load().pursue(2,'restart'))
+  }
+  assert.equal(load().bags.evidence,1)
+  assert.equal(load().pickups.length,2)
+})

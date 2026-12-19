@@ -10,8 +10,8 @@ Start with **5 → 6 → 7** on the existing block. The numbers below stay fixed
 | 2 | Performance testing | Measure PC frame times, memory and long sessions before expanding the map. |
 | 3 | Complete Chapter One and alley chase | Playtest pursuit timing, recovery and the three Reception consequences with both leads. |
 | 4 | Four-wave gang boss combat | Reinforcements, tactics, injuries and encounter balance. |
-| **5** | **Complete police arrest-to-booking system** | Extend the Picture House route to other arrests, resistance, backup and traffic stops. |
-| **6** | **Resources, economy and corrupt officer gameplay** | Link patrol, combat and Swamp Run inventories. Expand into bribes, vehicle theft, stash houses and relationship consequences. |
+| **5** | **Complete police arrest-to-booking system** | Review all arrest sources, paired escorts and pickup locations with both leads. |
+| **6** | **Resources, economy and corrupt officer gameplay** | Playtest salary, debt and review thresholds. Deepen crew relationships and investigations. |
 | **7** | **Character and animation improvements** | Refine cuff contact, searches, seating, entry and exit, injuries, faces, outfits and movement styles. |
 | 8 | Build the complete Bayou Main Street town | Expand in tested blocks after the streaming and performance checks. |
 | 9 | Expand into the remaining Delta Loop locations | Connect routes and settlements. Revisit gang territories and hideouts here. |
@@ -26,6 +26,16 @@ Start with **5 → 6 → 7** on the existing block. The numbers below stay fixed
 - [x] Cuff, Search, Book, Cuffed and Cuffed walk on both rigs, with developer previews.
 - [ ] Review paired hand placement, door transitions and each vehicle with both leads.
 - [ ] Playtest the economy and review threshold before extending beyond patrol.
+
+## Custody, economy and driving
+
+- [x] Offer combat arrests through dispatch in batches of two. Preserve search, rear seats, intake, Holding, individual disposition and filed arrest history per officer.
+- [x] Add routine and warrant traffic stops, refusal, de-escalation, a fleeing passenger, backup interception and delegated transport.
+- [x] Share five duty balances, first-clear evidence and Swamp Run proceeds. Keep physical cargo and weapon loadouts specific to each activity.
+- [x] Add payroll, expenses, loans, certification, bribes, payments, crew trust, law and street pressure, two stash sites and Internal Affairs review choices.
+- [x] Prototype six driving blocks, 12 signalized junctions, a pursuit, moving traffic stop, collision response, vehicle condition, repairs, theft and ownership.
+- [ ] Review long shifts for balance, recurring expenses, repeat arrests and corrupted or old saves.
+- [ ] Expand the driving grid with the full walkable town. Connect continuous vehicle stops, named criminal relationships and authored investigation missions.
 
 ## NPC intelligence and living world
 

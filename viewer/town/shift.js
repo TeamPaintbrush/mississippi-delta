@@ -1,3 +1,4 @@
+import {enqueue,intake,restoreQueue} from './intake.js'
 import {restorePursuit,pending,pursuitNote,routes,legs} from './pursuit.js'
 import {duty} from './duty.js'
 import {activities,activitiesFor,validFight,sceneSummary} from './activities.js'
@@ -39,11 +40,36 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
     if(typeof choice!=='boolean'||!porch.current||!porch.advance(porch.current.place,choice))break
     choices.push(choice)
   }
+  const queue=restoreQueue(data.queue)
+  // A retry may change which suspects were cuffed, but a previous handoff
+  // already owns its slots and recovered evidence.
+  const receipts={}
+  for(const source of ['garage',...legs.map((_,i)=>'leg'+i)]){
+    const prior=data.receipts?.[source]
+    receipts[source]={mask:Number.isInteger(prior?.mask)?prior.mask&7:0,
+      evidence:[0,1,2,3].includes(prior?.evidence)?prior.evidence:0}
+  }
+  function receipt(source,report,count=0){
+    const prior=receipts[source]
+    const fresh=report.map((outcome,i)=>{
+      if(prior.mask&(1<<i))return null
+      if(outcome==='Arrested')prior.mask|=1<<i
+      return outcome
+    })
+    enqueue(queue,source,fresh)
+    if(count>prior.evidence){
+      ledger.apply('evidence',count-prior.evidence)
+      prior.evidence=count
+    }
+  }
+  const history=Array.isArray(data.history)?data.history.filter(item=>item&&['id','name','caseTitle','outcome','report'].every(k=>typeof item[k]==='string')):[]
+  let ticket=data.ticket
   if(Array.isArray(data.actions)){
     const person=candidates.find(c=>c.id===data.person)
-    if(person){
-      call.start(person)
-      for(const action of data.actions.slice(0,10)){
+    const incident=intake(ticket?.source,ticket?.slots)
+    if(incident||!ticket&&person){
+      call.start(person,incident)
+      for(const action of data.actions.slice(0,20)){
         if(typeof action!=='string'||action==='file'||!call.act(action))break
         actions.push(action)
       }
@@ -78,12 +104,27 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
     fallback()
     try{
       storage().setItem(key,JSON.stringify({tracked,recent,step:job.step,ending:outcomes.indexOf(job.result),
-        parked,chase,dispositionPaid,delivered,bags:ledger.bags,records,spill,method,rescue,details,choices,actions,person:call.stage?call.person.id:null,next,reports:log}))
+        receipts,queue,history,ticket:call.stage?ticket:null,parked,chase,dispositionPaid,delivered,bags:ledger.bags,records,spill,method,rescue,details,choices,actions,person:call.stage?call.person.id:null,next,reports:log}))
       warning=''
     }catch{warning='Storage unavailable. Progress is session only.'}
   }
   return {
     records,available,activeCall,bags:ledger.bags,
+    get history(){return history.slice()},
+    get pickups(){return queue.map(q=>intake(q.source,q.slots))},
+    take(source,car){
+      if(call.stage||activeCall()||this.transporting)return false
+      const pickup=source==='pickup'
+      const nextTicket=pickup?queue[0]:['signal','wanted'].includes(source)?{source}:null
+      const detail=intake(nextTicket?.source,nextTicket?.slots)
+      if(!detail||!call.start(null,detail))return false
+      ticket=nextTicket
+      if(pickup)queue.shift()
+      if(car)parked={x:car.x,z:car.z}
+      tracked='alarm'
+      save()
+      return true
+    },
     get chase(){return chase},
     get pursuing(){return pending(chase)},
     get chaseGoal(){return pending(chase)?'Resume · '+legs[chase.legs.length].title:null},
@@ -95,6 +136,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       else if(action==='clear'){
         const next=restorePursuit({...chase,legs:[...chase.legs,{outcomes:report,secured:summary?.secured,backup:summary?.backup}]})
         if(next.legs.length!==leg+1)return false
+        receipt('leg'+leg,report,summary.secured)
         chase=next
       }else return false
       tracked='delivery'
@@ -117,6 +159,19 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       parked={x,z}
       save()
     },
+    transact(action,value){
+      if(!['bribe','refuse','payoff','loan','repay','upgrade','hide','collect','deposit','withdraw','review','audit','buy','steal','select','impact','repair','red','delivery','loss'].includes(action)||!ledger.apply(action,value))return false
+      save()
+      return true
+    },
+    clearCombat(stage,state){
+      if(!Number.isInteger(stage)||stage<0||stage>2||ledger.bags.combatMask&(1<<stage))return false
+      ledger.bags.combatMask|=1<<stage
+      ledger.apply('evidence',state.police.drops.filter(d=>d.secured).length)
+      enqueue(queue,'combat'+stage,state.foes.map(f=>f.outcome))
+      save()
+      return true
+    },
     spend(action){
       if(!['supply','restock','refuel','sell','reserve','drive'].includes(action)||!ledger.apply(action))return false
       save()
@@ -138,6 +193,8 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       if(!step||step[0]!==point||!Number.isInteger(choice)||!step[3][choice])return false
       if(step[5]&&!validFight(fight))return false
       if(id==='tow'&&point==='garage'&&this.transporting)return false
+      if(step[5])ledger.apply('evidence',sceneSummary(summary)?.secured)
+      if(step[5])enqueue(queue,step[5],fight)
       records[id].push({choice,fight:step[5]?fight:undefined,details:step[5]?sceneSummary(summary):undefined})
       tracked=id
       save()
@@ -188,6 +245,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       if(job.step===3&&!validRescue(report))return false
       if(!job.advance(inside,place,choice))return false
       if(job.step===4){
+        receipt('garage',report,sceneSummary(summary)?.secured)
         rescue=report;details=sceneSummary(summary);records.tow??=[]
         if(routes.includes(route))chase={route,legs:[],lost:false}
       }
@@ -208,6 +266,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
     },
     accept(){
       if(activeCall()||!call.start(candidates[next]))return false
+      ticket=null
       next=(next+1)%candidates.length
       tracked='alarm'
       save()
@@ -218,9 +277,14 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       if(!call.allows(action))return false
       if(['seal','divert'].includes(action)&&!ledger.apply(action))return false
       call.act(action)
-      if((action==='cuff'||action==='load')&&car)parked={x:car.x,z:car.z}
+      if(['secure','cuff','load'].includes(action)&&car)parked={x:car.x,z:car.z}
       if(action==='unload')parked=null
       if(action==='file'){
+        if(call.arrested)call.people.forEach((person,i)=>history.push({
+          id:person.id,name:person.name,caseTitle:call.title,report,
+          outcome:call.decisions[i]||'Delegated transport'
+        }))
+        ticket=null
         if(call.seizure==='seal')ledger.apply('clean')
         ledger.apply('file')
         log.push(report)

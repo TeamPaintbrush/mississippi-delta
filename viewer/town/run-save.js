@@ -6,8 +6,8 @@ export const locker={x:-16,z:0,w:1.4,d:.65}
 export const footPatrol=-5.6
 export const emptyLedger=()=>({station:0,house:0,trunk:false,losses:0,stops:0,pressure:emptyPressure()})
 
-export function runSave(storage=()=>window.localStorage){
-  const key='delta.swamp.v1.deputy'
+export function runSave(storage=()=>window.localStorage,actor='deputy'){
+  const key='delta.swamp.v1.'+actor
   let ledger=emptyLedger(),last=null,status='Local save'
   try{
     last=storage().getItem(key)

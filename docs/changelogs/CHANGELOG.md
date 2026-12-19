@@ -5,6 +5,9 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Traffic stops and combat arrest pickups on Main Street. Drivers can refuse, passengers can flee, and backup can intercept. Two passengers can share one trip with individual dispositions and an arrest history in the Detective Notebook.
+- Shared duty balances, payroll, debt, certification, bribes, crew trust, stash transfers and Internal Affairs reviews. Swamp Run now uses the selected officer.
+- District roads with signals, a vehicle pursuit, roadside handoffs, collision damage, repairs and a personal motor pool.
 - Three pursuit options after the Moss Motor rescue. Five encounters lead to Warehouse 41 with per-officer checkpoints, backup, ambush warnings, a reversing truck and an optional withdrawal. The notebook records outcomes and the first Reception decision affects evidence and suspicion.
 - Bay 2 gate and side lane approaches, wrecker damage, slower driving after impacts, dispatch recovery and mechanic follow-up.
 - Main Street daily shifts, six overnight relief workers and traffic changes. The 24-hour clock and changing weather carry into combat and Swamp Run. A west-lot theft triggers a witness call and Unit 32 response. Record the statement in the Detective Notebook.

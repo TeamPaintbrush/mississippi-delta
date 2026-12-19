@@ -134,22 +134,26 @@ export function investigation(panel,cases,dispatch,actor,resume,places,position,
         [cases.spillResult||(cases.spill===1?'Mark the blocked curb.':'Cones set. Arrange clearance.')],
         cases.spillResult?null:'Track obstruction',()=>follow('spill'))
     }
-    const alarm='Picture House Alarm'
+    const alarm=call.stage?call.title:'Picture House Alarm'
+    if(view==='notebook'){
+      for(const record of cases.history.reverse())card(0,record.name,'Arrest record · '+record.outcome,[record.caseTitle,record.report])
+    }
+    if(cases.pickups.length)card(0,'Custody pickups','Awaiting transport',cases.pickups.map(p=>p.title+' · '+p.people.map(a=>a.name).join(' / ')),'Open radio',openRadio)
     const status=['Available','Responding','On scene','On scene','Identity confirmed','Report pending'][call.stage]||call.goal
     if(view==='station'&&!cases.activeCall()){
       card(6,alarm,status,[call.goal||'East end of Main Street'],'Field command',()=>render('field'))
     }else if(view==='notebook'){
       if(call.stage)card(6,alarm,call.goal,
-        [call.stage>=2&&'Door camera still collected.',call.stage>=3&&'Statement recorded.',call.result],
+        [!call.detail&&call.stage>=2&&'Door camera still collected.',!call.detail&&call.stage>=3&&'Statement recorded.',call.result],
         'Track call',()=>follow('alarm'))
       if(lastDelivery&&lastDelivery!==job.result?.[0])card(0,'The Last Delivery','Previous decision',[lastDelivery])
-      for(const report of cases.reports.reverse())card(6,alarm,'Filed',[report])
+      for(const report of cases.reports.reverse())card(6,report.split(' · ')[0],'Filed',[report])
     }else if(view==='field'&&!cases.activeCall()){
       card(6,alarm,status,['East end of Main Street',call.goal||'Silent alarm at the theater door.',call.result],
         call.stage===5?'Review report':'Open radio',openRadio)
       if(call.stage&&tracked!=='alarm')add(sheet.lastChild,'button','Track call').onclick=()=>follow('alarm')
     }
-    if(!cases.activeCall())leads.push(['alarm',alarm,call.stage===5||call.stage>=8?locations.station:locations.theater,call.stage&&call.stage!==5?null:openRadio])
+    if(!cases.activeCall())leads.push(['alarm',alarm,call.stage===5||call.stage>=8&&call.stage<=11?locations.station:call.detail?.point||locations.theater,call.stage&&call.stage!==5?null:openRadio])
     for(const [id,entry] of Object.entries(activities)){
       const record=cases.records[id]
       const offered=!record&&entry.kind==='call'&&!call.stage&&!cases.activeCall()

@@ -41,7 +41,7 @@ Extract [Deputy.zip](Deputy.zip), open **Deputy.html** and choose **Explore Town
 - **Station locker** — Carry the bag left to the [green locker](art/station-locker.jpg) and press **G** to secure it. The locker holds two bags. On a new run, approach it before packing and press **E** to move one stored bag into the empty cruiser.
 - **Foot patrol** — Walk right past the cruiser to the orange line. Crossing it forfeits any carried or dropped load. Cargo locked in the trunk stays there.
 - **Trunk** — Stowing saves the cargo immediately. A Main Street vehicle search clears the trunk. Reaching the landing automatically moves the load into the [safe house at the landing](art/safe-house.jpg).
-- **Local saves** — The storage panel tracks Cash, Product, stops and lost bags across runs. Browser storage is separate from Combat. If the panel says “Session only”, changes last until you leave the page. Each new run offers a fresh test load. The prototype does not save walking or driving position.
+- **Local saves** — The storage panel tracks Cash, Product, stops and lost bags across runs. Cargo history is separate from combat loadouts. Completed deliveries and losses also update the officer’s shared duty balances. If the panel says “Session only”, changes last until you leave the page. Each new run offers a fresh test load. The prototype does not save walking or driving position.
 
 ## Last Light · playable combat
 
@@ -155,7 +155,20 @@ In **Play** or **Explore town**, press **R** to accept the Picture House alarm. 
 
 **Personal booking walkthrough** — Bring the cruiser east to the Picture House. Clear the tipped crates with **E** on foot if they block your lane. Confirm the warrant, choose **Cuff and book personally**, then press **E** to search and choose what happens to the items. Escort the subject to the cruiser and use **E** to load. Press **V**, reverse west with **S**, stop alongside the sheriff’s office, then **V** and **E** to unload. Use **E** at the office entrance, Reception and Holding. At Holding press **E** again for county transfer or a court release. File with **R**. Backup transport and release pending review are still available at the theater.
 
-Press **I** to check [patrol bags and suspicion](docs/mechanics/resources-and-loot.md#main-street-patrol-prototype). Reloading restores the custody step. A passenger resumes at the last parked checkpoint. An escort on foot resumes outside the theater before loading or at the office after unloading.
+Press **I** to check [patrol bags and suspicion](docs/mechanics/resources-and-loot.md#main-street-patrol-prototype). Reloading restores the custody step. A passenger resumes at the last parked checkpoint. An escort on foot resumes at the pickup before loading or at the office after unloading.
+
+### Traffic and custody
+
+- Press **R** for a signal violation, wanted sedan or pending custody pickup. Finish any active call first. A combat arrest enters the queue after a completed scene. Surrender and injury alone do not count as arrests.
+- For traffic stops approach the brown sedan by River Mercantile. Press **E** on the sidewalk to check ID. Give a warning or citation for a broken signal. With confirmed warrants, talk the driver down or risk a passenger running. Use **Shift** to run and **E** to intercept, or **B** for backup. A passenger who escapes stays off the arrest record.
+- Search each person with **E**, escort up to two at once and secure them at the cruiser. At the station unload, enter Reception, book, proceed to Holding and choose a disposition per person. **R** files the report. Review individual arrests in the Detective Notebook.
+
+### District roads and money
+
+- Between calls choose **I → Drive district roads**. Six driving blocks surround twelve signalized junctions in a separate driving view. Main Street remains the walkable area. **W/S** accelerate or reverse, **A/D** steer, **Space** brakes, **F** refuels, **R** repairs and **Esc** returns to Main Street.
+- In the county cruiser press **P** at the station for a pursuit. Keep lights on within 11 metres for two seconds, brake near the stopped sedan and press **E**. For a routine stop, turn on **L** behind the brown sedan, press **E** within 14 metres, stop and press **E** again. Both encounters continue at the Main Street curb.
+- Green map dots show parked cars. Stop beside an unowned vehicle and press **E** twice to steal it. Theft raises suspicion. Use **I → Motor pool** on Main Street to buy, select or repair vehicles. Personal vehicles are for district driving.
+- **I → Payroll** shows salary, expenses, credit and certification. **Contacts** offers payments, bribes and review options. Open **I** outside Willow Cottage or the Porch on Main to access separate stashes.
 
 In **Explore town**, follow the marker to **The Porch on Main** and press **E** to begin **The Porch Light**. Photograph the label at Willow Cottage, compare the register at Delta General, return to the neighbor and file a report outside the station. Visit the porch afterward to hear the response.
 

@@ -1,3 +1,4 @@
+import {driveTown} from './drive-town.js'
 import {district,daylight,trafficSpeed} from './living.js'
 import {westLotScene} from './west-lot.js'
 import {custody} from './custody.js'
@@ -44,7 +45,8 @@ function loadModels(){
   const loader=new GLTFLoader()
   return Promise.all(['./officer.glb','./investigator.glb'].map(path=>loader.loadAsync(path)))
 }
-if(mission==='run')await playRun(scene,renderer,loadModels)
+if(mission==='roads')driveTown(scene,renderer)
+else if(mission==='run')await playRun(scene,renderer,loadModels)
 else if(mission==='combat'){
   await combat(scene,renderer,makeWorld,loadModels)
 }else await explore()
@@ -69,7 +71,7 @@ function toggleCar(){
     switchTow(false)
     return announce('Wrecker delivered · E to file with the mechanic')
   }
-  if([6,7,9,10].includes(cases.call.stage))return announce(cases.call.goal+' · E')
+  if(!driving&&[6,7,9,10,15].includes(cases.call.stage))return announce(cases.call.goal+' · E')
   if(driving){
     if(Math.abs(cruiser.speed)>.3)return announce('Stop before stepping out')
     const spot=exitPoint(cruiser,world.obstacles,[car,wagon])
@@ -263,7 +265,7 @@ function saveAtmosphere(){
 $('autoRain').onchange=$('autoDay').onchange=saveAtmosphere
 window.addEventListener('pagehide',life.save)
 // Resume open personal transports at predictable, unobstructed checkpoints.
-if([6,7].includes(cases.call.stage))Object.assign(player,{x:35,z:-7.6})
+if([6,7].includes(cases.call.stage))Object.assign(player,cases.call.detail?.point||{x:35,z:-7.6})
 const road=handcart(scene,world,cases,announce,radioPanel)
 if([6,7,8].includes(cases.call.stage)){
   const {x,z}=cases.parked||{}
@@ -299,13 +301,13 @@ function briefing(){
   const extra=sites.target(tracked)
   const title=activities[tracked]?.title||leadTitles[tracked]||'Exploring'
   if(call.stage>=6){
-    const target=call.stage===8&&!driving?cruiser:escort.target(indoors)
+    const target=indoors&&building!==0?room.places.at(-1):call.stage===8&&!driving?cruiser:escort.target(indoors)
     const atCar=target===cruiser
-    const goal=call.stage===8?(driving?(escort.nearOffice()?'Stop · V to exit':cruiser.x<world.places[0].x?'W east to station':'S reverse west to station'):escort.nearOffice()?'Remove passenger':'V · Drive cruiser to station'):
-      call.stage>=9&&!indoors?'Enter sheriff’s office':call.goal
+    const goal=indoors&&(building!==0||call.stage<9||call.stage>=12)?'Exit to Main Street':call.stage===8?(driving?(escort.nearOffice()?'Stop · V to exit':cruiser.x<world.places[0].x?'W east to station':'S reverse west to station'):escort.nearOffice()?'Remove passenger':'V · Drive cruiser to station'):
+      call.stage>=9&&call.stage<=11&&!indoors?'Enter sheriff’s office':call.goal
     const distance=Math.hypot(target.x-player.x,target.z-player.z)
     objective.textContent=!cases.bags.fuel&&driving?'I · Request fuel':goal+' · '+(target===nearest?'E':Math.ceil(distance)+' m')
-    const label='Custody · '+call.person.name
+    const label=call.title+' · '+call.people.length+(call.backup?' · Backup':'')
     if(hudTitle.textContent!==label)hudTitle.textContent=label
     const parent=indoors?room.scene:scene
     if(waypoint.parent!==parent)parent.add(waypoint)
@@ -387,6 +389,7 @@ function garage(operation='garage',id,approach=0){
     resume()
     if(cases.pursuing)return announce('Pursuit checkpoint · E at Moss Motor')
     if(cases.transporting){switchTow(true);return announce('Moss 41 · Reverse west with S · Stop beside the garage')}
+    if(cases.pickups.length)return announce('Arrests awaiting pickup · R after active calls')
     if(pursuit)return announce(cases.chase.lost?'Job slip recovered · Return to Reception':'Manifest recovered · Return to Reception')
     if(id)return announce(sites.target(id)?.goal||'Return to patrol')
     announce(won?'Eli is safe. Take the envelope to the station.':'Eli is waiting at Moss Motor.')
@@ -420,9 +423,9 @@ function garage(operation='garage',id,approach=0){
 function describe(place){
   if(place===road.place)return road.contact()
   if(cases.call.stage>=6){
-    if(!indoors&&place===world.places[0]&&cases.call.stage>=9)return changeArea(true,0)
-    if(place===escort.target(indoors))return escort.interact()
+    if(!indoors&&place===world.places[0]&&cases.call.stage>=9&&cases.call.stage<=11)return changeArea(true,0)
     if(indoors&&place===room.places.at(-1))return changeArea(false)
+    if(place===escort.target(indoors))return escort.interact()
     return announce(cases.call.goal)
   }
   const choices=$('decisions')
@@ -628,7 +631,8 @@ function loop(now){
   if(!paused){
     time+=dt
     if(input.consume('Escape')){$('pauseButton').click();return}
-    if(input.consume('KeyI')){escort.inventory();return}
+    if(input.consume('KeyI')){escort.inventory(indoors);return}
+    if(input.consume('KeyB')&&cases.respond('backup'))announce('Backup responding')
     if(input.consume('KeyR')){
       if(cases.transporting){
         radioPanel('Moss 41 · Recovery','Dispatch can finish the delivery. Condition stays on the report.',[
@@ -689,8 +693,9 @@ function loop(now){
     if(!indoors&&!driving&&cases.spill<3&&!nearest)nearest=nearestPlace(player,[road.place])
     if(cases.call.stage>=6&&!driving){
       const target=escort.target(indoors)
-      if(cases.call.stage===8&&!escort.nearOffice())nearest=cases.spill<3?nearestPlace(player,[road.place]):null
-      else if(target===cruiser)nearest=nearestPlace(player,[target])
+      if(indoors&&(building!==0||cases.call.stage<9||cases.call.stage>=12))nearest=nearestPlace(player,[room.places.at(-1)])
+      else if(cases.call.stage===8&&!escort.nearOffice())nearest=cases.spill<3?nearestPlace(player,[road.place]):null
+      else if(!indoors&&(target===cruiser||cases.call.stage===6||cases.call.stage>=12))nearest=nearestPlace(player,[target])
       else if(nearest!==target&&nearest!==room.places.at(-1))nearest=null
     }
     $('interact').hidden=!nearest
@@ -771,7 +776,7 @@ for(const id of ['storm','survey'])$(id).disabled=true
 requestAnimationFrame(loop)
 // Read-only diagnostics used by the reproducible smoke test.
 window.townStudy={getState:()=>({
-  bags:{...cases.bags},unit:unit.value,signal,team:radio?.team,driving,cruiser:{...cruiser},call:radio?.call.stage,report:radio?.call.report(),
+  history:cases.history,passengers:cases.call.people.map(p=>p.name),backup:cases.call.backup,queue:cases.pickups.length,bags:{...cases.bags},unit:unit.value,signal,team:radio?.team,driving,cruiser:{...cruiser},call:radio?.call.stage,report:radio?.call.report(),
   visit,doors:world.doors.map(d=>d.rotation.y),porchStep:cases.porch.step,porchResult:cases.porch.result,
   ready:visible,tracked:cases.tracked,records:cases.records,spill:cases.spill,step:cases.job.step,result:cases.job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
   motion:activeMotion,time,nearest:nearest?.title||null,

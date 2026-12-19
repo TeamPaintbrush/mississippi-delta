@@ -1,3 +1,4 @@
+import {shift} from '../town/shift.js'
 import {alley} from './alleys.js'
 import {legs,routes,towCondition} from '../town/pursuit.js'
 import {wrecker} from '../fleet/wrecker.js'
@@ -44,6 +45,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   const officer=kit.actor==='deputy'?'Deputy':'Investigator'
   const dest=document.documentElement.hasAttribute('data-offline')?'Deputy.html':'index.html'
   document.title='Last Light · Mississippi Delta'
+  const duty=shift(kit.actor,false),dutyStock=duty.bags
   document.body.insertAdjacentHTML('beforeend',`
     <div id="combatUI" hidden>
       <div id="damage"></div><div id="crowdNotice" hidden></div>
@@ -52,7 +54,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       <section class="ammo"><small id="weapon"></small><div><b id="rounds"></b> / <span id="reserve"></span> spare</div><div id="statusText"></div></section>
       <div class="legend">Z CLEAR STREET · X COMMAND · B BACKUP · HOLD E CUFF · G SECURE WEAPON · M AID · I INVENTORY · ESC PAUSE</div>
       <div id="radioUnit"></div><div id="custody"><span id="dispatchText"></span><b id="policeAction"></b><span id="handoff"></span></div>
-      <div id="bagStrip">Cash —　Product —　<span id="onScene"></span>　Gear <span id="gearCount"></span>　Fuel —</div>
+      <div id="bagStrip">Cash $${dutyStock.cash}　Product ${dutyStock.product}　<span id="onScene"></span>　Gear <span id="gearCount"></span>　Fuel ${dutyStock.fuel}%</div>
       <div id="cross"></div>
     </div>
     <section id="introFight">
@@ -267,7 +269,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     for(const button of $('resources').children)button.setAttribute('aria-pressed',String(button.textContent===name))
     if(page.hidden)return
     if(name!=='Evidence'){
-      page.textContent=name+' is not used in these combat encounters.'
+      page.textContent=name+' · '+dutyStock[name.toLowerCase()]+' on duty. Manage at Main Street with I.'
       return
     }
     function entry(item,source){
@@ -484,7 +486,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
           recover:keys.consume('KeyG'),finish:keys.consume('Enter'),holster:keys.consume('KeyH'),light:keys.consume('KeyF'),switchGun:keys.consume('KeyQ'),crouch:keys.keys.has('KeyC')})
         arena?.step(game.state,dt,$('calm').checked)
         if(casualty)updateRescue(casualty,game.state,dt,aiding)
-        if(!embedded&&game.state.result==='Street secured')save.complete(stage,game.state)
+        if(!embedded&&game.state.result==='Street secured'&&save.complete(stage,game.state))duty.clearCombat(stage,game.state)
         tap=false
       }else{
         ending+=dt
@@ -629,9 +631,9 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     if(chase)$('handoff').textContent=game.state.chase.hint
     if(yard)$('handoff').textContent='Moss 41 · '+towCondition(game.state.towHits||0)+' · '+$('handoff').textContent
     const pending=police.drops.filter(d=>d.secured).length
-    $('onScene').textContent='Evidence '+pending+(pending?' !':'')
+    $('onScene').textContent='Evidence '+dutyStock.evidence+' + '+pending+(pending?' !':'')
     $('onScene').classList.toggle('unfiled',pending>0)
-    $('gearCount').textContent=game.state.weapons.length+(game.state.weapons.length===1?' pistol':' pistols')
+    $('gearCount').textContent=dutyStock.gear+' seals · '+game.state.weapons.length+(game.state.weapons.length===1?' pistol':' pistols')
     $('health').textContent=player.hp
     $('healthFill').style.width=player.hp+'%'
     $('remaining').textContent=foes.filter(a=>hostile(a)&&a.mode!=='Flee').length+' / '+foes.length+' HOSTILES'

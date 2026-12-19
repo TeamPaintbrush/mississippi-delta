@@ -7,7 +7,8 @@ from shutil import which
 from playwright.sync_api import sync_playwright
 
 living="--living" in sys.argv
-patrol="--patrol" in sys.argv
+traffic="--traffic" in sys.argv
+patrol="--patrol" in sys.argv or traffic
 porch="--porch" in sys.argv
 spill="--spill" in sys.argv
 chase=next((v.split('=')[1] for v in sys.argv if v.startswith('--chase=')),None)
@@ -344,77 +345,98 @@ with sync_playwright() as pw:
         b.close()
         sys.exit(0)
     if patrol:
-        # Clear the curb in the live game before using the westbound lane.
-        walk(-30,-6.66)
-        walk(-17,-6.66)
-        action()
-        action(1)
-        assert page.evaluate('townStudy.getState().spill===3')
-        walk(-30,-6.66)
-        page.keyboard.press('Escape')
-        page.click('#pausePanel nav button:last-child')
-        assert 'warrant' not in page.inner_text('#caseSheet').lower()
-        page.locator('#caseSheet article').filter(has_text='Picture House Alarm').locator('button').click()
-        page.click('#decisions button')
-        page.reload()
-        page.click('#enter')
-        page.wait_for_function('townStudy.getState().call===1 && townStudy.getState().team.length===4')
-        walk(-30,2.35)
-        page.keyboard.press('KeyV')
-        page.wait_for_function('townStudy.getState().driving')
-        page.keyboard.press('KeyL')
-        page.wait_for_function('townStudy.getState().signal===1')
-        page.keyboard.press('KeyL')
-        page.wait_for_function('townStudy.getState().signal===2')
-        page.wait_for_function("townStudy.getState().nearby.some(p=>p.reason==='Siren')")
-        page.evaluate('window.walking=true')
-        page.keyboard.down('KeyA')
-        page.keyboard.down('KeyW')
-        page.wait_for_function("townStudy.getState().cruiser.z < -3.75")
-        page.keyboard.up('KeyA')
-        page.wait_for_function("townStudy.getState().cruiser.x>32")
-        page.keyboard.up('KeyW')
-        page.wait_for_function("townStudy.getState().cruiser.speed===0")
-        page.keyboard.press('KeyV')
-        page.wait_for_function('!townStudy.getState().driving')
-        print('Cruiser parked',page.evaluate('townStudy.getState().player'),flush=True)
-        parked=page.evaluate('townStudy.getState().player')
-        # Braking distance varies with frame timing. Clear the rear bumper
-        # before turning across the parked car's lane.
-        behind=page.evaluate('townStudy.getState().cruiser.x')-4.4
-        walk(behind,parked['z'])
-        walk(behind,-6.66)
-        walk(35,-6.66)
-        page.wait_for_function("townStudy.getState().team[3]?.state==='waiting at vehicle'")
-        assert page.evaluate('townStudy.getState().signal===0 && townStudy.getState().team.length===4')
-        page.evaluate('window.walking=false')
-        page.screenshot(path=root/'viewer/town-dist/response.jpg')
-        page.evaluate('window.walking=true')
-        for stage in [2,3,4,6,7]:
+        if traffic:
+            page.keyboard.press('KeyR')
+            page.locator('#decisions button').filter(has_text='Wanted sedan').click()
+            walk(-30,6.65)
+            walk(-21,6.65)
+            for stage in [13,14,15]:
+                action(int(stage==15))
+                assert page.evaluate('townStudy.getState().call')==stage
+            page.keyboard.press('KeyB')
+            page.wait_for_function('townStudy.getState().call===17 && townStudy.getState().nearest')
+            for stage in [6,6,7]:
+                action()
+                assert page.evaluate('townStudy.getState().call')==stage
+            walk(-30,6.65)
             action()
-            assert page.evaluate('townStudy.getState().call')==stage
-            if stage==4:
-                page.wait_for_function("townStudy.getState().team[1].activity==='Comply'")
-        assert page.evaluate('townStudy.getState().team.length===0')
-        assert page.evaluate('townStudy.getState().bags.evidence===2')
-        page.wait_for_function("townStudy.getState().motion==='Search'")
-        walk(behind,-6.66)
-        walk(behind,parked['z'])
-        walk(parked['x'],parked['z'])
-        action()
-        assert page.evaluate('townStudy.getState().call===8')
-        page.reload()
-        page.click('#enter')
-        page.wait_for_function('townStudy.getState().call===8')
-        assert abs(page.evaluate('townStudy.getState().cruiser.x')-parked['x'])<.01
-        page.keyboard.press('KeyV')
-        page.wait_for_function('townStudy.getState().driving')
-        page.keyboard.down('KeyS')
-        page.wait_for_function('townStudy.getState().cruiser.x < -29')
-        page.keyboard.up('KeyS')
-        page.wait_for_function('townStudy.getState().cruiser.speed===0')
-        page.keyboard.press('KeyV')
-        page.wait_for_function('!townStudy.getState().driving && townStudy.getState().nearest')
+            assert page.evaluate('townStudy.getState().call===8')
+            page.reload()
+            page.click('#enter')
+            page.wait_for_function('townStudy.getState().nearest')
+            assert len(page.evaluate('townStudy.getState().passengers'))==2
+        else:
+            # Clear the curb in the live game before using the westbound lane.
+            walk(-30,-6.66)
+            walk(-17,-6.66)
+            action()
+            action(1)
+            assert page.evaluate('townStudy.getState().spill===3')
+            walk(-30,-6.66)
+            page.keyboard.press('Escape')
+            page.click('#pausePanel nav button:last-child')
+            assert 'warrant' not in page.inner_text('#caseSheet').lower()
+            page.locator('#caseSheet article').filter(has_text='Picture House Alarm').locator('button').click()
+            page.click('#decisions button')
+            page.reload()
+            page.click('#enter')
+            page.wait_for_function('townStudy.getState().call===1 && townStudy.getState().team.length===4')
+            walk(-30,2.35)
+            page.keyboard.press('KeyV')
+            page.wait_for_function('townStudy.getState().driving')
+            page.keyboard.press('KeyL')
+            page.wait_for_function('townStudy.getState().signal===1')
+            page.keyboard.press('KeyL')
+            page.wait_for_function('townStudy.getState().signal===2')
+            page.wait_for_function("townStudy.getState().nearby.some(p=>p.reason==='Siren')")
+            page.evaluate('window.walking=true')
+            page.keyboard.down('KeyA')
+            page.keyboard.down('KeyW')
+            page.wait_for_function("townStudy.getState().cruiser.z < -3.75")
+            page.keyboard.up('KeyA')
+            page.wait_for_function("townStudy.getState().cruiser.x>32")
+            page.keyboard.up('KeyW')
+            page.wait_for_function("townStudy.getState().cruiser.speed===0")
+            page.keyboard.press('KeyV')
+            page.wait_for_function('!townStudy.getState().driving')
+            print('Cruiser parked',page.evaluate('townStudy.getState().player'),flush=True)
+            parked=page.evaluate('townStudy.getState().player')
+            # Braking distance varies with frame timing. Clear the rear bumper
+            # before turning across the parked car's lane.
+            behind=page.evaluate('townStudy.getState().cruiser.x')-4.4
+            walk(behind,parked['z'])
+            walk(behind,-6.66)
+            walk(35,-6.66)
+            page.wait_for_function("townStudy.getState().team[3]?.state==='waiting at vehicle'")
+            assert page.evaluate('townStudy.getState().signal===0 && townStudy.getState().team.length===4')
+            page.evaluate('window.walking=false')
+            page.screenshot(path=root/'viewer/town-dist/response.jpg')
+            page.evaluate('window.walking=true')
+            for stage in [2,3,4,6,7]:
+                action()
+                assert page.evaluate('townStudy.getState().call')==stage
+                if stage==4:
+                    page.wait_for_function("townStudy.getState().team[1].activity==='Comply'")
+            assert page.evaluate('townStudy.getState().team.length===0')
+            assert page.evaluate('townStudy.getState().bags.evidence===2')
+            page.wait_for_function("townStudy.getState().motion==='Search'")
+            walk(behind,-6.66)
+            walk(behind,parked['z'])
+            walk(parked['x'],parked['z'])
+            action()
+            assert page.evaluate('townStudy.getState().call===8')
+            page.reload()
+            page.click('#enter')
+            page.wait_for_function('townStudy.getState().call===8')
+            assert abs(page.evaluate('townStudy.getState().cruiser.x')-parked['x'])<.01
+            page.keyboard.press('KeyV')
+            page.wait_for_function('townStudy.getState().driving')
+            page.keyboard.down('KeyS')
+            page.wait_for_function('townStudy.getState().cruiser.x < -29')
+            page.keyboard.up('KeyS')
+            page.wait_for_function('townStudy.getState().cruiser.speed===0')
+            page.keyboard.press('KeyV')
+            page.wait_for_function('!townStudy.getState().driving && townStudy.getState().nearest')
         action()
         assert page.evaluate('townStudy.getState().call===9')
         pos=page.evaluate('townStudy.getState().player')
@@ -430,10 +452,14 @@ with sync_playwright() as pw:
         walk(9,-3.85)
         action()
         assert page.evaluate('townStudy.getState().call===11')
+        if traffic:
+            action()
+            assert page.evaluate('townStudy.getState().call===11')
         action(1)
         assert page.evaluate('townStudy.getState().call===5')
         page.keyboard.press('KeyR')
         page.click('#decisions button')
+        if traffic:assert len(page.evaluate('townStudy.getState().history'))==2
         assert 'Arrest' in page.evaluate('townStudy.getState().report')
         assert page.evaluate('townStudy.getState().call===0')
         assert not errors,errors
