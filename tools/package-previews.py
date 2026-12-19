@@ -11,6 +11,9 @@ Extract all files before opening them.
 Open Town.html in Chrome or Edge to walk the block.
 Open Deputy.html, if included, for the menu and character viewer.
 
+Controller: press any button on the pad to connect it. Left stick moves, A interacts,
+Start pauses. In Combat the right stick aims and RT fires. The keys below still work.
+
 WASD / arrows: walk
 T: talk to a nearby resident or staff member
 V: enter a nearby cruiser or exit when stopped. W/S forward and reverse, A/D change lanes.
