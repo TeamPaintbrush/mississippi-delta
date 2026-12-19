@@ -10,7 +10,7 @@ The district driving prototype has six road blocks and twelve intersections. It 
 
 ## Current direction
 
-- Start [PC roadmap items 5, 6 and 7](../opentask.md#pc-roadmap) together on the current block. Use the Picture House warrant for the first personal booking, patrol economy and paired animation pass. The other calls still have their own outcomes.
+- Finish the [Chapter One remaining-work checklist](../opentask.md#current-focus--finish-chapter-one) before expanding the broader PC roadmap. The Picture House warrant, patrol economy and paired animation pass have playable first versions. The other calls still have their own outcomes.
 
 - Create an original game set in the Mississippi Delta, drawing on swamps, bayous, levees, farmland, rural roads, bridges, flooding, and small communities.
 - The desired presentation is an angled, top-down 3D game with expressive character animation, detailed environments, atmospheric lighting and effects, responsive and readable action, and polished interfaces.

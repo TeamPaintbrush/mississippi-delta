@@ -4,6 +4,9 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Planning
+- Reordered the open task summary around Chapter One completion and retained the wider roadmap and deferred music work for later.
+
 ### Added
 - Chapter One controls guide with Xbox, PlayStation and keyboard diagrams in each download. Fixed combat movement triggering D-pad commands.
 - Adaptive music in the menu, Main Street, combat and district driving. Twelve cue sketches and four gang motifs react to mission and encounter state. Added Music volume and automatic ducking under command events.

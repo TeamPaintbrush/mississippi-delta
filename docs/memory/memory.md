@@ -1,5 +1,7 @@
 # Memory
 
+The owner paused expansion to focus on finishing Chapter One. The [remaining-work list](../../opentask.md#current-focus--finish-chapter-one) is the current priority. Keep the larger PC roadmap and deferred music production in their existing files for later.
+
 Focus on Chapter One. Defer recorded music, arena continuity and additional gang scoring until the next audio pass. Keep [controls.html](../mechanics/controls.html) aligned with the standard browser gamepad map for Xbox and PlayStation.
 
 The [adaptive music system](../mechanics/adaptive-music.md) is shared by gameplay and [Music Studio](../../viewer/developer/music-studio.md). Keep the desk in the developer ZIP. Use the [cue sheet](../story/chapter-01-the-last-delivery/music.md) when extending scenes. The four gang motifs follow crew order. Keep radio and commands intelligible.

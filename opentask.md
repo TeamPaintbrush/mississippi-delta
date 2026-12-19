@@ -1,8 +1,20 @@
 # Open tasks
 
+## Current focus — finish Chapter One
+
+The Last Delivery and its connected calls have playable first versions. The work left before calling Chapter One complete is:
+
+1. [ ] Play the full chapter manually with both leads on the target PC. Check every clue, arrest, retry, handoff and all three Reception outcomes, including a save and reload during an unfinished side story.
+2. [ ] Review the five-stage pursuit pacing, escape and recovery paths, tow truck outcomes, and final evidence artwork. Adjust any confusing or broken transitions found in that review.
+3. [ ] Review gunfire, dialogue, explosions and music on PC speakers and headphones. Check the indoor combat mix and tune levels where needed.
+4. [ ] Test Chapter One with physical Xbox and PlayStation controllers. Verify the new controls guide against the game, especially combat movement, D-pad commands, aiming, firing and menus.
+5. [ ] Run the packaged Chapter One playthrough and regression checks after any fixes, then verify each officer's save progress and the developer tools separation.
+
+Music Studio and the adaptive score have working first versions. Recorded stems, a continuous music clock between arenas and additional gang scoring are saved for a later audio pass. The broader roadmap below remains recorded for work after Chapter One.
+
 ## PC roadmap
 
-Start with **5 → 6 → 7** on the existing block. The numbers below stay fixed for future reviews and are separate from the mechanics build order.
+The current work is the Chapter One checklist above. The numbers below stay fixed for future reviews and are separate from the mechanics build order.
 
 | ID | Milestone | Next work |
 | --- | --- | --- |
