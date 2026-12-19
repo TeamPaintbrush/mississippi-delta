@@ -8,6 +8,9 @@ export function duty(saved){
     bags,
     apply(action){
       switch(action){
+        case 'fileOriginals':risk(-10);bags.evidence+=2;break
+        case 'suppress':risk(20);break
+        case 'retain':risk(10);bags.evidence++;break
         case 'seal':if(!bags.gear)return false
           bags.gear--;bags.evidence+=2;break
         case 'divert':bags.cash+=60;bags.product++;risk(25);break

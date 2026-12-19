@@ -62,7 +62,7 @@ export function reactions(state,stage,solids,roster,trace,move,shoot,spawn){
     if(!player.hp)return
     const heard=state.events.some(e=>e.type==='shot'&&e.a===player)
     const now=state.elapsed
-    if(!leaderLost&&!hostile(leader)){
+    if(leader&&!leaderLost&&!hostile(leader)){
       leaderLost=true
       for(const a of foes){
         a.morale-=3

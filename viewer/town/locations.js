@@ -1,5 +1,6 @@
+import {wrecker} from '../fleet/wrecker.js'
 import * as T from 'three'
-import {box,round,mark} from '../fleet/parts.js'
+import {box,mark} from '../fleet/parts.js'
 import {vehicle} from '../fleet/vehicles.js'
 import {activities,points} from './activities.js'
 
@@ -10,7 +11,7 @@ export function locations(scene,world,cases,create,announce){
   const props=new T.Group()
   scene.add(props)
   function parked(kind,x,z,color){
-    const car=vehicle(['Civilian',kind,color,color,'','',-1]).root
+    const car=kind==='truck'?wrecker().root:vehicle(['Civilian',kind,color,color,'','',-1]).root
     car.position.set(x,.14,z)
     props.add(car)
     const body={x,z,w:kind==='truck'?5.3:4.8,d:2}
@@ -18,11 +19,6 @@ export function locations(scene,world,cases,create,announce){
     return {car,body}
   }
   const tow=parked('truck',39,16.7,0xc38428)
-  const arm=box(tow.car,0x494541,-1.88,1.99,0,2.92,.21,.24)
-  arm.rotation.z=-.59
-  round(tow.car,0x282420,-3.05,2.09,0,.034,1.35)
-  box(tow.car,0xf49619,0,2.01,0,.32,.18,1.18)
-  mark(tow.car,'MOSS 41','#402917',.08,.82,-.966,1.36,.31,Math.PI)
   parked('sedan',26,11.1,0x345154)
   parked('sedan',-39,10.25,0x908465)
   for(const x of [35,43]){

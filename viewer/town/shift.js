@@ -1,3 +1,4 @@
+import {restorePursuit,pending,pursuitNote,routes,legs} from './pursuit.js'
 import {duty} from './duty.js'
 import {activities,activitiesFor,validFight,sceneSummary} from './activities.js'
 import {assignment,outcomes} from './delivery.js'
@@ -48,10 +49,15 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       }
     }
   }
+  let chase=rescue?.[2]==='Escaped'?restorePursuit(data.chase):null
+  if(job.step>4&&pending(chase))chase.lost=true
+  let dispositionPaid=data.dispositionPaid===true||!!job.result
   let parked=[6,7,8].includes(call.stage)?data.parked:null
   const ledger=duty(data.bags)
   const records=activitiesFor(data.records)
   if(rescue)records.tow??=[]
+  const towDrive=()=>records.tow?.length===4&&records.tow[3].details?.recovery==='drive'
+  let delivered=towDrive()&&data.delivered===true
   function activeCall(){
     return Object.keys(records).find(id=>activities[id].kind==='call'&&available(id))
   }
@@ -72,12 +78,39 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
     fallback()
     try{
       storage().setItem(key,JSON.stringify({tracked,recent,step:job.step,ending:outcomes.indexOf(job.result),
-        parked,bags:ledger.bags,records,spill,method,rescue,details,choices,actions,person:call.stage?call.person.id:null,next,reports:log}))
+        parked,chase,dispositionPaid,delivered,bags:ledger.bags,records,spill,method,rescue,details,choices,actions,person:call.stage?call.person.id:null,next,reports:log}))
       warning=''
     }catch{warning='Storage unavailable. Progress is session only.'}
   }
   return {
     records,available,activeCall,bags:ledger.bags,
+    get chase(){return chase},
+    get pursuing(){return pending(chase)},
+    get chaseGoal(){return pending(chase)?'Resume · '+legs[chase.legs.length].title:null},
+    get chaseNote(){return pursuitNote(chase)|| (rescue?.[2]==='Escaped'?'Stayed with Eli · Runner escaped · Dropped job slip secured':'')},
+    pursue(leg,action,report,summary){
+      if(!pending(chase)||leg!==chase.legs.length||job.step!==4)return false
+      if(action==='restart')chase.legs=[]
+      else if(action==='withdraw')chase.lost=true
+      else if(action==='clear'){
+        const next=restorePursuit({...chase,legs:[...chase.legs,{outcomes:report,secured:summary?.secured,backup:summary?.backup}]})
+        if(next.legs.length!==leg+1)return false
+        chase=next
+      }else return false
+      tracked='delivery'
+      save()
+      return true
+    },
+    get transporting(){return towDrive()&&!delivered},
+    deliver(x,speed){
+      if(!this.transporting||!Number.isFinite(x)||Math.abs(x-20)>4||speed!==0)return false
+      delivered=true;save();return true
+    },
+    delegateTow(){
+      if(!this.transporting)return false
+      records.tow[3].details.recovery='dispatch'
+      save();return true
+    },
     get parked(){return parked},
     park({x,z}){
       if(call.stage!==8)return
@@ -104,6 +137,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       const step=activities[id].steps[records[id].length]
       if(!step||step[0]!==point||!Number.isInteger(choice)||!step[3][choice])return false
       if(step[5]&&!validFight(fight))return false
+      if(id==='tow'&&point==='garage'&&this.transporting)return false
       records[id].push({choice,fight:step[5]?fight:undefined,details:step[5]?sceneSummary(summary):undefined})
       tracked=id
       save()
@@ -143,15 +177,24 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       return true
     },
     replay(id){
-      if(id==='delivery'&&job.result){job=assignment(true);rescue=null;details=null}
+      if(id==='delivery'&&job.result){job=assignment(true);rescue=null;details=null;chase=null}
       else if(id==='porch'&&porch.result){porch=porchCase();choices=[]}
       else return false
       return this.track(id)
     },
-    advance(inside,place,choice,report,summary){
+    advance(inside,place,choice,report,summary,route){
+      if(pending(chase))return false
+      if(job.step===3&&routes.includes(route)&&report?.[2]!=='Escaped')return false
       if(job.step===3&&!validRescue(report))return false
       if(!job.advance(inside,place,choice))return false
-      if(job.step===4){rescue=report;details=sceneSummary(summary);records.tow??=[]}
+      if(job.step===4){
+        rescue=report;details=sceneSummary(summary);records.tow??=[]
+        if(routes.includes(route))chase={route,legs:[],lost:false}
+      }
+      if(job.result&&!dispositionPaid){
+        ledger.apply(['fileOriginals','suppress','retain'][choice])
+        dispositionPaid=true
+      }
       tracked='delivery'
       save()
       return true

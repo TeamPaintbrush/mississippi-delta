@@ -35,7 +35,11 @@ Cases save at completed steps per officer in this browser. Re-enter at the stati
 Select a completed case in the notebook to replay it.
 At Moss Motor, press X while aiming to order surrender, B for backup, or click to fire.
 Hold T near injured Eli. Enter hands off a clear scene. Stay close as he walks west.
-Afterward, ask the mechanic about the missing tow truck.
+If the runner escapes, stay with Eli or follow through the alleys, Depot Street or containment.
+Cross the yellow stripes after each ambush. Depot Street uses the south gate. Enter at Warehouse 41.
+Escape pauses. Resume saved legs with E outside the station or at Moss Motor.
+Afterward, ask the mechanic about the missing tow truck. Three hits disable it.
+Drive it back with S, stop near Moss Motor and press V, or use R for dispatch. E files the recovery.
 Choose numbered pins in Field Command. Review Evidence trail in the notebook.
 Choose Combat in Deputy.html for Last Light. Choose your character and sidearm first in Characters.
 WASD move, Shift run, C crouch, mouse aim, left click or hold to fire, R reload, Esc pause.

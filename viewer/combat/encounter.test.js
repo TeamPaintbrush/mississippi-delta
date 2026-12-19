@@ -550,3 +550,21 @@ test('concealed suspects telegraph before they can attack or be targeted',()=>{
     assert.equal(driver.ammo,driver.capacity)
   }
 })
+
+test('a crossing civilian prevents fire, then only direct impacts damage the wrecker',()=>{
+  const truck={x:-3.6,z:-1,w:5.5,d:2,wrecker:true,material:'metal'}
+  const g=encounter([truck])
+  const {player}=g.state
+  const shot={aim:truck,fire:true}
+  g.state.protected=[{x:player.x,z:1.75,hp:1}]
+  tick(g,2,shot)
+  assert.equal(g.state.shots,0)
+  assert.equal(g.state.towHits,undefined)
+  g.state.protected=[]
+  for(let i=1;i<=3;i++){
+    tick(g,1,shot)
+    assert.equal(g.state.towHits,i)
+    tick(g,8,{aim:truck})
+  }
+  assert.equal(g.state.shots,3)
+})

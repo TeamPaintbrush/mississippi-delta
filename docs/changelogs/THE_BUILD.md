@@ -32,6 +32,9 @@ What the project is built with today. History is in the [changelog](CHANGELOG.md
 | Install | `npm --prefix viewer ci` (stop the dev server first) |
 | Run | `npm --prefix viewer run dev -- --port 5199 --strictPort --host 127.0.0.1` |
 | Test | `npm --prefix viewer run test:town` |
+| Packaged Chapter One | `python3 viewer/town/tests/mission.py --follow --ending=0` runs Play through the alley pursuit and Reception. Use `--ending=1` or `--ending=2` for the other decisions. |
+| Pursuit checkpoints | `python3 viewer/town/tests/mission.py --chase=depot` starts after rescue. Routes are `alley`, `depot` and `contain`. Add `--render` for screenshots. Use `--chase=alley --timeout` for trail loss or `--chase=alley --down` for officer down, restart and withdrawal. |
+| Tow return | `python3 viewer/town/tests/mission.py --drive` drives the wrecker. `--activities` covers dispatch recovery. |
 | Build | `npm --prefix viewer run build` and `build:town` |
 
 ## Known gaps

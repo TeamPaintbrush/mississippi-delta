@@ -115,21 +115,23 @@ export function makeWeather(scene,renderer,world,audio,announce){
     fog.density=.008+rain*.004+.002*Math.sin(t*.045)
     scene.background.copy(fog.color)
     sky.material.uniforms.night.value=night
-    world.finish.update(night,rain)
-    world.road.roughness=.83-rain*.6
-    world.windows.forEach(m=>m.emissiveIntensity=.25+night*1.7)
-    let nearestLamp=1
-    world.lamps.forEach((l,i)=>{
-      if(i>0&&Math.abs(l.position.x-player.x)<Math.abs(world.lamps[nearestLamp].position.x-player.x))nearestLamp=i
-    })
-    world.lamps.forEach((l,i)=>{
-      l.visible=!low||i===0||i===nearestLamp
-      l.intensity=night*(i===0?14:36)
-    })
     fogs.visible=!low
-    const flicker=reduced?1:Math.sin(t*17)*Math.sin(t*3.9)>.56?.15:1
-    world.signLights.forEach(m=>m.emissiveIntensity=(.4+night)*flicker)
-    if(world.lamps[0])world.lamps[0].intensity*=flicker
+    if(world){
+      world.finish.update(night,rain)
+      world.road.roughness=.83-rain*.6
+      world.windows.forEach(m=>m.emissiveIntensity=.25+night*1.7)
+      let nearestLamp=1
+      world.lamps.forEach((l,i)=>{
+        if(i>0&&Math.abs(l.position.x-player.x)<Math.abs(world.lamps[nearestLamp].position.x-player.x))nearestLamp=i
+      })
+      world.lamps.forEach((l,i)=>{
+        l.visible=!low||i===0||i===nearestLamp
+        l.intensity=night*(i===0?14:36)
+      })
+      const flicker=reduced?1:Math.sin(t*17)*Math.sin(t*3.9)>.56?.15:1
+      world.signLights.forEach(m=>m.emissiveIntensity=(.4+night)*flicker)
+      if(world.lamps[0])world.lamps[0].intensity*=flicker
+    }
     puddleMat.opacity=.12+rain*.43
     rainfall(dt,player,rain,reduced,low)
     rings.visible=rain>.05
@@ -149,6 +151,7 @@ export function makeWeather(scene,renderer,world,audio,announce){
     insects.forEach((p,i)=>{arr.setXYZ(i,p.x+Math.sin(t*.7+i)*.24,p.y+Math.cos(t*.9+i)*.16,p.z+Math.sin(t*.3+i)*.24)})
     arr.needsUpdate=true
     bugs.material.opacity=.15+night*.55
+    if(!world)return {flash,thunderCount,train:0}
     if(++frame%(low?3:2)===0)world.updateMoss(reduced?0:t)
     const trainPhase=t%74
     world.train.visible=trainPhase>=31&&trainPhase<57

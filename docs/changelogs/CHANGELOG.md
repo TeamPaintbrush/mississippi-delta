@@ -5,6 +5,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Three pursuit options after the Moss Motor rescue. Five encounters lead to Warehouse 41 with per-officer checkpoints, backup, ambush warnings, a reversing truck and an optional withdrawal. The notebook records outcomes and the first Reception decision affects evidence and suspicion.
+- Bay 2 gate and side lane approaches, wrecker damage, slower driving after impacts, dispatch recovery and mechanic follow-up.
 - Main Street daily shifts, six overnight relief workers and traffic changes. The 24-hour clock and changing weather carry into combat and Swamp Run. A west-lot theft triggers a witness call and Unit 32 response. Record the statement in the Detective Notebook.
 - New lead expressions, vest and pouch movement, enter and exit motions, escort walk, looting and injury reactions. The developer viewer adds five motion previews.
 - Picture House personal custody through search, cruiser transport, booking, holding, release or transfer and filing. Patrol bags, suspicion and pay save separately for each officer. Five new custody motions are available in the developer viewer.

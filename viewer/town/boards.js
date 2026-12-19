@@ -99,17 +99,18 @@ export function investigation(panel,cases,dispatch,actor,resume,places,position,
       {id:'porch',title:'The Porch Light',state:porch,beats:porchStory,photo:[4,5,1,4,0,4][porch.step],ending:porch.result}
     ]
     for(const {id,title,state,beats,photo,ending} of records){
-      const lead=state.current?.goal
+      const lead=id==='delivery'&&cases.pursuing?cases.chaseGoal:state.current?.goal
       const status=ending?'Closed':tracked===id?'Tracking':state.step?'In progress':'Available'
       const progress=id==='delivery'?Math.min(state.step,4)+(ending?1:0):state.step
       const label=status+' · '+progress+' / 5'
-      if(!ending)leads.push([id,title+' · '+lead,id==='delivery'?[locations.station,locations.general,locations.diner,locations.garage,locations.station,locations.station][job.step]:[locations.porch,locations.cottage,locations.general,locations.porch,locations.station][porch.step]])
+      if(!ending)leads.push([id,title+' · '+lead,id==='delivery'&&cases.pursuing?locations.garage:id==='delivery'?[locations.station,locations.general,locations.diner,locations.garage,locations.station,locations.station][job.step]:[locations.porch,locations.cottage,locations.general,locations.porch,locations.station][porch.step]])
       if(view==='station'&&!ending){
         card(photo,title,label,[lead],tracked===id?'Resume patrol':'Track lead',()=>follow(id))
       }else if(view==='notebook'&&state.step){
         const entries=beats.slice(0,state.step).map((beat,i)=>id==='porch'?
           beat.line+' — '+(cases.choices[i]?beat.alternate:beat.action):beat.line)
         if(id==='delivery'&&cases.rescue)entries.splice(4,0,'Eli left safely with the mechanic. Moss Motor · '+cases.rescue.join(' / ')+sceneNote(cases.details))
+        if(id==='delivery'&&cases.chaseNote)entries.push(cases.chaseNote)
         card(photo,title,label,[lead,...entries,ending],ending?'Replay case':'Track lead',()=>{
           if(!ending)return follow(id)
           sheet.replaceChildren()
@@ -119,7 +120,12 @@ export function investigation(panel,cases,dispatch,actor,resume,places,position,
         })
         const chain=id==='delivery'?[['Receipt','20 paid, 6 received. The signature links the store to the office.'],['Message','The diner recording places Eli at Moss Motor.'],['Envelope','Original invoices and a photograph back up the receipt.']]:
           [['Label','Batch 17B is marked occupied at an empty house.'],['Register','Two entries match the photographed batch.'],['Collection','The neighbor and relief desk confirmed collection.']]
-        evidence(sheet.lastChild,chain.slice(0,Math.max(0,state.step-1)))
+        const clues=chain.slice(0,Math.max(0,state.step-1))
+        if(id==='delivery'&&cases.rescue&&!cases.pursuing){
+          if(cases.chase&&!cases.chase.lost)clues.push(['Manifest','Warehouse 41 lists fourteen county crates. That accounts for the gap on the store receipt.'])
+          else if(cases.rescue[2]==='Escaped')clues.push(['Job slip','The dropped slip lists Moss 41 on a diner run. Ask the mechanic about the missing wrecker.'])
+        }
+        evidence(sheet.lastChild,clues)
       }
     }
     if(cases.spill&&cases.spill<3)leads.push(['spill','Crates in the road',locations.spill])

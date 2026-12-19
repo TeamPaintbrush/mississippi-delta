@@ -9,7 +9,7 @@ import {drive,exitPoint,clearLane} from './patrol.js'
 import {dispatch} from './dispatch.js'
 import {visitors,roomLighting} from './visitors.js'
 import {optimizeActor} from './batch.js'
-import {activities,activityNotes} from './activities.js'
+import {activities,activityNotes,repairNote} from './activities.js'
 import {locations} from './locations.js'
 import {handcart} from './spill.js'
 import {shift} from './shift.js'
@@ -39,17 +39,18 @@ renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.toneMappingExposure=1.17
 const scene=new T.Scene()
 const mission=new URLSearchParams(location.search).get('mission')
-const world=mission==='run'?null:makeWorld(scene)
+
 function loadModels(){
   const loader=new GLTFLoader()
   return Promise.all(['./officer.glb','./investigator.glb'].map(path=>loader.loadAsync(path)))
 }
 if(mission==='run')await playRun(scene,renderer,loadModels)
 else if(mission==='combat'){
-  await combat(scene,renderer,world,loadModels)
+  await combat(scene,renderer,makeWorld,loadModels)
 }else await explore()
 
 async function explore(){
+const world=makeWorld(scene)
 const cruiser=world.cruiser
 let driving=false,radio,sites,signal=0,escort,fuelDistance=0
 cruiser.title='Cruiser · rear seat'
@@ -63,6 +64,11 @@ beam.position.set(2.6,.85,0);beam.target.position.set(10,0,0)
 world.patrol.add(spill,beam,beam.target)
 function toggleCar(){
   if(indoors||ride)return
+  if(cases.transporting){
+    if(!cases.deliver(cruiser.x,cruiser.speed))return announce('Stop beside Moss Motor · R for a tow')
+    switchTow(false)
+    return announce('Wrecker delivered · E to file with the mechanic')
+  }
   if([6,7,9,10].includes(cases.call.stage))return announce(cases.call.goal+' · E')
   if(driving){
     if(Math.abs(cruiser.speed)>.3)return announce('Stop before stepping out')
@@ -199,6 +205,7 @@ for(const dialog of [popup,placePanel]){
   dialog.addEventListener('cancel',e=>{e.preventDefault();resume()})
 }
 $('reset').onclick=()=>{
+  if(cases.transporting){resume();return announce('R · Request recovery or finish driving')}
   if(cases.call.stage>=6){resume();return announce('Finish custody before relocating')}
   if(indoors)changeArea(false)
   ride=null;driving=false;signal=0
@@ -230,6 +237,21 @@ $('runLink').onclick=()=>{
   location.search=params.toString()
 }
 const cases=shift(actor,story)
+function switchTow(active){
+  driving=active;ride=null;signal=0
+  unit.disabled=active
+  world.selectUnit(active?-1:unit.selectedIndex)
+  Object.assign(cruiser,active?{x:35,z:-4,speed:0}:{x:-30,z:4.3,speed:0})
+  world.patrol.position.set(cruiser.x,.06,cruiser.z)
+  if(active){
+    Object.assign(player,{x:35,z:-4})
+    aim.set(35,0,-4)
+  }else{
+    Object.assign(player,{x:20,z:-7.65,heading:0})
+    aim.set(20,0,-7.65)
+  }
+}
+if(cases.transporting)switchTow(true)
 const life=district(actor)
 day.value=life.minutes/14.4
 $('autoDay').checked=life.autoDay
@@ -268,6 +290,12 @@ waypoint.visible=false
 function briefing(){
   const call=radio.call
   const {tracked,job,porch}=cases
+  if(cases.transporting){
+    hudTitle.textContent='Moss 41 · '+cases.records.tow[3].details.condition
+    objective.textContent=Math.abs(cruiser.x-20)<=4?'Stop · V deliver · R handoff':(cruiser.x>20?'S reverse west':'W drive east')+' · '+Math.ceil(Math.abs(cruiser.x-20))+' m · R handoff'
+    waypoint.visible=false
+    return
+  }
   const extra=sites.target(tracked)
   const title=activities[tracked]?.title||leadTitles[tracked]||'Exploring'
   if(call.stage>=6){
@@ -296,7 +324,7 @@ function briefing(){
     objective.textContent=call.goal
     return
   }
-  const beat=extra?{place:world.places.indexOf(extra.place),goal:extra.goal}:tracked==='spill'?{goal:cases.spill===1?'Mark the blocked curb':'Clear the crates'}:tracked==='alarm'?{place:4,goal:call.goal}:tracked==='porch'?porch.current:job.current
+  const beat=tracked==='delivery'&&cases.pursuing?{place:3,goal:cases.chaseGoal}:extra?{place:world.places.indexOf(extra.place),goal:extra.goal}:tracked==='spill'?{goal:cases.spill===1?'Mark the blocked curb':'Clear the crates'}:tracked==='alarm'?{place:4,goal:call.goal}:tracked==='porch'?porch.current:job.current
   if(!beat){
     waypoint.visible=false
     objective.textContent=porch.result|| (job.result?'Case closed · '+job.result[0]:indoors?'E to inspect or leave · T to talk.':'Use E at storefronts. F toggles your light.')
@@ -321,13 +349,16 @@ function briefing(){
 function activity(id){
   const {step}=sites.target(id)
   const [key,goal,description,options,,fight]=step
-  const detail=key==='radio'?' '+activityNotes(id,cases.records[id]).join(' '):''
+  const detail=id==='tow'&&key==='garage'&&cases.records.tow.length===4?' '+repairNote(cases.records.tow):key==='radio'?' '+activityNotes(id,cases.records[id]).join(' '):''
   radioPanel(goal,description+detail,options.map((label,choice)=>[label,()=>{
-    if(fight){setPause(true);garage(fight,id);return}
+    if(fight){setPause(true);garage(fight,id,choice);return}
     if(cases.progress(id,key,choice))announce(sites.target(id)?.goal||activities[id].title+' · Filed')
   }]))
 }
-function garage(operation='garage',id){
+function garage(operation='garage',id,approach=0){
+  const pursuit=operation==='chase'
+  const leg=cases.chase?.legs.length
+  setPause(true)
   const frame=document.createElement('iframe')
   frame.id='garage'
   frame.title=activities[id]?.title||'The Last Delivery · Moss Motor'
@@ -335,6 +366,12 @@ function garage(operation='garage',id){
   url.searchParams.set('mission','combat')
   life.save()
   url.searchParams.set('scene',operation)
+  url.searchParams.set('approach',approach)
+  if(pursuit){
+    url.searchParams.set('leg',leg)
+    url.searchParams.set('route',cases.chase.route)
+    if(cases.details?.backup||cases.chase.legs.some(l=>l.backup))url.searchParams.set('support','1')
+  }
   url.searchParams.set('atmosphere',JSON.stringify(life.atmosphere))
   frame.src=url.href
   placePanel.close()
@@ -342,11 +379,15 @@ function garage(operation='garage',id){
   cancel.id='cancelGarage'
   cancel.textContent='Return to patrol'
   cancel.onclick=()=>close(false)
-  function close(won){
+  function close(won,advance=false){
     window.removeEventListener('message',receive)
     frame.remove()
     cancel.remove()
+    if(advance&&cases.pursuing)return garage('chase')
     resume()
+    if(cases.pursuing)return announce('Pursuit checkpoint · E at Moss Motor')
+    if(cases.transporting){switchTow(true);return announce('Moss 41 · Reverse west with S · Stop beside the garage')}
+    if(pursuit)return announce(cases.chase.lost?'Job slip recovered · Return to Reception':'Manifest recovered · Return to Reception')
     if(id)return announce(sites.target(id)?.goal||'Return to patrol')
     announce(won?'Eli is safe. Take the envelope to the station.':'Eli is waiting at Moss Motor.')
   }
@@ -354,15 +395,22 @@ function garage(operation='garage',id){
     if(event.source!==frame.contentWindow||event.origin!==location.origin)return
     if(event.data?.type==='garage-ready')cancel.remove()
     if(event.data?.type==='garage-return'){
-      const report=event.data.report
-      if(report){
-        const saved=id?cases.progress(id,sites.target(id).step[0],0,report,event.data.sceneReport):cases.advance(false,3,undefined,report,event.data.sceneReport)
+      const {report,sceneReport,choice,lost}=event.data
+      let advance=false
+      if(pursuit){
+        const action=lost||choice==='withdraw'?'withdraw':choice==='restart'?'restart':report?'clear':null
+        if(action&&!cases.pursue(leg,action,report,sceneReport))return
+        advance=!!action
+      }else if(report){
+        if(operation==='yard')sceneReport.recovery=choice==='drive'&&!cases.call.stage?'drive':'dispatch'
+        const saved=id?cases.progress(id,sites.target(id).step[0],approach,report,sceneReport):cases.advance(false,3,undefined,report,sceneReport,choice)
         if(!saved)return
+        advance=operation==='garage'
       }
       const seconds=event.data.seconds
       if(Number.isFinite(seconds)&&seconds>0&&seconds<86400)life.advanceSky(seconds)
       life.save()
-      close(!!event.data.report)
+      close(!!report,advance)
     }
   }
   window.addEventListener('message',receive)
@@ -391,6 +439,12 @@ function describe(place){
   const station=indoors&&building===0
   const stop=indoors&&!station?(index===0?building:-1):index
   if(!indoors&&radio.call.stage>0&&radio.call.stage<5&&index===4)return radio.contact()
+  if(!indoors&&cases.pursuing&&(index===0||index===3&&cases.tracked==='delivery')){
+    return radioPanel('The Last Delivery · Pursuit',cases.chaseGoal+' · Eli and the envelope are safe.',[
+      ['Resume pursuit',()=>garage('chase')],
+      ['Let the runner go · Recover job slip',()=>{cases.pursue(cases.chase.legs.length,'withdraw');announce('Job slip secured · Continue to Reception')}]
+    ])
+  }
   const mainHere=beat&&!!beat.inside===station&&beat.place===stop
   const porchHere=!station&&porch.current?.place===stop
   const at=station?null:indoors?world.places[stop]:place
@@ -413,7 +467,7 @@ function describe(place){
     }
   }else if(mainHere){
     $('transfer').hidden=indoors||!door||index===0
-    $('placeText').textContent=beat.line
+    $('placeText').textContent=beat.line+(job.step===5?' '+cases.chaseNote:'')
     const options=beat.action?[beat.action]:outcomes.map(o=>o[0])
     options.forEach((label,choice)=>{
       const button=document.createElement('button')
@@ -424,7 +478,12 @@ function describe(place){
         choices.replaceChildren()
         if(job.result){
           $('placeTitle').textContent='Case closed'
-          $('placeText').textContent=job.result[1]
+          const manifest=cases.chase&&!cases.chase.lost
+          $('placeText').textContent=job.result[1]+(manifest?[
+            ' The clerk matches fourteen missing crates to Warehouse 41.',
+            ' Your supervisor takes the dock manifest too. Only your notes connect the missing crates to the dock.',
+            ' The manifest stays in your pocket beside the invoices.'
+          ][choice]:'')
           $('closePlace').textContent='Continue exploring'
           try{localStorage.setItem('delta.lastDelivery.'+actor,job.result[0])}catch{}
         }else if(beat.enter)changeArea(true)
@@ -433,7 +492,7 @@ function describe(place){
       choices.append(button)
     })
   }else if(!indoors&&index===3&&cases.records.tow?.length===5){
-    $('placeText').textContent='“You got my wrecker back. Pull in any time and I’ll check those brakes for you.”'
+    $('placeText').textContent=repairNote(cases.records.tow)
   }else if(!indoors&&porch.result&&[6,7].includes(index)){
     $('placeText').textContent=index===6?'A collection slip hangs from the empty porch. Batch 17B picked up.':
       porch.result.startsWith('Routine')?'“The box is gone. Why did you tell them it was routine?”':'“Thank you for getting that address checked.”'
@@ -571,10 +630,16 @@ function loop(now){
     if(input.consume('Escape')){$('pauseButton').click();return}
     if(input.consume('KeyI')){escort.inventory();return}
     if(input.consume('KeyR')){
+      if(cases.transporting){
+        radioPanel('Moss 41 · Recovery','Dispatch can finish the delivery. Condition stays on the report.',[
+          ['Request a tow',()=>{if(cases.delegateTow())switchTow(false)}]
+        ])
+        return
+      }
       radio.radio()
       return
     }
-    if(input.consume('KeyL')&&driving&&!ride){
+    if(input.consume('KeyL')&&driving&&!ride&&!cases.transporting){
       signal=(signal+1)%3
       announce(['Emergency lights off','Emergency lights','Lights and siren'][signal])
     }
@@ -586,7 +651,9 @@ function loop(now){
     if(input.consume('KeyF')&&!driving)torch.visible=!torch.visible
     const intent=ride?{x:0,z:0,run:false}:input.read(cameraYaw)
     if(driving&&!ride){
-      drive(cruiser,cases.bags.fuel?input.drive():{throttle:0,steer:0},dt,world.obstacles,[car,wagon])
+      const controls=cases.bags.fuel?input.drive():{throttle:0,steer:0}
+      if(cases.transporting&&cases.records.tow[3].details.condition==='Damaged')controls.throttle*=.55
+      drive(cruiser,controls,dt,world.obstacles,[car,wagon])
       fuelDistance+=Math.hypot(player.x-cruiser.x,player.z-cruiser.z)
       if(fuelDistance>=10){
         fuelDistance-=10

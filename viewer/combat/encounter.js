@@ -136,20 +136,24 @@ export function drift(solids,actors,dt){
 function unit(x,z,heading){
   return {x,z,hp:100,heading,hurt:0,kick:0,travel:0,pace:0,down:0}
 }
-export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=false,loadout=null,pair=false){
+export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=false,loadout=null,pair=false,positions=null){
   const player=Object.assign(unit(-3.6,3.4,2.94),{ammo:gun.mag,reload:0,cool:0,crouch:false})
   const spawns=[
     [[-4.6,-6.55],[2.6,-6.8],[6.9,.7]],
     [[-3.4,-6.6],[2.3,-6.8],[7.6,-2.5]],
     [[-8.5,-4.8],[.5,-6.4],[7.8,1.6]]
   ]
-  const foes=spawns[stage].slice(0,pair&&!stage?2:3).map(([x,z],i)=>suspect(unit(x,z,0),i))
+  const foes=(positions??spawns[stage].slice(0,pair&&!stage?2:3)).map(([x,z],i)=>suspect(unit(x,z,0),i))
   const state={player,foes,elapsed:0,result:'',shots:0,hits:0,events:[]}
   const guns=loadout?.guns??[gun,...Object.values(pistols).filter(g=>g!==gun)].slice(0,stage+1)
   if(stage)foes[2].concealed=stage===1?'Undercover':'Hidden'
   const crowd=bystanders(state,solids,trace)
   function holdFire(angle){
     const hit=trace(player,angle,solids,[...foes,...state.civilians]).hit
+    if(state.protected?.length&&trace(player,angle,solids,state.protected,hit?range(player,hit):32).hit){
+      crowd.announce('Hold fire · Unarmed person crossing')
+      return true
+    }
     if(state.eli){
       const witness=trace(player,angle,solids,[{...state.eli,hp:1}])
       if(witness.hit){crowd.announce('Hold fire · Eli in line');return true}
@@ -186,6 +190,7 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     const ducked=player.crouch&&!a.aimLow
     const path=shotPath(a,angle,solids,user?foes:ducked?[]:[player],stage,user?player.gun.impulse:1)
     const end=path.at(-1)
+    if(end.wall?.wrecker)state.towHits=(state.towHits||0)+1
     a.kick=.145
     if(end.hit){
       const b=end.hit

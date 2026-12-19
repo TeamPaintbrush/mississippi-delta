@@ -1,6 +1,6 @@
 # Chapter One activities
 
-**Status — authored design draft.** IDs match the [catalogue](catalogue.json). First playable versions of both five-part side stories, four dispatch types and three world events share one block with the [main case](plan.md). The design below includes future variants. The current yard and robbery fights use the street approach. The tow is a handoff. Vehicle damage, manual towing, stolen-sedan pursuits, delegated calls and alternate entrances remain planned. The lane incident, vehicle checks and civilian reports use authored dialogue. The cart starts tipped and clearance is immediate.
+**Status — authored design draft.** IDs match the [catalogue](catalogue.json). First playable versions of both five-part side stories, four dispatch types and three world events share one block with the [main case](plan.md). The design below includes future variants. Bay 2 has gate and side lane approaches. Direct fire damages the wrecker. One or two hits reduce drive speed to 55 percent, three disable it. A mobile wrecker can be driven back or handed to dispatch. A disabled vehicle or an existing police call uses dispatch. Stolen-sedan pursuits, delegated calls and alternate robbery entrances remain planned. The lane incident, vehicle checks and civilian reports use authored dialogue. The cart starts tipped and clearance is immediate.
 
 ## Normal police shift
 

@@ -170,7 +170,7 @@ test('sliding beside a wall measures strides along the unblocked axis',()=>{
   assert.ok(distance>0&&distance<.66)
 })
 
-import {evening,diners,visitAt,visitClock,porchCase} from './evening.js'
+import {evening,diners,visitAt,visitClock,porchCase,porchStory} from './evening.js'
 
 test('evening schedules change bookings and stagger seated meals',()=>{
   assert.equal(evening(0).clock,'17:30')
@@ -606,4 +606,162 @@ test('six counters change staff at night and restore their day workers without d
     for(const worker of workers)assert.ok(conversation(worker.id,0,0,0).reply)
   }
   assert.equal(models.length,12)
+})
+
+import {routes,legs,restorePursuit,pursuitStep,towCondition,dispositions} from './pursuit.js'
+
+function rescuedShift(route){
+  let data
+  const load=()=>shift('deputy',true,()=>({getItem:()=>data,setItem:(_,v)=>{data=v}}))
+  for(const place of [0,1,2,3])assert.ok(load().advance(false,place,0,['Arrested','Detained','Escaped'],null,route))
+  return load
+}
+const legReport=(i,value='Surrendered')=>legs[i].spawns.map(()=>value)
+const handoff={backup:true,secured:0,aid:false}
+for(const route of routes){
+  test(route+' validates gates, timeout, officer down, backup and warehouse handoff',()=>{
+    const s={x:0,z:route==='depot'?5:-7,hp:100,police:{clear:true},elapsed:0,result:''}
+    for(let i=0;i<4;i++){
+      const result=changes=>pursuitStep({...s,...changes},i,route).result
+      assert.equal(result({}),'Street secured')
+      for(const changes of [{z:-s.z},{x:3},{police:{clear:false}}])assert.equal(result(changes),'')
+      const elapsed={alley:50,depot:40,contain:65}[route]
+      assert.equal(result({elapsed}),'Trail lost')
+      assert.equal(result({elapsed,police:{clear:true,partner:{}}}),'Street secured')
+      assert.equal(result({hp:0,elapsed}),'Officer down')
+    }
+    assert.equal(pursuitStep({...s,elapsed:200},4,route).result,'')
+    assert.equal(pursuitStep({...s,result:'Street secured'},4,route).result,'Street secured')
+  })
+  test(route+' preserves Eli through retries and withdrawal at every checkpoint',()=>{
+    for(let stop=0;stop<5;stop++){
+      const load=rescuedShift(route)
+      for(let i=0;i<stop;i++)assert.ok(load().pursue(i,'clear',legReport(i),handoff))
+      assert.equal(load().advance(false,0),false)
+      assert.equal(load().pursue(stop+1,'withdraw'),false)
+      assert.equal(load().pursue(stop,'clear',['invalid'],handoff),false)
+      assert.ok(load().pursue(stop,'restart'))
+      assert.equal(load().chase.legs.length,0)
+      for(let i=0;i<stop;i++)assert.ok(load().pursue(i,'clear',legReport(i),handoff))
+      assert.ok(load().pursue(stop,'withdraw'))
+      assert.match(load().chaseNote,/Job slip/)
+      assert.equal(load().pursuing,false)
+      assert.ok(load().advance(false,0))
+    }
+  })
+  test(route+' saves every disposition and pays each ending only once',()=>{
+    for(const result of dispositions)for(const ending of [0,1,2]){
+      const load=rescuedShift(route)
+      for(let i=0;i<5;i++)assert.ok(load().pursue(i,'clear',legReport(i,result),handoff))
+      assert.equal(load().pursuing,false)
+      assert.ok(load().chaseNote.includes('Runner '+result))
+      assert.ok(load().advance(false,0))
+      assert.ok(load().advance(true,5,ending))
+      const bags=load().bags
+      assert.equal(bags.evidence,[2,0,1][ending])
+      assert.equal(bags.suspicion,[0,20,10][ending])
+      assert.ok(load().replay('delivery'))
+      for(const place of [0,1,2,3,0])assert.ok(load().advance(false,place,0,['Arrested','Detained','Escaped']))
+      assert.ok(load().advance(true,5,0))
+      assert.deepEqual(load().bags,bags)
+    }
+  })
+}
+test('bad pursuit saves stop at the last valid checkpoint',()=>{
+  assert.equal(restorePursuit({route:'bogus',legs:[]}),null)
+  for(const bad of [null,{...handoff,outcomes:[]},{...handoff,outcomes:legReport(1),secured:3}]){
+    assert.equal(restorePursuit({route:'depot',legs:[{...handoff,outcomes:[]},bad]}).legs.length,1)
+  }
+})
+test('every wrecker condition, recovery, approach and contact choice survives reloading',()=>{
+  for(const hits of [0,1,2,3,5])for(const mode of ['drive','dispatch','delegate'])
+  for(const contact of [0,1,2])for(const gate of [0,1])for(const garage of [0,1])for(const diner of [0,1]){
+    const load=rescuedShift()
+    const condition=towCondition(hits)
+    assert.equal(condition,hits===0?'Intact':hits<3?'Damaged':'Disabled')
+    for(const [place,choice] of [['garage',garage],['diner',diner],['yard',contact]])assert.ok(load().progress('tow',place,choice))
+    assert.ok(load().progress('tow','bay',gate,['Arrested','Detained'],{...handoff,condition,recovery:mode==='dispatch'?mode:'drive'}))
+    assert.equal(load().transporting,hits<3&&mode!=='dispatch')
+    if(load().transporting){
+      assert.equal(load().progress('tow','garage',0),false)
+      for(const x of [NaN,35])assert.equal(load().deliver(x,0),false)
+      assert.equal(load().deliver(20,1),false)
+      assert.ok(mode==='delegate'?load().delegateTow():load().deliver(20,0))
+    }
+    assert.ok(load().progress('tow','garage',0))
+    assert.equal(load().records.tow[3].details.recovery,mode==='drive'&&hits<3?'drive':'dispatch')
+    assert.equal(load().progress('tow','garage',0),false)
+  }
+})
+
+function combinations(groups){
+  return groups.reduce((rows,items)=>rows.flatMap(row=>items.map(item=>[...row,item])),[[]])
+}
+test('every garage report combination supports all three reception decisions',()=>{
+  for(const report of combinations([dispositions,dispositions,dispositions])){
+    for(const ending of [0,1,2]){
+      let data
+      const load=()=>shift('investigator',true,()=>({getItem:()=>data,setItem:(_,v)=>{data=v}}))
+      for(const place of [0,1,2])assert.ok(load().advance(false,place))
+      if(report[2]!=='Escaped')assert.equal(load().advance(false,3,0,report,handoff,'alley'),false)
+      assert.ok(load().advance(false,3,0,report,handoff))
+      assert.deepEqual(load().rescue,report)
+      assert.ok(load().advance(false,0))
+      assert.ok(load().advance(true,5,ending))
+      assert.equal(load().job.step,6)
+      assert.equal(load().advance(true,5,ending),false)
+    }
+  }
+})
+test('all side activity dialogue branches and pairs of guard dispositions persist',()=>{
+  for(const [id,{steps}] of Object.entries(activities)){
+    const options=steps.map(step=>step[3].map((_,i)=>i))
+    const pairs=steps.some(step=>step[5])?combinations([dispositions,dispositions]):[null]
+    for(const choices of combinations(options))for(const pair of pairs){
+      const load=rescuedShift()
+      if(id!=='tow')assert.ok(load().discover(id))
+      for(const [i,step] of steps.entries()){
+        assert.ok(load().progress(id,step[0],choices[i],pair,handoff))
+        const entry=load().records[id][i]
+        assert.equal(entry.choice,choices[i])
+        if(step[5])assert.deepEqual(entry.fight,pair)
+      }
+      assert.equal(load().available(id),false)
+    }
+  }
+})
+test('all porch, road clearance and Picture House paths survive checkpoints',()=>{
+  const paths=[['release'],['detain','release'],['detain','arrest']]
+  for(const search of ['seal','divert'])for(const end of ['transfer','discharge']){
+    paths.push(['detain','cuff',search,'load','unload','book','hold',end])
+  }
+  for(const path of paths){
+    const load=rescuedShift()
+    assert.ok(load().accept())
+    for(const action of ['collect','question',...path,'file'])assert.ok(load().respond(action),action)
+    assert.equal(load().call.stage,0)
+    assert.equal(load().reports.length,1)
+  }
+  for(const method of ['help','assist']){
+    const load=rescuedShift()
+    assert.ok(load().discoverSpill()&&load().secureSpill()&&load().resolveSpill(method))
+    assert.ok(load().spillResult)
+  }
+  for(const choices of combinations(porchStory.map(beat=>beat.alternate?[false,true]:[false]))){
+    const load=rescuedShift()
+    for(const [i,choice] of choices.entries())assert.ok(load().visit(porchStory[i].place,choice))
+    assert.deepEqual(load().choices,choices)
+    assert.ok(load().porch.result)
+  }
+})
+test('each pursuit leg preserves mixed outcomes in spawn order for all routes',()=>{
+  for(const route of routes)for(const [index,leg] of legs.entries()){
+    const prefix=legs.slice(0,index).map((_,i)=>({...handoff,outcomes:legReport(i)}))
+    for(const outcomes of combinations(leg.spawns.map(()=>dispositions))){
+      const saved={route,legs:[...prefix,{outcomes,backup:false,secured:0}]}
+      const restored=restorePursuit(JSON.parse(JSON.stringify(saved)))
+      assert.equal(restored.legs.length,index+1)
+      assert.deepEqual(restored.legs[index].outcomes,outcomes)
+    }
+  }
 })

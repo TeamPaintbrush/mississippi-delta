@@ -8,7 +8,7 @@ Start with **5 → 6 → 7** on the existing block. The numbers below stay fixed
 | --- | --- | --- |
 | 1 | World streaming, despawning and persistence | Save important actors, cap pedestrians and vehicles, test loading boundaries. |
 | 2 | Performance testing | Measure PC frame times, memory and long sessions before expanding the map. |
-| 3 | Complete Chapter One and alley chase | Pursuit, alternate exits, tow damage and outcome review. |
+| 3 | Complete Chapter One and alley chase | Playtest pursuit timing, recovery and the three Reception consequences with both leads. |
 | 4 | Four-wave gang boss combat | Reinforcements, tactics, injuries and encounter balance. |
 | **5** | **Complete police arrest-to-booking system** | Extend the Picture House route to other arrests, resistance, backup and traffic stops. |
 | **6** | **Resources, economy and corrupt officer gameplay** | Link patrol, combat and Swamp Run inventories. Expand into bribes, vehicle theft, stash houses and relationship consequences. |
@@ -94,7 +94,8 @@ Each needs a file and a backstory in [docs/story/characters/](docs/story/charact
 - [x] Connect the first Moss Motor encounter, five-part Porch Light story, Picture House alarm and Crates in the Road event.
 - [x] Add on-screen Eli, aid, escort and a link to The Missing Tow Truck.
 - [x] Connect Field Command pins and notebook evidence trails.
-- [ ] Add alternate exits and pursuit, plus tow damage and recovery variants.
+- [x] Add alternate exits and pursuit, plus tow damage and recovery variants.
 - [x] Connect first playable versions of the remaining [Chapter One activities](docs/story/chapter-01-the-last-delivery/activities.md), including the other calls and world events.
-- [ ] Build [the alley chase](docs/story/chapter-01-the-last-delivery/plan.md#the-alley-chase) from the Moss Motor fight, using the [map](docs/world/locations/bayou-main-street/maps/README.md). Start with the back alley and one ambush.
+- [x] Connect the five [alley chase](docs/story/chapter-01-the-last-delivery/plan.md#the-alley-chase) encounters through Warehouse 41, with retries, lost trail, backup, evidence and per-officer checkpoints.
+- [x] Exercise the authored decision branches in automated tests, including the garage, side cases, tow recovery and Reception ledger.
 - [ ] Review every ending, clue reveal, arrest, retry and handoff in the packaged PC game.

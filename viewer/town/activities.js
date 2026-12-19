@@ -5,7 +5,7 @@ export const activities={
     ['garage','Speak to the mechanic','“You got Eli out. Can you find my yellow wrecker? Last job was a diner delivery.”',['Copy the job slip','Ask for the plate'], 'C04 · Yellow wrecker 41, last sent to Magnolia Diner.'],
     ['diner','Check the last delivery','The server remembers the yellow truck. A grease-stained ticket records a second destination.',['Ask who saw it','Read the ticket'],'C05 · The wrecker went to the loading yard across from the theater.'],
     ['yard','Question the yard contact','A worker at the fence is holding a brass tag. He glances at the side gate.',['Ask about the truck','Check his identity by radio','Watch the exit'],'C06 · Bay 2 is stamped on the yard tag.'],
-    ['bay','Recover the wrecker at Bay 2','Two armed guards block the approach. The keys are on the bench. Clear the street before requesting a tow.',['Approach the guards'],'Bay secured. The recovery crew has the keys.','yard'],
+    ['bay','Recover the wrecker at Bay 2','Two armed guards block the approach. The keys are on the bench. Clear the street before requesting a tow.',['Approach from the gate','Use the side lane'],'Bay secured. Keys recovered from the bench.','yard'],
     ['garage','File the recovery with the mechanic','Dispatch confirms the handoff. The mechanic checks the truck against the original job slip.',['File the recovery'],'Wrecker returned to Moss Motor.']
   ]},
   vehicle:{title:'Suspicious Vehicle',kind:'call',steps:[
@@ -63,6 +63,8 @@ export function activityNotes(id,record){
     const step=activities[id].steps[i]
     let line=step[4]+' · '+step[3][choice]
     if(id==='tow'&&i===2)line+=[' · The worker identified the bay.',' · Dispatch cleared the worker.',' · The worker fled and dropped the tag.'][choice]
+    if(id==='tow'&&i===3&&details?.condition)line+=' · '+details.condition+' · '+(details.recovery==='drive'?'Officer transport':'Dispatch recovery')
+    if(id==='tow'&&i===4)line+=' · '+repairNote(record)
     if(fight)line+=' · '+fight.join(' / ')+sceneNote(details)
     return line
   })
@@ -71,9 +73,21 @@ export function activityNotes(id,record){
 export function sceneSummary(report){
   if(!report||typeof report.backup!=='boolean'||typeof report.aid!=='boolean'||
     !Number.isInteger(report.secured)||report.secured<0||report.secured>3)return null
-  return {backup:report.backup,aid:report.aid,secured:report.secured}
+  const summary={backup:report.backup,aid:report.aid,secured:report.secured}
+  if(['Intact','Damaged','Disabled'].includes(report.condition)){
+    summary.condition=report.condition
+    summary.recovery=report.condition!=='Disabled'&&report.recovery==='drive'?'drive':'dispatch'
+  }
+  return summary
 }
 export function sceneNote(report){
   if(!report)return ''
   return ' · '+report.secured+' weapons secured'+(report.backup?' · Backup present':'')+(report.aid?' · Eli stabilized':'')
+}
+
+export function repairNote(record){
+  const condition=record?.[3]?.details?.condition
+  return condition==='Disabled'?'The mechanic orders a replacement engine. The bay is closed for repairs.':
+    condition==='Damaged'?'The mechanic books a body repair before the next shift.':
+    'The mechanic trusts you with the spare keys and offers an inspection.'
 }
