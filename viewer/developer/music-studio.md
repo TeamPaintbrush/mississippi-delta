@@ -2,7 +2,7 @@
 
 [Download the developer ZIP](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/viewer/developer/Developer-Cast.zip) · [View the desk](../../art/music-studio.jpg) · [Hear the encounter](../../art/adaptive-score.mp3)
 
-Extract all four HTML files together. Open **Deputy.html → Developer Tools → Music Studio**, or open **music.html** directly. For local development use `npm --prefix viewer run dev` and the path `/developer/music.html`. The desk runs offline, requires a user gesture for playback and writes no game saves.
+Extract all HTML files together. Open **Deputy.html → Developer Tools → Music Studio**, or open **music.html** directly. For local development use `npm --prefix viewer run dev` and the path `/developer/music.html`. The desk runs offline, requires a user gesture for playback and writes no game saves.
 
 ## First audition
 

@@ -1,5 +1,7 @@
 # The Build
 
+All PC archives include the same offline `docs/mechanics/controls.html` at the archive root. After packaging, run `python3 viewer/town/tests/gamepad.py --package` for simulated standard controller input.
+
 Last updated: 2026-12-17
 
 What the project is built with today. History is in the [changelog](CHANGELOG.md).

@@ -1,5 +1,7 @@
 # Memory
 
+Focus on Chapter One. Defer recorded music, arena continuity and additional gang scoring until the next audio pass. Keep [controls.html](../mechanics/controls.html) aligned with the standard browser gamepad map for Xbox and PlayStation.
+
 The [adaptive music system](../mechanics/adaptive-music.md) is shared by gameplay and [Music Studio](../../viewer/developer/music-studio.md). Keep the desk in the developer ZIP. Use the [cue sheet](../story/chapter-01-the-last-delivery/music.md) when extending scenes. The four gang motifs follow crew order. Keep radio and commands intelligible.
 
 Use Tab for the current tracked objective. Default to Dynamic with a five-second fade, gold pulse and off-screen arrow. Keep mission stage changes distinct from changes in distance or countdowns. Preserve native menu focus and the reduced motion option.

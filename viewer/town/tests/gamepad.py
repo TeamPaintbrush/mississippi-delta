@@ -84,6 +84,9 @@ with sync_playwright() as p:
     page.wait_for_function("document.body.dataset.ready==='true'")
     tap(page, START)
     assert not state(page, "combatStudy")["paused"], "Start begins the fight"
+    origin = state(page, "combatStudy")["player"]["x"]
+    stick(page, x=1)
+    page.wait_for_function("x=>combatStudy.getState().player.x > x + .2", arg=origin, timeout=10000)
     stick(page, rx=1)
     page.wait_for_timeout(1500)
     shots = state(page, "combatStudy")["shots"]

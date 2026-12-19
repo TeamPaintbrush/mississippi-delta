@@ -109,14 +109,18 @@ export function gamepad(keys,mode){
     if(keys)keys.stick=keys.zoom=null
     if(!pad){release();before=new Set();latched.clear();return}
     const {down,lx,ly,rx,ry}=pad
-    if(lx<-.5)down.add(LEFT)
-    if(lx>.5)down.add(RIGHT)
-    if(ly<-.5)down.add(UP)
-    if(ly>.5)down.add(DOWN)
+    // In fights the physical D-pad issues commands. Only menus may
+    // translate combat stick motion into D-pad presses.
+    const screen=keys?openScreen():openScreen()||document.body
+    const walking=mode==='combat'&&!screen
+    const directions=walking?new Set():down
+    if(lx<-.5)directions.add(LEFT)
+    if(lx>.5)directions.add(RIGHT)
+    if(ly<-.5)directions.add(UP)
+    if(ly>.5)directions.add(DOWN)
     const pressed=[...down].filter(i=>!before.has(i))
     before=down
     for(const i of latched)if(!down.has(i))latched.delete(i)
-    const screen=keys?openScreen():openScreen()||document.body
     if(screen){
       if(keys)release()
       for(const i of down)latched.add(i)
@@ -125,6 +129,7 @@ export function gamepad(keys,mode){
     }
     if(keys.disabled){release();return}
     const next=new Set()
+    if(walking)for(const i of directions)next.add(maps.town[i])
     for(const i of down)if(map[i]&&!latched.has(i))next.add(map[i])
     for(const code of added)if(!next.has(code))keys.keys.delete(code)
     for(const code of next){

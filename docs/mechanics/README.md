@@ -12,7 +12,7 @@ How the game works. Rules live here; places live in [world](../world/locations/R
 | [world-persistence.md](world-persistence.md) | The rings around the player, what loads, what despawns, and what never does. Caps to test. |
 | [build-order.md](build-order.md) | The order Codex builds the systems in. |
 | [adaptive-music.md](adaptive-music.md) | Threat levels, gang motifs, playback, transitions and current limits. |
-| [controls.html](controls.html) | Keyboard, mouse and controller layouts for the town, district driving, Combat and Swamp Run. Open in a browser. |
+| [controls.html](controls.html) | Keyboard, mouse, Xbox and PlayStation layouts for the town, district driving, Combat and Swamp Run. Open in a browser. |
 | [investigation-menus.md](investigation-menus.md) | Station board, notebook and field dispatch menus. |
 | [inspiration/comparison-SoD2vsMissDelta.md](inspiration/comparison-SoD2vsMissDelta.md) | Standalone research on State of Decay 2. Not a design document. |
 | [inspiration/despawning-research.md](inspiration/despawning-research.md) | Standalone research on how games despawn people and cars. |

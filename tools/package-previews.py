@@ -11,8 +11,9 @@ Extract all files before opening them.
 Open Town.html in Chrome or Edge to walk the block.
 Open Deputy.html, if included, for the menu and character viewer.
 
-Controller: press any button on the pad to connect it. Left stick moves, A interacts,
-Start pauses. In Combat the right stick aims and RT fires. The keys below still work.
+Open controls.html for the Chapter One keyboard, Xbox and PlayStation diagrams.
+Press a controller button to connect. Left stick moves, A / Cross interacts,
+Menu / Options pauses. In Combat the right stick aims and RT / R2 fires.
 
 WASD / arrows: walk
 T: talk to a nearby resident or staff member
@@ -76,6 +77,7 @@ Town.html opens directly in free roam.
 Mobile controls and hardware performance have not been validated.
 """
 for name, files in [("Town.zip", [town]), ("Deputy.zip", [menu, town])]:
+    files.append(root / "docs/mechanics/controls.html")
     output = root / name
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         for file in files:

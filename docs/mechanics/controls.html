@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mississippi Delta · Controls</title>
+<title>The Last Delivery · Controls</title>
 <style>
   :root{--bg:#14120e;--panel:#1e1b15;--line:#3b352a;--text:#f0e6d2;--muted:#a99f8b;--gold:#e9bd70}
   *{box-sizing:border-box}
@@ -29,7 +29,19 @@
   svg .lead{stroke:#6f6450;fill:none}
   svg .part{fill:#2a261d;stroke:#8d8168;stroke-width:2}
   svg .glyph{font-size:12px;font-weight:700;text-anchor:middle}
-  svg .idle{opacity:.4}
+  .chapter{color:var(--gold);font-weight:bold;letter-spacing:.16em;font-size:12px;text-transform:uppercase}
+  header{border-bottom:1px solid var(--line);padding-bottom:18px}
+  h1{font-size:clamp(30px,4vw,46px)}
+  #devices{margin:14px 0}
+  #devices button{border-radius:5px}
+  #tip{color:var(--text);margin:16px 0}
+  table{min-width:640px}
+  th{color:var(--gold)}
+  tbody tr:hover{background:#342b1e}
+  svg .lead{stroke:#b8a178}
+  svg .glyph{font-size:15px}
+  @media(max-width:720px){body{padding:20px 12px}.panel{padding:8px}nav button{padding:8px 12px}}
+  @media print{.panel{overflow:visible}svg{min-width:0}section, tr{break-inside:avoid}body{print-color-adjust:exact}}
   table{border-collapse:collapse;width:100%}
   td,th{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
   th{color:var(--muted);font-weight:500}
@@ -37,38 +49,39 @@
 </head>
 <body>
 <main>
-  <h1>Controls</h1>
-  <p>Keyboard and mouse, and a standard controller (Xbox layout; on PlayStation, A = Cross, B = Circle, X = Square, Y = Triangle). These are prototype bindings and are not final.</p>
-  <nav id="modes"></nav>
-
-  <h2>Keyboard and mouse</h2>
-  <div class="panel"><div id="keyboard"></div><p id="mouse"></p></div>
-
-  <h2>Controller</h2>
-  <div class="panel"><svg id="pad" viewBox="0 0 1000 540" role="img" aria-label="Controller layout"></svg></div>
-
-  <h2>Both, side by side</h2>
-  <div class="panel"><table id="list"></table></div>
-
-  <h2>In menus and dialogs</h2>
+  <header>
+    <div class="chapter">Mississippi Delta &nbsp; / &nbsp; Chapter One</div>
+    <h1>The Last Delivery</h1>
+    <p>PC controls &nbsp; · &nbsp; Select a scene to see its bindings.</p>
+    <nav id="modes" aria-label="Scene"></nav>
+  </header>
+  <section>
+    <nav id="devices" aria-label="Input diagram"></nav>
+    <p id="tip" aria-live="polite"></p>
+    <div class="panel" id="controller"><svg id="pad" viewBox="0 0 1000 510" role="img"></svg></div>
+    <div class="panel" id="computer" hidden><div id="keyboard"></div><p id="mouse"></p></div>
+  </section>
+  <h2 id="heading"></h2>
+  <div class="panel"><table id="list" aria-labelledby="heading"></table></div>
+  <p>Press a button in the game to connect a standard browser gamepad. Prompts in the game still use keyboard names. Use Tab on the keyboard to recall a fading objective during play.</p>
+  <h2>Menus and dialogs</h2>
   <div class="panel"><table>
-    <tr><th>Action</th><th>Keyboard</th><th>Controller</th></tr>
-    <tr><td>Move between choices</td><td>Tab / arrows</td><td>D-pad or left stick up and down</td></tr>
-    <tr><td>Change a slider or list</td><td>Arrows</td><td>D-pad or left stick left and right</td></tr>
-    <tr><td>Select</td><td>Enter or click</td><td>A</td></tr>
-    <tr><td>Back</td><td>Esc</td><td>B</td></tr>
-    <tr><td>Start, resume or close</td><td>Enter on the button</td><td>Start</td></tr>
+    <tr><th>Action</th><th>Keyboard</th><th>Xbox</th><th>PlayStation</th></tr>
+    <tr><td>Move between choices</td><td>Tab / Shift + Tab</td><td colspan="2">D-pad or left stick up and down</td></tr>
+    <tr><td>Adjust a slider or list</td><td>Arrows</td><td colspan="2">D-pad or left stick left and right</td></tr>
+    <tr><td>Select</td><td>Enter or click</td><td>A</td><td>× Cross</td></tr>
+    <tr><td>Back</td><td>Esc</td><td>B</td><td>○ Circle</td></tr>
+    <tr><td>Start, resume or close</td><td>Enter on the button</td><td>Menu</td><td>Options</td></tr>
   </table></div>
-  <p>A browser shows a controller to the page only after you press a button on it. In-game prompts still name keyboard keys.</p>
 </main>
 <script>
 // Each row: action, keyboard keys, keyboard text, controller parts, short label.
 // Keep in step with viewer/town/gamepad.js.
 const modes={
-  'Town':{mouse:'Mouse wheel zooms the camera.',rows:[
+  'Main Street':{mouse:'Mouse wheel zooms the camera.',rows:[
     ['Move / drive',['W','A','S','D','↑','←','↓','→'],'WASD or arrows',['LS','DPAD'],'Move'],
     ['Run',['Shift'],'Shift',['LT','L3'],'Run'],
-    ['Interact',['E'],'E',['A'],'Interact'],
+    ['Interact, search or book',['E'],'E',['A'],'Interact'],
     ['Talk',['T'],'T',['X'],'Talk'],
     ['Flashlight',['F'],'F',['B'],'Light'],
     ['Enter or leave vehicle',['V'],'V',['Y'],'Vehicle'],
@@ -80,9 +93,9 @@ const modes={
     ['Call backup',['B'],'B',['R3'],'Backup'],
     ['Camera zoom',[],'Mouse wheel',['RS'],'Zoom']]},
   'District drive':{mouse:'The mouse is not used here.',rows:[
-    ['Accelerate',['W','↑'],'W or up arrow',['RT'],'Gas'],
-    ['Reverse',['S','↓'],'S or down arrow',['LT'],'Reverse'],
-    ['Steer',['A','D','←','→'],'A/D or arrows',['LS','DPAD'],'Steer'],
+    ['Accelerate (also left stick up)',['W','↑'],'W or up arrow',['RT','UP'],'Gas'],
+    ['Reverse (also left stick down)',['S','↓'],'S or down arrow',['LT','DOWN'],'Reverse'],
+    ['Steer',['A','D','←','→'],'A/D or arrows',['LS','LEFT','RIGHT'],'Drive / steer'],
     ['Brake',['Space'],'Space',['B'],'Brake'],
     ['Interact',['E'],'E',['A'],'Interact'],
     ['Lights',['L'],'L',['LB'],'Lights'],
@@ -107,12 +120,12 @@ const modes={
     ['Clear the street',['Z'],'Z',['UP'],'Clear street'],
     ['Secure a weapon',['G'],'G',['DOWN'],'Secure gun'],
     ['First aid (hold)',['M'],'M',['LEFT'],'First aid'],
-    ['Aid a suspect (hold)',['T'],'T',['RIGHT'],'Aid suspect'],
+    ['Aid Eli or a suspect (hold)',['T'],'T',['RIGHT'],'Aid suspect'],
     ['Hand off and finish',['Enter'],'Enter',['BACK'],'Hand off'],
     ['Objective reminder',['Tab'],'Tab',[],'Objective'],
     ['Pause and inventory',['Esc','I'],'Esc or I',['START'],'Pause']]},
   'Swamp Run':{mouse:'The mouse is not used here.',rows:[
-    ['Walk',['W','A','S','D','↑','←','↓','→'],'WASD or arrows',['LS','DPAD'],'Walk / route'],
+    ['Walk',['W','A','S','D','↑','←','↓','→'],'WASD or arrows',['LS','DPAD'],'Walk'],
     ['Run',['Shift'],'Shift',['L3'],'Run'],
     ['Drive',['W'],'W',['RT'],'Drive'],
     ['Brake',['S'],'S',['LT'],'Brake'],
@@ -138,11 +151,11 @@ const layout=[
 
 // part: [x, y, side, label y, name]
 const parts={
-  LT:[352,82,'l',40,'LT'],LB:[352,122,'l',92,'LB'],BACK:[455,205,'l',144,'Back'],
+  LT:[352,82,'l',40,'LT'],LB:[352,122,'l',92,'LB'],BACK:[455,205,'l',144,'View'],
   LS:[345,215,'l',212,'Left stick'],L3:[345,215,'l',264,'Left stick click'],
   UP:[424,283,'l',316,'D-pad up'],LEFT:[398,309,'l',368,'D-pad left'],DOWN:[424,335,'l',420,'D-pad down'],
   RIGHT:[450,309,'l',472,'D-pad right'],DPAD:[424,309,'l',368,'D-pad'],
-  RT:[648,82,'r',40,'RT'],RB:[648,122,'r',92,'RB'],START:[545,205,'r',144,'Start'],
+  RT:[648,82,'r',40,'RT'],RB:[648,122,'r',92,'RB'],START:[545,205,'r',144,'Menu'],
   Y:[655,180,'r',196,'Y'],X:[620,215,'r',248,'X'],B:[690,215,'r',300,'B'],A:[655,250,'r',352,'A'],
   RS:[576,309,'r',420,'Right stick'],R3:[576,309,'r',472,'Right stick click']
 }
@@ -162,7 +175,42 @@ const shapes=`
 <text class="glyph" x="352" y="86">LT</text><text class="glyph" x="648" y="86">RT</text>
 <text class="glyph" x="352" y="126">LB</text><text class="glyph" x="648" y="126">RB</text>`
 
-function draw(mode){
+const psNames={LT:'L2',RT:'R2',LB:'L1',RB:'R1',A:'× Cross',B:'○ Circle',X:'□ Square',Y:'△ Triangle',
+  L3:'L3',R3:'R3',BACK:'Create / Share',START:'Options'}
+const nameOf=(id,ps)=>ps&&psNames[id]||parts[id][4]
+const devices=['Xbox','PlayStation','Keyboard & mouse']
+const tips={
+  'Main Street':'At the station, interact to start the case. Use Talk for interviews and Radio for dispatch or reports.',
+  'Combat':'At Moss Motor, aim before ordering surrender. Hold the cuff button near a surrendered suspect.',
+  'District drive':'Use the triggers or push the left stick up and down. Stop near a vehicle to interact.',
+  'Swamp Run':'Optional practice route. Pack the bag before entering the cruiser.'
+}
+let mode='Main Street',device='Xbox'
+function draw(){
+  const ps=device==='PlayStation'
+  const computer=device===devices[2]
+  document.getElementById('computer').hidden=!computer
+  document.getElementById('controller').hidden=computer
+  document.getElementById('tip').textContent=tips[mode]
+  document.getElementById('heading').textContent=mode+' · All inputs'
+  document.getElementById('pad').setAttribute('aria-label',device+' controls for '+mode)
+  const diagram=ps?shapes
+    .replaceAll('cx="345" cy="215"','cx="424" cy="309"')
+    .replace('M412 271','M333 177')
+    .replace('<circle class="part" cx="455"', '<rect class="part" x="421" y="151" width="158" height="96" rx="16"/><circle class="part" cx="401"')
+    .replace('cx="545"','cx="599"')
+    .replaceAll('cy="205"','cy="165"')
+    .replace(/>(Y|X|B|A|LT|RT|LB|RB)</g,(_,id)=>'>'+psNames[id].split(' ')[0]+'<')
+    :shapes
+  const positions={...parts}
+  if(ps){
+    for(const id of ['LS','L3','BACK','START','DPAD','UP','DOWN','LEFT','RIGHT']){
+      const [x,y,...details]=parts[id]
+      if(id==='LS'||id==='L3')positions[id]=[424,309,...details]
+      else if(id==='BACK'||id==='START')positions[id]=[id==='BACK'?401:599,165,...details]
+      else positions[id]=[x-79,y-94,...details]
+    }
+  }
   const {rows,mouse}=modes[mode]
   const keys={},pad={}
   for(const [,codes,,buttons,label] of rows){
@@ -191,28 +239,36 @@ function draw(mode){
   }))
   document.getElementById('mouse').textContent=mouse
 
-  const lines=Object.entries(parts).filter(([id])=>pad[id]).map(([id,[x,y,side,at,name]])=>{
+  const lines=Object.entries(positions).filter(([id])=>pad[id]).map(([id,[x,y,side,slot]])=>{
+    const name=nameOf(id,ps)
+    const at=ps&&side==='l'?({UP:196,LEFT:248,DPAD:248,RIGHT:300,DOWN:352,LS:410,L3:464}[id]||slot):slot
+    const edge=x+(side==='l'?-1:1)*(['LT','RT','LB','RB'].includes(id)?32:['LS','RS','L3','R3'].includes(id)?28:12)
     const left=side==='l',end=left?196:804,anchor=left?'end':'start',tx=left?186:814
-    return `<path class="lead" d="M${x} ${y}L${left?230:770} ${at}H${end}"/><circle cx="${x}" cy="${y}" r="3" fill="#e9bd70"/>
+    const bend=id==='START'||id==='BACK'?`V${at}`:id==='X'?'L655 234H706':''
+    return `<path class="lead" d="M${edge} ${y}${bend}L${left?230:770} ${at}H${end}"/><circle cx="${edge}" cy="${y}" r="3" fill="#e9bd70"/>
       <text class="name" x="${tx}" y="${at-4}" text-anchor="${anchor}">${name}</text>
       <text x="${tx}" y="${at+15}" text-anchor="${anchor}">${[...pad[id]].join(' · ')}</text>`
   })
-  document.getElementById('pad').innerHTML=shapes+lines.join('')
+  document.getElementById('pad').innerHTML=diagram+lines.join('')
 
-  const names=ids=>ids.map(id=>parts[id][4]).join(' or ')
-  document.getElementById('list').innerHTML='<tr><th>Action</th><th>Keyboard and mouse</th><th>Controller</th></tr>'+
-    rows.map(([action,,key,buttons])=>`<tr><td>${action}</td><td>${key}</td><td>${names(buttons)||'Keyboard only'}</td></tr>`).join('')
-  for(const button of document.getElementById('modes').children)
-    button.setAttribute('aria-pressed',String(button.textContent===mode))
+  const names=(ids,ps)=>ids.map(id=>nameOf(id,ps)).join(' or ')||'Keyboard only'
+  document.getElementById('list').innerHTML='<tr><th>Action</th><th>Keyboard and mouse</th><th>Xbox</th><th>PlayStation</th></tr>'+
+    rows.map(([action,,key,buttons])=>`<tr><td>${action}</td><td>${key}</td><td>${names(buttons,false)}</td><td>${names(buttons,true)}</td></tr>`).join('')
+  for(const button of document.querySelectorAll('nav button'))
+    button.setAttribute('aria-pressed',String([mode,device].includes(button.textContent)))
 }
 
-for(const mode of Object.keys(modes)){
-  const button=document.createElement('button')
-  button.textContent=mode
-  button.onclick=()=>draw(mode)
-  document.getElementById('modes').append(button)
+function choices(id,items,select){
+  for(const item of items){
+    const button=document.createElement('button')
+    button.textContent=item
+    button.onclick=()=>{select(item);draw()}
+    document.getElementById(id).append(button)
+  }
 }
-draw('Town')
+choices('modes',Object.keys(modes),value=>mode=value)
+choices('devices',devices,value=>device=value)
+draw()
 </script>
 </body>
 </html>

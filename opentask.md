@@ -99,8 +99,11 @@ Each needs a file and a backstory in [docs/story/characters/](docs/story/charact
 
 ## Chapter One
 
+- [x] Refresh the offline controls guide for keyboard, Xbox and PlayStation. Separate combat movement from D-pad commands.
+- [ ] Test Chapter One with physical Xbox and PlayStation pads.
+
 - [x] Build the adaptive music engine and Music Studio, integrate the menu, street, combat and district pursuit and document the cue sheet.
-- [ ] Audition the procedural score on PC speakers and headphones, tune voice and impact balance, then evaluate recorded stems and a continuous clock across arena changes.
+- [ ] Audition the procedural score **(deferred)** on PC speakers and headphones, tune voice and impact balance, then evaluate recorded stems and a continuous clock across arena changes.
 
 - [x] Add the Tab objective reminder, temporary gold pulse, edge bearing and five-second automatic fade with persistent HUD modes.
 

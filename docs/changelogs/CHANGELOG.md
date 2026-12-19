@@ -5,6 +5,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Chapter One controls guide with Xbox, PlayStation and keyboard diagrams in each download. Fixed combat movement triggering D-pad commands.
 - Adaptive music in the menu, Main Street, combat and district driving. Twelve cue sketches and four gang motifs react to mission and encounter state. Added Music volume and automatic ducking under command events.
 - Developer-only Music Studio with cue and gang auditions, live meters, layer mute and solo, a simulated encounter, [audio example](../../art/adaptive-score.mp3) and [studio guide](../../viewer/developer/music-studio.md).
 
