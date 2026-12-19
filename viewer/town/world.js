@@ -1,3 +1,4 @@
+import {wrecker} from '../fleet/wrecker.js'
 import {fleet,vehicle} from '../fleet/vehicles.js'
 import {streetFinish} from './finishes.js'
 import {batchRigid} from './batch.js'
@@ -432,7 +433,7 @@ export function makeWorld(scene){
   const cruiser=obstacles.at(-1);cruiser.speed=0
   let unit
   function selectUnit(index){
-    if(!motorPool.has(index))motorPool.set(index,vehicle(fleet[index]))
+    if(!motorPool.has(index))motorPool.set(index,index===-1?wrecker():vehicle(fleet[index]))
     if(unit)patrol.remove(unit.root)
     unit=motorPool.get(index)
     patrol.add(unit.root)

@@ -5,6 +5,8 @@ export const A=0,B=1,X=2,Y=3,LB=4,RB=5,LT=6,RT=7,BACK=8,START=9,L3=10,R3=11,UP=1
 
 export const maps={
   town:{[A]:'KeyE',[B]:'KeyF',[X]:'KeyT',[Y]:'KeyV',[LB]:'KeyL',[RB]:'KeyR',[LT]:'ShiftLeft',[L3]:'ShiftLeft',
+    [BACK]:'KeyI',[R3]:'KeyB',[START]:'Escape',[UP]:'KeyW',[DOWN]:'KeyS',[LEFT]:'KeyA',[RIGHT]:'KeyD'},
+  drive:{[A]:'KeyE',[B]:'Space',[X]:'KeyF',[Y]:'KeyR',[LB]:'KeyL',[RB]:'KeyP',[LT]:'KeyS',[RT]:'KeyW',
     [START]:'Escape',[UP]:'KeyW',[DOWN]:'KeyS',[LEFT]:'KeyA',[RIGHT]:'KeyD'},
   run:{[A]:'KeyE',[B]:'KeyB',[X]:'KeyT',[Y]:'KeyV',[LB]:'KeyF',[RB]:'KeyG',[LT]:'KeyS',[RT]:'KeyW',[L3]:'ShiftLeft',
     [R3]:'KeyR',[BACK]:'KeyJ',[START]:'Escape',[UP]:'KeyW',[DOWN]:'KeyS',[LEFT]:'KeyA',[RIGHT]:'KeyD'},

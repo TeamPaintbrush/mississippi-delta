@@ -1,6 +1,8 @@
 # Chapter One — The Last Delivery
 
-**Status — chapter design draft with a playable first pass.** The user selected this as the first full story mission, requested missions that advance in parts at the player's pace, and selected three investigation interfaces. This package completes the proposed content and interface requirements. New dialogue, encounter details and consequences below are authored proposals. The playable route includes the store, diner, a three-suspect confrontation outside Moss Motor and three reception choices. Eli stays behind cover offscreen. His injury, escort path, pursuit and the larger garage yard remain planned. The standalone combat stages and Swamp Run remain separate.
+**PC chapter status.** The main case runs from Play to a confirmed disposition for either officer. Interviews are optional. A copied receipt and a signed statement both advance the case. The service gate changes the starting position and advance support shortens the wait for backup. At Reception the player can review all three proposals before committing. The notebook records the official report, actual custody and a follow-up message. The grocer and station staff respond to the decision. Dialogue is text. The main ending leaves two side stories, four dispatch types and three events open for completion.
+
+**Design scope.** The user selected this as the first full story mission, requested missions that advance in parts at the player's pace, and selected three investigation interfaces. This package completes the proposed content and interface requirements. New dialogue, encounter details and consequences below are authored proposals. The playable route includes the store, diner, a three-suspect confrontation outside Moss Motor and three reception choices. Eli appears in cover, can be struck by incoming fire and needs help within 35 seconds if injured. He waits for a nearby escort on the west route. The optional pursuit now uses five separate arenas. The larger garage yard remains planned. The standalone combat stages and Swamp Run remain separate.
 
 ## Design package
 
@@ -85,7 +87,7 @@ Three men arrive. One calls, “Give us what the driver handed you.” One visib
 
 #### The alley chase
 
-**Added 2026-12-17, not yet built.** The third suspect runs from Moss Motor into the back alleys and leads the officer into ambushes. See the [alley pieces](../../world/locations/bayou-main-street/bayou-main-street-alleys.md) and the [map](../../world/locations/bayou-main-street/maps/chapter-one-map.html).
+**Playable PC prototype.** The third suspect runs from Moss Motor into the back alleys and leads the officer into ambushes. See the [alley pieces](../../world/locations/bayou-main-street/bayou-main-street-alleys.md) and the [map](../../world/locations/bayou-main-street/maps/chapter-one-map.html).
 
 | Leg | What happens | Warning the player can notice |
 | --- | --- | --- |
@@ -96,6 +98,10 @@ Three men arrive. One calls, “Give us what the driver handed you.” One visib
 | 5. Warehouse yard | He stops running because others are waiting | He looks up at the dock doors |
 
 The player can follow, go around by Depot Street to see an ambush from behind, stop and call for backup, or let him go. Letting him go records an escape and leaves the job slip behind. Losing the chase never removes the envelope or blocks reception. Dying restarts at the start of the chase with Eli already safe. Gunmen in the alleys are unidentified; their colors can be a clue to who sent them.
+
+**Current checkpoint rules.** Once Eli is safe the player chooses whether to follow the fleeing suspect. Back alley allows 50 seconds per gate, the Depot Street flank 40, and containment 65 with backup en route. A partner on scene adds 12 seconds. Warehouse 41 is untimed. These are initial balance values. Each arena starts with fresh health and equipment. Completing a leg records suspect outcomes, backup and recovered weapon count. An interrupted leg starts over when resumed. A retry after officer down returns to the first gate.
+
+**Reception.** The dock manifest accounts for the fourteen missing crates. Without the manifest, the runner's dropped job slip points to the mechanic. On the first case completion, filing with the clerk adds two evidence and removes up to ten suspicion. Handing over the envelope adds twenty suspicion. Keeping it adds one evidence and ten suspicion. A replay changes the narrative record without paying out again.
 
 **Fair outcomes.** Eli is not exposed to a hidden countdown or off-screen death. If he is struck after the initial warning, he takes shelter and the encounter becomes an urgent protection task. Reaching him and holding the existing aid action stabilizes him without requiring a consumable kit for this story task. Failure to protect him ends the encounter and retries its starting checkpoint. A casualty is not silently rewritten as a successful rescue. A player death similarly retries this encounter without deleting other mission progress.
 

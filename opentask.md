@@ -1,5 +1,70 @@
 # Open tasks
 
+## PC roadmap
+
+Start with **5 → 6 → 7** on the existing block. The numbers below stay fixed for future reviews and are separate from the mechanics build order.
+
+| ID | Milestone | Next work |
+| --- | --- | --- |
+| 1 | World streaming, despawning and persistence | Save important actors, cap pedestrians and vehicles, test loading boundaries. |
+| 2 | Performance testing | Measure PC frame times, memory and long sessions before expanding the map. |
+| 3 | Complete Chapter One and alley chase | Playtest pursuit timing, recovery and the three Reception consequences with both leads. |
+| 4 | Four-wave gang boss combat | Reinforcements, tactics, injuries and encounter balance. |
+| **5** | **Complete police arrest-to-booking system** | Review all arrest sources, paired escorts and pickup locations with both leads. |
+| **6** | **Resources, economy and corrupt officer gameplay** | Playtest salary, debt and review thresholds. Deepen crew relationships and investigations. |
+| **7** | **Character and animation improvements** | Refine cuff contact, searches, seating, entry and exit, injuries, faces, outfits and movement styles. |
+| 8 | Build the complete Bayou Main Street town | Expand in tested blocks after the streaming and performance checks. |
+| 9 | Expand into the remaining Delta Loop locations | Connect routes and settlements. Revisit gang territories and hideouts here. |
+| 10 | Build remaining story chapters | Connect case arcs, dispatch, side stories and consequences. |
+| 11 | Final presentation and optimization | Art, audio, controls, accessibility and stability review. |
+| 12 | PC release | Test packaged builds and save migration, verify developer content stays separate. |
+
+### First pass on priorities 5–7
+
+- [x] Picture House personal custody, search, rear seat, Reception, Holding, disposition and radio report.
+- [x] Per-officer patrol bags, fuel, spending, seizure choices, suspicion and withheld pay.
+- [x] Cuff, Search, Book, Cuffed and Cuffed walk on both rigs, with developer previews.
+- [ ] Review paired hand placement, door transitions and each vehicle with both leads.
+- [ ] Playtest the economy and review threshold before extending beyond patrol.
+
+## Custody, economy and driving
+
+- [x] Offer combat arrests through dispatch in batches of two. Preserve search, rear seats, intake, Holding, individual disposition and filed arrest history per officer.
+- [x] Add routine and warrant traffic stops, refusal, de-escalation, a fleeing passenger, backup interception and delegated transport.
+- [x] Share five duty balances, first-clear evidence and Swamp Run proceeds. Keep physical cargo and weapon loadouts specific to each activity.
+- [x] Add payroll, expenses, loans, certification, bribes, payments, crew trust, law and street pressure, two stash sites and Internal Affairs review choices.
+- [x] Prototype six driving blocks, 12 signalized junctions, a pursuit, moving traffic stop, collision response, vehicle condition, repairs, theft and ownership.
+- [ ] Review long shifts for balance, recurring expenses, repeat arrests and corrupted or old saves.
+- [ ] Expand the driving grid with the full walkable town. Connect continuous vehicle stops, named criminal relationships and authored investigation missions.
+
+## NPC intelligence and living world
+
+These checklists track the current Main Street work without renumbering the PC roadmap. Checked items apply to the playable prototype. Future districts still need these systems.
+
+- [ ] Full daily civilian schedules. Eight shifts and six relief workers cover the day. Add individual trips home and off-duty activities as the town expands.
+- [x] Expanded pedestrian behaviors. Morning calls, porch meals, storm responses and returning conversations.
+- [x] Dynamic traffic. Vary travel speeds by period, rain, sirens and dispatch response.
+- [x] Civilian emergency calls. Mabel reports the west-lot break-in.
+- [x] Witness memory across sessions. Keep recent memories and the recorded west-lot statement by officer.
+- [x] Police units responding physically to emergencies. Unit 32 drives in and the officer walks up to Mabel.
+- [x] Criminal activities independent of the player. The prowler acts even when the player is away.
+- [x] Persistent named characters. Mabel Reed and Deputy Bell retain their incident and conversation history.
+- [x] Dynamic weather throughout the playable world. Main Street, combat and Swamp Run share a rain cycle, lighting and ambient audio.
+- [x] Complete day-and-night cycle integration for the current scenes. Main Street passes its clock to embedded encounters and receives elapsed time on return.
+- [ ] Add more independent incidents, dispatch routes, callers and outcomes.
+
+## 9. Characters and animations
+
+- [ ] Finalize both playable character models after a close-up art and rig review.
+- [x] Improve facial details and expressions with blinking, brow movement and focused poses.
+- [x] Improve clothing and equipment movement with stride-driven vest and pouch motion.
+- [x] Vehicle entry and exit animations. Refine door and seat contact on all six vehicles.
+- [x] Arrest and escort animations. Restrained walking is paired with the officer’s escort gait.
+- [x] Searching and looting animations. Test search on the Picture House call and looting at the west sedan.
+- [x] Expanded injury animations. Hit reactions and Eli’s post-treatment limp.
+- [x] Additional civilian and criminal variations. West lot witness and prowler use distinct outfits and builds.
+- [ ] Review facial seams, cloth clipping and hand contact with both leads in daylight and night lighting.
+
 ## Where things live
 
 - [Characters](docs/story/characters/README.md): one file and backstory each; the README lists who is still unwritten.
@@ -34,10 +99,19 @@ Each needs a file and a backstory in [docs/story/characters/](docs/story/charact
 
 ## Chapter One
 
+- [x] Integrate recorded pistol audio for both officers and test the first blast separately in Hard Angles.
+- [ ] Review the mix on headphones and PC speakers. Add indoor acoustics when combat moves indoors.
+- [ ] Later missions can introduce vehicle smoke, leaks, fires, transformer failures, warehouse and fuel station incidents. Plan fire spread, emergency dispatch, persistent damage and civilian evacuation with each scene. Keep explosions exceptional.
+
 - [x] Connect the first three pause views to the existing story, neighbor request and patrol call.
 - [x] Save and resume individual mission parts per officer and allow switching leads across a combined shift.
 - [x] Connect the first Moss Motor encounter, five-part Porch Light story, Picture House alarm and Crates in the Road event.
-- [ ] Expand the garage with an on-screen Eli, protection and aid, alternate exits, pursuit and a link to The Missing Tow Truck.
-- [ ] Build [the alley chase](docs/story/chapter-01-the-last-delivery/plan.md#the-alley-chase) from the Moss Motor fight, using the [map](docs/world/locations/bayou-main-street/maps/README.md). Start with the back alley and one ambush.
-- [ ] Connect the remaining [Chapter One activities](docs/story/chapter-01-the-last-delivery/activities.md), including the other calls and world events.
-- [ ] Review every ending, clue reveal, arrest, retry and handoff in the packaged PC game.
+- [x] Add on-screen Eli, aid, escort and a link to The Missing Tow Truck.
+- [x] Connect Field Command pins and notebook evidence trails.
+- [x] Add alternate exits and pursuit, plus tow damage and recovery variants.
+- [x] Connect first playable versions of the remaining [Chapter One activities](docs/story/chapter-01-the-last-delivery/activities.md), including the other calls and world events.
+- [x] Connect the five [alley chase](docs/story/chapter-01-the-last-delivery/plan.md#the-alley-chase) encounters through Warehouse 41, with retries, lost trail, backup, evidence and per-officer checkpoints.
+- [x] Exercise the authored decision branches in automated tests, including the garage, side cases, tow recovery and Reception ledger.
+- [x] Add witness questions, testimony, service gate and backup choices, call delegation, ending confirmation, follow-up lines and chapter totals.
+- [x] Check all three dispositions per officer in the PC download, including cancellation, reload and preservation of both unfinished side stories.
+- [ ] Finish manual visual review of every clue, arrest, retry and handoff on the target PC. Review pursuit pacing and final evidence artwork.

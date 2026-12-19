@@ -84,15 +84,26 @@ import {socialClips} from '../people/social.js'
 test('both rigs support every shift gesture without changing their original clips',async()=>{
   for(const file of ['officer','investigator']){
     const data=await readFile(new URL('../public/'+file+'.glb',import.meta.url))
-    const {animations}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')
+    const {animations,scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')
     const idle=animations.find(clip=>clip.name==='Idle')
     const original=idle.tracks.find(track=>track.name==='Pelvis.position')
     const height=original.values[1]
     const all=socialClips(animations)
-    assert.equal(all.length,animations.length+8)
-    for(const name of new Set(['Comply','Eat','Startle','Phone','Duck',...cast.flatMap(c=>c.routine)])){
+    assert.equal(all.length,animations.length+19)
+    for(const name of new Set(['Comply','Eat','Startle','Phone','Duck','Wounded','Cuffed','Cuffed walk','Enter car','Exit car','Escort','Limp','Loot','Search','Cuff','Book',...cast.flatMap(c=>c.routine)])){
       const clip=all.find(c=>c.name===name)
       assert.ok(clip.validate(),name)
+    }
+    const mixer=new AnimationMixer(scene)
+    for(const name of ['Cuffed','Cuffed walk']){
+      const clip=all.find(c=>c.name===name)
+      mixer.stopAllAction()
+      mixer.clipAction(clip).play()
+      for(let i=0;i<16;i++){
+        mixer.setTime(clip.duration*i/16)
+        const [left,right]=['L','R'].map(side=>scene.getObjectByName('Hand'+side).getWorldPosition(new Vector3()))
+        assert.ok(left.distanceTo(right)<.14&&left.z<-.12&&right.z<-.12,file+' '+name)
+      }
     }
     assert.equal(original.values[1],height)
     const sitting=all.find(c=>c.name==='Sit').tracks.find(track=>track.name==='Pelvis.position')
@@ -101,7 +112,7 @@ test('both rigs support every shift gesture without changing their original clip
 })
 
 import {optimizeActor} from './batch.js'
-import {AnimationMixer} from 'three'
+import {AnimationMixer,Vector3} from 'three'
 test('street meshes retain both skeletons, vertex colors and valid animated bounds',async()=>{
   for(const file of ['officer','investigator']){
     const data=await readFile(new URL('../public/'+file+'.glb',import.meta.url))
@@ -159,7 +170,7 @@ test('sliding beside a wall measures strides along the unblocked axis',()=>{
   assert.ok(distance>0&&distance<.66)
 })
 
-import {evening,diners,visitAt,visitClock,porchCase} from './evening.js'
+import {evening,diners,visitAt,visitClock,porchCase,porchStory} from './evening.js'
 
 test('evening schedules change bookings and stagger seated meals',()=>{
   assert.equal(evening(0).clock,'17:30')
@@ -378,4 +389,588 @@ test('a filed alarm restores the last tracked investigation after reload',()=>{
   for(const action of ['collect','question','detain','arrest','file'])assert.ok(load().respond(action))
   assert.equal(load().tracked,'porch')
   assert.equal(load().reports.length,1)
+})
+
+import {witness,updateRescue} from '../combat/rescue.js'
+import {activities} from './activities.js'
+test('Eli needs aid after incoming fire and waits for the escort',()=>{
+  const eli=witness(),state={player:{hp:90,x:0,z:0},events:[{type:'shot',a:{x:-5,z:-5},end:{x:-5,z:0}}]}
+  updateRescue(eli,state,.05,false)
+  assert.ok(eli.injured)
+  state.events=[]
+  state.result='Street secured'
+  updateRescue(eli,state,1,true)
+  assert.equal(state.result,'')
+  assert.equal(eli.aid,0)
+  state.player.x=-5
+  updateRescue(eli,state,1.3,true)
+  assert.ok(eli.treated)
+  for(let i=0;i<120;i++){state.player.x=eli.x;updateRescue(eli,state,.05,false)}
+  assert.equal(state.result,'Street secured')
+  const critical=witness()
+  critical.injured=true
+  updateRescue(critical,state,36,false)
+  assert.match(state.result,/Retry/)
+})
+test('new case steps survive reloads and reject duplicate or out-of-order work',()=>{
+  let db
+  const load=()=>shift('deputy',true,()=>({getItem:()=>db,setItem:(_,v)=>{db=v}}))
+  assert.equal(load().discover('tow'),false)
+  assert.equal(load().discover('lane'),false)
+  for(const place of [0,1,2,3])assert.ok(load().advance(false,place,0,['Escaped','Arrested','Surrendered']))
+  for(const [id,{steps,kind}] of Object.entries(activities)){
+    if(id!=='tow')assert.ok(load().discover(id))
+    if(kind==='call')assert.equal(load().accept(),false)
+    for(const [point,,,,,fight] of steps){
+      assert.equal(load().progress(id,'wrong',0),false)
+      if(fight)assert.equal(load().progress(id,point,0),false)
+      assert.ok(load().progress(id,point,0,fight?['Arrested','Surrendered']:undefined))
+    }
+    assert.equal(load().available(id),false)
+    assert.equal(load().discover(id),false)
+    assert.equal(load().records[id].length,steps.length)
+  }
+})
+
+test('rescue details and both guard outcomes stay attached to their own cases',()=>{
+  const db=new Map()
+  const load=()=>shift('investigator',true,()=>({getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)}))
+  for(const place of [0,1,2])assert.ok(load().advance(false,place))
+  const aid={aid:true,backup:true,secured:1}
+  assert.ok(load().advance(false,3,0,['Arrested','Surrendered','Escaped'],aid))
+  for(const point of ['garage','diner','yard'])assert.ok(load().progress('tow',point,0))
+  const guards={aid:false,backup:false,secured:2}
+  assert.ok(load().progress('tow','bay',0,['Arrested','Arrested'],guards))
+  assert.deepEqual(load().details,aid)
+  assert.deepEqual(load().records.tow[3].details,guards)
+  assert.equal(load().progress('tow','bay',0,['Escaped','Escaped'],guards),false)
+  assert.equal(load().accept(),true)
+  assert.equal(load().discover('vehicle'),false)
+})
+
+test('personal custody survives every checkpoint without duplicating seizures or pay',()=>{
+  const db=new Map(),storage=()=>({getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)})
+  const load=()=>shift('deputy',false,storage)
+  assert.ok(load().accept())
+  for(const step of ['collect','question','detain','cuff','seal','load','unload','book','hold','transfer']){
+    assert.equal(load().respond('file'),false)
+    assert.ok(load().respond(step),step)
+    assert.equal(load().respond(step),false)
+  }
+  assert.equal(load().call.stage,5)
+  assert.equal(load().bags.evidence,2)
+  assert.ok(load().respond('file'))
+  assert.equal(load().respond('file'),false)
+  assert.equal(load().bags.cash,65)
+  assert.equal(load().bags.gear,2)
+  assert.match(load().reports[0],/sealed clean.*Booked.*Holding.*County transfer/)
+  assert.equal(shift('investigator',false,storage).bags.evidence,0)
+  assert.ok(load().spend('restock'))
+  assert.equal(load().spend('restock'),false)
+  assert.equal(load().bags.cash,55)
+})
+
+test('corruption triggers review, then clean work restores report pay',()=>{
+  let data
+  const load=()=>shift('investigator',false,()=>({getItem:()=>data,setItem:(_,v)=>{data=v}}))
+  function process(search){
+    assert.ok(load().accept())
+    for(const key of ['collect','question','detain','cuff',search,'load','unload','book','hold','discharge'])assert.ok(load().respond(key))
+  }
+  process('divert')
+  assert.equal(load().bags.product,1)
+  assert.equal(load().bags.cash,100)
+  assert.ok(load().spend('sell'))
+  assert.equal(load().bags.suspicion,60)
+  assert.ok(load().respond('file'))
+  assert.match(load().reports[0],/tampered.*Released by court/)
+  assert.equal(load().bags.cash,190)
+  process('seal')
+  assert.ok(load().respond('file'))
+  assert.equal(load().bags.suspicion,50)
+  assert.equal(load().bags.cash,215)
+  assert.equal(load().spend('sell'),false)
+})
+
+test('a depleted shift can always request reserve fuel and one evidence seal',()=>{
+  let data=JSON.stringify({bags:{fuel:1,gear:0,cash:0,suspicion:-99,product:'3'}})
+  const load=()=>shift('deputy',false,()=>({getItem:()=>data,setItem:(_,v)=>{data=v}}))
+  assert.equal(load().bags.suspicion,0)
+  assert.equal(load().bags.product,0)
+  assert.equal(load().spend('refuel'),false)
+  for(const key of ['drive','reserve','supply']){
+    assert.ok(load().spend(key))
+    assert.equal(load().spend(key),false)
+  }
+  assert.equal(load().bags.fuel,15)
+  assert.equal(load().bags.gear,1)
+})
+
+import {daylight,district,schedule,trafficSpeed,westLot} from './living.js'
+
+test('daily roster covers midnight through closing with no double bookings',()=>{
+  const periods=new Set()
+  for(let m=0;m<1440;m++){
+    const {period,night}=daylight(m)
+    periods.add(period)
+    assert.ok(night>=0&&night<=1)
+    const active=schedule(period).filter(id=>id!==null)
+    assert.equal(new Set(active).size,active.length)
+    assert.ok(active.every(id=>cast[id]))
+    assert.deepEqual(diners(night,0,period).map(p=>p.id),schedule(period).slice(10))
+  }
+  assert.equal(periods.size,8)
+  assert.equal(daylight(1440).clock,'00:00')
+  assert.equal(daylight(720).night,0)
+  assert.equal(daylight(0).night,1)
+})
+
+test('district clock, witness and incident persist separately for each officer',()=>{
+  const db=new Map()
+  const load=(id='deputy')=>district(id,()=>({getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)}))
+  const d=load()
+  d.setTime(1439)
+  assert.equal(d.tick(1,true).clock,'00:01')
+  const rain=d.rain
+  d.tick(24,false)
+  assert.equal(d.minutes,1)
+  assert.notEqual(d.rain,rain)
+  assert.equal(load().record(30).memory,'West lot')
+  d.remember(22,'Siren')
+  assert.equal(d.speak(22).visits,0)
+  assert.deepEqual(load().record(22),{visits:1,memory:'Siren'})
+  assert.equal(load('investigator').record(22).visits,0)
+  d.tick(60,true)
+  d.save()
+  assert.equal(load().incident.phase,'cleared')
+  assert.equal(load().record(30).memory,'West lot')
+})
+
+test('an emergency progresses without the player and affects traffic',()=>{
+  assert.deepEqual([0,20,27,33,40,57,62].map(t=>westLot(t).phase),
+    ['quiet','break-in','calling','responding','interview','departing','cleared'])
+  assert.equal(westLot(33).travel,.5)
+  assert.equal(westLot(42).officer,1)
+  assert.equal(westLot(61).travel,0)
+  assert.ok(trafficSpeed(4,2,1,true)<trafficSpeed(4,2,1,false))
+  assert.ok(trafficSpeed(4,2,1,false)<trafficSpeed(4,2,0,false))
+})
+
+test('approach interrupts the theft and changes the saved witness statement',()=>{
+  let raw
+  const load=()=>district('deputy',()=>({getItem:()=>raw,setItem:(_,s)=>{raw=s}}))
+  const d=load()
+  d.tick(19,true)
+  d.observe({x:-39,z:8},false)
+  assert.equal(d.interview(),false)
+  d.tick(6,true)
+  assert.ok(d.incident.interrupted)
+  assert.equal(d.incident.flee,1)
+  assert.ok(d.interview())
+  assert.ok(load().statement)
+  assert.match(load().account,/empty-handed/)
+  assert.equal(load().interview(),false)
+})
+
+test('embedded scenes share weather and time without consuming Main Street incidents',()=>{
+  const parent=district('deputy',()=>({getItem:()=>null,setItem:()=>{}}))
+  parent.tick(17)
+  const frame=district('deputy',()=>({getItem:()=>JSON.stringify(parent.atmosphere)}))
+  frame.advanceSky(40)
+  parent.advanceSky(40)
+  assert.equal(frame.minutes,parent.minutes)
+  assert.equal(frame.rain,parent.rain)
+  assert.equal(parent.incident.phase,'quiet')
+  parent.configure(false,.88)
+  const minute=parent.minutes
+  parent.advanceSky(70)
+  assert.equal(parent.rain,.88)
+  assert.equal(parent.minutes,minute)
+})
+
+import {staffedRoom} from './staff.js'
+test('six counters change staff at night and restore their day workers without duplicates',()=>{
+  const staff=[4,13,12,9,8,11].map(id=>[id,0,0,'Work'])
+  const models=[]
+  const shifts=staffedRoom({staff},source=>{
+    const c=typeof source==='number'?cast[source]:source
+    const model={visible:true}
+    models.push(model)
+    return {model,c,update(){}}
+  },{x:4,z:4})
+  for(const period of [5,6,7,0,1]){
+    const workers=shifts.map(update=>update(.1,period,30))
+    assert.equal(models.filter(m=>m.visible).length,6)
+    assert.equal(new Set(workers.map(p=>p.id)).size,6)
+    assert.ok(workers.every(p=>(p.id>=33)===(period===0||period>=6)))
+    for(const worker of workers)assert.ok(conversation(worker.id,0,0,0).reply)
+  }
+  assert.equal(models.length,12)
+})
+
+import {routes,legs,restorePursuit,pursuitStep,towCondition,dispositions} from './pursuit.js'
+
+function rescuedShift(route){
+  let data
+  const load=()=>shift('deputy',true,()=>({getItem:()=>data,setItem:(_,v)=>{data=v}}))
+  for(const place of [0,1,2,3])assert.ok(load().advance(false,place,0,['Arrested','Detained','Escaped'],null,route))
+  return load
+}
+const legReport=(i,value='Surrendered')=>legs[i].spawns.map(()=>value)
+const handoff={backup:true,secured:0,aid:false}
+for(const route of routes){
+  test(route+' validates gates, timeout, officer down, backup and warehouse handoff',()=>{
+    const s={x:0,z:route==='depot'?5:-7,hp:100,police:{clear:true},elapsed:0,result:''}
+    for(let i=0;i<4;i++){
+      const result=changes=>pursuitStep({...s,...changes},i,route).result
+      assert.equal(result({}),'Street secured')
+      for(const changes of [{z:-s.z},{x:3},{police:{clear:false}}])assert.equal(result(changes),'')
+      const elapsed={alley:50,depot:40,contain:65}[route]
+      assert.equal(result({elapsed}),'Trail lost')
+      assert.equal(result({elapsed,police:{clear:true,partner:{}}}),'Street secured')
+      assert.equal(result({hp:0,elapsed}),'Officer down')
+    }
+    assert.equal(pursuitStep({...s,elapsed:200},4,route).result,'')
+    assert.equal(pursuitStep({...s,result:'Street secured'},4,route).result,'Street secured')
+  })
+  test(route+' preserves Eli through retries and withdrawal at every checkpoint',()=>{
+    for(let stop=0;stop<5;stop++){
+      const load=rescuedShift(route)
+      for(let i=0;i<stop;i++)assert.ok(load().pursue(i,'clear',legReport(i),handoff))
+      assert.equal(load().advance(false,0),false)
+      assert.equal(load().pursue(stop+1,'withdraw'),false)
+      assert.equal(load().pursue(stop,'clear',['invalid'],handoff),false)
+      assert.ok(load().pursue(stop,'restart'))
+      assert.equal(load().chase.legs.length,0)
+      for(let i=0;i<stop;i++)assert.ok(load().pursue(i,'clear',legReport(i),handoff))
+      assert.ok(load().pursue(stop,'withdraw'))
+      assert.match(load().chaseNote,/Job slip/)
+      assert.equal(load().pursuing,false)
+      assert.ok(load().advance(false,0))
+    }
+  })
+  test(route+' saves every disposition and pays each ending only once',()=>{
+    for(const result of dispositions)for(const ending of [0,1,2]){
+      const load=rescuedShift(route)
+      for(let i=0;i<5;i++)assert.ok(load().pursue(i,'clear',legReport(i,result),handoff))
+      assert.equal(load().pursuing,false)
+      assert.ok(load().chaseNote.includes('Runner '+result))
+      assert.ok(load().advance(false,0))
+      assert.ok(load().advance(true,5,ending))
+      const bags=load().bags
+      assert.equal(bags.evidence,[2,0,1][ending])
+      assert.equal(bags.suspicion,[0,20,10][ending])
+      assert.ok(load().replay('delivery'))
+      for(const place of [0,1,2,3,0])assert.ok(load().advance(false,place,0,['Arrested','Detained','Escaped']))
+      assert.ok(load().advance(true,5,0))
+      assert.deepEqual(load().bags,bags)
+    }
+  })
+}
+test('bad pursuit saves stop at the last valid checkpoint',()=>{
+  assert.equal(restorePursuit({route:'bogus',legs:[]}),null)
+  for(const bad of [null,{...handoff,outcomes:[]},{...handoff,outcomes:legReport(1),secured:3}]){
+    assert.equal(restorePursuit({route:'depot',legs:[{...handoff,outcomes:[]},bad]}).legs.length,1)
+  }
+})
+test('every wrecker condition, recovery, approach and contact choice survives reloading',()=>{
+  for(const hits of [0,1,2,3,5])for(const mode of ['drive','dispatch','delegate'])
+  for(const contact of [0,1,2])for(const gate of [0,1])for(const garage of [0,1])for(const diner of [0,1]){
+    const load=rescuedShift()
+    const condition=towCondition(hits)
+    assert.equal(condition,hits===0?'Intact':hits<3?'Damaged':'Disabled')
+    for(const [place,choice] of [['garage',garage],['diner',diner],['yard',contact]])assert.ok(load().progress('tow',place,choice))
+    assert.ok(load().progress('tow','bay',gate,['Arrested','Detained'],{...handoff,condition,recovery:mode==='dispatch'?mode:'drive'}))
+    assert.equal(load().transporting,hits<3&&mode!=='dispatch')
+    if(load().transporting){
+      assert.equal(load().progress('tow','garage',0),false)
+      for(const x of [NaN,35])assert.equal(load().deliver(x,0),false)
+      assert.equal(load().deliver(20,1),false)
+      assert.ok(mode==='delegate'?load().delegateTow():load().deliver(20,0))
+    }
+    assert.ok(load().progress('tow','garage',0))
+    assert.equal(load().records.tow[3].details.recovery,mode==='drive'&&hits<3?'drive':'dispatch')
+    assert.equal(load().progress('tow','garage',0),false)
+  }
+})
+
+function combinations(groups){
+  return groups.reduce((rows,items)=>rows.flatMap(row=>items.map(item=>[...row,item])),[[]])
+}
+test('every garage report combination supports all three reception decisions',()=>{
+  for(const report of combinations([dispositions,dispositions,dispositions])){
+    for(const ending of [0,1,2]){
+      let data
+      const load=()=>shift('investigator',true,()=>({getItem:()=>data,setItem:(_,v)=>{data=v}}))
+      for(const place of [0,1,2])assert.ok(load().advance(false,place))
+      if(report[2]!=='Escaped')assert.equal(load().advance(false,3,0,report,handoff,'alley'),false)
+      assert.ok(load().advance(false,3,0,report,handoff))
+      assert.deepEqual(load().rescue,report)
+      assert.ok(load().advance(false,0))
+      assert.ok(load().advance(true,5,ending))
+      assert.equal(load().job.step,6)
+      assert.equal(load().advance(true,5,ending),false)
+    }
+  }
+})
+test('all side activity dialogue branches and pairs of guard dispositions persist',()=>{
+  for(const [id,{steps}] of Object.entries(activities)){
+    const options=steps.map(step=>step[3].map((_,i)=>i))
+    const pairs=steps.some(step=>step[5])?combinations([dispositions,dispositions]):[null]
+    for(const choices of combinations(options))for(const pair of pairs){
+      const load=rescuedShift()
+      if(id!=='tow')assert.ok(load().discover(id))
+      for(const [i,step] of steps.entries()){
+        assert.ok(load().progress(id,step[0],choices[i],pair,handoff))
+        const entry=load().records[id][i]
+        assert.equal(entry.choice,choices[i])
+        if(step[5])assert.deepEqual(entry.fight,pair)
+      }
+      assert.equal(load().available(id),false)
+    }
+  }
+})
+test('all porch, road clearance and Picture House paths survive checkpoints',()=>{
+  const paths=[['release'],['detain','release'],['detain','arrest']]
+  for(const search of ['seal','divert'])for(const end of ['transfer','discharge']){
+    paths.push(['detain','cuff',search,'load','unload','book','hold',end])
+  }
+  for(const path of paths){
+    const load=rescuedShift()
+    assert.ok(load().accept())
+    for(const action of ['collect','question',...path,'file'])assert.ok(load().respond(action),action)
+    assert.equal(load().call.stage,0)
+    assert.equal(load().reports.length,1)
+  }
+  for(const method of ['help','assist']){
+    const load=rescuedShift()
+    assert.ok(load().discoverSpill()&&load().secureSpill()&&load().resolveSpill(method))
+    assert.ok(load().spillResult)
+  }
+  for(const choices of combinations(porchStory.map(beat=>beat.alternate?[false,true]:[false]))){
+    const load=rescuedShift()
+    for(const [i,choice] of choices.entries())assert.ok(load().visit(porchStory[i].place,choice))
+    assert.deepEqual(load().choices,choices)
+    assert.ok(load().porch.result)
+  }
+})
+test('each pursuit leg preserves mixed outcomes in spawn order for all routes',()=>{
+  for(const route of routes)for(const [index,leg] of legs.entries()){
+    const prefix=legs.slice(0,index).map((_,i)=>({...handoff,outcomes:legReport(i)}))
+    for(const outcomes of combinations(leg.spawns.map(()=>dispositions))){
+      const saved={route,legs:[...prefix,{outcomes,backup:false,secured:0}]}
+      const restored=restorePursuit(JSON.parse(JSON.stringify(saved)))
+      assert.equal(restored.legs.length,index+1)
+      assert.deepEqual(restored.legs[index].outcomes,outcomes)
+    }
+  }
+})
+
+import {roads,green,crash,junctions} from './roads.js'
+import {repairCost} from './accounts.js'
+
+function precinct(){
+  const db=new Map()
+  return (id='deputy')=>shift(id,false,()=>({getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)}))
+}
+function processCall(load,actions){
+  for(const a of actions)assert.ok(load().respond(a),a)
+}
+test('warning and citation are filed without a criminal record',()=>{
+  for(const action of ['warn','cite']){
+    const load=precinct()
+    assert.ok(load().take('signal'))
+    assert.equal(load().respond('confirm'),false)
+    processCall(load,['check',action,'file'])
+    assert.equal(load().history.length,0)
+    assert.equal(load().bags.cash,65)
+  }
+})
+test('warrant stop keeps escape, backup, two-person search and separate dispositions across reloads',()=>{
+  for(const outcome of ['talk','catch','lose']){
+    const load=precinct()
+    assert.ok(load().take('wanted'))
+    processCall(load,['check','confirm'])
+    assert.equal(load().respond('secure'),false)
+    if(outcome!=='talk')processCall(load,['press','backup'])
+    processCall(load,[outcome,'secure','search'])
+    if(outcome!=='lose'){
+      assert.equal(load().respond('load'),false)
+      processCall(load,['search'])
+    }
+    processCall(load,['load','unload','book','hold','transfer'])
+    if(outcome!=='lose')processCall(load,['discharge'])
+    processCall(load,['file'])
+    assert.deepEqual(load().history.map(x=>x.outcome),outcome==='lose'?['County transfer']:['County transfer','Court release'])
+    assert.equal(load().respond('file'),false)
+    assert.equal(load('investigator').history.length,0)
+    if(outcome==='lose')assert.match(load().reports[0],/escaped/)
+  }
+})
+test('combat cuffs create transport batches, while surrenders and casualties stay off arrest history',()=>{
+  const load=precinct()
+  for(const place of [0,1,2,3])assert.ok(load().advance(false,place,0,['Arrested','Arrested','Arrested']))
+  assert.deepEqual(load().pickups.map(p=>p.people.length),[2,1])
+  assert.ok(load().take('pickup'))
+  assert.equal(load().take('pickup'),false)
+  processCall(load,['search','search','load','unload','book','hold','transfer','discharge','file'])
+  assert.ok(load().take('pickup'))
+  processCall(load,['search','load','unload','book','hold','discharge','file'])
+  assert.equal(load().history.length,3)
+  assert.equal(load().take('pickup'),false)
+  assert.ok(load().discover('robbery'))
+  assert.ok(load().progress('robbery','general',0,['Surrendered','Injured']))
+  assert.equal(load().pickups.length,0)
+})
+test('standalone first clear carries weapons and custody into patrol only once',()=>{
+  const load=precinct()
+  const state={police:{drops:[{secured:true},{secured:false}]},foes:[{outcome:'Arrested'}]}
+  assert.ok(load().clearCombat(0,state))
+  assert.equal(load().clearCombat(0,state),false)
+  assert.equal(load().bags.evidence,1)
+  assert.equal(load().pickups.length,1)
+})
+test('salary, operating expenses and investigation persist without duplicate bribes',()=>{
+  const load=precinct()
+  for(let i=0;i<3;i++){
+    assert.ok(load().take('signal'))
+    processCall(load,['check','warn','file'])
+    if(i<2){
+      assert.ok(load().transact('bribe'))
+      assert.equal(load().transact('bribe'),false)
+    }
+  }
+  assert.equal(load().bags.salary,0)
+  assert.equal(load().bags.expenses,15)
+  assert.equal(load().bags.bribes,2)
+  assert.ok(load().transact('review'))
+  assert.equal(load().transact('review'),false)
+  assert.equal(load().bags.trust,0)
+  assert.equal(load().bags.debt,65)
+  assert.ok(load().transact('repay'))
+  assert.ok(load().transact('upgrade'))
+  for(let i=0;i<3;i++){
+    load().take('signal')
+    processCall(load,['check','cite','file'])
+  }
+  assert.equal(load().bags.salary,95)
+})
+test('stash transfers, loans and vehicle changes conserve cash and preserve damage',()=>{
+  const load=precinct()
+  assert.ok(load().transact('loan'))
+  assert.equal(load().transact('loan'),false)
+  assert.ok(load().transact('delivery'))
+  const before=load().bags.cash
+  for(const key of ['deposit','hide','collect','withdraw'])assert.ok(load().transact(key))
+  assert.equal(load().bags.cash,before)
+  assert.equal(load().transact('withdraw'),false)
+  assert.equal(load().transact('collect'),false)
+  assert.equal(load().transact('select',4),false)
+  assert.ok(load().transact('steal',4))
+  assert.equal(load().transact('steal',4),false)
+  assert.ok(load().transact('impact',15))
+  assert.ok(repairCost(load().bags)>0)
+  assert.ok(load().transact('buy',1))
+  assert.equal(repairCost(load().bags),0)
+  assert.ok(load().transact('select',4))
+  assert.ok(load().transact('repair'))
+  assert.equal(repairCost(load().bags),0)
+})
+test('district intersections cycle, collision transfers speed and pursuit leads to custody handoff',()=>{
+  for(const p of junctions)assert.notEqual(green(p,0),green(p,6))
+  const a={x:0,z:0,speed:12,angle:0},b={x:4,z:0,speed:3,angle:0}
+  assert.equal(crash(a,b),9)
+  assert.ok(a.speed<0&&b.speed<3)
+  const load=precinct(),sim=roads(load())
+  assert.ok(sim.pursuit())
+  for(let i=0;i<113;i++)sim.tick(.05,{throttle:i<37?1:0,steer:0,brake:i>=78})
+  assert.ok(sim.state.stop)
+  assert.equal(sim.interact(),'return')
+  assert.equal(load().call.stage,12)
+})
+test('a lighted stop on a moving sedan requires a stop before returning to Main Street',()=>{
+  const load=precinct(),sim=roads(load())
+  sim.state.lights=true
+  sim.state.car.x=sim.state.traffic[0].x-10
+  sim.state.car.speed=6
+  sim.interact()
+  assert.equal(sim.state.stop,sim.state.traffic[0])
+  assert.equal(sim.interact(),undefined)
+  sim.state.car.speed=0
+  assert.equal(sim.interact(),'return')
+  assert.equal(load().call.detail.source,'signal')
+})
+test('separate stash houses and review costs survive reloading',()=>{
+  const load=precinct()
+  assert.ok(load().transact('delivery'))
+  assert.ok(load().transact('hide','porch'))
+  assert.equal(load().transact('collect'),false)
+  assert.ok(load().transact('collect','porch'))
+  assert.ok(load().transact('steal',1))
+  assert.ok(load().transact('steal',2))
+  assert.equal(load().transact('audit'),false)
+  assert.ok(load().clearCombat(2,{police:{drops:Array(4).fill({secured:true})},foes:[]}))
+  assert.ok(load().transact('audit'))
+  assert.equal(load().bags.evidence,0)
+  assert.equal(load().bags.suspicion,45)
+  assert.equal(load().transact('audit'),false)
+})
+test('restarting a pursuit cannot duplicate the same cuff or evidence handoff',()=>{
+  const load=rescuedShift('alley')
+  for(let i=0;i<2;i++){
+    assert.ok(load().pursue(0,'clear',[],handoff))
+    assert.ok(load().pursue(1,'clear',['Arrested','Surrendered'],{...handoff,secured:1}))
+    assert.ok(load().pursue(2,'restart'))
+  }
+  assert.equal(load().bags.evidence,1)
+  assert.equal(load().pickups.length,2)
+})
+
+import {chapter,endings} from './chapter.js'
+
+test('chapter preserves testimony, entrance and official disposition for each officer',()=>{
+  for(const officer of ['deputy','investigator'])for(const statement of [0,1])
+    for(const entrance of [0,1,2,3])for(const ending of [0,1,2]){
+      const db=precinct(),load=()=>db(officer)
+      assert.deepEqual(chapter(load()).lines,[])
+      assert.ok(load().visit(porchStory[0].place,false))
+      for(const place of [0,1,2])assert.ok(load().advance(false,place,place===1?statement:0))
+      assert.ok(load().advance(false,3,entrance,['Arrested','Surrendered','Escaped'],handoff))
+      assert.ok(load().advance(false,0))
+      assert.ok(load().advance(true,5,ending))
+      assert.equal(load().entrance,entrance)
+      assert.equal(load().statement,!!statement)
+      assert.equal(chapter(load()).ending,endings[ending])
+      assert.equal(chapter(load()).complete,false)
+      assert.ok(load().visit(porchStory[1].place,false))
+      assert.deepEqual(chapter(db(officer==='deputy'?'investigator':'deputy')).lines,[])
+    }
+})
+
+test('chapter completion survives report rotation and counts covered calls once',()=>{
+  const load=precinct()
+  for(const place of [0,1,2,3,0])assert.ok(load().advance(false,place,0,['Arrested','Detained','Escaped']))
+  assert.ok(load().advance(true,5,0))
+  assert.ok(load().accept())
+  assert.equal(load().delegate('vehicle'),false)
+  processCall(load,['collect','question','detain','arrest','file'])
+  for(let i=0;i<9;i++){
+    assert.ok(load().take('signal'))
+    processCall(load,['check','warn','file'])
+  }
+  assert.ok(load().alarmFiled)
+  assert.ok(load().delegate('vehicle'))
+  assert.equal(load().delegate('vehicle'),false)
+  assert.equal(load().discover('vehicle'),false)
+  for(const [id,entry] of Object.entries(activities)){
+    if(id==='vehicle')continue
+    if(id!=='tow')assert.ok(load().discover(id))
+    for(const [point,,,,,fight] of entry.steps)
+      assert.ok(load().progress(id,point,0,fight?['Surrendered','Arrested']:undefined,handoff),id)
+  }
+  for(const beat of porchStory)assert.ok(load().visit(beat.place,false))
+  assert.ok(load().discoverSpill()&&load().secureSpill())
+  assert.equal(chapter(load()).complete,false)
+  assert.ok(load().resolveSpill('assist'))
+  assert.equal(chapter(load()).complete,true)
 })

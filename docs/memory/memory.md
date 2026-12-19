@@ -1,5 +1,13 @@
 # Memory
 
+Keep recorded gunfire from Chapter One onward. Introduce explosions progressively in later missions. Use the yellow-banded drum in Hard Angles for the first trial. Preserve ordinary vehicle damage and avoid automatic vehicle explosions.
+
+Chapter One closes after confirmation at Reception. Keep side stories, shift calls and events playable afterward. Distinguish story completion from resolving every assignment. The Detective Notebook stores the choice per officer through the shift save. Use the packaged mission review in [The Build](../changelogs/THE_BUILD.md) when changing endings.
+
+Main Street’s [living world and character pass](../../opentask.md#npc-intelligence-and-living-world) adds a daily roster, weather, witness records, the west-lot emergency and new rig motions. The district save is separate from case saves. The west-lot incident plays once per officer. Combat and Swamp Run advance the shared sky without consuming the street event. Swamp Run uses the selected officer’s clock. Both lead models need art review.
+
+Current priority is [PC roadmap 5, 6 and 7](../../opentask.md#pc-roadmap). The Picture House route now also supports traffic and queued combat arrests, with two passengers and individual records. Press R for custody pickups or traffic stops, I for accounts and district roads. Payroll, review consequences, vehicle condition and balances persist by officer. Swamp Run cargo and combat loadouts still have separate detail saves. Keep the existing block for this work.
+
 Last full sync: 2026-12-17 (after the docs reorganization)
 
 Read this first. It points to the sources; if they disagree, the source wins.
@@ -11,7 +19,7 @@ An original Mississippi Delta police crime drama with an angled overhead 3D view
 Drug runs toward Memphis; the buyer's identity is a [spoiler kept in the story files](../story/overall-storyline.md). The player never arrives: see [the finale](../story/finale.md).
 
 ## Now
-Playable: Main Street, combat encounters, Swamp Run, part of Chapter One. Open work is in [open tasks](../../opentask.md); the build order is in [game mechanics](../mechanics/build-order.md#build-order-for-codex).
+Main Street now has playable versions of both Chapter One side stories, all four dispatch types and three street events. Eli can be injured and escorted. The field map tracks objectives on one block and the notebook connects discovered clues. The larger Delta Loop is still a design reference. After Eli leaves safely, the runner can be pursued through five arenas using the alley, Depot Street or containment. A lost trail keeps the envelope. The notebook records the manifest or job slip. Reception affects bags on first completion. The wrecker supports damage, officer transport and dispatch recovery. Combat encounters and Swamp Run remain separate. Open work is in [open tasks](../../opentask.md); the build order is in [game mechanics](../mechanics/build-order.md#build-order-for-codex).
 
 ## Where things live
 - [Mechanics](../mechanics/README.md): rules by topic, the build order, [world persistence](../mechanics/world-persistence.md), and standalone research in `inspiration/`.

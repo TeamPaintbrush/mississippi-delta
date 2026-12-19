@@ -5,8 +5,23 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+
 - Controller support in the town, Combat, Swamp Run and menus, and a controls page at `docs/mechanics/controls.html`.
 - Bayou Point (T4 on the Delta Loop) as an extra area of Swamp Crossing, written up in `bayou-point.md`, and a `scripts/git-sync.sh` helper that commits, pulls and pushes.
+- Eight CC0 firearm recordings for Chapter One and standalone combat, alternating takes, distance, stereo position and a short street reflection.
+- Hard Angles introduces a marked drum with a warning, a delayed blast, cover and distance effects, nearby glass damage, civilian reactions, smoke, debris and synthesized sound.
+- Chapter One interviews, signed testimony, four garage approaches, physical clues around Main Street, confirmation and three follow-ups at Reception. The notebook separates the official report and evidence custody and tracks outstanding work after the ending.
+- Unit 32 can cover three optional calls before acceptance. Covered calls award no evidence or pay. The first Picture House report now counts even after it leaves the recent report list.
+- Traffic stops and combat arrest pickups on Main Street. Drivers can refuse, passengers can flee, and backup can intercept. Two passengers can share one trip with individual dispositions and an arrest history in the Detective Notebook.
+- Shared duty balances, payroll, debt, certification, bribes, crew trust, stash transfers and Internal Affairs reviews. Swamp Run now uses the selected officer.
+- District roads with signals, a vehicle pursuit, roadside handoffs, collision damage, repairs and a personal motor pool.
+- Three pursuit options after the Moss Motor rescue. Five encounters lead to Warehouse 41 with per-officer checkpoints, backup, ambush warnings, a reversing truck and an optional withdrawal. The notebook records outcomes and the first Reception decision affects evidence and suspicion.
+- Bay 2 gate and side lane approaches, wrecker damage, slower driving after impacts, dispatch recovery and mechanic follow-up.
+- Main Street daily shifts, six overnight relief workers and traffic changes. The 24-hour clock and changing weather carry into combat and Swamp Run. A west-lot theft triggers a witness call and Unit 32 response. Record the statement in the Detective Notebook.
+- New lead expressions, vest and pouch movement, enter and exit motions, escort walk, looting and injury reactions. The developer viewer adds five motion previews.
+- Picture House personal custody through search, cruiser transport, booking, holding, release or transfer and filing. Patrol bags, suspicion and pay save separately for each officer. Five new custody motions are available in the developer viewer.
+- Playable Chapter One encounters on Main Street. Escort Eli at Moss Motor, treat injuries, investigate The Missing Tow Truck and respond to three additional dispatch calls and two new street events.
+- Selectable Field Command pins and Detective Notebook evidence trails. Case steps, custody results and scene reports save by officer.
 - Reference image gallery at the bottom of the Delta Loop map page, with click-to-enlarge.
 - Two-way links between the Delta Loop map and the Bayou Main Street maps (town, road, swamp-town and Chapter One block).
 - Delta Loop map of all six locations with highlighted boundaries, in `docs/world/maps/`.

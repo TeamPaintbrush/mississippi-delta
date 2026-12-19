@@ -28,7 +28,16 @@ const voices=[
   'Two calls since supper. Both cars got stuck in the same rut.',
   'Pump three is down again. The owner says tomorrow, same as yesterday.',
   'I’m following the flood relief story. The numbers don’t add up.',
-  'I missed the last bus. Is there somewhere nearby I can get coffee?'
+  'I missed the last bus. Is there somewhere nearby I can get coffee?',
+  'I watch the lot while I wait for the bus.',
+  'I’m leaving, all right?',
+  'Unit 32. I’ll take the witness statement.',
+  'The regulars leave a booth open for Eli after dark.',
+  'Last truck in gets the last plate of cornbread.',
+  'I keep the night receipts in a separate box.',
+  'The day clerk left me the intake sheets.',
+  'Check the lot before you head out on patrol.',
+  'We moved the aid kits inside after the storm.'
 ]
 
 export function closestSpeaker(player,people){

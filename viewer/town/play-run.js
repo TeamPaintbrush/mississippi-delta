@@ -1,3 +1,6 @@
+import {shift} from './shift.js'
+import {balance} from './accounts.js'
+import {district} from './living.js'
 import {caseFile} from './case-file.js'
 import {residentFactory} from './residents.js'
 import {members} from '../people/crews.js'
@@ -33,6 +36,11 @@ export async function playRun(scene,renderer,loadModels){
   }
   resize()
   window.addEventListener('resize',resize)
+  const actor=params.get('actor')==='investigator'?'investigator':'deputy'
+  const duty=shift(actor,false)
+  ui.querySelector('#stores .eyebrow').textContent=actor.toUpperCase()+' · STORAGE'
+  const life=district(actor)
+  window.addEventListener('pagehide',life.save)
   const light=causeway(scene)
   const cruiser=vehicle(fleet[0])
   scene.add(cruiser.root)
@@ -42,8 +50,8 @@ export async function playRun(scene,renderer,loadModels){
   box(cruiser.root,0x191619,-1.96,.945,0,.56,.015,1.39)
   box(lid,0x473931,-.29,.02,0,.58,.055,1.42,.025)
   const [lead,other]=await loadModels()
-  const deputy=fighter(scene,lead,null,{actor:'deputy'})
-  const patrol=fighter(scene,other,null,{actor:'investigator',vest:true})
+  const deputy=fighter(scene,actor==='deputy'?lead:other,null,{actor})
+  const patrol=fighter(scene,actor==='deputy'?other:lead,null,{actor:actor==='deputy'?'investigator':'deputy',vest:true})
   patrol.pivot.traverse(n=>{if(n.isMesh)n.castShadow=true})
   deputy.pivot.traverse(n=>{if(n.isMesh)n.castShadow=true})
   const resident=residentFactory([lead,other])
@@ -52,8 +60,19 @@ export async function playRun(scene,renderer,loadModels){
   const input=new KeyboardInput('run'),audio=new TownAudio()
   const $=id=>document.getElementById(id)
   window.addEventListener('keydown',()=>audio.start().catch(()=>{}),{once:true})
-  const save=runSave()
-  const restart=()=>swampRun(save.ledger,save.commit)
+  const save=runSave(undefined,actor)
+  const restart=()=>{
+    const ledger=save.ledger
+    if(duty.bags.street>=65)ledger.pressure.kings=Math.max(65,ledger.pressure.kings)
+    if(duty.bags.suspicion>=60)ledger.pressure.law=Math.max(65,ledger.pressure.law)
+    return swampRun(ledger,next=>{
+      const before=save.ledger
+      save.commit(next)
+      if(save.status!=='Saved locally')return
+      if(next.house>before.house)duty.transact('delivery')
+      if(next.losses>before.losses)duty.transact('loss')
+    })
+  }
   let reviewing=false
   let run=restart(),last=performance.now(),time=0,paused=false,zoom=0
   window.addEventListener('blur',()=>{paused=true;audio.level(true)})
@@ -99,10 +118,11 @@ export async function playRun(scene,renderer,loadModels){
     pack(s,deputy.pivot,time)
     cruiser.root.position.set(car.x,.04,car.z)
     cruiser.root.rotation.y=-Math.atan2(road(car.x+.1,s.route==='Swamp road')-car.z,.1)
-    cruiser.update(time,car.speed,dt,.44,false,false)
-    light(car.x,time,dt)
+    const sky=life.advanceSky(dt)
+    cruiser.update(time,car.speed,dt,sky.night,false,false)
+    light(car.x,time,dt,sky,life.rain,s.driving?car:player)
     audio.engine(time,car.speed,s.driving&&!s.result,false)
-    audio.update(time,.3,0,0,0)
+    audio.update(time,sky.night,life.rain,0,0)
     zoom=T.MathUtils.lerp(zoom,Number(s.driving),1-Math.exp(-dt*4))
     const focus=new T.Vector3(player.x+.6,.81,player.z).lerp(new T.Vector3(car.x+3,0,car.z),zoom)
     camera.position.copy(focus).add(new T.Vector3(-2-zoom*5,2.2+zoom*7,4+zoom*6))
@@ -111,7 +131,7 @@ export async function playRun(scene,renderer,loadModels){
     const {station,house,stops,losses}=s.ledger
     $('stationStock').textContent='Station '+station+'/'+capacity+'  ·  $'+station*load.cash+'  ·  '+station+' product'
     $('houseStock').textContent='Safe house  ·  $'+house*load.cash+'  ·  '+house+' product'
-    $('saveNotice').textContent=save.status+' · '+stops+' stops · '+losses+' lost'
+    $('saveNotice').textContent=balance(duty.bags)+' · '+save.status+' · '+stops+' stops · '+losses+' lost'
     $('cargo').textContent='GYM BAG / '+bag.location.toUpperCase()+'   ·   $'+bag.cash+'   ·   PRODUCT '+bag.product
     $('route').textContent=s.result?'Run report':s.driving?s.route||'Choose a route':s.ledger.trunk?'Trunk saved · Vehicle search risks cargo':'Station locker ←   /   → Cruiser'
     $('prompt').textContent=run.prompt()

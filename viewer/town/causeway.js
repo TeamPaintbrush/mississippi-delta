@@ -1,3 +1,4 @@
+import {rainLayer} from './weather.js'
 import {locker,footPatrol} from './run-save.js'
 import * as T from 'three'
 import {box,round,mark} from '../fleet/parts.js'
@@ -93,8 +94,17 @@ export function causeway(scene){
   patrol.root.rotation.y=1.29
   scene.add(patrol.root)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-  return (x,time,dt)=>{
+  const rainfall=rainLayer(scene,rand)
+  const noon=new T.Color(0xadd0e0),midnight=new T.Color(0x172d46)
+  return (x,time,dt,sky,rain,player)=>{
+    scene.background.set(0xf1ac7a).lerp(noon,sky.sun).lerp(midnight,sky.night)
+    scene.fog.color.copy(scene.background)
+    scene.fog.density=.027+.019*rain
+    water.material.roughness=.27-.18*rain
+    sun.intensity=3.1-2.7*sky.night
+    sun.color.set(0xffbe79).lerp(noon,sky.night)
+    rainfall(dt,player,rain,reduced,false)
     sun.position.set(x+9,11,-8);sun.target.position.x=x
-    patrol.update(time,0,dt,.6,true,reduced)
+    patrol.update(time,0,dt,sky.night,true,reduced)
   }
 }

@@ -29,12 +29,7 @@ export function makeWeather(scene,renderer,world,audio,announce){
     }`
   }))
   scene.add(sky)
-  // Rain falls around the player. Each segment wraps within the weather volume.
-  const count=1400,rainPositions=new Float32Array(count*6),drops=[]
-  for(let i=0;i<count;i++)drops.push({x:random()*76-38,z:random()*62-31,y:random()*18,speed:12+random()*11})
-  const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(rainPositions,3))
-  const rainMat=new T.LineBasicMaterial({color:'#bdcbd4',transparent:true,opacity:.35,depthWrite:false})
-  const rainMesh=new T.LineSegments(rainGeo,rainMat);rainMesh.frustumCulled=false;scene.add(rainMesh)
+  const rainfall=rainLayer(scene,random)
   // Reflective puddles laid in the road, with instanced animated splash rings.
   const puddleCanvas=document.createElement('canvas')
   puddleCanvas.width=puddleCanvas.height=128
@@ -97,7 +92,7 @@ export function makeWeather(scene,renderer,world,audio,announce){
   let nextStorm=14,flashAt=-100,thunderAt=Infinity,horn=false
   let frame=0
   const warm=new T.Color('#a99e7f'),cool=new T.Color('#253c51')
-  function update(t,dt,player,night,rain,reduced,low,request=false){
+  function update(t,dt,player,night,rain,reduced,low,request=false,elevation=0){
     const stormAllowed=rain>.12
     if(stormAllowed&&(t>=nextStorm||request)){
       if(!reduced){flashAt=t;announce('Lightning over the bayou')}
@@ -111,42 +106,34 @@ export function makeWeather(scene,renderer,world,audio,announce){
     bolt.visible=!reduced&&since<.3
     sun.intensity=3.0*(1-night)+.32
     sun.color.set('#ffd0a0').lerp(new T.Color('#8bb8eb'),night)
-    sun.position.set(-28,36-night*13,12)
+    sun.color.lerp(new T.Color('#fff8e7'),elevation)
+    sun.position.set(-28+22*elevation,36-night*13+14*elevation,12)
     hemi.intensity=1.43-night*.18
     hemi.color.set('#c6cfbf').lerp(new T.Color('#94b6dd'),night)
     fog.color.copy(warm).lerp(cool,night)
+    fog.color.lerp(new T.Color(0xb0c8d4),elevation)
     fog.density=.008+rain*.004+.002*Math.sin(t*.045)
     scene.background.copy(fog.color)
     sky.material.uniforms.night.value=night
-    world.finish.update(night,rain)
-    world.road.roughness=.83-rain*.6
-    world.windows.forEach(m=>m.emissiveIntensity=.25+night*1.7)
-    let nearestLamp=1
-    world.lamps.forEach((l,i)=>{
-      if(i>0&&Math.abs(l.position.x-player.x)<Math.abs(world.lamps[nearestLamp].position.x-player.x))nearestLamp=i
-    })
-    world.lamps.forEach((l,i)=>{
-      l.visible=!low||i===0||i===nearestLamp
-      l.intensity=night*(i===0?14:36)
-    })
     fogs.visible=!low
-    const flicker=reduced?1:Math.sin(t*17)*Math.sin(t*3.9)>.56?.15:1
-    world.signLights.forEach(m=>m.emissiveIntensity=(.4+night)*flicker)
-    if(world.lamps[0])world.lamps[0].intensity*=flicker
-    puddleMat.opacity=.12+rain*.43
-    rainMesh.visible=rain>.015
-    rainMat.opacity=.14+rain*.26
-    const limit=low?460:count
-    rainGeo.setDrawRange(0,limit*2)
-    for(let i=0;i<limit;i++){
-      const d=drops[i]
-      d.y-=dt*d.speed
-      if(d.y<0)d.y+=18
-      const x=d.x+player.x,z=d.z+player.z,at=i*6
-      rainPositions[at]=x;rainPositions[at+1]=d.y;rainPositions[at+2]=z
-      rainPositions[at+3]=x+.06;rainPositions[at+4]=d.y+(reduced?.14:.6);rainPositions[at+5]=z+.06
+    if(world){
+      world.finish.update(night,rain)
+      world.road.roughness=.83-rain*.6
+      world.windows.forEach(m=>m.emissiveIntensity=.25+night*1.7)
+      let nearestLamp=1
+      world.lamps.forEach((l,i)=>{
+        if(i>0&&Math.abs(l.position.x-player.x)<Math.abs(world.lamps[nearestLamp].position.x-player.x))nearestLamp=i
+      })
+      world.lamps.forEach((l,i)=>{
+        l.visible=!low||i===0||i===nearestLamp
+        l.intensity=night*(i===0?14:36)
+      })
+      const flicker=reduced?1:Math.sin(t*17)*Math.sin(t*3.9)>.56?.15:1
+      world.signLights.forEach(m=>m.emissiveIntensity=(.4+night)*flicker)
+      if(world.lamps[0])world.lamps[0].intensity*=flicker
     }
-    rainGeo.attributes.position.needsUpdate=true
+    puddleMat.opacity=.12+rain*.43
+    rainfall(dt,player,rain,reduced,low)
     rings.visible=rain>.05
     sites.forEach((p,i)=>{
       const phase=(t*.85+p.offset)%1
@@ -164,6 +151,7 @@ export function makeWeather(scene,renderer,world,audio,announce){
     insects.forEach((p,i)=>{arr.setXYZ(i,p.x+Math.sin(t*.7+i)*.24,p.y+Math.cos(t*.9+i)*.16,p.z+Math.sin(t*.3+i)*.24)})
     arr.needsUpdate=true
     bugs.material.opacity=.15+night*.55
+    if(!world)return {flash,thunderCount,train:0}
     if(++frame%(low?3:2)===0)world.updateMoss(reduced?0:t)
     const trainPhase=t%74
     world.train.visible=trainPhase>=31&&trainPhase<57
@@ -174,4 +162,28 @@ export function makeWeather(scene,renderer,world,audio,announce){
     return {flash,thunderCount,train:world.train.visible?.6:0}
   }
   return {update,sun}
+}
+
+export function rainLayer(scene,random){
+  // Rain falls around the player. Each segment wraps within the weather volume.
+  const count=1400,rainPositions=new Float32Array(count*6),drops=[]
+  for(let i=0;i<count;i++)drops.push({x:random()*76-38,z:random()*62-31,y:random()*18,speed:12+random()*11})
+  const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(rainPositions,3))
+  const rainMat=new T.LineBasicMaterial({color:'#bdcbd4',transparent:true,opacity:.35,depthWrite:false})
+  const rainMesh=new T.LineSegments(rainGeo,rainMat);rainMesh.frustumCulled=false;scene.add(rainMesh)
+  return (dt,player,rain,reduced,low)=>{
+    rainMesh.visible=rain>.015
+    rainMat.opacity=.14+rain*.26
+    const limit=low?460:count
+    rainGeo.setDrawRange(0,limit*2)
+    for(let i=0;i<limit;i++){
+      const d=drops[i]
+      d.y-=dt*d.speed
+      if(d.y<0)d.y+=18
+      const x=d.x+player.x,z=d.z+player.z,at=i*6
+      rainPositions[at]=x;rainPositions[at+1]=d.y;rainPositions[at+2]=z
+      rainPositions[at+3]=x+.06;rainPositions[at+4]=d.y+(reduced?.14:.6);rainPositions[at+5]=z+.06
+    }
+    rainGeo.attributes.position.needsUpdate=true
+  }
 }

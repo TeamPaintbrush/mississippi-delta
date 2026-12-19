@@ -8,6 +8,8 @@ The visual and production reference is Matt Wolfe's *Deadfall*. The project will
 
 ## Status
 
+[PC roadmap](opentask.md#pc-roadmap) priorities 5–7 are in progress on Main Street.
+
 This repository is in pre-production. The first PC character study is available below. The PC prototype includes one walkable block, a cutaway sheriff’s office and a first mission. The game engine, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.
 
 ## Stories
@@ -39,9 +41,13 @@ Extract [Deputy.zip](Deputy.zip), open **Deputy.html** and choose **Explore Town
 - **Station locker** — Carry the bag left to the [green locker](art/station-locker.jpg) and press **G** to secure it. The locker holds two bags. On a new run, approach it before packing and press **E** to move one stored bag into the empty cruiser.
 - **Foot patrol** — Walk right past the cruiser to the orange line. Crossing it forfeits any carried or dropped load. Cargo locked in the trunk stays there.
 - **Trunk** — Stowing saves the cargo immediately. A Main Street vehicle search clears the trunk. Reaching the landing automatically moves the load into the [safe house at the landing](art/safe-house.jpg).
-- **Local saves** — The storage panel tracks Cash, Product, stops and lost bags across runs. Browser storage is separate from Combat. If the panel says “Session only”, changes last until you leave the page. Each new run offers a fresh test load. The prototype does not save walking or driving position.
+- **Local saves** — The storage panel tracks Cash, Product, stops and lost bags across runs. Cargo history is separate from combat loadouts. Completed deliveries and losses also update the officer’s shared duty balances. If the panel says “Session only”, changes last until you leave the page. Each new run offers a fresh test load. The prototype does not save walking or driving position.
 
 ## Last Light · playable combat
+
+**Sound** — Chapter One firefights and all three combat encounters use eight [CC0 pistol recordings](viewer/combat/sounds/README.md). Each officer pistol alternates between two takes. Other shooters use mid-distance takes with stereo positioning and distance falloff. The recordings are embedded in the offline build. A synthesized fallback covers startup and unsupported decoders. The older video below has a separate soundtrack.
+
+**Explosion preview** — Clear Last Light and Broken Freight, then select **Hard Angles**. The yellow-banded drum on the left can ignite after a direct hit. Move away when the warning appears. Its blast can break nearby glass, startle civilians and hurt nearby combatants. Solid cover limits damage. Reduced effects suppress the flash, flying metal, ringing and camera shake. The blast sound is synthesized. Ordinary drums and vehicles do not explode.
 
 [Watch the seven-second gameplay clip with sound](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/art/last-light.mp4) · [Download the PC build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/Deputy.zip)
 
@@ -117,11 +123,25 @@ The clip shows a scripted playthrough captured at 16 frames per second with game
 
 [First objective](art/delivery.jpg) · [Reception](art/office.jpg) · [Office floor plan](art/office-overview.jpg)
 
-Extract [Deputy.zip](Deputy.zip) and open Deputy.html. Choose **Play** to enter the missing-driver story. Press **E** outside the sheriff’s office, take the call and follow the gold marker. At Moss Motor, read the warning and choose **Help Eli leave safely** to start the confrontation. Aim at an armed suspect and press **X** to order surrender. Press **B** for backup, **Z** to clear the street, hold **E** nearby to cuff, or click to fire. Once clear, press **Enter** to hand off outstanding work. Choose **Escort Eli to safety**, then return to reception for one of three decisions. The notebook records the garage outcomes. The mechanic drives Eli away offscreen.
+Extract [Deputy.zip](Deputy.zip) and open Deputy.html. Choose **Play** to enter the missing-driver story. Press **E** outside the sheriff’s office, take the call and follow the gold marker. At Moss Motor, read the warning and choose **Help Eli leave safely** to start the confrontation. Aim at an armed suspect and press **X** to order surrender. Press **B** for backup, **Z** to clear the street, hold **E** nearby to cuff, or click to fire. Once clear, press **Enter** to hand off outstanding work. If Eli is hit, approach him and hold **T** until stabilized. No kit is needed for Eli. After handoff, stay within 3.5 meters as he walks to the west edge. When the runner gets away, choose **Stay with Eli**, **Pursue through the alleys**, **Flank via Depot Street** or **Call containment**. The mechanic takes Eli home offscreen.
+
+The pursuit uses five connected encounters. Resolve threats and cross the yellow stripes on the north side, or the south side from Depot Street. **B** brings support. At Warehouse 41, resolve the crew and press **Enter** for handoff. **Esc** lets you break off or return to Main Street. Track The Last Delivery and use **E** at the office or Moss Motor to resume a saved leg. A lost trail still leads to Reception with the envelope. Look in the notebook for the job slip or dock manifest. The first closing decision changes evidence and suspicion.
+
+At Delta General and Magnolia Diner, ask questions in any order. Decide whether to take a signed statement or just copy the receipt. At Moss Motor, choose the front entrance or the service gate, with or without advance backup.
+
+At Reception, review the proposed report, then confirm or go back. **Esc → Detective Notebook** shows the official version alongside your evidence, who holds the originals and what happened afterward. Visit the grocer and the station again for follow-up dialogue. The main story can end before patrol does. Resolve both side stories, all four call types and all three street events for **All chapter assignments resolved**.
+
+### Chapter One on Main Street
+
+This is one playable block with eight main buildings. The larger town is still planned. [Field Command](docs/story/chapter-01-the-last-delivery/field-preview.png) plots current objectives against street coordinates. Select a numbered pin and then a lead to track it. A shared pin lists the cases at that location. Open **Detective Notebook → Evidence trail** to inspect discovered links.
+
+- **The Missing Tow Truck** becomes available after escorting Eli. Speak to the mechanic, follow the note at Magnolia Diner, check the yard opposite the theater, secure the approach to Bay 2 and return to Moss Motor to file. A yellow wrecker can take two hits and still run at reduced speed. Three hits require dispatch recovery. Choose dispatch or drive it back with **S** to reverse west, stop beside Moss Motor, press **V**, then **E** to file. **R** requests recovery en route.
+- **R** offers one active response at a time. Investigate the Picture House alarm, check a parked sedan, resolve the diner mirror dispute or respond to a robbery outside Delta General. Use **E** at the indicated scene and **R** to file. The theater alarm repeats. The other calls close once per officer. Before accepting one of those three, **Assign a call to another unit** lets Unit 32 handle it permanently for that officer. It counts as covered without granting pay or clues.
+- **World events** appear as you approach. Check the west shoulder for an overheating car, the store curb for crates and the diner side lane for a threatened worker after hearing Eli’s message. Press **E** to assist or return later. The lane encounter uses dialogue choices.
 
 **Escape** opens the investigation boards. Choose **Track lead** to change the gold marker. At a location shared by two cases, select the one you want before interacting. The notebook offers a confirmed replay for a completed story. The Picture House call and a tipped handcart near Delta General can interrupt either story. Check Field Command after seeing the cart. Press **E** at the spill to mark it, then **E** again to help or request assistance.
 
-Completed parts, decisions, the selected lead and calls save per officer in this browser. Reopening Main Street starts outside the station. An unfinished fight restarts at Moss Motor when you return there. Position, traffic and combat in progress reset on reload. Keep the same browser and file path for local saves. A storage warning means progress may only last for this session.
+Completed parts, decisions, the selected lead and calls save per officer in this browser. Reopening Main Street starts outside the station unless you were driving the wrecker, which resumes at the yard exit. A chase resumes at the start of the unfinished leg. Position, traffic and combat in progress reset on reload. Keep the same browser and file path for local saves. A storage warning means progress may only last for this session.
 
 To switch officers, open **Characters**, inspect the deputy or investigator and return to the menu. **Play** and **Explore town** share the selected officer’s shift. On a fresh shift they point to different first leads.
 
@@ -133,7 +153,7 @@ To switch officers, open **Characters**, inspect the deputy or investigator and 
 
 Download [Town.zip](Town.zip), extract it, then open Town.html in Chrome or Edge. Choose **Enter Main Street** to enable movement and audio. The full [Deputy.zip](Deputy.zip) package also includes this file and connects it to **Explore town** on the main menu.
 
-Walk with WASD or arrow keys, hold Shift to run, press **E** at doors and counters, use **T** to talk to nearby residents and use the mouse wheel to zoom. Escape pauses. **Atmosphere** controls sunset into night, rain, sound volume, reduced motion and effect quality. Try the thunderstorm and the survey view.
+Walk with WASD or arrow keys, hold Shift to run, press **E** at doors and counters, use **T** to talk to nearby residents and use the mouse wheel to zoom. Escape pauses. **Atmosphere** controls a 24-hour clock, changing weather, rain, sound volume, reduced motion and effect quality. Try the thunderstorm and the survey view.
 
 [View the vehicle collection](art/fleet.jpg) · [View the new police equipment](art/police-equipment.jpg)
 
@@ -141,9 +161,30 @@ Choose one of six patrol vehicles on the Main Street welcome screen. Each alarm 
 
 In **Play** or **Explore town**, press **R** to accept the Picture House alarm. Investigate with **E** at the theater, then use **R** to file the incident report. Press **V** beside your vehicle across from the station. Use **W/S** for forward and reverse, **A/D** to shift lanes, then stop and press **V** to exit.
 
+**Personal booking walkthrough** — Bring the cruiser east to the Picture House. Clear the tipped crates with **E** on foot if they block your lane. Confirm the warrant, choose **Cuff and book personally**, then press **E** to search and choose what happens to the items. Escort the subject to the cruiser and use **E** to load. Press **V**, reverse west with **S**, stop alongside the sheriff’s office, then **V** and **E** to unload. Use **E** at the office entrance, Reception and Holding. At Holding press **E** again for county transfer or a court release. File with **R**. Backup transport and release pending review are still available at the theater.
+
+Press **I** to check [patrol bags and suspicion](docs/mechanics/resources-and-loot.md#main-street-patrol-prototype). Reloading restores the custody step. A passenger resumes at the last parked checkpoint. An escort on foot resumes at the pickup before loading or at the office after unloading.
+
+### Traffic and custody
+
+- Press **R** for a signal violation, wanted sedan or pending custody pickup. Finish any active call first. A combat arrest enters the queue after a completed scene. Surrender and injury alone do not count as arrests.
+- For traffic stops approach the brown sedan by River Mercantile. Press **E** on the sidewalk to check ID. Give a warning or citation for a broken signal. With confirmed warrants, talk the driver down or risk a passenger running. Use **Shift** to run and **E** to intercept, or **B** for backup. A passenger who escapes stays off the arrest record.
+- Search each person with **E**, escort up to two at once and secure them at the cruiser. At the station unload, enter Reception, book, proceed to Holding and choose a disposition per person. **R** files the report. Review individual arrests in the Detective Notebook.
+
+### District roads and money
+
+- Between calls choose **I → Drive district roads**. Six driving blocks surround twelve signalized junctions in a separate driving view. Main Street remains the walkable area. **W/S** accelerate or reverse, **A/D** steer, **Space** brakes, **F** refuels, **R** repairs and **Esc** returns to Main Street.
+- In the county cruiser press **P** at the station for a pursuit. Keep lights on within 11 metres for two seconds, brake near the stopped sedan and press **E**. For a routine stop, turn on **L** behind the brown sedan, press **E** within 14 metres, stop and press **E** again. Both encounters continue at the Main Street curb.
+- Green map dots show parked cars. Stop beside an unowned vehicle and press **E** twice to steal it. Theft raises suspicion. Use **I → Motor pool** on Main Street to buy, select or repair vehicles. Personal vehicles are for district driving.
+- **I → Payroll** shows salary, expenses, credit and certification. **Contacts** offers payments, bribes and review options. Open **I** outside Willow Cottage or the Porch on Main to access separate stashes.
+
 In **Explore town**, follow the marker to **The Porch on Main** and press **E** to begin **The Porch Light**. Photograph the label at Willow Cottage, compare the register at Delta General, return to the neighbor and file a report outside the station. Visit the porch afterward to hear the response.
 
-Move the time slider from 17:30 to 23:30 to compare three shifts. Watch the teal sedan park at the diner and general store. Follow the courier inside, or stop by a booth to talk with the dinner crowd.
+Move the time slider across a full day to compare eight shifts. One automatic day takes 12 minutes of active play. Adjusting a slider pauses its corresponding automatic control.
+
+**West lot break-in** — On a fresh officer save, cross Main Street from the sheriff’s office and go west to the parked sedan. The prowler appears about 18 seconds into active play. Approach quickly or sound the siren to interrupt the theft. Mabel Reed calls 911 and Unit 32 arrives. Press **T** near Mabel, choose **Record witness statement**, then open **Escape → Detective Notebook**. The event plays once per officer. If you missed it, Mabel is at the lot from 05:00 to 22:00.
+
+Watch the teal sedan park at the diner and general store. Follow the courier inside, or stop by a booth to talk with the dinner crowd.
 
 The block contains eight exterior buildings including the police station, general store, diner, garage, vacant businesses and porch homes. It includes moving Spanish moss, rain splashes, fog, insects and birds, delayed thunder, a pickup and wagon traveling in opposite directions and a distant train. Sound is synthesized. This is a stylized environment study for judging scale and mood before building the larger town. The sheriff’s office has eight walkable areas. [Delta General Store](art/store.jpg) and [Magnolia Diner](art/diner.jpg) have staffed interiors. During **The Last Delivery**, you can collect clues inside or use the storefront shortcut. Mobile support remains future work.
 

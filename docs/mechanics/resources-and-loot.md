@@ -2,10 +2,29 @@
 
 Part of the [game mechanics](README.md).
 
+## Main Street patrol prototype
+
+Press **I** in Play or Explore Town. Each officer starts with $40, three seals and a full tank. The following values are provisional. Patrol, combat, district driving and Swamp Run share the selected officer’s duty balances in this browser. Combat keeps its weapon-specific ammunition and kit records. Swamp Run keeps the physical load and locker history. The five shared balances do not replace these activity records.
+
+- The Picture House search offers marked cash and a packet of suspected pills. Use one seal to record two clean items, or divert both for $60, one packet and 25 suspicion. The incident report names the subject, source and condition.
+- Selling a packet pays $90 and adds 35 suspicion. At 60 or more, review blocks sales and report pay. Filing a clean personal booking removes 10 suspicion before the pay check. A payable Picture House report earns $25 once.
+- A refill costs $15. Driving consumes one fuel point per ten metres within the current session. A seal restock costs $10. At zero fuel request a free reserve in the bags. When out of seals request one during a search.
+- Counts survive reopening. The notebook retains the last eight patrol reports and a separate history of filed arrests. The court release and county transfer options both close custody and require filing.
+
+### Current balance rules
+
+- The Picture House and traffic or pickup reports pay $25 when eligible. Every third filing adds $75 salary and charges $15 expenses. Certification costs $125 and raises salary to $95. A $100 advance creates $120 debt.
+- One contact offer is available after filing. A $65 bribe adds 32 law suspicion and 12 trust. Reporting it reduces law suspicion by 6 and adds 6 street suspicion. A $35 payment reduces street pressure at a cost of 12 law suspicion. At 25 trust, sales and deliveries improve.
+- At 60 law suspicion, Internal Affairs suspends pay and sales. Submitting four evidence reduces suspicion to 45. Accepting discipline adds $65 debt, clears trust and reduces suspicion to 30. Review counts persist. High law or street pressure carries into Swamp Run.
+- A completed delivery pays $65 or $90 and adds one product. A lost load raises suspicion. Both consume up to five fuel. Willow Cottage and the Porch each store five packets and cash in $50 increments.
+- District collisions damage the active vehicle’s tires and engine. Damage reduces steering, braking and top speed. Repairs cost 35 cents per damage point rounded up to whole dollars. Purchased and stolen vehicles retain separate condition.
+
+## Campaign reference
+
 
 **Decided (2026-12-16):** the resources are **Cash, Product, Evidence, Gear and Fuel**. Product, Evidence and Gear each come in many types. The details below are campaign proposals.
 
-**Combat prototype.** Press I to inspect the five categories. Gear tracks issued pistols, ammunition, first aid and equipment. Evidence lists physical weapons by suspect, collector, source and condition. Recovered weapons start clean. Unfiled entries become permanent on the first clear. Cash, Product and Fuel are inactive. Swamp Run tests the physical duffel separately. Campaign transfers remain planned.
+**Combat prototype.** Press I to inspect the five categories. Gear tracks issued pistols, ammunition, first aid and equipment. Evidence lists physical weapons by suspect, collector, source and condition. Recovered weapons start clean. Unfiled entries become permanent on the first clear. Cash, Product and Fuel show duty balances. First clears transfer secured evidence and queue cuffed suspects for Main Street.
 
 ## Product
 

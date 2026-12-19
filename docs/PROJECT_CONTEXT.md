@@ -2,11 +2,15 @@
 
 See [open tasks and the owner’s model preference](../opentask.md) before milestone reviews.
 
-**Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. One exterior walkable town block with Mississippi atmosphere is now available for PC review. Its input and movement rules are separated for later mobile adapters; mobile remains untested. The Last Delivery is the first playable mission prototype.
+**Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. One exterior walkable town block with Mississippi atmosphere is now available for PC review. Its input and movement rules are separated for later mobile adapters; mobile remains untested. The Last Delivery is the first playable mission prototype. Its [optional pursuit](story/chapter-01-the-last-delivery/plan.md#the-alley-chase) saves between five combat arenas while Main Street stays paused. The Missing Tow Truck supports damage, manual return and dispatch recovery. Full town streaming and the separate four-wave boss milestone remain open.
 
 This brief consolidates the material available in the supplied project documents and conversation screenshots. It separates the user's direction from ideas and technical assumptions in older road-planning notes.
 
+The district driving prototype has six road blocks and twelve intersections. It opens separately from the original walkable block. A pursuit or moving traffic stop hands off to the Main Street curb. Personal booking supports two occupants and records each filed arrest. The officer's five balances now span gameplay modes. Physical cargo, combat loadouts and case checkpoints retain their own data.
+
 ## Current direction
+
+- Start [PC roadmap items 5, 6 and 7](../opentask.md#pc-roadmap) together on the current block. Use the Picture House warrant for the first personal booking, patrol economy and paired animation pass. The other calls still have their own outcomes.
 
 - Create an original game set in the Mississippi Delta, drawing on swamps, bayous, levees, farmland, rural roads, bridges, flooding, and small communities.
 - The desired presentation is an angled, top-down 3D game with expressive character animation, detailed environments, atmospheric lighting and effects, responsive and readable action, and polished interfaces.
@@ -19,6 +23,8 @@ Use the [asset overview](asset-reference-guide.md) and [detailed reference guide
 
 ## Story direction
 
+**Chapter One PC implementation.** Both officers can finish The Last Delivery at Reception, then continue the same shift. The notebook distinguishes the official report from evidence custody and tracks two side stories, four call types and three events independently. A unit handoff resolves a call without giving the officer its evidence. See the [chapter plan](story/chapter-01-the-last-delivery/plan.md) for the scope of the current block.
+
 **Chapter One planning.** The user selected The Last Delivery as the first full story mission and wants multiple missions to advance in parts at the player’s pace. Completed parts reveal another lead or location and remain recorded while the player pursues other missions or calls. See the [Chapter One plan](story/chapter-01-the-last-delivery/plan.md) and [side storyline reference](story/side-storylines.md). Combat, arrests, clues, recurring people and dispatch form the proposed mix. The complete [Chapter One design package](story/chapter-01-the-last-delivery/plan.md) now defines five main parts, two optional five-part stories, four dispatch types, three world events, environmental details, decision outcomes and the image catalogue for the three menus. New story content is a production draft for review. The combined chapter remains in development.
 
 **Decision (2026-12-16):** the [main storyline](story/overall-storyline.md) is drug running through the Delta up to Memphis, with bribed officers escorting loads for a "cartel" buyer who is secretly a federal agent. Its chapters and characters are a draft. The player never reaches Memphis: [the finale](story/finale.md) ends in arrest and a mugshot.
@@ -27,7 +33,7 @@ Use the [asset overview](asset-reference-guide.md) and [detailed reference guide
 
 ## Investigation menus
 
-The user chose all three investigation interface concepts. The Station Case Board shows available missions. The Detective Notebook holds current and past missions. The [menu plan](mechanics/investigation-menus.md) proposes the Field Command Board for live dispatch calls, incident locations and response status. All three are accessible through the shared pause menu and use the same mission progress. Play and Explore Town now share per-officer progress for The Last Delivery, The Porch Light, the Picture House alarm and the Crates in the Road event. The first Moss Motor encounter uses the combat controls with a protected offscreen witness. The standalone combat demo keeps separate progression.
+The user chose all three investigation interface concepts. The Station Case Board shows available missions. The Detective Notebook holds current and past missions. The [menu plan](mechanics/investigation-menus.md) proposes the Field Command Board for live dispatch calls, incident locations and response status. All three are accessible through the shared pause menu and use the same mission progress. Play and Explore Town share per-officer progress for the main story, both side stories, four dispatch types and three world events. These are first playable versions on one block. Moss Motor includes visible Eli, urgent aid and a short westbound escort. Field Command provides selectable objective pins, and the notebook links discovered evidence. The standalone combat demo keeps separate progression.
 
 ## Town 1 direction
 
@@ -43,9 +49,13 @@ Explore Town has a standalone deputy test for packing, carrying, dropping, recov
 
 ## Combat progression
 
+Chapter One uses recorded gunfire. Reserve explosive hazards for later missions. The first trial is one marked fuel drum in the standalone Hard Angles encounter. Vehicles normally sustain damage without detonating. Future vehicle fires and larger incidents should depend on the scene and damage state. [Audio sources and license](../viewer/combat/sounds/README.md).
+
 Introduce advanced shooting skills gradually in later missions. The current PC combat prototype tests this pacing through two follow-up encounters on the same block. All encounters include finite ammunition, stance-dependent aim, draw and holster controls and a weapon light. Broken Freight adds reactive cover and a second pistol after Last Light. Hard Angles adds ricochets and the third pistol after Broken Freight. The crew uses cover, shares sightings and investigates gunfire. Follow-up encounters introduce flanking, surrender and flight. Only Hard Angles allows an enemy reinforcement. All three encounters support surrender orders, detention, handcuffing, dropped-weapon recovery and calling the other lead for assistance. Both leads can treat injuries and stabilize downed suspects with limited first-aid kits. The field pouch holds an extra starting kit. Each officer’s first clears, weapon progression, surplus supplies, arrest and stabilization totals and weapon evidence persist locally with export and import. Press I to inspect Gear and Evidence. Cash, Product and Fuel remain planned. Combat stays separate from the opening investigation and free roam. Campaign placement remains open.
 
 ## Civilian behavior
+
+Main Street now runs a 24-hour clock across street and diner shifts, weather, traffic and lighting. The first independent emergency is a west-lot break-in. The witness calls for help, a unit responds and proximity or siren use can change the statement. See the [living world checklist](../opentask.md#npc-intelligence-and-living-world). The named characters and timings are prototype choices.
 
 Combat supports five independent bystanders, warnings between neighbors, Z to clear the street, cover seeking, witness calls and a return to routines. Gunfire reports shorten backup arrival within the encounter. Direct fire is held for civilians and unidentified people. The wheelman starts disguised in Broken Freight and hidden in Hard Angles. Explore Town residents react to nearby activity and briefly remember incidents, sirens and thunder in conversation. These reactions do not change campaign saves.
 

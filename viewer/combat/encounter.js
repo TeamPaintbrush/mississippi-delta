@@ -72,7 +72,7 @@ export function missionCover(base,stage){
       x:b.x+(i-(count-1)/2)*1.15,z:b.z,w:1.14,d:1.2,material:'wood',strength:2
     })
   }
-  for(const x of [-8,3.3])walls.push({x,z:-1.8,w:.86,d:.86,material:'metal',barrel:true,vx:0,vz:0,spin:0,yaw:0})
+  for(const x of [-8,3.3])walls.push({x,z:-1.8,w:.86,d:.86,material:'metal',barrel:true,fuel:stage===2&&x===-8,vx:0,vz:0,spin:0,yaw:0})
   for(const x of [-3.5,2.1])walls.push({x,z:-4.3,w:1.9,d:.12,material:'glass',strength:.4})
   return walls
 }
@@ -98,6 +98,7 @@ export function shotPath(origin,angle,solids,targets,stage,impulse){
     const hard=b.material==='metal'||b.material==='concrete'
     const bounce=stage>=2&&hard&&dot<0&&dot>-.46&&path.length<3
     if(b.barrel){
+      if(b.fuel&&!bounce&&power>.5)b.fuse??=1.65
       const push=power*(bounce?1:3.4)
       b.vx+=p.dx*push;b.vz+=p.dz*push
       b.spin+=((p.z-b.z)*p.dx-(p.x-b.x)*p.dz)*push*4
@@ -133,23 +134,52 @@ export function drift(solids,actors,dt){
   }
 }
 
+// Snapshot cover before breaking panes so damage never depends on iteration order.
+export function advanceFuel(solids,actors,dt){
+  const drum=solids.find(b=>b.fuel&&b.fuse!=null)
+  if(!drum)return
+  drum.fuse-=dt
+  if(drum.fuse>0)return
+  solids.splice(solids.indexOf(drum),1)
+  const glass=solids.filter(b=>b.material==='glass'&&b.strength&&range(drum,b)<6)
+  for(const a of actors){
+    const d=range(a,drum)
+    if(d>=5||!a.hp||a.outcome||a.mode==='Flee'||a.concealed)continue
+    const angle=Math.atan2(a.x-drum.x,a.z-drum.z)
+    const obstacle=trace(drum,angle,solids,[],d).wall
+    const cover=obstacle&&obstacle.material!=='glass'?.15:1
+    a.hp=Math.max(0,a.hp-Math.round(74*(1-d/5)*cover))
+    a.hurt=.26
+  }
+  for(const pane of glass)solids.splice(solids.indexOf(pane),1)
+  return {type:'blast',drum,glass}
+}
+
 function unit(x,z,heading){
   return {x,z,hp:100,heading,hurt:0,kick:0,travel:0,pace:0,down:0}
 }
-export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=false,loadout=null){
+export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=false,loadout=null,pair=false,positions=null){
   const player=Object.assign(unit(-3.6,3.4,2.94),{ammo:gun.mag,reload:0,cool:0,crouch:false})
   const spawns=[
     [[-4.6,-6.55],[2.6,-6.8],[6.9,.7]],
     [[-3.4,-6.6],[2.3,-6.8],[7.6,-2.5]],
     [[-8.5,-4.8],[.5,-6.4],[7.8,1.6]]
   ]
-  const foes=spawns[stage].map(([x,z],i)=>suspect(unit(x,z,0),i))
+  const foes=(positions??spawns[stage].slice(0,pair&&!stage?2:3)).map(([x,z],i)=>suspect(unit(x,z,0),i))
   const state={player,foes,elapsed:0,result:'',shots:0,hits:0,events:[]}
   const guns=loadout?.guns??[gun,...Object.values(pistols).filter(g=>g!==gun)].slice(0,stage+1)
   if(stage)foes[2].concealed=stage===1?'Undercover':'Hidden'
   const crowd=bystanders(state,solids,trace)
   function holdFire(angle){
     const hit=trace(player,angle,solids,[...foes,...state.civilians]).hit
+    if(state.protected?.length&&trace(player,angle,solids,state.protected,hit?range(player,hit):32).hit){
+      crowd.announce('Hold fire · Unarmed person crossing')
+      return true
+    }
+    if(state.eli){
+      const witness=trace(player,angle,solids,[{...state.eli,hp:1}])
+      if(witness.hit){crowd.announce('Hold fire · Eli in line');return true}
+    }
     if(!hit?.profile&&!hit?.concealed)return false
     crowd.announce('Hold fire · Unidentified person in line')
     return true
@@ -182,6 +212,7 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     const ducked=player.crouch&&!a.aimLow
     const path=shotPath(a,angle,solids,user?foes:ducked?[]:[player],stage,user?player.gun.impulse:1)
     const end=path.at(-1)
+    if(end.wall?.wrecker)state.towHits=(state.towHits||0)+1
     a.kick=.145
     if(end.hit){
       const b=end.hit
@@ -204,6 +235,10 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     if(state.result)return
     state.elapsed+=dt
     if(stage)drift(solids,roster,dt)
+    if(stage===2){
+      const blast=advanceFuel(solids,roster,dt)
+      if(blast)state.events.push(blast)
+    }
     for(const a of roster){
       a.kick=Math.max(0,a.kick-dt)
       a.hurt=Math.max(0,a.hurt-dt)
@@ -221,6 +256,10 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     aid.after(dt,hpBefore)
     police.after(input,dt)
     crowd.update(dt,input)
+    if(stage===2){
+      if(state.events.some(e=>e.type==='blast'))crowd.announce('Explosion · Check for injuries')
+      else if(solids.some(b=>b.fuse>0))crowd.announce('Fuel drum burning · Move away')
+    }
     if(!player.hp)state.result='Officer down'
 
   }

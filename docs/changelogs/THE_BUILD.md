@@ -6,6 +6,8 @@ What the project is built with today. History is in the [changelog](CHANGELOG.md
 
 ## Profiles
 
+The town build embeds eight MP3 takes via Vite. Check [provenance](../../viewer/combat/sounds/README.md) before replacing audio. Run `python3 viewer/town/tests/combat.py` for decoding, playback, ignition and reset. Run `python3 viewer/town/tests/mission.py --entrances` to confirm that the embedded Moss Motor approaches load the same clips without the fuel drum.
+
 | Profile | Purpose | Status | Where it runs | Notes |
 |---|---|---|---|---|
 | local-dev | Development | Active | Vite server on this PC | No env file needed |
@@ -32,6 +34,13 @@ What the project is built with today. History is in the [changelog](CHANGELOG.md
 | Install | `npm --prefix viewer ci` (stop the dev server first) |
 | Run | `npm --prefix viewer run dev -- --port 5199 --strictPort --host 127.0.0.1` |
 | Test | `npm --prefix viewer run test:town` |
+| Custody | `python3 viewer/town/tests/mission.py --traffic` tests backup and two occupants. `--patrol` checks Picture House. |
+| District driving | `python3 viewer/town/tests/roads.py` checks pursuit and handoff using Deputy.zip. |
+| Garage entrances | `python3 viewer/town/tests/mission.py --entrances` checks both starting positions with and without advance backup. |
+| Reception review | `python3 viewer/town/tests/mission.py --review` seeds the return trip for both officers, cancels and confirms each ending, reloads the notebook and checks a radio handoff. Use `--deputy --ending=2` separately to start from Play as the deputy. |
+| Packaged Chapter One | `python3 viewer/town/tests/mission.py --follow --ending=0` runs Play through the alley pursuit and Reception. Use `--ending=1` or `--ending=2` for the other decisions. |
+| Pursuit checkpoints | `python3 viewer/town/tests/mission.py --chase=depot` starts after rescue. Routes are `alley`, `depot` and `contain`. Add `--render` for screenshots. Use `--chase=alley --timeout` for trail loss or `--chase=alley --down` for officer down, restart and withdrawal. |
+| Tow return | `python3 viewer/town/tests/mission.py --drive` drives the wrecker. `--activities` covers dispatch recovery. |
 | Build | `npm --prefix viewer run build` and `build:town` |
 
 ## Known gaps

@@ -16,6 +16,17 @@ T: talk to a nearby resident or staff member
 V: enter a nearby cruiser or exit when stopped. W/S forward and reverse, A/D change lanes.
 L: cycle emergency lights, lights with siren, and off while driving.
 R: dispatch and reports in Play and Explore Town. E: work the call at Bayou Picture House.
+R also offers traffic stops and queued combat arrests. E at the brown sedan checks ID.
+B calls backup. Press E to search each person and choose individual dispositions in Holding.
+I opens duty bags, payroll, contacts and the motor pool. Use it outside Willow Cottage or
+the Porch on Main to store cash or product. Arrest records appear in the Detective Notebook.
+Between calls use I to drive district roads. W/S drive, A/D steer, Space brakes.
+P starts a pursuit near the station. Stay within 11 m for two seconds with lights on.
+L lights, E traffic stop or vehicle interaction, R repair, F fuel, Esc return.
+Personal booking: bring the cruiser east, verify the warrant, cuff and search with E.
+E at the cruiser loads the passenger. V enters, S reverses west. Stop at the office.
+V exits. E unloads, enters the office, books at Reception and places in Holding.
+E again for transfer or court release. R files the report.
 Shift: run
 E: interact at a door or room sign
 F: toggle light
@@ -29,7 +40,13 @@ Choose Play or Explore Town for a shared shift. Escape opens case tracking.
 Cases save at completed steps per officer in this browser. Re-enter at the station.
 Select a completed case in the notebook to replay it.
 At Moss Motor, press X while aiming to order surrender, B for backup, or click to fire.
-Enter hands off a clear scene. Choose Escort Eli to safety to resume your shift.
+Hold T near injured Eli. Enter hands off a clear scene. Stay close as he walks west.
+If the runner escapes, stay with Eli or follow through the alleys, Depot Street or containment.
+Cross the yellow stripes after each ambush. Depot Street uses the south gate. Enter at Warehouse 41.
+Escape pauses. Resume saved legs with E outside the station or at Moss Motor.
+Afterward, ask the mechanic about the missing tow truck. Three hits disable it.
+Drive it back with S, stop near Moss Motor and press V, or use R for dispatch. E files the recovery.
+Choose numbered pins in Field Command. Review Evidence trail in the notebook.
 Choose Combat in Deputy.html for Last Light. Choose your character and sidearm first in Characters.
 WASD move, Shift run, C crouch, mouse aim, left click or hold to fire, R reload, Esc pause.
 H draw or holster, F weapon light, Q switch pistols after winning Last Light.
