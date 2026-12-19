@@ -34,6 +34,8 @@ What the project is built with today. History is in the [changelog](CHANGELOG.md
 | Test | `npm --prefix viewer run test:town` |
 | Custody | `python3 viewer/town/tests/mission.py --traffic` tests backup and two occupants. `--patrol` checks Picture House. |
 | District driving | `python3 viewer/town/tests/roads.py` checks pursuit and handoff using Deputy.zip. |
+| Garage entrances | `python3 viewer/town/tests/mission.py --entrances` checks both starting positions with and without advance backup. |
+| Reception review | `python3 viewer/town/tests/mission.py --review` seeds the return trip for both officers, cancels and confirms each ending, reloads the notebook and checks a radio handoff. Use `--deputy --ending=2` separately to start from Play as the deputy. |
 | Packaged Chapter One | `python3 viewer/town/tests/mission.py --follow --ending=0` runs Play through the alley pursuit and Reception. Use `--ending=1` or `--ending=2` for the other decisions. |
 | Pursuit checkpoints | `python3 viewer/town/tests/mission.py --chase=depot` starts after rescue. Routes are `alley`, `depot` and `contain`. Add `--render` for screenshots. Use `--chase=alley --timeout` for trail loss or `--chase=alley --down` for officer down, restart and withdrawal. |
 | Tow return | `python3 viewer/town/tests/mission.py --drive` drives the wrecker. `--activities` covers dispatch recovery. |

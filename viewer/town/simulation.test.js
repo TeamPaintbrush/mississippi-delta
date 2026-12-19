@@ -925,3 +925,52 @@ test('restarting a pursuit cannot duplicate the same cuff or evidence handoff',(
   assert.equal(load().bags.evidence,1)
   assert.equal(load().pickups.length,2)
 })
+
+import {chapter,endings} from './chapter.js'
+
+test('chapter preserves testimony, entrance and official disposition for each officer',()=>{
+  for(const officer of ['deputy','investigator'])for(const statement of [0,1])
+    for(const entrance of [0,1,2,3])for(const ending of [0,1,2]){
+      const db=precinct(),load=()=>db(officer)
+      assert.deepEqual(chapter(load()).lines,[])
+      assert.ok(load().visit(porchStory[0].place,false))
+      for(const place of [0,1,2])assert.ok(load().advance(false,place,place===1?statement:0))
+      assert.ok(load().advance(false,3,entrance,['Arrested','Surrendered','Escaped'],handoff))
+      assert.ok(load().advance(false,0))
+      assert.ok(load().advance(true,5,ending))
+      assert.equal(load().entrance,entrance)
+      assert.equal(load().statement,!!statement)
+      assert.equal(chapter(load()).ending,endings[ending])
+      assert.equal(chapter(load()).complete,false)
+      assert.ok(load().visit(porchStory[1].place,false))
+      assert.deepEqual(chapter(db(officer==='deputy'?'investigator':'deputy')).lines,[])
+    }
+})
+
+test('chapter completion survives report rotation and counts covered calls once',()=>{
+  const load=precinct()
+  for(const place of [0,1,2,3,0])assert.ok(load().advance(false,place,0,['Arrested','Detained','Escaped']))
+  assert.ok(load().advance(true,5,0))
+  assert.ok(load().accept())
+  assert.equal(load().delegate('vehicle'),false)
+  processCall(load,['collect','question','detain','arrest','file'])
+  for(let i=0;i<9;i++){
+    assert.ok(load().take('signal'))
+    processCall(load,['check','warn','file'])
+  }
+  assert.ok(load().alarmFiled)
+  assert.ok(load().delegate('vehicle'))
+  assert.equal(load().delegate('vehicle'),false)
+  assert.equal(load().discover('vehicle'),false)
+  for(const [id,entry] of Object.entries(activities)){
+    if(id==='vehicle')continue
+    if(id!=='tow')assert.ok(load().discover(id))
+    for(const [point,,,,,fight] of entry.steps)
+      assert.ok(load().progress(id,point,0,fight?['Surrendered','Arrested']:undefined,handoff),id)
+  }
+  for(const beat of porchStory)assert.ok(load().visit(beat.place,false))
+  assert.ok(load().discoverSpill()&&load().secureSpill())
+  assert.equal(chapter(load()).complete,false)
+  assert.ok(load().resolveSpill('assist'))
+  assert.equal(chapter(load()).complete,true)
+})

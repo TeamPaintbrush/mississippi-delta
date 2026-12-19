@@ -23,6 +23,8 @@ Use the [asset overview](asset-reference-guide.md) and [detailed reference guide
 
 ## Story direction
 
+**Chapter One PC implementation.** Both officers can finish The Last Delivery at Reception, then continue the same shift. The notebook distinguishes the official report from evidence custody and tracks two side stories, four call types and three events independently. A unit handoff resolves a call without giving the officer its evidence. See the [chapter plan](story/chapter-01-the-last-delivery/plan.md) for the scope of the current block.
+
 **Chapter One planning.** The user selected The Last Delivery as the first full story mission and wants multiple missions to advance in parts at the player’s pace. Completed parts reveal another lead or location and remain recorded while the player pursues other missions or calls. See the [Chapter One plan](story/chapter-01-the-last-delivery/plan.md) and [side storyline reference](story/side-storylines.md). Combat, arrests, clues, recurring people and dispatch form the proposed mix. The complete [Chapter One design package](story/chapter-01-the-last-delivery/plan.md) now defines five main parts, two optional five-part stories, four dispatch types, three world events, environmental details, decision outcomes and the image catalogue for the three menus. New story content is a production draft for review. The combined chapter remains in development.
 
 **Decision (2026-12-16):** the [main storyline](story/overall-storyline.md) is drug running through the Delta up to Memphis, with bribed officers escorting loads for a "cartel" buyer who is secretly a federal agent. Its chapters and characters are a draft. The player never reaches Memphis: [the finale](story/finale.md) ends in arrest and a mugshot.

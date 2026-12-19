@@ -1,3 +1,4 @@
+import {chapter,endings,interviews,approaches} from './chapter.js'
 import {driveTown} from './drive-town.js'
 import {district,daylight,trafficSpeed} from './living.js'
 import {westLotScene} from './west-lot.js'
@@ -283,7 +284,7 @@ const hudTitle=document.querySelector('#hud .eyebrow')
 const leadTitles={delivery:caseLabel,porch:'The Porch Light',alarm:'Picture House Alarm',spill:road.place.title}
 if(story){
   document.querySelector('#welcome h1').textContent=caseLabel
-  $('intro').textContent='A missing driver. Fourteen crates of flood supplies. One signature you recognize.'
+  $('intro').textContent=cases.job.result?'Chapter One complete · Return to patrol or review your Detective Notebook.':'Eli Brooks missed his Friday delivery. His sister wants him home before the storm.'
   hudTitle.textContent=caseLabel
 }
 const waypoint=new T.Mesh(new T.OctahedronGeometry(.24),new T.MeshBasicMaterial({color:0xffbf51,depthTest:false,transparent:true}))
@@ -406,7 +407,7 @@ function garage(operation='garage',id,approach=0){
         advance=!!action
       }else if(report){
         if(operation==='yard')sceneReport.recovery=choice==='drive'&&!cases.call.stage?'drive':'dispatch'
-        const saved=id?cases.progress(id,sites.target(id).step[0],approach,report,sceneReport):cases.advance(false,3,undefined,report,sceneReport,choice)
+        const saved=id?cases.progress(id,sites.target(id).step[0],approach,report,sceneReport):cases.advance(false,3,approach,report,sceneReport,choice)
         if(!saved)return
         advance=operation==='garage'
       }
@@ -442,13 +443,13 @@ function describe(place){
   const station=indoors&&building===0
   const stop=indoors&&!station?(index===0?building:-1):index
   if(!indoors&&radio.call.stage>0&&radio.call.stage<5&&index===4)return radio.contact()
-  if(!indoors&&cases.pursuing&&(index===0||index===3&&cases.tracked==='delivery')){
+  if(!indoors&&cases.pursuing&&cases.tracked==='delivery'&&(index===0||index===3)){
     return radioPanel('The Last Delivery · Pursuit',cases.chaseGoal+' · Eli and the envelope are safe.',[
       ['Resume pursuit',()=>garage('chase')],
       ['Let the runner go · Recover job slip',()=>{cases.pursue(cases.chase.legs.length,'withdraw');announce('Job slip secured · Continue to Reception')}]
     ])
   }
-  const mainHere=beat&&!!beat.inside===station&&beat.place===stop
+  const mainHere=beat&&!cases.pursuing&&!!beat.inside===station&&beat.place===stop
   const porchHere=!station&&porch.current?.place===stop
   const at=station?null:indoors?world.places[stop]:place
   const matches=Object.keys(cases.records).filter(id=>at&&sites.target(id)?.place===at)
@@ -470,30 +471,59 @@ function describe(place){
     }
   }else if(mainHere){
     $('transfer').hidden=indoors||!door||index===0
-    $('placeText').textContent=beat.line+(job.step===5?' '+cases.chaseNote:'')
-    const options=beat.action?[beat.action]:outcomes.map(o=>o[0])
-    options.forEach((label,choice)=>{
+    const question=job.step
+    const intro=beat.line+(question===5?' '+cases.chaseNote:'')
+    const show=(label,fn)=>{
       const button=document.createElement('button')
       button.textContent=label
-      button.onclick=()=>{
-        if(job.step===3)return garage()
-        if(!cases.advance(station,stop,choice))return
-        choices.replaceChildren()
-        if(job.result){
-          $('placeTitle').textContent='Case closed'
-          const manifest=cases.chase&&!cases.chase.lost
-          $('placeText').textContent=job.result[1]+(manifest?[
-            ' The clerk matches fourteen missing crates to Warehouse 41.',
-            ' Your supervisor takes the dock manifest too. Only your notes connect the missing crates to the dock.',
-            ' The manifest stays in your pocket beside the invoices.'
-          ][choice]:'')
-          $('closePlace').textContent='Continue exploring'
-          try{localStorage.setItem('delta.lastDelivery.'+actor,job.result[0])}catch{}
-        }else if(beat.enter)changeArea(true)
-        else resume()
-      }
+      button.onclick=fn
       choices.append(button)
-    })
+    }
+    function commit(choice){
+      if(question!==job.step)return
+      if(question===3)return garage('garage',undefined,choice)
+      if(!cases.advance(station,stop,choice))return
+      choices.replaceChildren()
+      if(job.result){
+        const file=chapter(cases)
+        $('placeTitle').textContent='Case closed'
+        $('placeText').textContent=['CHAPTER ONE   /   THE LAST DELIVERY',job.result[1],...file.lines.slice(2),file.progress].join('\n\n')
+        $('closePlace').textContent='Continue exploring'
+        $('closePlace').focus()
+        try{localStorage.setItem('delta.lastDelivery.'+actor,job.result[0])}catch{}
+      }else if(beat.enter)changeArea(true)
+      else resume()
+    }
+    function showOptions(){
+      $('placeTitle').textContent=place.title
+      $('placeText').textContent=intro
+      choices.replaceChildren()
+      if(question===5){
+        outcomes.forEach(([label],i)=>show(label,()=>{
+          choices.replaceChildren()
+          $('placeTitle').textContent='Confirm disposition'
+          $('placeText').textContent=label+'?\n\n'+endings[i].custody+'\n'+endings[i].official+'\n\nThis closes the main case. You can continue side stories and patrol.'
+          show('Confirm · '+label,()=>commit(i))
+          show('Review other choices',showOptions)
+          choices.lastChild.focus()
+        }))
+        return
+      }
+      show(beat.action,()=>commit(0))
+      if(question===1)show('Take a signed statement and duplicate receipt',()=>commit(1))
+      if(question===3)approaches.slice(1).forEach((label,i)=>show(label,()=>commit(i+1)))
+      for(const [label,answer] of interviews[question]||[])show(label,()=>{
+        $('placeText').textContent=intro+'\n\n'+answer
+      })
+    }
+    showOptions()
+  }else if(job.result&&station&&[2,5,7].includes(index)){
+    const file=chapter(cases)
+    $('placeText').textContent=[file.ending.official,file.ending.custody,file.ending.voice,file.progress].join('\n')
+  }else if(job.result&&!station&&stop===1){
+    $('placeText').textContent=chapter(cases).ending.store
+  }else if(job.step>=4&&!station&&stop===2){
+    $('placeText').textContent='“His sister called. Eli made it home.”'
   }else if(!indoors&&index===3&&cases.records.tow?.length===5){
     $('placeText').textContent=repairNote(cases.records.tow)
   }else if(!indoors&&porch.result&&[6,7].includes(index)){
@@ -523,6 +553,11 @@ function talk(person,night,wet){
     button.onclick=()=>{$('placeText').textContent=answer}
     choices.append(button)
   }
+  const file=chapter(cases)
+  if(file.ending&&[9,36].includes(person.id))ask('What did we file?',file.ending.official+' · '+file.ending.custody)
+  if(file.ending&&person.id===8)ask('About that delivery…',file.ending.supervisor)
+  if(cases.job.step>=2&&[12,35].includes(person.id))ask('The county shipment?',file.ending?.store||'“Six. I counted them twice. You have the carbon.”')
+  if(cases.job.step>=4&&[4,33].includes(person.id))ask('Did Eli make it home?', '“His sister called. She heard the truck come up the drive.”')
   const recollection={
     'West lot':life.account,
     Siren:'Heard that siren coming down Main. Is everybody all right?',
@@ -540,7 +575,7 @@ function talk(person,night,wet){
     choices.append(button)
   }else if(recollection)ask('What just happened?',recollection)
   ask('How’s the weather?',lines.weather)
-  if(cases.job.step&&!cases.job.result)ask('Any news about Eli?',lines.lead)
+  if(cases.job.step&&!file.ending)ask('Any news about Eli?',lines.lead)
   setPause(true)
   placePanel.showModal()
 }

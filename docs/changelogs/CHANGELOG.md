@@ -5,6 +5,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Chapter One interviews, signed testimony, four garage approaches, physical clues around Main Street, confirmation and three follow-ups at Reception. The notebook separates the official report and evidence custody and tracks outstanding work after the ending.
+- Unit 32 can cover three optional calls before acceptance. Covered calls award no evidence or pay. The first Picture House report now counts even after it leaves the recent report list.
 - Traffic stops and combat arrest pickups on Main Street. Drivers can refuse, passengers can flee, and backup can intercept. Two passengers can share one trip with individual dispositions and an arrest history in the Detective Notebook.
 - Shared duty balances, payroll, debt, certification, bribes, crew trust, stash transfers and Internal Affairs reviews. Swamp Run now uses the selected officer.
 - District roads with signals, a vehicle pursuit, roadside handoffs, collision damage, repairs and a personal motor pool.

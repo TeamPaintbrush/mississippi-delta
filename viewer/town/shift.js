@@ -75,6 +75,10 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       }
     }
   }
+  let statement=job.step>=2&&data.statement===true
+  let entrance=job.step>=4&&[1,2,3].includes(data.entrance)?data.entrance:0
+  let alarmFiled=data.alarmFiled===true||log.some(r=>r.startsWith('Bayou Picture House'))
+  const delegated=['robbery','dispute','vehicle'].filter(id=>!data.records?.[id]&&Array.isArray(data.delegated)&&data.delegated.includes(id))
   let chase=rescue?.[2]==='Escaped'?restorePursuit(data.chase):null
   if(job.step>4&&pending(chase))chase.lost=true
   let dispositionPaid=data.dispositionPaid===true||!!job.result
@@ -104,12 +108,22 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
     fallback()
     try{
       storage().setItem(key,JSON.stringify({tracked,recent,step:job.step,ending:outcomes.indexOf(job.result),
-        receipts,queue,history,ticket:call.stage?ticket:null,parked,chase,dispositionPaid,delivered,bags:ledger.bags,records,spill,method,rescue,details,choices,actions,person:call.stage?call.person.id:null,next,reports:log}))
+        statement,entrance,alarmFiled,delegated,receipts,queue,history,ticket:call.stage?ticket:null,parked,chase,dispositionPaid,delivered,bags:ledger.bags,records,spill,method,rescue,details,choices,actions,person:call.stage?call.person.id:null,next,reports:log}))
       warning=''
     }catch{warning='Storage unavailable. Progress is session only.'}
   }
   return {
     records,available,activeCall,bags:ledger.bags,
+    get statement(){return statement},
+    get entrance(){return entrance},
+    get alarmFiled(){return alarmFiled},
+    get delegated(){return delegated.slice()},
+    delegate(id){
+      if(call.stage||activeCall()||records[id]||delegated.includes(id)||activities[id]?.kind!=='call')return false
+      delegated.push(id)
+      save()
+      return true
+    },
     get history(){return history.slice()},
     get pickups(){return queue.map(q=>intake(q.source,q.slots))},
     take(source,car){
@@ -178,7 +192,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       return true
     },
     discover(id){
-      if(!Object.hasOwn(activities,id)||records[id]||id==='tow')return false
+      if(delegated.includes(id)||!Object.hasOwn(activities,id)||records[id]||id==='tow')return false
       if(id==='lane'&&job.step<3)return false
       const dispatch=activities[id].kind==='call'
       if(dispatch&&(call.stage||activeCall()))return false
@@ -234,7 +248,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       return true
     },
     replay(id){
-      if(id==='delivery'&&job.result){job=assignment(true);rescue=null;details=null;chase=null}
+      if(id==='delivery'&&job.result){job=assignment(true);rescue=null;details=null;chase=null;statement=false;entrance=0}
       else if(id==='porch'&&porch.result){porch=porchCase();choices=[]}
       else return false
       return this.track(id)
@@ -244,7 +258,9 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       if(job.step===3&&routes.includes(route)&&report?.[2]!=='Escaped')return false
       if(job.step===3&&!validRescue(report))return false
       if(!job.advance(inside,place,choice))return false
+      if(job.step===2)statement=choice===1
       if(job.step===4){
+        entrance=[1,2,3].includes(choice)?choice:0
         receipt('garage',report,sceneSummary(summary)?.secured)
         rescue=report;details=sceneSummary(summary);records.tow??=[]
         if(routes.includes(route))chase={route,legs:[],lost:false}
@@ -280,6 +296,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       if(['secure','cuff','load'].includes(action)&&car)parked={x:car.x,z:car.z}
       if(action==='unload')parked=null
       if(action==='file'){
+        if(!call.detail)alarmFiled=true
         if(call.arrested)call.people.forEach((person,i)=>history.push({
           id:person.id,name:person.name,caseTitle:call.title,report,
           outcome:call.decisions[i]||'Delegated transport'

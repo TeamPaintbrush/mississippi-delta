@@ -116,6 +116,10 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     missions.splice(0,3,{title:site,tip:(garage?'Protect Eli by the crates. Hold T near him if hurt. Stay with him as he walks west to safety.':operation==='yard'?'Two guards hold the street leading to the wrecker. Clear the approach to recover the keys.':'The grocer and customer are inside. Stop the two armed suspects outside.')+' Aim and press X to order surrender. B calls backup. Enter hands off a clear street.'})
     if(chase)missions[0].tip=legs[leg].warning+' '+(leg===4?'X command · B backup · Enter to hand off once clear.':
       (route==='depot'?'Flank from Depot Street. Reach the striped south gate.':'Reach the striped north gate.')+' Clear threats before crossing. B extends the trail when backup arrives. Esc pauses.')
+    if(garage){
+      const entry=Number(params.get('approach'))
+      missions[0].tip+=(entry%2?' Enter through the service gate.':' Approach from the street.')+(entry>=2?' Backup is en route.':'')
+    }
     if(yard)missions[0].tip+=' Keep fire off the yellow wrecker. Three hits disable it.'
     $('locker').hidden=true
     $('introFight').style.gridTemplateColumns='1fr'
@@ -199,6 +203,9 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       leader.morale=6
       if(yard&&params.get('approach')==='1')Object.assign(match.state.player,{x:3,z:1.6})
       if(garage){
+        const entry=Number(params.get('approach'))
+        if(entry%2)Object.assign(match.state.player,{x:-7.8,z:1.55})
+        if(entry>=2)match.state.police.eta=3
         match.state.eli=witness()
         Object.assign(runner,{mode:'Flee',escape:5})
       }

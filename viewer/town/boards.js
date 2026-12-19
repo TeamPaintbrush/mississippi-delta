@@ -1,3 +1,4 @@
+import {chapter,approaches} from './chapter.js'
 import {activities,activityNotes,points,sceneNote} from './activities.js'
 import locations from '../../art/chapter-one-locations.png?inline'
 import {delivery} from './delivery.js'
@@ -94,6 +95,15 @@ export function investigation(panel,cases,dispatch,actor,resume,places,position,
     }
     const locations=places()
     const leads=[]
+    const file=chapter(cases)
+    if(file.ending&&view==='notebook'){
+      const summary=add(sheet,'section','')
+      summary.className='chapterSummary'
+      add(summary,'small',file.complete?'All chapter assignments resolved':'Chapter One · Main story complete')
+      add(summary,'h3','The Last Delivery')
+      add(summary,'p',file.progress)
+      for(const line of file.lines)add(summary,'p',line)
+    }
     const records=[
       {id:'delivery',title:'The Last Delivery',state:job,beats:delivery,photo:[0,1,2,3,0,0,0][job.step],ending:job.result?.join(' — ')},
       {id:'porch',title:'The Porch Light',state:porch,beats:porchStory,photo:[4,5,1,4,0,4][porch.step],ending:porch.result}
@@ -109,7 +119,8 @@ export function investigation(panel,cases,dispatch,actor,resume,places,position,
       }else if(view==='notebook'&&state.step){
         const entries=beats.slice(0,state.step).map((beat,i)=>id==='porch'?
           beat.line+' — '+(cases.choices[i]?beat.alternate:beat.action):beat.line)
-        if(id==='delivery'&&cases.rescue)entries.splice(4,0,'Eli left safely with the mechanic. Moss Motor · '+cases.rescue.join(' / ')+sceneNote(cases.details))
+        if(id==='delivery'&&cases.statement)entries.push('Grocer’s signed statement attached to C01.')
+        if(id==='delivery'&&cases.rescue)entries.splice(4,0,'Eli left safely with the mechanic. Moss Motor · '+approaches[cases.entrance]+' · '+cases.rescue.join(' / ')+sceneNote(cases.details))
         if(id==='delivery'&&cases.chaseNote)entries.push(cases.chaseNote)
         card(photo,title,label,[lead,...entries,ending],ending?'Replay case':'Track lead',()=>{
           if(!ending)return follow(id)
@@ -125,6 +136,7 @@ export function investigation(panel,cases,dispatch,actor,resume,places,position,
           if(cases.chase&&!cases.chase.lost)clues.push(['Manifest','Warehouse 41 lists fourteen county crates. That accounts for the gap on the store receipt.'])
           else if(cases.rescue[2]==='Escaped')clues.push(['Job slip','The dropped slip lists Moss 41 on a diner run. Ask the mechanic about the missing wrecker.'])
         }
+        if(id==='delivery'&&file.ending)clues.push(['Disposition',file.ending.custody+' · '+file.ending.official])
         evidence(sheet.lastChild,clues)
       }
     }
@@ -155,6 +167,10 @@ export function investigation(panel,cases,dispatch,actor,resume,places,position,
     }
     if(!cases.activeCall())leads.push(['alarm',alarm,call.stage===5||call.stage>=8&&call.stage<=11?locations.station:call.detail?.point||locations.theater,call.stage&&call.stage!==5?null:openRadio])
     for(const [id,entry] of Object.entries(activities)){
+      if(cases.delegated.includes(id)){
+        if(view==='notebook')card(points[entry.steps[0][0]][1],entry.title,'Delegated',['Unit 32 accepted the call. No personal statement or evidence.'])
+        continue
+      }
       const record=cases.records[id]
       const offered=!record&&entry.kind==='call'&&!call.stage&&!cases.activeCall()
       if(!record&&!offered)continue

@@ -112,3 +112,7 @@ dialog button[hidden],#environment[hidden]{display:none}
 #districtRoads p{font:12px/1.6 monospace;margin:5px 0;color:#e7dbbe}
 #districtRoads strong{font:18px Delta;display:block;margin:5px 0}
 #districtRoads header{background:linear-gradient(#101918ce,transparent)}
+#caseSheet .chapterSummary{background:#142324;color:#f7e3c4;border-top:3px solid #dfa553;padding:18px 22px;margin-bottom:14px}
+#caseSheet .chapterSummary small{color:#efb65c}
+#caseSheet .chapterSummary p{margin:6px 0;color:#eddabe;font:16px/1.4 Georgia}
+#placePanel{max-height:91vh;overflow:auto}

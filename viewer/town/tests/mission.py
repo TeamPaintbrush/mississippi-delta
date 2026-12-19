@@ -6,6 +6,8 @@ from zipfile import ZipFile
 from shutil import which
 from playwright.sync_api import sync_playwright
 
+lead='deputy' if '--deputy' in sys.argv else 'investigator'
+review="--review" in sys.argv
 living="--living" in sys.argv
 traffic="--traffic" in sys.argv
 patrol="--patrol" in sys.argv or traffic
@@ -41,9 +43,19 @@ with sync_playwright() as pw:
         while(n--){stamp+=62.5;queue.splice(0).forEach(f=>f(stamp))}
       }
     }''')
-    if porch or patrol or spill or activities or living:
+    if '--entrances' in sys.argv:
+        for entry in range(4):
+            page.set_content(f'<iframe width="1024" height="640" src="http://localhost:3456/Town.html?mission=combat&scene=garage&approach={entry}"></iframe>')
+            page.frame_locator('iframe').locator('#begin:enabled').click()
+            state=page.frames[1].evaluate('()=>{tick();return combatStudy.getState()}')
+            assert (state['player']['x'] < -7)==bool(entry%2),state['player']['x']
+            assert bool(state['police']['eta'])==(entry>=2),state['police']
+            print('Moss Motor approach',entry,'passed',flush=True)
+        assert not errors,errors
+        sys.exit()
+    if porch or patrol or spill or activities or living or review:
         page.add_init_script('window.walking=true')
-        if activities or patrol or living:
+        if activities or patrol or living or review:
             if chase:
                 page.add_init_script("""if(!location.search.includes('scene='))localStorage.setItem('delta.shift.v1.deputy',JSON.stringify({step:4,tracked:'delivery',rescue:['Surrendered','Surrendered','Escaped'],chase:{route:'%s',legs:[]}}))"""%chase)
             elif activities:
@@ -65,7 +77,7 @@ with sync_playwright() as pw:
         page.goto('http://localhost:3456/Town.html')
         page.wait_for_selector('body[data-ready=true]')
     else:
-        page.goto('http://localhost:3456/Deputy.html#investigator')
+        page.goto('http://localhost:3456/Deputy.html#'+lead)
         page.click('#kitToggle')
         page.select_option('#armor','vest')
         page.click('#kitClose')
@@ -73,7 +85,7 @@ with sync_playwright() as pw:
         page.click('#play')
         page.wait_for_selector('body[data-ready=true]')
         assert 'armor=vest' in page.url and 'mission=delivery' in page.url
-        assert page.evaluate("townStudy.getState().actor==='investigator'")
+        assert page.evaluate("townStudy.getState().actor")==lead
     page.click('#environment summary')
     page.select_option('#quality','low')
     page.click('#environment summary')
@@ -82,7 +94,7 @@ with sync_playwright() as pw:
         page.select_option('#unit',label='Municipal interceptor')
     page.click('#enter')
     page.wait_for_function("townStudy.getState().nearest")
-    if not (porch or patrol or spill or activities or living):page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
+    if not (porch or patrol or spill or activities or living or review):page.screenshot(path=root/'viewer/town-dist/delivery.jpg')
     def action(choice=0):
         if patrol:print('Interact',page.evaluate('[townStudy.getState().call,townStudy.getState().nearest]'),flush=True)
         assert page.evaluate("townStudy.getState().nearest"),page.evaluate("townStudy.getState().player")
@@ -114,6 +126,61 @@ with sync_playwright() as pw:
           }finally{input([]);window.walking=false}
         }""",[x,z])
         if patrol:page.evaluate('window.walking=true')
+    if review:
+        for officer in ['deputy','investigator']:
+            for ending in range(3):
+                key='delta.shift.v1.'+officer
+                page.evaluate("""key=>localStorage.setItem(key,JSON.stringify({
+                    step:4,tracked:'delivery',rescue:['Arrested','Surrendered','Escaped'],
+                    details:{backup:true,aid:true,secured:1},statement:true,
+                    records:{tow:[{choice:1},{choice:0}]},choices:[false,false],
+                    bags:{suspicion:15}
+                }))""",key)
+                page.goto('http://localhost:3456/Town.html?mission=delivery&actor='+officer)
+                page.wait_for_selector('body[data-ready=true]')
+                page.click('#enter')
+                page.wait_for_function("townStudy.getState().nearest")
+                action()
+                page.wait_for_function('townStudy.getState().indoors')
+                walk(-3,4)
+                page.evaluate('window.walking=true')
+                action(ending)
+                assert page.evaluate('townStudy.getState().step')==5
+                page.keyboard.press('Escape')
+                page.wait_for_function('!townStudy.getState().paused')
+                action(ending)
+                page.locator('#decisions button').first.click()
+                assert 'CHAPTER ONE' in page.inner_text('#placeText')
+                page.screenshot(path=root/f'viewer/town-dist/ending-{officer}-{ending}.jpg')
+                page.reload()
+                page.wait_for_selector('body[data-ready=true]')
+                page.click('#enter')
+                page.keyboard.press('Escape')
+                page.click('#pausePanel nav button:nth-child(2)')
+                journal=page.inner_text('#caseSheet')
+                assert ['Audit requested','Vehicle breakdown','Driver located'][ending] in journal
+                assert 'Arrested / Surrendered / Escaped' in journal and 'Eli stabilized' in journal
+                assert 'C05' in journal and '17B' in journal
+                assert page.evaluate('townStudy.getState().bags.suspicion')==[5,35,25][ending]
+                assert page.evaluate('townStudy.getState().step')==6
+                print(officer,ending,'confirmed and restored',flush=True)
+        page.keyboard.press('Escape')
+        page.wait_for_function('!townStudy.getState().paused')
+        before=page.evaluate('townStudy.getState().bags')
+        page.keyboard.press('r')
+        page.get_by_role('button',name='Assign a call to another unit').click()
+        page.get_by_role('button',name='Suspicious Vehicle').click()
+        assert page.evaluate('townStudy.getState().bags')==before
+        page.reload()
+        page.wait_for_selector('body[data-ready=true]')
+        page.click('#enter')
+        page.keyboard.press('Escape')
+        page.click('#pausePanel nav button:nth-child(2)')
+        journal=page.inner_text('#caseSheet')
+        assert 'Unit 32 accepted' in journal and 'Calls 1/4' in journal
+        print('Delegated call restored without player reward')
+        assert not errors,errors
+        sys.exit()
     if living:
         walk(-30,-6.66)
         walk(-36,-6.66)
@@ -489,7 +556,7 @@ with sync_playwright() as pw:
         action()
         page.keyboard.press('Escape')
         page.click('#pausePanel nav button:nth-child(2)')
-        page.locator('#caseSheet article').filter(has_text='The Porch Light').locator('button').click()
+        page.locator('#caseSheet article').filter(has_text='The Porch Light').get_by_role('button',name='Track lead').click()
         walk(-30,-6.66)
         walk(-14,-6.66)
         action(1)
@@ -536,7 +603,15 @@ with sync_playwright() as pw:
             page.click('#closePlace')
             page.wait_for_timeout(550)
             page.screenshot(path=root/'viewer/town-dist'/('store.jpg' if x==-14 else 'diner.jpg'))
-            action()
+            action(int(x==-14 and lead=='deputy'))
+            if x==-14:
+                page.keyboard.press('Escape')
+                page.click('#pausePanel nav button:nth-child(2)')
+                notes=page.locator('#caseSheet article').first.inner_text()
+                assert '2 / 5' in notes and 'Moss Motor' not in notes and 'envelope' not in notes
+                assert ('signed statement' in notes)==(lead=='deputy')
+                page.screenshot(path=root/'viewer/town-dist/receipt.jpg')
+                page.keyboard.press('Escape')
             walk(0,3.75)
             page.keyboard.press('KeyE')
             page.click('#transfer')
@@ -570,7 +645,7 @@ with sync_playwright() as pw:
                 assert frame.locator('.exitChoice').count()==3
                 if '--follow' in sys.argv:
                     frame.locator('.exitChoice').first.click()
-                    follow('alley','investigator')
+                    follow('alley',lead)
                 else:
                     frame.locator('#begin').click()
                 page.wait_for_function('townStudy.getState().step===4')
@@ -578,8 +653,14 @@ with sync_playwright() as pw:
     walk(-3,4)
     ending=next((int(v.split('=')[1]) for v in sys.argv if v.startswith('--ending=')),1)
     action(ending)
+    assert page.evaluate('townStudy.getState().step===5')
+    page.get_by_role('button',name='Review other choices').click()
+    page.locator('#decisions button').nth(ending).click()
+    page.locator('#decisions button').first.click()
     assert page.evaluate('townStudy.getState().step===6')
     assert page.inner_text('#placeTitle')=='Case closed'
+    assert 'CHAPTER ONE' in page.inner_text('#placeText')
+    page.screenshot(path=root/f'viewer/town-dist/closing-{lead}-{ending}.jpg')
     page.click('#closePlace')
     page.keyboard.press('Escape')
     page.click('#pausePanel nav button:nth-child(2)')

@@ -108,4 +108,6 @@ Each needs a file and a backstory in [docs/story/characters/](docs/story/charact
 - [x] Connect first playable versions of the remaining [Chapter One activities](docs/story/chapter-01-the-last-delivery/activities.md), including the other calls and world events.
 - [x] Connect the five [alley chase](docs/story/chapter-01-the-last-delivery/plan.md#the-alley-chase) encounters through Warehouse 41, with retries, lost trail, backup, evidence and per-officer checkpoints.
 - [x] Exercise the authored decision branches in automated tests, including the garage, side cases, tow recovery and Reception ledger.
-- [ ] Review every ending, clue reveal, arrest, retry and handoff in the packaged PC game.
+- [x] Add witness questions, testimony, service gate and backup choices, call delegation, ending confirmation, follow-up lines and chapter totals.
+- [x] Check all three dispositions per officer in the PC download, including cancellation, reload and preservation of both unfinished side stories.
+- [ ] Finish manual visual review of every clue, arrest, retry and handoff on the target PC. Review pursuit pacing and final evidence artwork.

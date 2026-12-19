@@ -78,6 +78,13 @@ export function makeShop(diner){
       box(x,1.17,-1.95,.16,.22,.16,cream)
     }
   }else{
+    for(let i=0;i<6;i++){
+      const x=-4.94+i%3*.7,y=.31+Math.floor(i/3)*.57
+      box(x,y,-4.24,.67,.55,.67,0xb98752,true)
+      box(x,y,-3.895,.12,.55,.02,0x714a28)
+      box(x+.16,y+.04,-3.879,.21,.16,.02,cream)
+    }
+    board(-4.2,1.85,-4.86,2.6,1.02,['RELIEF','20 BILLED','6 RECEIVED'])
     const stock=[0xd49a34,0x386469,0xb34634,0xe7cb95,0x76924d]
     for(const x of [-4,4])for(const z of [-2.45,.06,2.6]){
       box(x,.61,z,2.5,1.22,.66,wood,true)

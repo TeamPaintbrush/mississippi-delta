@@ -48,10 +48,14 @@ export function dispatch(scene,world,create,player,open,announce,shift,activity,
         announce('Dispatch · Check the theater door')
       }]]
       for(const [id,entry] of Object.entries(activities)){
-        if(entry.kind==='call'&&!shift.records[id])options.push(['Accept · '+entry.title,()=>{
+        if(entry.kind==='call'&&!shift.records[id]&&!shift.delegated.includes(id))options.push(['Accept · '+entry.title,()=>{
           if(shift.discover(id))announce(entry.steps[0][1])
         }])
       }
+      const available=Object.keys(activities).filter(id=>activities[id].kind==='call'&&!shift.records[id]&&!shift.delegated.includes(id))
+      if(available.length)options.push(['Assign a call to another unit',()=>open('Other units','Select a call to hand off. No player pay or evidence is awarded.',available.map(id=>[activities[id].title,()=>{
+        if(shift.delegate(id))announce('Unit 32 assigned · '+activities[id].title)
+      }]))])
       const take=(source)=>()=>{
         if(shift.take(source,world.cruiser))announce(call.goal)
       }
