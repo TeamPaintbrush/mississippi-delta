@@ -1,5 +1,7 @@
 # Mississippi Delta — game mechanics system
 
+[Adaptive music](adaptive-music.md) describes how active threats, mission progress, health, pursuit and surrender affect the score. See the [Chapter One cue sheet](../story/chapter-01-the-last-delivery/music.md) for the current arrangement.
+
 **Working design, version 0.4. Prototype and proposals.** This document collects the game rules for discussion. The [project brief](../PROJECT_CONTEXT.md) records decisions. The [improvement backlog](../Development/improvements.md) tracks presentation and production work. The menu, character previews and single-block PC atmosphere and movement study exist. The first mission and three interiors are implemented for review.
 
 ## 0. Approved first town prototype — implemented for review

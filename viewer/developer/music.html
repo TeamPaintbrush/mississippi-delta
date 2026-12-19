@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Studio · Mississippi Delta</title></head>
+<body>
+<header><a href="./index.html">‹ Developer Tools</a><strong>MISSISSIPPI DELTA</strong><span>Music Studio</span><small>DEVELOPMENT ONLY</small></header>
+<main>
+<div class="library pane">
+  <div class="heading"><h2>Cue library</h2><span id="count"></span></div>
+  <div id="cues"></div>
+</div>
+<div class="desk">
+  <div id="cover">
+    <svg viewBox="0 0 740 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#354748"/><stop offset=".48" stop-color="#c58459"/><stop offset=".67" stop-color="#ffc577"/><stop offset="1" stop-color="#473633"/></linearGradient>
+      <linearGradient id="shade"><stop stop-color="#0c191b"/><stop offset="1" stop-color="#0c191b" stop-opacity="0"/></linearGradient></defs>
+      <rect width="740" height="180" fill="url(#dusk)"/><circle cx="536" cy="84" r="31" fill="#ffe2a2"/>
+      <g id="bank"></g>
+      <path d="M0 97Q330 72 440 111L505 120L0 180ZM740 78L632 102L556 117L740 130Z" fill="#172728"/>
+      <g id="water"></g>
+      <path d="M329 86H740M330 89H740M391 89V124M467 89V118M580 89V115M690 89V120M470 84L494 62H554L580 84M494 62L515 84L535 62L552 84L554 62M493 63V85M535 63V85" fill="none" stroke="#253031" stroke-width="3"/>
+      <rect width="490" height="180" fill="url(#shade)"/>
+    </svg>
+    <div class="title"><small id="source"></small><h1 id="track"></h1><div id="section"></div></div>
+    <canvas id="wave" aria-label="Live music waveform"></canvas>
+  </div>
+  <div id="transport"><button id="play">Play</button><button id="stop">Stop</button><span id="tempo">96 BPM</span><output id="position">01 / 01</output><label>Mix <input type="range" min="0" max="100" value="54" id="gain"></label></div>
+  <div class="pane mixer">
+    <div class="heading"><h2>Instrument layers</h2><button class="flat" id="resetMix">Reset mix</button></div>
+    <div id="beats"></div><div id="layers"></div>
+    <div class="foot">M &nbsp; Mute　 S &nbsp; Solo <span id="meter"></span></div>
+  </div>
+</div>
+<div class="pane simulation">
+  <div class="heading"><h2>Scene simulator</h2></div>
+  <div class="settings">
+    <label>Gang theme<select id="gang"></select></label>
+    <div id="theme"></div>
+    <label>Intensity <output id="strength"></output><input type="range" min="0" max="8" id="intensity"></label>
+    <div id="states"></div>
+    <label>Officer health <output id="healthValue"></output><input id="health" type="range" min="1" max="100" value="100"></label>
+    <label>Corruption <output id="heatValue"></output><input id="heat" type="range" min="0" max="100" value="0"></label>
+    <div class="actions"><button id="radio">Radio call</button><button id="impact">Blast cue</button></div>
+    <button id="demo">Simulate encounter</button>
+    <p id="report" role="status">Choose a cue and press Play. Changes follow the beat.</p>
+  </div>
+</div>
+</main>
+<script type="module" src="./music.js"></script></body></html>

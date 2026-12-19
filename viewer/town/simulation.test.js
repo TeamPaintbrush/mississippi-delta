@@ -974,3 +974,30 @@ test('chapter completion survives report rotation and counts covered calls once'
   assert.ok(load().resolveSpill('assist'))
   assert.equal(chapter(load()).complete,true)
 })
+
+import {reminder} from './guidance.js'
+
+test('objective reminders fade at five seconds and refresh for Tab or a new step',()=>{
+  const advance=reminder()
+  const show=(at,id='delivery/1',press=false,quiet=false)=>advance(at,id,'dynamic',press,quiet)
+  assert.equal(show(0).opacity,1)
+  assert.ok(show(375).pulse>.99)
+  assert.equal(show(1125,'delivery/1',false,true).pulse,0)
+  assert.equal(show(4725).opacity,.5)
+  assert.equal(show(5000).opacity,0)
+  assert.equal(show(5200,'delivery/1',true).opacity,1)
+  assert.equal(show(9600,'delivery/1',true).opacity,1)
+  assert.equal(show(11000).opacity,1)
+  assert.equal(show(14600).opacity,0)
+  assert.equal(show(14620,'dispatch/1').opacity,1)
+})
+
+test('minimal and cinematic wait for Tab and always visible never times out',()=>{
+  for(const mode of ['minimal','cinematic','always']){
+    const step=reminder()
+    assert.equal(step(0,1,mode,false,false).opacity,Number(mode==='always'))
+    assert.equal(step(80,2,mode,false,false).opacity,Number(mode==='always'))
+    assert.equal(step(100,2,mode,true,false).opacity,1)
+    assert.equal(step(5100,2,mode,false,false).opacity,Number(mode==='always'))
+  }
+})

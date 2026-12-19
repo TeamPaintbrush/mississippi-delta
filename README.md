@@ -121,7 +121,20 @@ The clip shows a scripted playthrough captured at 16 frames per second with game
 
 ## The Last Delivery
 
-[First objective](art/delivery.jpg) · [Reception](art/office.jpg) · [Office floor plan](art/office-overview.jpg)
+**Press Tab during play** for a five-second reminder of the tracked objective. Use **Esc → Field Command Board** to switch leads. A gold marker pulses at the destination and an arrow points toward it when it is off screen. The reminder leaves play running. Reduced motion keeps the marker still.
+
+Choose **Atmosphere & HUD → Objective HUD** on Main Street. The same setting is available on the combat briefing and district driving screen. It is saved in this browser.
+
+| Mode | When guidance appears |
+| --- | --- |
+| Dynamic (default) | At the start, when the tracked objective changes and on Tab |
+| Always visible | Throughout play. Tab emphasizes the current target. |
+| Minimal | On Tab only |
+| Cinematic | On Tab only, with fewer control hints and labels |
+
+Interaction prompts, urgent warnings and pursuit countdowns stay available. In combat, the reminder points to known goals such as Eli or the pursuit exit when clear. It never marks undiscovered enemies. Tab navigates menus normally. Shift+Tab can move focus away from the game canvas.
+
+[Objective reminder](art/objective-reminder.jpg) · [First objective](art/delivery.jpg) · [Reception](art/office.jpg) · [Office floor plan](art/office-overview.jpg)
 
 Extract [Deputy.zip](Deputy.zip) and open Deputy.html. Choose **Play** to enter the missing-driver story. Press **E** outside the sheriff’s office, take the call and follow the gold marker. At Moss Motor, read the warning and choose **Help Eli leave safely** to start the confrontation. Aim at an armed suspect and press **X** to order surrender. Press **B** for backup, **Z** to clear the street, hold **E** nearby to cuff, or click to fire. Once clear, press **Enter** to hand off outstanding work. If Eli is hit, approach him and hold **T** until stabilized. No kit is needed for Eli. After handoff, stay within 3.5 meters as he walks to the west edge. When the runner gets away, choose **Stay with Eli**, **Pursue through the alleys**, **Flank via Depot Street** or **Call containment**. The mechanic takes Eli home offscreen.
 
@@ -246,6 +259,10 @@ Choose **Movement**, then **Walk** or **Run**, then **Side**. Drag the timeline 
 The walk rolls from heel to toe with both feet down during weight transfer. The run uses a forward lean, bent elbows, higher knee lift and a short flight phase on frames 8 and 16. Both loop in place. The speeds describe how fast a future controller would move the character at normal playback.
 
 ## Developer tools
+
+[Listen to the adaptive score](art/adaptive-score.mp3) · [See Music Studio](art/music-studio.jpg) · [Open the studio guide](viewer/developer/music-studio.md)
+
+**Music Studio** is included in the developer download. Open **Developer Tools → Music Studio** and press **Simulate encounter**. Compare all four gang themes, 12 original synthesized cue sketches and eight synchronized layers. The player build uses the same [adaptive music engine](docs/mechanics/adaptive-music.md). Set Music to zero for effects only.
 
 [Compare the crime bosses](art/bosses.jpg) · [View the Levee Kings lineup](art/levee.jpg)
 

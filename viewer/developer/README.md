@@ -1,5 +1,7 @@
 # Developer cast review
 
+Choose **Music Studio** in the top navigation to open the [adaptive score desk](music-studio.md). It is also available directly as `music.html` in the developer ZIP.
+
 [Download the development build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/viewer/developer/Developer-Cast.zip). Extract all files into one folder. Open **Deputy.html** in Chrome or Edge and choose **Developer Tools** below Characters. Use **Main menu** to return from the cast viewer.
 
 Run `npm --prefix viewer run dev` from the repository root and select **Developer Tools** on the local main menu. The character and lineup pages support direct links such as `/developer/#character/medic` and `/developer/#lineup/biker`.
@@ -33,7 +35,7 @@ The workspace selector also opens vehicle and prop inspection, the office floor 
 
 Run `npm --prefix viewer run build:developer` to rebuild the development menu, town and cast viewer and refresh `viewer/developer/Developer-Cast.zip`. The development build uses a separate dev-dist folder. The standard build strips the developer button.
 
-Run `npm --prefix viewer run build:cast` to make a standalone `viewer/cast-dist/Cast.html`. Open it in a WebGL 2 browser. The build embeds both models, the renderer and its license.
+Run `npm --prefix viewer run build:cast` to make `viewer/cast-dist/Cast.html` and `viewer/cast-dist/music.html`. Open it in a WebGL 2 browser. The build embeds both models, the renderer and its license.
 
 The player menu and town have independent entry points and no links to the developer tool. Publish only the player build outputs or player ZIPs. Keep the source tree, Vite development server and both dev-dist and cast-dist out of game deployments. The GitHub repository is public, so anyone with the source can build the tool.
 

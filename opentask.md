@@ -99,6 +99,11 @@ Each needs a file and a backstory in [docs/story/characters/](docs/story/charact
 
 ## Chapter One
 
+- [x] Build the adaptive music engine and Music Studio, integrate the menu, street, combat and district pursuit and document the cue sheet.
+- [ ] Audition the procedural score on PC speakers and headphones, tune voice and impact balance, then evaluate recorded stems and a continuous clock across arena changes.
+
+- [x] Add the Tab objective reminder, temporary gold pulse, edge bearing and five-second automatic fade with persistent HUD modes.
+
 - [x] Integrate recorded pistol audio for both officers and test the first blast separately in Hard Angles.
 - [ ] Review the mix on headphones and PC speakers. Add indoor acoustics when combat moves indoors.
 - [ ] Later missions can introduce vehicle smoke, leaks, fires, transformer failures, warehouse and fuel station incidents. Plan fire spread, emergency dispatch, persistent damage and civilian evacuation with each scene. Keep explosions exceptional.

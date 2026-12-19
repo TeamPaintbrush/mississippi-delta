@@ -1,3 +1,5 @@
+import {playerMusic} from '../music/player.js'
+import {guidance} from './guidance.js'
 import * as T from 'three'
 import {vehicle,fleet,crewCars} from '../fleet/vehicles.js'
 import {box,mark} from '../fleet/parts.js'
@@ -21,12 +23,15 @@ export function driveTown(scene,renderer){
   ui.id='districtRoads'
   ui.innerHTML=`<header><a>‹ Main Street</a> BAYOU  /  DISTRICT ROADS <small></small></header>
     <aside><div class="eyebrow">MOTOR POOL</div><strong></strong><p></p><canvas width="224" height="152"></canvas></aside>
-    <footer><div class="eyebrow"></div><strong></strong><p>W / S drive &nbsp; A / D steer &nbsp; Space brake &nbsp; L lights &nbsp; E interact<br>F refuel &nbsp; R repair &nbsp; Esc return</p></footer>`
+    <footer><div class="eyebrow"></div><strong></strong><p>W / S drive &nbsp; A / D steer &nbsp; Space brake &nbsp; L lights &nbsp; E interact<br>F refuel &nbsp; R repair &nbsp; Esc return &nbsp; Tab objective</p><div id="roadGuide"></div></footer>`
   document.body.replaceChildren(canvas,ui)
   const el=q=>ui.querySelector(q)
   el('a').href=url.href
   document.title='District roads · Mississippi Delta'
   const input=new KeyboardInput('drive'),audio=new TownAudio()
+  const music=playerMusic(el('aside canvas'),audio)
+  let chasing=false,resolved=0
+  const guide=guidance(el('#roadGuide'),el('aside canvas'),audio)
   window.addEventListener('keydown',()=>audio.start().catch(()=>{}),{once:true})
   window.addEventListener('pagehide',life.save)
   const camera=new T.PerspectiveCamera(46,1,.1,180)
@@ -146,6 +151,10 @@ export function driveTown(scene,renderer){
     draw(car,b.ride,dt,sky.night)
     camera.position.set(car.x,24,car.z+15);camera.lookAt(car.x,0,car.z)
     audio.engine(s.t,Math.abs(car.speed),true,s.lights)
+    if(chasing&&(!s.target||s.stop))resolved=s.t+5
+    chasing=!!s.target&&!s.stop
+    music.update({cue:chasing?'chase':'station',speed:Math.abs(car.speed),pursuit:chasing,
+      clear:!chasing&&resolved>s.t,base:s.lights?2:0})
     audio.update(s.t,sky.night,life.rain,0,0)
     el('header small').textContent=sky.clock+'  /  $'+b.cash+'  /  FUEL '+b.fuel+'%'
     el('aside strong').textContent=garages[b.ride]+' · '+Math.round(Math.abs(car.speed)*2.237)+' mph'
@@ -156,9 +165,13 @@ export function driveTown(scene,renderer){
     el('footer strong').textContent=s.timer?s.notice:s.stop?'Brake near the sedan · E for curbside handoff':s.target?
       'Pursuit · '+Math.ceil(distance(car,s.target))+' m · Hold within 11 m for 2 s · '+Math.ceil(s.remaining)+' s':
       b.ride?'Personal vehicle · Esc to return':s.lights?'E behind brown sedan · Traffic stop':'P pursuit at station · Green dots are parked cars'
+    const dest=s.stop||s.target||(!b.ride?{x:-34,z:2}:null)
+    const goal=s.stop?'Approach the stopped vehicle':s.target?'Follow the suspect with lights on':b.ride?'Explore the district':'Sheriff’s office · P to start a pursuit'
+    el('#roadGuide').textContent=goal+(dest?' · '+Math.ceil(distance(car,dest))+' m':'')
+    guide.update(now,goal,input.consume('objective'),reduce,camera,dest&&distance(car,dest)>4?dest:null)
     map();renderer.render(scene,camera)
   }
-  window.roadStudy={state:s,bags:b}
+  window.roadStudy={state:s,bags:b,music:music.status}
   document.body.dataset.ready='true'
   requestAnimationFrame(frame)
 }

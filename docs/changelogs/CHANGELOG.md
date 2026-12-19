@@ -5,9 +5,13 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Adaptive music in the menu, Main Street, combat and district driving. Twelve cue sketches and four gang motifs react to mission and encounter state. Added Music volume and automatic ducking under command events.
+- Developer-only Music Studio with cue and gang auditions, live meters, layer mute and solo, a simulated encounter, [audio example](../../art/adaptive-score.mp3) and [studio guide](../../viewer/developer/music-studio.md).
 
 - Controller support in the town, Combat, Swamp Run and menus, and a controls page at `docs/mechanics/controls.html`.
 - Bayou Point (T4 on the Delta Loop) as an extra area of Swamp Crossing, written up in `bayou-point.md`, and a `scripts/git-sync.sh` helper that commits, pulls and pushes.
+- Tab recalls the active objective without pausing. Main Street, district driving and combat share a saved four-mode HUD, five-second reminders and directional guidance. Added packaged keyboard, focus and progression checks.
+
 - Eight CC0 firearm recordings for Chapter One and standalone combat, alternating takes, distance, stereo position and a short street reflection.
 - Hard Angles introduces a marked drum with a warning, a delayed blast, cover and distance effects, nearby glass damage, civilian reactions, smoke, debris and synthesized sound.
 - Chapter One interviews, signed testimony, four garage approaches, physical clues around Main Street, confirmation and three follow-ups at Reception. The notebook separates the official report and evidence custody and tracks outstanding work after the ending.

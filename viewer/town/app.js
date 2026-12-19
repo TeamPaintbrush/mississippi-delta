@@ -1,3 +1,6 @@
+import {street as streetScore} from '../music/director.js'
+import {playerMusic} from '../music/player.js'
+import {guidance} from './guidance.js'
 import {chapter,endings,interviews,approaches} from './chapter.js'
 import {driveTown} from './drive-town.js'
 import {district,daylight,trafficSpeed} from './living.js'
@@ -140,6 +143,9 @@ let environmentState={}
 let entered=false,paused=true,time=0,zoom=1,survey=false,flashRequest=false,noticeUntil=0
 const aim=new T.Vector3(player.x,0,player.z-2)
 const offset=new T.Vector3(13.5,23,24)
+input.disabled=true
+const music=playerMusic($('volume').parentElement,audio)
+let endingCue,endingUntil=0,lastCall=0
 const cameraYaw=Math.atan2(offset.x,offset.z)
 const reduced=$('reduced')
 reduced.checked=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -192,7 +198,8 @@ function setPause(value){
   paused=value
   input.clear();input.disabled=value
   audio.level(paused)
-  if(value) $('talkPrompt').hidden=$('interact').hidden=true
+  music.pause(paused)
+  if(value) $('talkPrompt').hidden=$('interact').hidden=$('vehiclePrompt').hidden=true
 }
 $('pauseButton').onclick=()=>{
   if(!entered)return
@@ -278,7 +285,24 @@ if([6,7,8].includes(cases.call.stage)){
   if(cases.call.stage===8)Object.assign(player,spot||{x:35,z:-5.55})
 }
 const refreshBoards=investigation(popup,cases,()=>radio,actor,resume,()=>sites.places,()=>indoors?world.places[building]:player,life)
-const objective=$('objective')
+const objective=$('objective'),bearing=$('bearing')
+$('environment').addEventListener('toggle',()=>{
+  if(!$('environment').open&&entered&&!paused)$('townCanvas').focus()
+})
+const guide=guidance($('hud'),$('quality').parentElement,audio)
+function missionStep(){
+  const {tracked,job,porch,call}=cases
+  if(cases.transporting)return ['transport','Moss Motor · Return the wrecker']
+  if(call.stage>=6||tracked==='alarm')return ['dispatch'+call.stage,'Dispatch']
+  if(tracked==='delivery')return [cases.chaseGoal||job.step,'Chapter One · Objective '+Math.min(5,job.step+1)+' / 5']
+  if(tracked==='porch')return [porch.step,'Side story · '+(porch.step+1)+' / 5']
+  if(tracked==='spill')return [cases.spill,'Street event']
+  if(activities[tracked]){
+    const n=cases.records[tracked].length
+    return [n,'Objective '+(n+1)+' / '+activities[tracked].steps.length]
+  }
+  return ['patrol','']
+}
 const caseLabel='The Last Delivery'
 const hudTitle=document.querySelector('#hud .eyebrow')
 const leadTitles={delivery:caseLabel,porch:'The Porch Light',alarm:'Picture House Alarm',spill:road.place.title}
@@ -291,6 +315,7 @@ const waypoint=new T.Mesh(new T.OctahedronGeometry(.24),new T.MeshBasicMaterial(
 waypoint.renderOrder=20
 waypoint.visible=false
 function briefing(){
+  bearing.hidden=true
   const call=radio.call
   const {tracked,job,porch}=cases
   if(cases.transporting){
@@ -339,9 +364,12 @@ function briefing(){
   const dx=target.x-player.x,dz=target.z-player.z
   const distance=Math.hypot(dx,dz)
   const direction=Math.atan2(dz,dx)+cameraYaw
-  const arrow=['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(direction*4/Math.PI)+8)%8]
+  bearing.hidden=false
+  bearing.classList.toggle('navigate',target!==nearest)
+  bearing.style.setProperty('--angle',direction+'rad')
+  bearing.textContent=target===nearest?'Press E to interact':Math.ceil(distance)+' m'+(driving?' · V to exit':'')
   const goal=counter?'Check the counter':here?beat.goal:indoors?'Exit to Main Street':'Enter the sheriff’s office'
-  objective.textContent=goal+' · '+(driving?'V to exit · '+Math.ceil(distance)+' m':target===nearest?'Press E':arrow+' '+Math.ceil(distance)+' m')
+  objective.textContent=goal
   const parent=indoors?room.scene:scene
   if(waypoint.parent!==parent)parent.add(waypoint)
   waypoint.visible=target!==nearest
@@ -369,6 +397,8 @@ function garage(operation='garage',id,approach=0){
   url.searchParams.set('mission','combat')
   life.save()
   url.searchParams.set('scene',operation)
+  url.searchParams.set('guidance',guide.mode)
+  url.searchParams.set('music',music.volume)
   url.searchParams.set('approach',approach)
   if(pursuit){
     url.searchParams.set('leg',leg)
@@ -397,6 +427,8 @@ function garage(operation='garage',id,approach=0){
   }
   function receive(event){
     if(event.source!==frame.contentWindow||event.origin!==location.origin)return
+    if(event.data?.type==='music-volume')music.save(event.data.value)
+    if(event.data?.type==='objective-mode')guide.save(event.data.mode)
     if(event.data?.type==='garage-ready')cancel.remove()
     if(event.data?.type==='garage-return'){
       const {report,sceneReport,choice,lost}=event.data
@@ -486,6 +518,8 @@ function describe(place){
       choices.replaceChildren()
       if(job.result){
         const file=chapter(cases)
+        endingCue=['honest','corrupt','keep'][outcomes.indexOf(job.result)]
+        endingUntil=time+12
         $('placeTitle').textContent='Case closed'
         $('placeText').textContent=['CHAPTER ONE   /   THE LAST DELIVERY',job.result[1],...file.lines.slice(2),file.progress].join('\n\n')
         $('closePlace').textContent='Continue exploring'
@@ -776,10 +810,13 @@ function loop(now){
     if(input.consume('KeyT')&&speaker&&!paused)talk(speaker,night,wet)
     environmentState=atmosphere
     flashRequest=false
+    music.update({...streetScore(cases,time<endingUntil?endingCue:null),voice:cases.call.stage!==lastCall})
+    lastCall=cases.call.stage
     audio.update(time,night,wet,indoors?0:Math.max(0,1-Math.min(Math.abs(car.x-player.x),Math.abs(wagon.x-player.x))/22),atmosphere.train)
     if(time>noticeUntil)$('event').classList.remove('show')
-    if(cases.call.stage<6&&!indoors&&!driving&&Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3&&!nearest)
-      objective.textContent='V · Enter '+fleet[unit.selectedIndex][0]
+    const nearVehicle=cases.call.stage<6&&!indoors&&!driving&&Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3&&!nearest
+    $('vehiclePrompt').hidden=!nearVehicle
+    if(nearVehicle)$('vehiclePrompt').textContent='V · Enter '+fleet[unit.selectedIndex][0]
     $('district').textContent=driving?'Patrol · '+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:player.z>12?'The porches':player.x>24?'The quiet end of Main':'Bayou Main Street'
   }
   if(model){
@@ -800,6 +837,12 @@ function loop(now){
   const height=indoors?.43*zoom:survey?1.9:zoom
   camera.position.copy(aim).addScaledVector(offset,height)
   camera.lookAt(aim)
+  if(!paused){
+    const [step,caption]=missionStep()
+    if($('objectiveStep').textContent!==caption)$('objectiveStep').textContent=caption
+    const key=[cases.tracked,step,indoors?building:'street'].join('/')
+    guide.update(now,key,input.consume('objective'),reduced.checked,camera,waypoint.visible?waypoint.position:null,waypoint)
+  }
   keepCharacterVisible()
   renderer.render(indoors?room.scene:scene,camera)
   fpsFrames++;fpsTime+=elapsed
@@ -817,7 +860,7 @@ window.townStudy={getState:()=>({
   ready:visible,tracked:cases.tracked,records:cases.records,spill:cases.spill,step:cases.job.step,result:cases.job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
   motion:activeMotion,time,nearest:nearest?.title||null,
   building:indoors?room.title:null,wagon:{...wagon},car:{...car},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
-  audio:audio.ctx?.state||"idle",clock:daylight(life.minutes),incident:life.incident,night:daylight(life.minutes).night,rain:Number(rain.value)/100,environment:environmentState,fps:lastFPS,occluded,buildings:world.places.length,obstacleCount:world.obstacles.length
+  music:music.status(),audio:audio.ctx?.state||"idle",clock:daylight(life.minutes),incident:life.incident,night:daylight(life.minutes).night,rain:Number(rain.value)/100,environment:environmentState,fps:lastFPS,occluded,buildings:world.places.length,obstacleCount:world.obstacles.length
 })}
 
 }

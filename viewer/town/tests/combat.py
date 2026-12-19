@@ -48,8 +48,12 @@ with sync_playwright() as pw:
     page.click('#combat')
     page.wait_for_selector('body[data-ready=true]')
     assert page.is_disabled('button[data-stage="1"]')
+    page.select_option('#objectiveMode','minimal')
     page.click('#begin')
+    assert page.locator('#fightGuide').evaluate("e=>getComputedStyle(e).opacity==='0'")
+    page.keyboard.press('Tab')
     page.evaluate('tick()')
+    assert page.locator('#fightGuide').evaluate("e=>getComputedStyle(e).opacity==='1'")
     state = lambda: page.evaluate('combatStudy.getState()')
     page.wait_for_function('combatStudy.getState().gunfire.decoded===8',polling=100)
     assert state()['actor']=='investigator' and state()['gun']=='Levee'

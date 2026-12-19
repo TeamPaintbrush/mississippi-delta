@@ -1,8 +1,10 @@
+import {playerMusic} from './music/player.js'
 // Menu effects share the slideshow fade. Audio starts only on user input.
 const canvas=document.getElementById('weather')
 const ctx=canvas.getContext('2d')
 const volume=document.getElementById('volume')
 const home=document.getElementById('home')
+const music=playerMusic(volume.parentElement,{get ctx(){return audio},get out(){return master}})
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let scene=0, rain=0, audio, master, wind
 const particles=Array.from({length:330},()=>[Math.random(),Math.random(),Math.random()])
@@ -100,6 +102,8 @@ export function ambience(index){
   scene=index
   document.getElementById('level').value=volume.value+'%'
   if(!audio)return
+  music.pause(home.hidden||document.hidden)
+  music.update({cue:'menu',base:0})
   wind.frequency.setTargetAtTime(scene===1?3400:530,audio.currentTime,.45)
   const target=home.hidden||document.hidden?0:Number(volume.value)*.002
   master.gain.setTargetAtTime(target,audio.currentTime,.18)

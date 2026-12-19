@@ -7,6 +7,13 @@ export class KeyboardInput {
     this.once=new Set()
     window.addEventListener('keydown',e=>{
       if(this.disabled||e.ctrlKey||e.metaKey||e.altKey)return
+      if(e.code==='Tab'){
+        // Shift+Tab and all menu/form navigation remain native.
+        if(!document.body.dataset.guidance||e.shiftKey||![document.body,document.getElementById('townCanvas')].includes(e.target))return
+        e.preventDefault()
+        if(!e.repeat)this.once.add('objective')
+        return
+      }
       // Keep native slider, select and button navigation while allowing WASD.
       if(['INPUT','SELECT','BUTTON','SUMMARY','TEXTAREA'].includes(e.target.tagName)
         && !['KeyW','KeyA','KeyS','KeyD','KeyE','KeyT','KeyF','KeyR','KeyV','KeyI','KeyL','ShiftLeft','ShiftRight','Escape'].includes(e.code))return

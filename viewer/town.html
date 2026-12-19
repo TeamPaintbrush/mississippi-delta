@@ -9,18 +9,21 @@
   <label class="unit">Patrol vehicle <select id="unit"></select></label>
   <button id="enter" disabled>Preparing Main Street…</button>
   <button id="runLink" hidden>Swamp run · Gym bag</button>
-  <small>WASD to walk · Shift to run · E at a door · T to talk · F for light<br>V at vehicle · L lights / siren · R for dispatch in Explore town · Esc to pause</small>
+  <small>WASD to walk · Shift to run · E at a door · T to talk · F for light<br>V at vehicle · L lights / siren · R for dispatch in Explore town · Tab for objective · Esc to pause</small>
 </section>
 <aside id="hud" hidden>
- <div class="eyebrow">EXPLORING</div><h2 id="district">Bayou Main Street</h2>
+ <div class="eyebrow">EXPLORING</div><div id="objectiveStep"></div>
  <p id="objective">Follow the storefronts, cross the road,<br>and take the long way past the porches.</p>
+ <div id="bearing" hidden></div>
+ <h2 id="district">Bayou Main Street</h2>
  <div id="status"><i></i><span id="clockLabel">Golden hour</span></div>
 </aside>
 <div id="talkPrompt" hidden><kbd>T</kbd><span id="speakerName"></span></div>
+<div id="vehiclePrompt" hidden></div>
 <div id="interact" hidden><kbd>E</kbd><span id="placeName"></span></div>
 <div id="event" role="status" aria-live="polite"></div>
-<footer id="hints" hidden><span>W A S D <b>MOVE</b></span><span>SHIFT <b>RUN</b></span><span>E <b>LOOK</b></span><span>T <b>TALK</b></span><span>V <b>VEHICLE</b></span><span>I <b>BAGS</b></span><span id="radioHint">R <b>RADIO</b></span><button id="pauseButton">ESC · PAUSE</button></footer>
-<details id="environment"><summary>☷ &nbsp; Atmosphere</summary>
+<footer id="hints" hidden><span>W A S D <b>MOVE</b></span><span>TAB <b>OBJECTIVE</b></span><span>E <b>LOOK</b></span><span>T <b>TALK</b></span><span>V <b>VEHICLE</b></span><span>I <b>BAGS</b></span><span id="radioHint">R <b>RADIO</b></span><button id="pauseButton">ESC · PAUSE</button></footer>
+<details id="environment"><summary>☷ &nbsp; Atmosphere &amp; HUD</summary>
  <label>Time of day <output id="dayOutput">Sunset</output><input id="day" type="range" min="0" max="100" step="0.01" value="75"></label>
  <label class="check"><input id="autoDay" type="checkbox" checked> 24-hour cycle</label>
  <label class="check"><input id="autoRain" type="checkbox" checked> Changing weather</label>

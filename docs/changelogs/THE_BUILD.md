@@ -6,13 +6,17 @@ What the project is built with today. History is in the [changelog](CHANGELOG.md
 
 ## Profiles
 
+The [studio guide](../../viewer/developer/music-studio.md) covers the four-file developer archive, offline tests and optional MP3 capture. The player build embeds the [Web Audio score](../../viewer/music/README.md). No music service or audio download is required. Only the developer archive includes the studio page.
+
+Run `python3 viewer/town/tests/guidance.py` after repackaging. It checks the live Tab reminder, five-second timeout, mission progression, edge arrow, menu focus, HUD settings, reload and dispatch. Use `python3 viewer/town/tests/mission.py --chase=alley` for reminders across all five pursuit legs. Run `python3 viewer/town/tests/gamepad.py --package` to check the simulated controller against the offline download.
+
 The town build embeds eight MP3 takes via Vite. Check [provenance](../../viewer/combat/sounds/README.md) before replacing audio. Run `python3 viewer/town/tests/combat.py` for decoding, playback, ignition and reset. Run `python3 viewer/town/tests/mission.py --entrances` to confirm that the embedded Moss Motor approaches load the same clips without the fuel drum.
 
 | Profile | Purpose | Status | Where it runs | Notes |
 |---|---|---|---|---|
 | local-dev | Development | Active | Vite server on this PC | No env file needed |
 | PC download | Playtesting | Active | `Deputy.zip`, `Town.zip`, opened in a browser | |
-| developer tools | Cast and asset review | Active | `viewer/developer/` | Not part of player builds |
+| developer tools | Cast, assets and Music Studio | Active | `viewer/developer/` | Not part of player builds |
 | production | Released game | Not decided | | Engine and platform open; PC first |
 
 ## Tech stack
