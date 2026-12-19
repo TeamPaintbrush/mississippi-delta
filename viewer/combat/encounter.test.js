@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {blocked} from '../town/simulation.js'
+import * as T from 'three'
+import {alley,entries,rush,spots,parking} from './alleys.js'
+import {legs,total} from '../town/pursuit.js'
 import {trace,encounter,pistols,cover,missionCover,shotPath,drift,advanceFuel} from './encounter.js'
 
 function tick(game,count=1,input={}){
@@ -604,4 +607,300 @@ test('nearby civilians react to an explosion even without a new shot',()=>{
   tick(game)
   assert.ok(game.state.events.some(e=>e.type==='blast'))
   assert.ok(game.state.civilians.some(a=>a.reason==='Explosion'))
+})
+
+test('alley chase sends every wave before the scene can clear',()=>{
+  // Building the alley paints its signs, so stand in for the browser canvas.
+  const ink=new Proxy({},{get:(_,key)=>key==='measureText'?()=>({width:10}):()=>ink,set:()=>true})
+  globalThis.document??={createElement:()=>({getContext:()=>ink})}
+  for(const [index,leg] of legs.entries()){
+    const solids=alley(new T.Group(),index,'alley').reset()
+    for(const p of entries)assert.equal(blocked(p.x,p.z,solids),false,'entry '+p.x+','+p.z)
+    const game=encounter(solids,pistols.delta,false,0,false,null,true,Array(leg.waves[0]).fill([0,0]),rush(index))
+    const {state}=game
+    assert.equal(state.waves,leg.waves.length)
+    const idle={x:0,z:0,aim:{x:0,z:0}}
+    for(let i=0;i<400&&state.pending;i++){
+      for(const a of state.foes)a.hp=0
+      state.player.hp=100
+      game.step(.1,idle)
+      if(state.pending)assert.equal(state.police.clear,false)
+    }
+    assert.equal(state.foes.length,total(leg))
+    assert.equal(state.wave,leg.waves.length)
+    for(const a of state.foes.slice(leg.waves[0]))assert.equal(blocked(a.x,a.z,solids),false)
+  }
+})
+
+test('called backup follows the officer and shoots without hitting them',()=>{
+  const rules={bounds:{left:-15,right:15,back:-8.75,front:19.5},entries:[],waves:[],support:2}
+  const game=encounter([],pistols.delta,false,0,false,null,true,[[0,-4]],rules)
+  const {state}=game
+  Object.assign(state.foes[0],{cool:99})
+  Object.assign(state.player,{x:0,z:4})
+  for(let i=0;i<200&&state.foes[0].hp;i++)game.step(.05,{x:0,z:0,aim:{x:0,z:9}})
+  assert.equal(state.support.length,2)
+  assert.equal(state.foes[0].hp,0)
+  assert.equal(state.player.hp,100)
+})
+
+test('alley gunmen use doors and used supplies return only out of sight',()=>{
+  const solids=alley(new T.Group(),1,'alley').reset()
+  for(const p of spots)assert.equal(blocked(p.x,p.z,solids),false,'spot '+p.x+','+p.z)
+  const game=encounter(solids,pistols.delta,false,0,false,null,true,Array(3).fill([0,0]),rush(1))
+  const {state}=game
+  const idle={x:0,z:0,aim:{x:0,z:0}}
+  for(const a of state.foes)a.hp=0
+  for(let i=0;i<60&&!state.arrivals.length;i++)game.step(.1,idle)
+  assert.equal(state.foes.length,3)
+  for(let i=0;i<20&&state.foes.length===3;i++)game.step(.1,idle)
+  assert.ok(state.foes.slice(3).every(a=>a.from))
+  const box=state.pickups[0],old={x:box.x,z:box.z}
+  box.taken=true
+  state.seen=()=>true
+  for(let i=0;i<100;i++){state.player.hp=100;game.step(.1,idle)}
+  assert.equal(box.taken,true)
+  state.seen=p=>p.z<10
+  state.player.hp=100;game.step(.1,idle)
+  assert.equal(box.taken,false)
+  assert.ok(box.z>=10&&(box.x!==old.x||box.z!==old.z))
+})
+
+test('alley backup follows across the big lot and gunmen keep apart',()=>{
+  const solids=alley(new T.Group(),0,'alley').reset()
+  const game=encounter(solids,pistols.delta,false,0,false,null,true,Array(4).fill([0,0]),{...rush(0),waves:[]})
+  const {state}=game
+  Object.assign(state.player,{x:-1,z:18})
+  for(const [i,a] of state.foes.entries())Object.assign(a,{x:-6+i*4,z:-7,cool:99})
+  const aim={x:-1,z:19}
+  game.step(.05,{x:0,z:0,aim,backup:true})
+  for(let i=0;i<120;i++){state.player.hp=100;game.step(.05,{x:0,z:0,aim})}
+  const partner=state.police.partner
+  assert.ok(partner&&Math.hypot(partner.x-state.player.x,partner.z-state.player.z)<4.5)
+  const live=state.foes.filter(a=>a.hp&&!a.outcome)
+  for(const [i,a] of live.entries())for(const b of live.slice(i+1))assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>1.5)
+})
+
+test('a parked vehicle sometimes charges, hurts without killing, wrecks and unloads',()=>{
+  for(const [index] of legs.entries()){
+    const solids=alley(new T.Group(),index,'alley').reset()
+    for(const spec of parking[index]){
+      const luck=[0,.2,.99]
+      const rules={...rush(index),waves:[],cars:[spec],luck:()=>luck.shift()??.99}
+      const game=encounter(solids,pistols.delta,false,0,false,null,true,[[0,-7]],rules)
+      const {state}=game
+      // One gunman stays up, holding fire, so the scene remains open.
+      Object.assign(state.foes[0],{cool:999})
+      const car=state.cars[0]
+      Object.assign(state.player,{x:car.x+car.dx*6,z:car.z+car.dz*6,hp:30})
+      const idle={x:0,z:0,aim:{x:0,z:0}}
+      for(let i=0;i<200&&(car.mode!=='out'||car.backdoor>0);i++)game.step(.05,idle)
+      assert.equal(car.mode,'out','stretch '+(index+1))
+      assert.ok(state.player.hp>=1&&state.player.hp<30)
+      assert.ok(state.foes.length>1&&state.foes.length<=(spec.kind===1?6:4))
+      assert.equal(state.ambush,0)
+      assert.equal(state.pending,0,'vehicle crews do not use up a wave')
+      solids.splice(solids.indexOf(car.box),1)
+    }
+  }
+})
+
+test('a pass that rolls no ambush leaves the vehicle parked until the next one',()=>{
+  let rolls=0
+  const game=encounter([],pistols.delta,false,0,false,null,true,[[0,-7]],
+    {bounds:{left:-15,right:15,back:-8.75,front:19.5},entries:[],waves:[],cars:[{x:0,z:10,heading:0,kind:0}],luck:()=>{rolls++;return .99}})
+  const {state}=game
+  state.foes[0].cool=999
+  const idle={x:0,z:0,aim:{x:0,z:0}}
+  const stand=(z,count)=>{for(let i=0;i<count;i++){Object.assign(state.player,{x:0,z,hp:100});game.step(.05,idle)}}
+  stand(5,20)
+  assert.equal(rolls,1)
+  stand(-8,5);stand(5,5)
+  assert.equal(rolls,2)
+  assert.equal(state.cars[0].mode,'parked')
+})
+
+
+// One vehicle on an empty floor, with the officer six metres in front of it.
+function ambush(rolls,extra={}){
+  const luck=[0,.2,...rolls]
+  const game=encounter([],pistols.delta,false,0,false,null,true,[[0,-7]],
+    {bounds:{left:-20,right:20,back:-20,front:20},entries:[],waves:[],cars:[{x:0,z:0,heading:0,kind:0}],luck:()=>luck.shift()??.99,...extra})
+  const {state}=game
+  state.foes[0].cool=999
+  Object.assign(state.player,{x:6,z:0,hp:100})
+  const run=(seconds,input={})=>{for(let i=0;i<seconds*20;i++)game.step(.05,{x:0,z:0,aim:{x:0,z:0},...input})}
+  return {game,state,car:state.cars[0],run}
+}
+
+test('the vehicle floors whoever it hits, and a dive gets clear of it',()=>{
+  const hit=ambush([])
+  hit.run(2.2)
+  assert.ok(hit.state.player.hp<100&&hit.state.player.knocked>0)
+  const clear=ambush([])
+  clear.run(1.45)
+  clear.game.step(.05,{x:0,z:1,aim:{x:0,z:0},dive:true})
+  clear.run(.6)
+  assert.ok(clear.state.player.hp>=90&&!clear.state.player.knocked,'clear of the vehicle, if not of the passenger')
+  assert.ok(clear.state.player.z>2)
+})
+
+test('the vehicle runs over gunmen in its way',()=>{
+  const {state,run}=ambush([])
+  run(1.3)
+  Object.assign(state.foes[0],{x:3,z:0,cool:999})
+  run(.9)
+  assert.equal(state.foes[0].hp,0)
+})
+
+test('three shots into a revving vehicle stop the charge',()=>{
+  const {game,state,car,run}=ambush([])
+  run(.1)
+  assert.equal(car.mode,'rev')
+  for(let i=0;i<3;i++){
+    Object.assign(state.player,{cool:0})
+    game.step(.05,{x:0,z:0,aim:{x:0,z:0},fire:true})
+    game.step(.05,{x:0,z:0,aim:{x:0,z:0}})
+    run(.2)
+  }
+  run(1.5)
+  assert.equal(car.damage,3)
+  assert.equal(state.player.hp,100)
+  assert.equal(car.mode,'out')
+})
+
+test('a wreck can back up for a second run, or burn and blow up',()=>{
+  const again=ambush([.1])
+  again.game.state.cars[0].x=0
+  const modes=new Set()
+  for(let i=0;i<200;i++){again.run(.05);modes.add(again.car.mode)}
+  assert.ok(modes.has('reverse'))
+  assert.equal(again.car.mode,'out')
+  const fire=ambush([.3])
+  const events=[]
+  for(let i=0;i<200;i++){fire.run(.05);events.push(...fire.state.events.map(e=>e.type))}
+  assert.equal(fire.car.mode,'burnt')
+  assert.ok(events.includes('blast'))
+})
+
+test('a hurt driver gives up, and cuffing them earns a lead',()=>{
+  const {game,state,run}=ambush([.99,.99,0],{lead:'A lead'})
+  run(5)
+  const driver=state.foes.find(a=>a.driver)
+  assert.equal(driver.outcome,'Surrendered')
+  Object.assign(state.player,{x:driver.x+1,z:driver.z,hurt:0,knocked:0,raised:0,action:''})
+  for(let i=0;i<60&&driver.outcome!=='Arrested';i++)game.step(.05,{x:0,z:0,aim:driver,cuff:true})
+  assert.equal(driver.outcome,'Arrested')
+  assert.equal(state.lead,true)
+  assert.equal(state.police.notice,'A lead')
+})
+
+test('a van lets a second crew out of the back and the scene waits for them',()=>{
+  const {state,car,run}=ambush([],{cars:[{x:0,z:0,heading:0,kind:1}]})
+  for(let i=0;i<200&&car.mode!=='out';i++)run(.05)
+  const first=state.foes.length
+  assert.equal(state.ambush,1)
+  run(2.5)
+  assert.equal(state.foes.length,first+2)
+  assert.equal(state.ambush,0)
+})
+
+test('the passenger hits an officer who stands still and misses one who moves',()=>{
+  const still=ambush([])
+  still.run(1.45)
+  assert.equal(still.state.player.hp,92)
+  const moving=ambush([])
+  moving.run(1.1)
+  moving.run(.35,{z:1})
+  assert.equal(moving.state.player.hp,100)
+})
+
+test('a vehicle through a fuel drum sets it off and burns',()=>{
+  const drum={x:4,z:0,w:.86,d:.86,material:'metal',fuel:true,mesh:{visible:true}}
+  const solids=[drum]
+  const luck=[0,.2]
+  const game=encounter(solids,pistols.delta,false,0,false,null,true,[[0,-7]],
+    {bounds:{left:-20,right:20,back:-20,front:20},entries:[],waves:[],cars:[{x:-2,z:0,heading:0,kind:0}],luck:()=>luck.shift()??.99})
+  game.state.foes[0].cool=999
+  Object.assign(game.state.player,{x:9,z:0,hp:100})
+  const events=[]
+  for(let i=0;i<80;i++){game.step(.05,{x:0,z:0,aim:{x:0,z:0}});events.push(...game.state.events.map(e=>e.type))}
+  assert.ok(events.includes('blast'))
+  assert.equal(solids.includes(drum),false)
+  assert.equal(game.state.cars[0].ending,'fire')
+})
+
+test('the last stretch sends a second vehicle in behind the first',()=>{
+  assert.equal(rush(4).ambushes,2)
+  assert.equal(rush(0).ambushes,1)
+  const {state,run}=ambush([],{ambushes:2,cars:[{x:0,z:0,heading:0,kind:0},{x:0,z:12,heading:0,kind:0}]})
+  run(2.6)
+  assert.ok(state.cars.every(c=>c.mode!=='parked'))
+})
+
+test('walking over a case in the alley heals a wounded officer even with a full pouch',()=>{
+  const {game,state}=ambush([],{cars:[]})
+  state.medical.kits=3;state.medical.bleeding=true;Object.assign(state.player,{x:15,z:0,hp:41})
+  Object.assign(state.medical.supplies[0],{x:15,z:0,taken:false})
+  game.step(.05,{x:0,z:0,aim:{x:0,z:0}})
+  assert.equal(state.player.hp,81)
+  assert.equal(state.medical.kits,3)
+  assert.equal(state.medical.bleeding,false)
+  assert.equal(state.medical.supplies[0].taken,true)
+})
+
+// An alley with the backup already standing beside the officer.
+function squad(extra={}){
+  const scene=ambush([],{cars:[],...extra})
+  const {game,state}=scene
+  const idle={x:0,z:0,aim:{x:0,z:0}}
+  const run=(seconds,input={})=>{for(let i=0;i<Math.round(seconds*20);i++){state.foes[0].cool=999;state.player.hurt=0;game.step(.05,{...idle,...input})}}
+  return {...scene,run,press:input=>game.step(.05,{...idle,...input})}
+}
+
+test('calling one officer or two starts a cooldown',()=>{
+  const one=squad()
+  one.press({backup:true})
+  assert.equal(Math.ceil(one.state.backupWait),60)
+  one.run(4)
+  assert.ok(one.state.police.partner)
+  assert.equal(one.state.support.length,0)
+  const two=squad()
+  two.press({backup2:true})
+  assert.equal(Math.ceil(two.state.backupWait),90)
+  two.run(4)
+  assert.ok(two.state.police.partner&&two.state.support.length===1)
+  two.press({backup:true})
+  assert.ok(two.state.backupWait<90,'no new call while cooling down')
+})
+
+test('a downed officer can be brought back twice, then is lost',()=>{
+  const {state,run,press}=squad()
+  press({backup:true})
+  run(4)
+  const officer=state.police.partner
+  for(const downs of [1,2]){
+    officer.hp=0
+    run(.1)
+    assert.equal(officer.downs,downs)
+    Object.assign(state.player,{x:officer.x+1,z:officer.z})
+    run(2.2,{assist:true})
+    assert.equal(officer.hp,60)
+  }
+  officer.hp=0
+  run(.1)
+  assert.equal(officer.dead,true)
+})
+
+test('a downed officer is lost if nobody reaches them in 30 seconds',()=>{
+  const {state,run,press}=squad()
+  press({backup:true})
+  run(4)
+  const officer=state.police.partner
+  officer.hp=0
+  Object.assign(state.player,{x:18,z:18})
+  run(29)
+  assert.ok(!officer.dead)
+  run(1.5)
+  assert.equal(officer.dead,true)
 })

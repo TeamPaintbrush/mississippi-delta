@@ -9,7 +9,7 @@ const validActor=actor=>actor==='deputy'||actor==='investigator'
 
 export function physicalEvidence(drops){
   return drops.filter(d=>d.secured).map(d=>({
-    id:d.id,type:'Physical',weapon:crew[d.id].gun,suspect:crew[d.id].name,
+    id:d.id,type:'Physical',weapon:crew[d.id%crew.length].gun,suspect:crew[d.id%crew.length].name,
     collector:d.secured,source:'Recovered on scene',condition:'Clean'
   }))
 }

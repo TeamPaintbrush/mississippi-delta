@@ -19,7 +19,7 @@ export function intake(source,slots){
       point:stopPoint,people:wanted?[members[7],members[6]]:[members[11]]}
   }
   if(!Object.hasOwn(scenes,source)||!Array.isArray(slots)||!slots.length||slots.length>2)return
-  const count=source.startsWith('leg')?legs[Number(source.slice(3))].spawns.length:source==='combat2'?4:source==='garage'||source.startsWith('combat')?3:2
+  const count=source.startsWith('leg')?legs[Number(source.slice(3))].named:source==='combat2'?4:source==='garage'||source.startsWith('combat')?3:2
   if(!slots.every((s,i)=>Number.isInteger(s)&&s>=0&&s<count&&slots.indexOf(s)===i))return
   const [title,x,z]=scenes[source]
   const people=slots.map(i=>{

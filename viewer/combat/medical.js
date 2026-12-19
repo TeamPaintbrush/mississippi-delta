@@ -21,7 +21,14 @@ export function firstAid(state,pouch,solids,trace){
     medical.available=''
     if(!input.heal&&!input.assist)release=false
     for(const p of medical.supplies){
-      if(!p.taken&&medical.kits<3&&accessible(p,.9)){
+      if(p.taken||!accessible(p,.9))continue
+      // In the alleys a case patches you up on the spot, so a full pouch never wastes it.
+      if(state.aggressive&&player.hp&&player.hp<100){
+        const gain=Math.min(40,100-player.hp)
+        p.taken=true;player.hp+=gain;medical.bleeding=false
+        state.events.push({type:'treated'})
+        notify('First aid · +'+gain+' HP')
+      }else if(medical.kits<3){
         p.taken=true;medical.kits++
         state.events.push({type:'pickup'})
         notify('First-aid kit collected')

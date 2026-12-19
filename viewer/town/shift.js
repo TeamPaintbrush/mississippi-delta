@@ -47,7 +47,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
   for(const source of ['garage',...legs.map((_,i)=>'leg'+i)]){
     const prior=data.receipts?.[source]
     receipts[source]={mask:Number.isInteger(prior?.mask)?prior.mask&7:0,
-      evidence:[0,1,2,3].includes(prior?.evidence)?prior.evidence:0}
+      evidence:Number.isInteger(prior?.evidence)&&prior.evidence>0&&prior.evidence<=20?prior.evidence:0}
   }
   function receipt(source,report,count=0){
     const prior=receipts[source]
@@ -58,7 +58,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
     })
     enqueue(queue,source,fresh)
     if(count>prior.evidence){
-      ledger.apply('evidence',count-prior.evidence)
+      for(let left=count-prior.evidence;left>0;left-=4)ledger.apply('evidence',Math.min(4,left))
       prior.evidence=count
     }
   }
@@ -148,9 +148,9 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       if(action==='restart')chase.legs=[]
       else if(action==='withdraw')chase.lost=true
       else if(action==='clear'){
-        const next=restorePursuit({...chase,legs:[...chase.legs,{outcomes:report,secured:summary?.secured,backup:summary?.backup}]})
+        const next=restorePursuit({...chase,legs:[...chase.legs,{outcomes:report,secured:summary?.secured,backup:summary?.backup,tally:summary?.tally,lead:summary?.lead}]})
         if(next.legs.length!==leg+1)return false
-        receipt('leg'+leg,report,summary.secured)
+        receipt('leg'+leg,report.slice(0,legs[leg].named),summary.secured)
         chase=next
       }else return false
       tracked='delivery'

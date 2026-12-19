@@ -23,7 +23,7 @@ export function policing(state,solids,trace,move,unit){
     if(distance(player,a)>12||!clear(player,a))return announce('Move closer with a clear view')
     state.events.push({type:'order'})
     p.delay=1.35
-    const pressure=4+(p.partner?2:0)+(a.hp<75?2:0)+(a.loading?2:0)+
+    const pressure=4+(p.partner?.hp?2:0)+(a.hp<75?2:0)+(a.loading?2:0)+
       (distance(player,a)<5?2:0)+(foes.filter(armed).length===1?2:0)
     if(pressure<a.morale)return announce('“Drop the weapon!” · '+a.role+' refused')
     a.mode='Hands up';a.outcome='Surrendered'
@@ -36,6 +36,9 @@ export function policing(state,solids,trace,move,unit){
       if(!p.eta){
         const start=[[-9,1],[9,1],[-9,-5],[9,-5]].map(([x,z])=>({x,z}))
           .filter(b=>!blocked(b.x,b.z,solids)&&foes.every(a=>distance(a,b)>1))
+        // In the alleys they run in right beside you.
+        if(state.aggressive)start.splice(0,start.length,...[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5],[2.5,2.5],[-2.5,-2.5]]
+          .map(([x,z])=>({x:player.x+x,z:player.z+z})).filter(b=>!blocked(b.x,b.z,solids)&&foes.every(a=>distance(a,b)>1)))
         const b=near(start,player)
         if(!b){p.eta=.5;return}
         p.partner={...unit(b.x,b.z,0),gun:player.gun,raised:0,action:'',ammo:1,mode:'Assist'}
@@ -43,7 +46,9 @@ export function policing(state,solids,trace,move,unit){
       }
     }
     const officer=p.partner
-    if(!officer)return
+    if(!officer||officer.hp===0)return
+    // While gunmen are up in the alleys, the encounter moves this officer and returns fire.
+    if(state.aggressive&&!p.clear&&foes.some(armed))return
     officer.pace=0
     const target=near(p.drops.filter(d=>!d.secured),officer)??player
     if(target!==task){task=target;plan=0}
@@ -57,7 +62,7 @@ export function policing(state,solids,trace,move,unit){
     }
     plan-=dt
     if(plan<=0){
-      steps=route(officer,solids,foes,b=>distance(b,target)*2)
+      steps=route(officer,solids,foes,b=>distance(b,target)*2,state.bounds)
       plan=.6
     }
     while(steps.length&&distance(officer,steps.at(-1))<.15)steps.pop()
@@ -83,7 +88,7 @@ export function policing(state,solids,trace,move,unit){
     player.cuffing=false
     for(const [i,a] of foes.entries()){
       if(armed(a)||p.drops.some(d=>d.id===i))continue
-      p.drops.push({x:a.x,z:a.z,id:i,weapon:crew[i].gun,secured:''})
+      p.drops.push({x:a.x,z:a.z,id:i,weapon:crew[i%crew.length].gun,secured:''})
     }
     if(!player.hp)return
     const drop=near(p.drops.filter(d=>!d.secured&&close(player,d)),player)
@@ -111,16 +116,17 @@ export function policing(state,solids,trace,move,unit){
             a.outcome='Arrested';a.mode='Cuffed';p.prompt=''
             player.cuffing=false
             state.events.push({type:'cuffs'})
-            announce(a.role+' arrested')
+            if(a.driver)state.lead=true
+            announce(a.driver&&state.leadText?state.leadText:a.role+' arrested')
           }
         }
       }
     }
     if(drop&&!drop.secured)p.prompt+=(p.prompt?'   ·   ':'')+'G · Secure '+drop.weapon
     const wasClear=p.clear
-    p.clear=!foes.some(hostile)
+    p.clear=!state.pending&&!state.ambush&&!foes.some(hostile)
     if(p.clear){
-      const pending=foes.some(a=>eligible(a)||!a.hp&&!a.stable)||p.drops.some(d=>!d.secured)
+      const pending=state.officerDown||foes.some(a=>eligible(a)||!a.hp&&!a.stable)||p.drops.some(d=>!d.secured)
       if(!pending||wasClear&&input.finish)state.result='Street secured'
     }
   }

@@ -8,6 +8,16 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Reordered the open task summary around Chapter One completion and retained the wider roadmap and deferred music work for later.
 
 ### Added
+- Ambush vehicles in the alley chase. A parked car, pickup, SUV or van may rev, charge in a straight line, scatter crates and dumpsters, wreck and let one to three gunmen out.
+- Ambush extras: parking places and vehicle types change each time; doors swing open; a hit floors the officer for a fall and get-up; gunmen in the way are run down and backup is shoved aside; three shots stop or swerve the vehicle; a wreck may back up for a second run, flip, or burn and explode; the driver is sometimes left hurt.
+- More ambush danger: a passenger fires during the charge, vans drop a second crew from the back, a radio shout and tire squeal warn of it, fuel drums can be ploughed into or shot, and the last stretch sends two vehicles.
+- A hurt driver now gives up; cuffing them adds a lead to the chase Action Report.
+- In the alley chase, walking over a first-aid case heals a wounded officer at once, even with all three kits carried.
+- Alley backup can be shot down. Hold T beside a downed officer within 30 seconds; they can be brought back twice.
+- Call one officer (B, 60 second cooldown) or two (Shift + B, 90 seconds).
+- Right click now reloads; Q switches pistols. R still reloads.
+- You now leave the cruiser by the driver’s door, and walk round to it to get in.
+- Dive out of the way: Space, or crouch while running (LT + B on a controller).
 - Chapter One controls guide with Xbox, PlayStation and keyboard diagrams in each download. Fixed combat movement triggering D-pad commands.
 - Adaptive music in the menu, Main Street, combat and district driving. Twelve cue sketches and four gang motifs react to mission and encounter state. Added Music volume and automatic ducking under command events.
 - Developer-only Music Studio with cue and gang auditions, live meters, layer mute and solo, a simulated encounter, [audio example](../../art/adaptive-score.mp3) and [studio guide](../../viewer/developer/music-studio.md).
@@ -44,6 +54,12 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Location and gang documents, game mechanics and a State of Decay 2 comparison.
 
 ### Changed
+- Combat has a larger health bar, a bar over the officer for a few seconds after a hit, and right click to switch pistols.
+- Alley gunmen step out of doors on the edge buildings. Each stretch has six ammo boxes and four first-aid kits, and used ones come back only off screen.
+- The Officer down screen shows only the next step. After a second time down in the alley chase, Call for more backup brings two officers who follow and return fire.
+- The alley chase runs stretch to stretch with no briefing or report screens: an Action Report badge, a Street secured banner and the next area's name show while you play. One combined report follows Warehouse 41. Sound and display settings carry between fights.
+- Delta General and Magnolia Diner doors take you straight inside. Their conversations and jobs happen at the counter instead of in a pop-up on the street.
+- The alley chase has three waves of gunmen on each of its five stretches (56 in all), more aggressive crews, resupply between waves, and alleys about twice as long with side lanes and more cover. Extra gunmen are taken by county; only the original suspects need booking.
 - The swamp town map is now marked as the chosen final look for the town.
 - Old road-network maps are now assigned to locations as map references and new areas: ghost hamlet (Swamp Crossing), farm grid (Levee Road), floodplain road (Town at the Water), service row (Rest Stops), bluff approach (Memphis) and industrial outskirts (Bayou Main Street). Building totals updated.
 - Swamp Crossing now opens with a wooden bridge and causeway over open water, with every building in weathered wood and rust, to match the concept image. All six locations gained a look and feel section.
@@ -52,5 +68,6 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Cypress Hounds, Switchyard Nine and Cutbank Union are now Gator Boys, Piney Woods Outlaws and Black Bayou Reapers.
 
 ### Fixed
+- Alley backup now follows you through the bigger lot and returns fire. Gunmen spread around you instead of piling up, and half of them fight from cover.
 
 ### Removed

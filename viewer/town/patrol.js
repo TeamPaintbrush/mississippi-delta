@@ -18,7 +18,8 @@ export function clearLane(box,x,z,obstacles,traffic){
     !traffic.some(b=>Math.abs(x-b.x)<4.75&&Math.abs(z-b.z)<2)
 }
 export function exitPoint(box,obstacles,traffic){
-  for(const dz of [1.6,-1.6]){
+  // The cruiser faces east, so the driver's door is on its north side.
+  for(const dz of [-1.6,1.6]){
     const z=box.z+dz
     if(!blocked(box.x,z,obstacles)&&!traffic.some(v=>Math.abs(v.x-box.x)<4&&Math.abs(v.z-z)<1.55))
       return {x:box.x,z,heading:dz>0?0:Math.PI}

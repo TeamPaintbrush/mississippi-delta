@@ -40,7 +40,7 @@ export function sidearm(parent,cool){
 }
 
 export function supplies(scene,audio){
-  const boxes=ammoSpots.map(([x,z])=>{
+  function ammoBox([x,z]){
     const g=new T.Group()
     g.position.set(x,.06,z)
     box(g,0x384936,0,.14,0,.61,.28,.35,.03)
@@ -48,7 +48,8 @@ export function supplies(scene,audio){
     for(const i of [-1,0,1])box(g,0xffdc90,.12*i,.327,0,.06,.018,.24)
     scene.add(g)
     return g
-  })
+  }
+  const boxes=ammoSpots.map(ammoBox)
   const brass=Array.from({length:36},()=>{
     const mesh=round(scene,0xe6b257,0,0,0,.015,.056)
     mesh.visible=false
@@ -63,7 +64,12 @@ export function supplies(scene,audio){
     c.v.set(-z*speed-s*.7,1.27,s*speed-z*.7)
   }
   function tick(dt,pickups){
-    boxes.forEach((b,i)=>b.visible=!pickups[i].taken)
+    // Boxes follow their pickups, which can move and outnumber the street's three.
+    pickups.forEach((p,i)=>{
+      boxes[i]??=ammoBox([p.x,p.z])
+      boxes[i].position.x=p.x;boxes[i].position.z=p.z
+      boxes[i].visible=!p.taken
+    })
     for(const c of brass){
       if(!c.mesh.visible)continue
       c.age+=dt

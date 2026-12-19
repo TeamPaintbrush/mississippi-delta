@@ -29,6 +29,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {makeWorld} from './world.js'
 import {makeWeather} from './weather.js'
+import {legs} from './pursuit.js'
 import {KeyboardInput} from './input.js'
 import {makeShop} from './shops.js'
 import {conversation,closestSpeaker} from './dialogue.js'
@@ -85,7 +86,8 @@ function toggleCar(){
     cases.park(cruiser)
     cruiser.speed=0;signal=0
   }else if(Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3){
-    ride={enter:true,spot:{...player},left:.85}
+    // Walk round to the driver's door, unless it is blocked.
+    ride={enter:true,spot:exitPoint(cruiser,world.obstacles,[car,wagon])??{...player},left:.85}
     torch.visible=false
     survey=false
     $('survey').textContent='Survey the block'
@@ -386,6 +388,21 @@ function activity(id){
     if(cases.progress(id,key,choice))announce(sites.target(id)?.goal||activities[id].title+' · Filed')
   }]))
 }
+let fightSettings
+// Times the officer has gone down in this chase, and whether more backup was called.
+let chaseDowns=0,moreBackup=false
+// Short notices that sit above the fight and clear themselves.
+function banner(id,text){
+  document.getElementById(id)?.remove()
+  const note=document.createElement('div')
+  note.id=id
+  note.className='banner'
+  note.setAttribute('role','status')
+  if(id==='reportBadge')note.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 14h7M9 17h4"/></svg>'
+  note.append(text)
+  note.onanimationend=e=>{if(e.target===note)note.remove()}
+  document.body.append(note)
+}
 function garage(operation='garage',id,approach=0){
   const pursuit=operation==='chase'
   const leg=cases.chase?.legs.length
@@ -400,7 +417,14 @@ function garage(operation='garage',id,approach=0){
   url.searchParams.set('guidance',guide.mode)
   url.searchParams.set('music',music.volume)
   url.searchParams.set('approach',approach)
+  if(fightSettings){
+    url.searchParams.set('volume',fightSettings.volume)
+    url.searchParams.set('calm',fightSettings.calm?'1':'0')
+  }
   if(pursuit){
+    url.searchParams.set('done',JSON.stringify(cases.chase.legs))
+    url.searchParams.set('downs',chaseDowns)
+    if(moreBackup)url.searchParams.set('help','1')
     url.searchParams.set('leg',leg)
     url.searchParams.set('route',cases.chase.route)
     if(cases.details?.backup||cases.chase.legs.some(l=>l.backup))url.searchParams.set('support','1')
@@ -429,14 +453,28 @@ function garage(operation='garage',id,approach=0){
     if(event.source!==frame.contentWindow||event.origin!==location.origin)return
     if(event.data?.type==='music-volume')music.save(event.data.value)
     if(event.data?.type==='objective-mode')guide.save(event.data.mode)
+    if(event.data?.type==='fight-settings')fightSettings={volume:event.data.volume,calm:event.data.calm}
+    if(event.data?.type==='garage-ready'&&pursuit){
+      frame.focus()
+      banner('stretchName',(leg+1)+'/'+legs.length+' · '+legs[leg].title)
+    }
     if(event.data?.type==='garage-ready')cancel.remove()
     if(event.data?.type==='garage-return'){
       const {report,sceneReport,choice,lost}=event.data
       let advance=false
       if(pursuit){
-        const action=lost||choice==='withdraw'?'withdraw':choice==='restart'?'restart':report?'clear':null
+        const action=lost||choice==='withdraw'?'withdraw':choice==='restart'||choice==='backup'?'restart':report?'clear':null
         if(action&&!cases.pursue(leg,action,report,sceneReport))return
         advance=!!action
+        if(action==='restart'){
+          chaseDowns++
+          if(choice==='backup')moreBackup=true
+        }
+        if(!cases.pursuing){chaseDowns=0;moreBackup=false}
+        if(action==='clear'&&cases.pursuing){
+          banner('stretchDone','Street secured')
+          banner('reportBadge','Action Report')
+        }
       }else if(report){
         if(operation==='yard')sceneReport.recovery=choice==='drive'&&!cases.call.stage?'drive':'dispatch'
         const saved=id?cases.progress(id,sites.target(id).step[0],approach,report,sceneReport):cases.advance(false,3,approach,report,sceneReport,choice)
@@ -461,6 +499,8 @@ function describe(place){
     if(place===escort.target(indoors))return escort.interact()
     return announce(cases.call.goal)
   }
+  // Shop doors let you straight in. The clues and jobs are waiting at the counter.
+  if(!indoors&&[1,2].includes(world.places.indexOf(place)))return changeArea(true,world.places.indexOf(place))
   const choices=$('decisions')
   choices.replaceChildren()
   $('placeTitle').textContent=place.title

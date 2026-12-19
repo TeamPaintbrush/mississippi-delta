@@ -3,8 +3,8 @@ import {playerMusic} from '../music/player.js'
 import {guidance} from '../town/guidance.js'
 import {gunfire} from './gunfire.js'
 import {shift} from '../town/shift.js'
-import {alley} from './alleys.js'
-import {legs,routes,towCondition} from '../town/pursuit.js'
+import {alley,rush} from './alleys.js'
+import {legs,routes,towCondition,total,chaseTotals,reviewLine} from '../town/pursuit.js'
 import {wrecker} from '../fleet/wrecker.js'
 import {district} from '../town/living.js'
 import {witness,updateRescue} from './rescue.js'
@@ -56,10 +56,11 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       <section class="post"><small>Bayou Main Street</small><strong id="missionName">Last Light</strong><span id="remaining"></span><div id="fightGuide"></div></section>
       <section class="life"><small>${officer}${kit.vest?' · vest':''}</small><div><b id="health">100</b> HP</div><div class="track"><div id="healthFill"></div></div><div id="condition"></div><div id="kits"></div></section>
       <section class="ammo"><small id="weapon"></small><div><b id="rounds"></b> / <span id="reserve"></span> spare</div><div id="statusText"></div></section>
-      <div class="legend">TAB OBJECTIVE · Z CLEAR STREET · X COMMAND · B BACKUP · HOLD E CUFF · G SECURE WEAPON · M AID · I INVENTORY · ESC PAUSE</div>
+      <div class="legend">SPACE OR RUN+CROUCH DIVE · TAB OBJECTIVE · Z CLEAR STREET · X COMMAND · B BACKUP · HOLD E CUFF · G SECURE WEAPON · M AID · I INVENTORY · ESC PAUSE</div>
       <div id="radioUnit"></div><div id="custody"><span id="dispatchText"></span><b id="policeAction"></b><span id="handoff"></span></div>
       <div id="bagStrip">Cash $${dutyStock.cash}　Product ${dutyStock.product}　<span id="onScene"></span>　Gear <span id="gearCount"></span>　Fuel ${dutyStock.fuel}%</div>
       <div id="cross"></div>
+      <div id="selfBar" hidden><u></u></div>
     </div>
     <section id="introFight">
       <div id="fightMain">
@@ -150,12 +151,26 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   const offset=new T.Vector3(2.5,22,15),yaw=Math.atan2(offset.x,offset.z)
   const weather=makeWeather(scene,renderer,world,audio,()=>{})
   $('calm').checked=matchMedia('(prefers-reduced-motion: reduce)').matches
-  $('fightVolume').oninput=()=>{audio.volume=Number($('fightVolume').value)/100}
+  // The town page remembers these between fights.
+  if(params.has('calm'))$('calm').checked=params.get('calm')==='1'
+  if(params.has('volume')){
+    $('fightVolume').value=params.get('volume')
+    audio.volume=Number($('fightVolume').value)/100
+  }
+  // A chase runs straight from stretch to stretch, with no briefing in between.
+  if(chase)$('introFight').hidden=true
+  $('fightVolume').oninput=()=>{audio.volume=Number($('fightVolume').value)/100;keepSettings()}
+  $('calm').onchange=keepSettings
+  function keepSettings(){
+    if(embedded)window.parent.postMessage({type:'fight-settings',volume:Number($('fightVolume').value),calm:$('calm').checked},'*')
+  }
   const sources=await loadModels()
   const hero=fighter(scene,sources[Number(kit.actor==='investigator')],null,kit)
   const other=kit.actor==='deputy'?'investigator':'deputy'
   const partner=fighter(scene,sources[Number(other==='investigator')],null,{actor:other,vest:true})
-  const drops=crew.map(c=>{
+  // A chase needs a model for every gunman across its waves.
+  const roster=Array.from({length:chase?total(legs[leg])+10:crew.length},(_,i)=>crew[i%crew.length])
+  const drops=roster.map(c=>{
     const model=equipment(c.gun)
     model.rotation.x=Math.PI/2
     scene.add(model)
@@ -181,7 +196,8 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     $('combatUI').append(eli.label)
   }
   const disguise=create(crew[2],scene)
-  const opponents=crew.map(c=>fighter(scene,sources[c.base],c,kit))
+  const helpers=(chase?[0,1]:[]).map(()=>fighter(scene,sources[Number(other==='investigator')],null,{actor:other,vest:true}))
+  const opponents=roster.map(c=>fighter(scene,sources[c.base],c,kit))
   const models=[hero,...opponents]
   const markers=opponents.map(()=>{
     const line=document.createElement('div')
@@ -195,12 +211,17 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   })
   const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-1.18)
   const cursor=new T.Vector2(),aim=new T.Vector3()
-  let padAim=null,firing=false,tap=false,paused=true,clock=0,hit=0,ending=0,last=0,redraw=true
+  let selfHp=100,selfShown=0,padAim=null,firing=false,tap=false,paused=true,clock=0,hit=0,ending=0,last=0,redraw=true
   function startGame(){
     if(yard&&!solids.some(b=>b.wrecker))solids.push({x:5.9,z:-5.85,w:5.5,d:2,wrecker:true,material:'metal'})
-    const match=encounter(solids,issued.guns[0],kit.vest,stage,kit.pouch,issued,embedded&&!garage,chase?legs[leg].spawns:null)
+    const match=encounter(solids,issued.guns[0],kit.vest,stage,kit.pouch,issued,embedded&&!garage,chase?Array(legs[leg].waves[0]).fill([0,0]):null,chase?{...rush(leg),support:params.get('help')==='1'?2:0}:null)
     if(chase){
       arena.setup(match.state)
+      // Supplies only come back outside the picture.
+      match.state.seen=p=>{
+        projected.set(p.x,.4,p.z).project(camera)
+        return Math.abs(projected.x)<1.12&&Math.abs(projected.y)<1.12
+      }
       if(route==='contain'||params.get('support')==='1')match.state.police.eta=.7
     }else if(embedded){
       const [lookout,leader,runner]=match.state.foes
@@ -220,11 +241,13 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     return match
   }
   function returnToStreet(choice='stay'){
-    if(chase&&game.state.result==='Officer down')choice='restart'
+    if(chase&&game.state.result==='Officer down'&&choice!=='backup')choice='restart'
     const report=game.state.result==='Street secured'?game.state.foes.map(a=>a.outcome||(a.stable?'Stabilized':'Injured')):null
     const {police,eli}=game.state
     const sceneReport={backup:!!police.partner,aid:!!eli?.treated,secured:police.drops.filter(item=>item.secured).length}
     if(yard)sceneReport.condition=towCondition(game.state.towHits||0)
+    if(chase&&game.state.lead)sceneReport.lead=true
+    if(chase)sceneReport.tally={hits:game.state.hits,shots:game.state.shots,seconds:game.state.elapsed}
     window.parent.postMessage({type:'garage-return',report,sceneReport,seconds:clock,choice,lost:game.state.result==='Trail lost'},'*')
   }
   let game=startGame()
@@ -268,8 +291,11 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     padAim=null
     cursor.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
   }
+  const officerTags=[]
   canvas.addEventListener('pointermove',pointer)
   canvas.addEventListener('pointerdown',e=>{
+    // Right click reloads, the same as R.
+    if(e.button===2&&!paused&&!game.state.result)keys.once.add('KeyR')
     if(e.button||paused||game.state.result)return
     pointer(e);tap=true;firing=true
   })
@@ -395,6 +421,16 @@ export async function combat(scene,renderer,makeWorld,loadModels){
        s.foes.filter(a=>a.stable).length+' stabilized · '+s.medical.used+' kits used · '+s.crowd.calls+' witness calls · '+s.crowd.directed+' directed to cover · '+s.hits+' hits from '+s.shots+' shots · '+s.elapsed.toFixed(1)+' seconds'):
       'Take cover during reloads. A red AIM warning means a suspect has lined up a shot.'
     $('introFight').querySelector('.keys').hidden=end
+    // Going down shows only what to do next.
+    $('introFight').classList.toggle('down',end&&s.result==='Officer down')
+    $('introFight').classList.toggle('inside',!!embedded)
+    // The last stretch reviews the whole chase.
+    if(end&&chase&&leg===4&&s.result==='Street secured'){
+      $('fightTitle').textContent='Action Report'
+      $('brief').textContent=reviewLine(chaseTotals([...JSON.parse(params.get('done')||'[]'),
+        {outcomes:s.foes.map(a=>a.outcome||(a.stable?'Stabilized':'Injured')),secured,lead:s.lead,
+          tally:{hits:s.hits,shots:s.shots,seconds:s.elapsed}}]))
+    }
     $('begin').textContent=end?'Play again':'Resume'
     $('fightMain').querySelectorAll('.exitChoice').forEach(b=>b.remove())
     const option=(label,choice)=>{
@@ -429,7 +465,9 @@ export async function combat(scene,renderer,makeWorld,loadModels){
         $('begin').textContent='Recover job slip · Return to patrol'
         $('brief').textContent='The trail went cold. Eli is safe and you still have the envelope.'
       }else if(s.result==='Officer down'){
-        $('begin').textContent='Restart pursuit · Eli is safe'
+        $('begin').textContent='Try again'
+        // This is at least the second time down.
+        if(Number(params.get('downs'))>=1&&params.get('help')!=='1')option('Call for more backup','backup')
       }
       if(!s.result)option('Break off · Retrieve job slip','withdraw')
     }
@@ -486,7 +524,8 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     if(paused&&!redraw)return
     redraw=false
     const {player,foes}=game.state
-    const center=new T.Vector3(player.x*.08,0,-1.6+player.z*.055)
+    // The alleys are bigger than the screen, so the camera follows the officer.
+    const center=chase?new T.Vector3(player.x*.7,0,player.z*.85-.5):new T.Vector3(player.x*.08,0,-1.6+player.z*.055)
     camera.position.copy(center).add(offset)
     camera.lookAt(center);camera.updateMatrixWorld()
     if(!paused){
@@ -507,8 +546,8 @@ export async function combat(scene,renderer,makeWorld,loadModels){
         const aiding=casualty?.injured&&Math.hypot(player.x-casualty.x,player.z-casualty.z)<=1.8&&keys.keys.has('KeyT')
         game.step(dt,{...keys.read(yaw),aim,fire:!aiding&&(keys.consume('PadFire')||keys.keys.has('PadFire')||tap||firing),reload:keys.consume('KeyR'),
           heal:keys.keys.has('KeyM'),assist:!aiding&&keys.keys.has('KeyT'),
-          evacuate:keys.consume('KeyZ'),order:keys.consume('KeyX'),backup:keys.consume('KeyB'),cuff:keys.keys.has('KeyE'),
-          recover:keys.consume('KeyG'),finish:keys.consume('Enter'),holster:keys.consume('KeyH'),light:keys.consume('KeyF'),switchGun:keys.consume('KeyQ'),crouch:keys.keys.has('KeyC')})
+          evacuate:keys.consume('KeyZ'),order:keys.consume('KeyX'),...((b)=>({backup:b&&!keys.keys.has('ShiftLeft'),backup2:b&&keys.keys.has('ShiftLeft')}))(keys.consume('KeyB')),cuff:keys.keys.has('KeyE'),
+          recover:keys.consume('KeyG'),finish:keys.consume('Enter'),holster:keys.consume('KeyH'),light:keys.consume('KeyF'),switchGun:keys.consume('KeyQ'),dive:keys.consume('Space')||keys.keys.has('ShiftLeft')&&keys.consume('KeyC'),crouch:keys.keys.has('KeyC')})
         arena?.step(game.state,dt,$('calm').checked)
         if(casualty)updateRescue(casualty,game.state,dt,aiding)
         if(!embedded&&game.state.result==='Street secured'&&save.complete(stage,game.state))duty.clearCombat(stage,game.state)
@@ -517,7 +556,12 @@ export async function combat(scene,renderer,makeWorld,loadModels){
         ending+=dt
         for(const a of [player,...foes]){a.kick=0;a.pace=0;if(!a.hp)a.down+=dt}
         game.state.events.length=0
-        if(ending>.86){panel(true);return}
+        if(ending>.86){
+          // Mid-chase, hand straight to the next stretch.
+          if(chase&&leg<4&&game.state.result==='Street secured'){paused=true;keys.disabled=true;returnToStreet()}
+          else panel(true)
+          return
+        }
       }
     }
     const sky=life.advanceSky(paused?0:dt)
@@ -527,7 +571,24 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     const units=[player,...foes]
     models.forEach((model,i)=>{
       model.pivot.visible=!!units[i]&&!units[i].concealed&&units[i].outcome!=='Escaped'
-      if(model.pivot.visible)model.pose(units[i],dt)
+      if(!model.pivot.visible)return
+      model.pose(units[i],dt)
+      if(units[i]===player){
+        // Knocked flat and getting back up, or diving clear.
+        const flat=player.knocked>0?Math.min(1,(1.3-player.knocked)/.18,player.knocked/.4):0
+        const dive=player.dive>0?Math.sin(Math.PI*player.dive/.35):0
+        if(flat||dive){
+          model.pivot.rotation.x=dive*1.1-flat*1.45
+          model.pivot.position.y+=flat*.2+dive*.25
+        }
+      }
+      // Walk out of the doorway rather than appearing in front of it.
+      const {from,x,z}=units[i]
+      if(from){
+        const left=1-Math.max(0,Math.min(1,(game.state.elapsed-from.at)/.55))
+        model.pivot.position.x+=(from.x-x)*left
+        model.pivot.position.z+=(from.z-z)*left
+      }
     })
     const {civilians,crowd}=game.state
     const driver=foes[2]
@@ -559,6 +620,11 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     $('crowdNotice').hidden=!crowd.time
     $('crowdNotice').textContent=crowd.notice
     const police=game.state.police
+    helpers.forEach((model,i)=>{
+      const officer=game.state.support[i]
+      model.pivot.visible=!!officer
+      if(officer)model.pose(officer,dt)
+    })
     partner.pivot.visible=!!police.partner
     if(police.partner)partner.pose(police.partner,dt)
     for(const m of markers.slice(foes.length))m.tag.hidden=m.line.hidden=true
@@ -568,13 +634,26 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       b.mesh.rotation.y=b.yaw
     }
     supply.tick(dt,game.state.pickups)
-    effects.tick(paused?0:dt,stage===2&&solids.find(b=>b.fuse>0))
-    const allowShake=stage>0&&!$('calm').checked
+    effects.tick(paused?0:dt,(stage===2||chase)&&solids.find(b=>b.fuse>0))
+    const allowShake=(stage>0||chase)&&!$('calm').checked
     shake=allowShake?shake*Math.exp(-16*dt):0
     for(const event of game.state.events){
       if(event.type==='blast'){
         const power=effects.burst(event,player)
         if(allowShake)shake=Math.max(shake,.35*power)
+        continue
+      }
+      if(event.type==='squeal'){audio.chirp(1900,.5,1.3,.8);audio.noise(.5,3000,.6);continue}
+      if(event.type==='driveby'){audio.noise(.12,2600,1.3);audio.noise(.2,700,.8);continue}
+      if(event.type==='dive'){audio.noise(.22,700,.5);continue}
+      if(event.type==='tire'){audio.noise(.12,3600,1);audio.chirp(1500,.1,1.2);continue}
+      if(event.type==='rev'||event.type==='crash'||event.type==='smash'){
+        if(event.type==='rev'){audio.noise(1.1,200,1.1);audio.chirp(70,1,1.4,1.3)}
+        else if(event.type==='smash')audio.noise(.3,2400,.9)
+        else{
+          audio.noise(.8,900,1.6);audio.noise(.3,4200,.7)
+          if(allowShake)shake=Math.max(shake,.35)
+        }
         continue
       }
       if(event.type!=='shot'){
@@ -592,7 +671,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       if(own)supply.eject(hero.muzzle,player)
       if(own&&event.end.hit)hit=.135
       shots.play(own?player.gun.name:null,event.a,player,own?player.gun.pitch:.78)
-      effects.emit(models[units.indexOf(event.a)].muzzle,event.path,own,stage)
+      effects.emit((helpers[game.state.support.indexOf(event.a)]??models[units.indexOf(event.a)]).muzzle,event.path,own,stage)
       deflections+=event.path.length-1
       if(allowShake)shake=Math.max(shake,own?.085*player.gun.impulse:event.end.hit?.17:.026)
     }
@@ -639,8 +718,27 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       label.style.left=pt.x+'px';label.style.top=(pt.y+21)+'px'
     }
     const radio=$('radioUnit')
-    radio.hidden=!police.partner
-    if(police.partner){
+    radio.hidden=!police.partner||chase
+    // Each officer in the alleys gets a tag with their state and the time left to reach them.
+    if(chase){
+      const squad=[police.partner,...game.state.support]
+      while(officerTags.length<squad.length){
+        const tag=document.createElement('div')
+        tag.className='officerTag'
+        radio.after(tag);officerTags.push(tag)
+      }
+      officerTags.forEach((tag,i)=>{
+        const officer=squad[i]
+        tag.hidden=!officer||!!game.state.result
+        if(tag.hidden)return
+        const pt=screen(officer,officer.hp?2.12:1)
+        tag.style.left=pt.x+'px';tag.style.top=pt.y+'px'
+        tag.classList.toggle('down',!officer.hp)
+        tag.textContent=officer.hp?'BACKUP · '+officer.hp:officer.dead?'OFFICER LOST':
+          'OFFICER DOWN · '+Math.ceil(officer.left??30)+' s · HOLD T'
+      })
+    }
+    if(police.partner&&!chase){
       const pt=screen(police.partner,2.12)
       radio.style.left=pt.x+'px';radio.style.top=pt.y+'px'
       radio.textContent='BACKUP'
@@ -648,16 +746,17 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     const med=game.state.medical
     cases.forEach(({bag,label},i)=>{
       const p=med.supplies[i],pt=screen(p,.54)
+      bag.position.set(p.x,.09,p.z)
       bag.visible=!p.taken;label.hidden=p.taken
       label.style.left=pt.x+'px';label.style.top=pt.y+'px'
     })
     const critical=player.hp<=30
     $('condition').textContent=!player.hp?'DOWN':(critical?'NO SPRINT':player.hp<100?'WOUNDED':'HEALTHY')+
       (med.bleeding&&!police.clear?' · BLEEDING':'')
-    $('kits').textContent='M · FIRST AID  × '+med.kits
+    $('kits').textContent='M · FIRST AID  × '+med.kits+(chase?'  ·  B BACKUP '+(game.state.backupWait>0?Math.ceil(game.state.backupWait)+' s':'READY'):'')
     $('healthFill').style.background=critical?'#ff755b':med.bleeding?'#ffab62':'#efca8f'
     $('dispatchText').textContent=med.time?med.notice:police.time?police.notice:police.eta?'Backup · '+police.eta.toFixed(1)+'s':''
-    $('policeAction').textContent=med.prompt||[police.prompt,med.available].filter(Boolean).join(' · ')
+    $('policeAction').textContent=game.state.aidProgress?'Aiding officer · '+Math.floor(game.state.aidProgress*100)+'%':med.prompt||[police.prompt,med.available].filter(Boolean).join(' · ')
     const rescue=game.state.eli
     $('handoff').textContent=rescue?.injured?'Hold T near Eli · '+Math.floor(rescue.aid/1.25*100)+'%':rescue?.escort?'Stay close to Eli · Escort west ←':police.clear?'Street clear · Enter to hand off and return to station':''
     if(chase)$('handoff').textContent=game.state.chase.hint
@@ -665,7 +764,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     if(!paused){
       const phase=rescue?.injured?'aid':rescue?.escort?'escort':police.clear?'clear':'engage'
       const gate=chase&&leg<4&&police.clear
-      const target=gate?{x:0,y:.7,z:route==='depot'?4.5:-7}:rescue&&!rescue.safe?{x:rescue.x,y:2.5,z:rescue.z}:null
+      const target=gate?{x:0,y:.7,z:route==='depot'?17.5:-7}:rescue&&!rescue.safe?{x:rescue.x,y:2.5,z:rescue.z}:null
       const goal=chase?game.state.chase.hint.split(' · ').slice(0,leg===4?2:1).join(' · '):
         rescue?.injured?'Reach Eli and hold T to help him':rescue?.escort?'Escort Eli to the west exit':
         police.clear?'Press Enter to hand off the scene':garage?'Protect Eli and secure the garage':
@@ -678,8 +777,16 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     $('onScene').classList.toggle('unfiled',pending>0)
     $('gearCount').textContent=dutyStock.gear+' seals · '+game.state.weapons.length+(game.state.weapons.length===1?' pistol':' pistols')
     $('health').textContent=player.hp
+    // The bar over the officer appears only for a few seconds after a hit.
+    if(player.hp<selfHp)selfShown=clock+3
+    selfHp=player.hp
+    const self=$('selfBar'),above=screen(player,2.35)
+    self.hidden=clock>=selfShown||!player.hp
+    self.style.left=above.x+'px';self.style.top=above.y+'px'
+    self.firstChild.style.width=player.hp+'%'
+    self.firstChild.style.background=player.hp<=30?'#ff755b':'#efca8f'
     $('healthFill').style.width=player.hp+'%'
-    $('remaining').textContent=foes.filter(a=>hostile(a)&&a.mode!=='Flee').length+' / '+foes.length+' HOSTILES'
+    $('remaining').textContent=foes.filter(a=>hostile(a)&&a.mode!=='Flee').length+' / '+foes.length+' HOSTILES'+(chase?' · WAVE '+game.state.wave+' / '+game.state.waves:'')
     $('rounds').textContent=player.ammo
     labels.forEach((label,i)=>{
       const p=game.state.pickups[i],pt=screen(p,.56)
@@ -701,6 +808,11 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     renderer.render(scene,camera)
   }
   document.body.dataset.ready='true'
+  if(chase){
+    window.focus();play(false)
+    // Browsers may hold sound until the first press in a new frame.
+    for(const type of ['keydown','pointerdown'])window.addEventListener(type,()=>audio.start().then(shots.prepare).catch(()=>{}),{once:true})
+  }
   if(embedded)window.parent.postMessage({type:'garage-ready'},'*')
   requestAnimationFrame(update)
   window.combatStudy={getState:()=>({

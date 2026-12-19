@@ -39,6 +39,10 @@ The current work is the Chapter One checklist above. The numbers below stay fixe
 - [ ] Review paired hand placement, door transitions and each vehicle with both leads.
 - [ ] Playtest the economy and review threshold before extending beyond patrol.
 
+## Later missions
+
+- [ ] Pick ambushes for future missions from [the ambush ideas](docs/mechanics/ambushes.md).
+
 ## Custody, economy and driving
 
 - [x] Offer combat arrests through dispatch in batches of two. Preserve search, rear seats, intake, Holding, individual disposition and filed arrest history per officer.

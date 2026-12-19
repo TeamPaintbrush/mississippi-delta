@@ -597,7 +597,6 @@ with sync_playwright() as pw:
         print('At',page.evaluate('townStudy.getState().nearest'),flush=True)
         if x in (-14,3):
             page.keyboard.press('KeyE')
-            page.click('#transfer')
             page.wait_for_function("townStudy.getState().indoors && townStudy.getState().nearest==='Main Street'")
             walk(0,-.8)
             page.wait_for_selector('#talkPrompt:visible')

@@ -608,7 +608,7 @@ test('six counters change staff at night and restore their day workers without d
   assert.equal(models.length,12)
 })
 
-import {routes,legs,restorePursuit,pursuitStep,towCondition,dispositions} from './pursuit.js'
+import {routes,legs,restorePursuit,pursuitStep,towCondition,dispositions,total,chaseTotals} from './pursuit.js'
 
 function rescuedShift(route){
   let data
@@ -616,15 +616,15 @@ function rescuedShift(route){
   for(const place of [0,1,2,3])assert.ok(load().advance(false,place,0,['Arrested','Detained','Escaped'],null,route))
   return load
 }
-const legReport=(i,value='Surrendered')=>legs[i].spawns.map(()=>value)
+const legReport=(i,value='Surrendered')=>Array(total(legs[i])).fill(value)
 const handoff={backup:true,secured:0,aid:false}
 for(const route of routes){
   test(route+' validates gates, timeout, officer down, backup and warehouse handoff',()=>{
-    const s={x:0,z:route==='depot'?5:-7,hp:100,police:{clear:true},elapsed:0,result:''}
+    const s={x:0,z:route==='depot'?18:-7,hp:100,police:{clear:true},elapsed:0,result:''}
     for(let i=0;i<4;i++){
       const result=changes=>pursuitStep({...s,...changes},i,route).result
       assert.equal(result({}),'Street secured')
-      for(const changes of [{z:-s.z},{x:3},{police:{clear:false}}])assert.equal(result(changes),'')
+      for(const changes of [{z:route==='depot'?-7:18},{x:3},{police:{clear:false}}])assert.equal(result(changes),'')
       const elapsed={alley:50,depot:40,contain:65}[route]
       assert.equal(result({elapsed}),'Trail lost')
       assert.equal(result({elapsed,police:{clear:true,partner:{}}}),'Street secured')
@@ -669,7 +669,7 @@ for(const route of routes){
 }
 test('bad pursuit saves stop at the last valid checkpoint',()=>{
   assert.equal(restorePursuit({route:'bogus',legs:[]}),null)
-  for(const bad of [null,{...handoff,outcomes:[]},{...handoff,outcomes:legReport(1),secured:3}]){
+  for(const bad of [null,{...handoff,outcomes:[]},{...handoff,outcomes:legReport(1),secured:13}]){
     assert.equal(restorePursuit({route:'depot',legs:[{...handoff,outcomes:[]},bad]}).legs.length,1)
   }
 })
@@ -757,7 +757,8 @@ test('all porch, road clearance and Picture House paths survive checkpoints',()=
 test('each pursuit leg preserves mixed outcomes in spawn order for all routes',()=>{
   for(const route of routes)for(const [index,leg] of legs.entries()){
     const prefix=legs.slice(0,index).map((_,i)=>({...handoff,outcomes:legReport(i)}))
-    for(const outcomes of combinations(leg.spawns.map(()=>dispositions))){
+    const mixed=dispositions.map((_,shift)=>Array.from({length:total(leg)},(_,i)=>dispositions[(i+shift)%dispositions.length]))
+    for(const outcomes of [...mixed,Array(leg.named).fill('Arrested')]){
       const saved={route,legs:[...prefix,{outcomes,backup:false,secured:0}]}
       const restored=restorePursuit(JSON.parse(JSON.stringify(saved)))
       assert.equal(restored.legs.length,index+1)
@@ -1000,4 +1001,20 @@ test('minimal and cinematic wait for Tab and always visible never times out',()=
     assert.equal(step(100,2,mode,true,false).opacity,1)
     assert.equal(step(5100,2,mode,false,false).opacity,Number(mode==='always'))
   }
+})
+
+test('the chase review adds up every stretch and survives a reload',()=>{
+  const entry={outcomes:['Arrested','Injured','Escaped','Surrendered'],secured:2,backup:false,tally:{hits:3,shots:9,seconds:20}}
+  const saved=restorePursuit({route:'alley',legs:[{...entry,outcomes:[],secured:0},{...entry,outcomes:['Arrested','Injured'],secured:1}]})
+  assert.deepEqual(saved.legs[1].tally,entry.tally)
+  assert.deepEqual(chaseTotals([entry,entry]),{arrested:2,handed:2,down:2,escaped:2,secured:4,weapons:8,hits:6,shots:18,seconds:40})
+})
+
+
+test('a lead from a cuffed driver stays with the stretch and shows in the review',async()=>{
+  const {restorePursuit,chaseTotals,reviewLine,leads,legs,total}=await import('./pursuit.js')
+  const entry={outcomes:Array(total(legs[0])).fill('Arrested'),secured:0,backup:false,lead:true}
+  const chase=restorePursuit({route:'alley',legs:[entry]})
+  assert.equal(chase.legs[0].lead,true)
+  assert.ok(reviewLine(chaseTotals(chase.legs)).endsWith(leads[0]))
 })
