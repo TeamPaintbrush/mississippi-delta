@@ -1,3 +1,4 @@
+import {gamepad} from './town/gamepad.js'
 import portrait from './partners.png?inline'
 import {ambience} from './weather.js'
 import css from './menu.css?inline'
@@ -171,3 +172,4 @@ document.addEventListener('keydown',event=>{
     buttons[(current+(event.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()
   }else if(event.key==='Enter'&&document.activeElement===document.body)el('characters').click()
 })
+gamepad()

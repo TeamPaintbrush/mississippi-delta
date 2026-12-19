@@ -5,6 +5,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Controller support in the town, Combat, Swamp Run and menus, and a controls page at `docs/mechanics/controls.html`.
 - Bayou Point (T4 on the Delta Loop) as an extra area of Swamp Crossing, written up in `bayou-point.md`, and a `scripts/git-sync.sh` helper that commits, pulls and pushes.
 - Reference image gallery at the bottom of the Delta Loop map page, with click-to-enlarge.
 - Two-way links between the Delta Loop map and the Bayou Main Street maps (town, road, swamp-town and Chapter One block).

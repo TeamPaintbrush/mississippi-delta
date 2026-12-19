@@ -114,7 +114,7 @@ function changeArea(inside,index=0){
 }
 $('transfer').onclick=()=>changeArea(!indoors,world.places.indexOf(nearest))
 const camera=new T.PerspectiveCamera(42,1,.1,450)
-const input=new KeyboardInput(),audio=new TownAudio()
+const input=new KeyboardInput('town'),audio=new TownAudio()
 const player={x:-30,z:-7.7,heading:0}
 const car={x:-58,z:1.65,speed:4.2,direction:1}
 const wagon={x:62,z:-1.32,speed:5.1,cruise:5.1,direction:-1}
@@ -488,6 +488,7 @@ function loop(now){
     }
     if(input.consume('KeyV'))toggleCar()
     if(input.consume('KeyF')&&!driving)torch.visible=!torch.visible
+    if(input.zoom)zoom=T.MathUtils.clamp(zoom+input.zoom*dt*.9,.58,1.8)
     const intent=input.read(cameraYaw)
     if(driving){
       drive(cruiser,input.drive(),dt,world.obstacles,[car,wagon])

@@ -1,0 +1,97 @@
+"""Drive the built game with a simulated controller. Build the menu and town first."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+TOWN = (ROOT / "town-dist" / "Town.html").as_uri()
+MENU = (ROOT / "dist" / "Deputy.html").as_uri()
+
+A, B, RT, START, DOWN = 0, 1, 7, 9, 13
+
+FAKE = """
+window.pad={connected:true,mapping:'standard',axes:[0,0,0,0],
+  buttons:Array.from({length:17},()=>({pressed:false,value:0}))}
+navigator.getGamepads=()=>[window.pad]
+"""
+
+
+def hold(page, button, on):
+    page.evaluate("([i,on])=>{pad.buttons[i]={pressed:on,value:on?1:0}}", [button, on])
+
+
+def tap(page, button):
+    hold(page, button, True)
+    page.wait_for_timeout(700)
+    hold(page, button, False)
+    page.wait_for_timeout(700)
+
+
+def stick(page, x=0, y=0, rx=0, ry=0):
+    page.evaluate("a=>{pad.axes=a}", [x, y, rx, ry])
+
+
+def state(page, name):
+    return page.evaluate(f"window.{name}.getState()")
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    page.set_default_timeout(120000)
+    page.add_init_script(FAKE)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+
+    page.goto(MENU)
+    page.wait_for_timeout(1500)
+    tap(page, DOWN)
+    first = page.evaluate("document.activeElement.id")
+    tap(page, DOWN)
+    assert first and page.evaluate("document.activeElement.id") != first, "menu focus"
+    print("menu ok")
+
+    page.goto(TOWN)
+    page.wait_for_function("document.body.dataset.ready==='true'")
+    tap(page, START)
+    assert state(page, "townStudy")["entered"], "Start enters the town"
+    start = state(page, "townStudy")["player"]
+    stick(page, x=1)
+    page.wait_for_timeout(2500)
+    stick(page)
+    assert state(page, "townStudy")["player"]["x"] > start["x"] + .3, "stick walks"
+    tap(page, START)
+    assert state(page, "townStudy")["paused"], "Start pauses"
+    tap(page, B)
+    assert not state(page, "townStudy")["paused"], "B resumes"
+    print("town ok")
+
+    page.goto(TOWN + "?mission=combat")
+    page.wait_for_function("document.body.dataset.ready==='true'")
+    tap(page, START)
+    assert not state(page, "combatStudy")["paused"], "Start begins the fight"
+    stick(page, rx=1)
+    page.wait_for_timeout(1500)
+    shots = state(page, "combatStudy")["shots"]
+    hold(page, RT, True)
+    page.wait_for_timeout(3000)
+    hold(page, RT, False)
+    stick(page)
+    assert state(page, "combatStudy")["shots"] > shots, "RT fires"
+    tap(page, START)
+    assert state(page, "combatStudy")["paused"], "Start pauses the fight"
+    tap(page, START)
+    assert not state(page, "combatStudy")["paused"], "Start resumes the fight"
+    print("combat ok")
+
+    page.goto(TOWN + "?mission=run")
+    page.wait_for_function("!!window.runStudy")
+    page.wait_for_timeout(1500)
+    before = state(page, "runStudy")["player"]
+    stick(page, x=-1)
+    page.wait_for_timeout(2500)
+    stick(page)
+    assert state(page, "runStudy")["player"] != before, "stick walks in Swamp Run"
+    print("run ok")
+
+    assert not errors, errors
+    browser.close()

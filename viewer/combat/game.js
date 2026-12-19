@@ -71,7 +71,7 @@ export async function combat(scene,renderer,world,loadModels){
         </div>
       </aside>
     </section>`)
-  const audio=new TownAudio(),keys=new KeyboardInput()
+  const audio=new TownAudio(),keys=new KeyboardInput('combat')
   // Only use an installed voice. Captions and the radio cue work offline everywhere.
   const speech=window.speechSynthesis
   function issueOrder(words='Police! Drop the weapon!'){
@@ -145,7 +145,7 @@ export async function combat(scene,renderer,world,loadModels){
   })
   const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-1.18)
   const cursor=new T.Vector2(),aim=new T.Vector3()
-  let firing=false,tap=false,paused=true,clock=0,hit=0,ending=0,last=0,redraw=true
+  let padAim=null,firing=false,tap=false,paused=true,clock=0,hit=0,ending=0,last=0,redraw=true
   function startGame(){
     const match=encounter(solids,issued.guns[0],kit.vest,stage,kit.pouch,issued)
     if(garage){
@@ -200,6 +200,7 @@ export async function combat(scene,renderer,world,loadModels){
     return {x:(projected.x+1)*innerWidth/2,y:(1-projected.y)*innerHeight/2}
   }
   function pointer(e){
+    padAim=null
     cursor.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
   }
   canvas.addEventListener('pointermove',pointer)
@@ -391,9 +392,18 @@ export async function combat(scene,renderer,world,loadModels){
     if(!paused){
       if(keys.consume('Escape')||keys.consume('KeyI')){panel(!!game.state.result);return}
       clock+=dt;hit=Math.max(0,hit-dt)
+      if(keys.stick){
+        const {x,y}=keys.stick,length=Math.hypot(x,y)
+        padAim={x:(x*Math.cos(yaw)+y*Math.sin(yaw))/length,z:(-x*Math.sin(yaw)+y*Math.cos(yaw))/length}
+      }
+      // The controller holds a direction from the officer, so the crosshair follows them.
+      if(padAim){
+        projected.set(player.x+padAim.x*7,1.18,player.z+padAim.z*7).project(camera)
+        cursor.set(projected.x,projected.y)
+      }
       ray.setFromCamera(cursor,camera);ray.ray.intersectPlane(plane,aim)
       if(!game.state.result){
-        game.step(dt,{...keys.read(yaw),aim,fire:tap||firing,reload:keys.consume('KeyR'),
+        game.step(dt,{...keys.read(yaw),aim,fire:keys.consume('PadFire')||keys.keys.has('PadFire')||tap||firing,reload:keys.consume('KeyR'),
           heal:keys.keys.has('KeyM'),assist:keys.keys.has('KeyT'),
           evacuate:keys.consume('KeyZ'),order:keys.consume('KeyX'),backup:keys.consume('KeyB'),cuff:keys.keys.has('KeyE'),
           recover:keys.consume('KeyG'),finish:keys.consume('Enter'),holster:keys.consume('KeyH'),light:keys.consume('KeyF'),switchGun:keys.consume('KeyQ'),crouch:keys.keys.has('KeyC')})

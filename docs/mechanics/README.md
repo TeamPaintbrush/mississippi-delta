@@ -11,6 +11,7 @@ How the game works. Rules live here; places live in [world](../world/locations/R
 | [case-file-recovery-and-death.md](case-file-recovery-and-death.md) | Case file, wounds, allies, traits, vehicles, saving, death and restarts. |
 | [world-persistence.md](world-persistence.md) | The rings around the player, what loads, what despawns, and what never does. Caps to test. |
 | [build-order.md](build-order.md) | The order Codex builds the systems in. |
+| [controls.html](controls.html) | Keyboard, mouse and controller layouts for the town, Combat and Swamp Run. Open in a browser. |
 | [investigation-menus.md](investigation-menus.md) | Station board, notebook and field dispatch menus. |
 | [inspiration/comparison-SoD2vsMissDelta.md](inspiration/comparison-SoD2vsMissDelta.md) | Standalone research on State of Decay 2. Not a design document. |
 | [inspiration/despawning-research.md](inspiration/despawning-research.md) | Standalone research on how games despawn people and cars. |

@@ -1,6 +1,7 @@
-// Future touch/gamepad adapters only need to return this same action shape.
+// The controller presses the same key codes (gamepad.js). Touch can do the same later.
+import {gamepad} from './gamepad.js'
 export class KeyboardInput {
-  constructor(){
+  constructor(mode){
     this.keys=new Set()
     this.disabled=false
     this.once=new Set()
@@ -15,6 +16,7 @@ export class KeyboardInput {
     })
     window.addEventListener('keyup',e=>this.keys.delete(e.code))
     window.addEventListener('blur',()=>this.clear())
+    gamepad(this,mode)
   }
   clear(){this.keys.clear();this.once.clear()}
   consume(code){const value=this.once.has(code);this.once.delete(code);return value}

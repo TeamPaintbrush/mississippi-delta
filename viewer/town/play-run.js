@@ -49,7 +49,7 @@ export async function playRun(scene,renderer,loadModels){
   const resident=residentFactory([lead,other])
   const mechanic=resident(5,scene),lookout=resident(members[1],scene),scout=resident(members[9],scene)
   const pack=duffel(scene)
-  const input=new KeyboardInput(),audio=new TownAudio()
+  const input=new KeyboardInput('run'),audio=new TownAudio()
   const $=id=>document.getElementById(id)
   window.addEventListener('keydown',()=>audio.start().catch(()=>{}),{once:true})
   const save=runSave()
