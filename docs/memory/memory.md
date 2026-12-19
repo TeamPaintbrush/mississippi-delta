@@ -1,5 +1,7 @@
 # Memory
 
+Use Tab for the current tracked objective. Default to Dynamic with a five-second fade, gold pulse and off-screen arrow. Keep mission stage changes distinct from changes in distance or countdowns. Preserve native menu focus and the reduced motion option.
+
 Keep recorded gunfire from Chapter One onward. Introduce explosions progressively in later missions. Use the yellow-banded drum in Hard Angles for the first trial. Preserve ordinary vehicle damage and avoid automatic vehicle explosions.
 
 Chapter One closes after confirmation at Reception. Keep side stories, shift calls and events playable afterward. Distinguish story completion from resolving every assignment. The Detective Notebook stores the choice per officer through the shift save. Use the packaged mission review in [The Build](../changelogs/THE_BUILD.md) when changing endings.

@@ -227,13 +227,18 @@ with sync_playwright() as pw:
         for leg,order in enumerate([[],[0,1],[0],[0,1],[0,2,1]]):
             page.wait_for_selector(f'#garage[src*="leg={leg}"]')
             frame=page.frame_locator('#garage')
+            if leg==0:frame.locator('#objectiveMode').select_option('minimal')
             frame.locator('#begin:enabled').click()
             scene=next(f for f in page.frames if 'scene=chase' in f.url)
             print('Leg',leg,flush=True)
+            assert frame.locator('#objectiveMode').input_value()=='minimal'
+            assert scene.evaluate("getComputedStyle(document.querySelector('#fightGuide')).opacity==='0'")
+            page.keyboard.press('Tab')
             if '--render' in sys.argv:
                 scene.evaluate('window.walking=false;tick();window.walking=true')
                 page.screenshot(path=root/f'viewer/town-dist/chase-{leg}.jpg')
             else:scene.evaluate('tick()')
+            assert scene.evaluate("getComputedStyle(document.querySelector('#fightGuide')).opacity==='1'&&!combatStudy.getState().paused")
             if '--timeout' in sys.argv:
                 scene.evaluate('tick(1300)')
                 assert scene.evaluate('combatStudy.getState().result')=='Trail lost'

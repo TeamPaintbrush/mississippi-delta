@@ -48,7 +48,12 @@ dialog a{font:12px Delta;padding:10px}
 
 dialog button[hidden],#environment[hidden]{display:none}
 
-#objective{max-width:265px;font-size:14px!important;display:block!important;line-height:1.5}
+#hud #objective{max-width:275px;display:block;font:20px/1.25 Georgia,serif;color:#fff2dc;margin:11px 0 8px}
+#hud #district{margin:13px 0 7px;color:#d8cbb3;font:12px Arial}
+#bearing{font:14px Delta,Arial;letter-spacing:.08em;color:#ffcc75}
+#bearing.navigate::before{content:'';display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-1px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%);transform:rotate(var(--angle))}
+#hud .eyebrow{font:14px Delta,Arial;letter-spacing:.11em;text-transform:uppercase}
+#hud #objectiveStep{color:#e1d7bf;font:11px monospace;letter-spacing:.08em}
 #hud{padding:12px 16px;background:linear-gradient(90deg,#0c1416cc,#0c14166b);border-left:2px solid #dca050}
 #decisions button:first-child{background:#edb563;color:#171815}
 #placeText{white-space:pre-line}
@@ -107,7 +112,7 @@ dialog button[hidden],#environment[hidden]{display:none}
 #caseSheet details button{position:relative;text-align:left;padding:5px 10px;font-size:12px}
 #caseSheet details button:before{content:'';position:absolute;left:-20px;top:40%;width:8px;height:8px;border-radius:50%;background:#912c16}
 #districtRoads aside,#districtRoads footer{position:fixed;padding:15px 19px;background:#101919ed;border-top:2px solid #da9f50;box-shadow:0 6px 25px #0005}
-#districtRoads aside{right:28px;top:78px}
+#districtRoads aside{right:28px;top:78px;width:310px}
 #districtRoads footer{left:28px;bottom:26px}
 #districtRoads p{font:12px/1.6 monospace;margin:5px 0;color:#e7dbbe}
 #districtRoads strong{font:18px Delta;display:block;margin:5px 0}
@@ -116,3 +121,17 @@ dialog button[hidden],#environment[hidden]{display:none}
 #caseSheet .chapterSummary small{color:#efb65c}
 #caseSheet .chapterSummary p{margin:6px 0;color:#eddabe;font:16px/1.4 Georgia}
 #placePanel{max-height:91vh;overflow:auto}
+
+/* Temporary objective cards and the projected edge bearing */
+#hud,#fightGuide,#roadGuide{opacity:0;pointer-events:none}
+#objectiveStep,#fightGuide,#roadGuide{font:13px/1.45 Delta,Arial;letter-spacing:.045em;color:#ffcf84}
+#objectiveStep:not(:empty){margin:6px 0 0;text-transform:uppercase;font-size:11px;letter-spacing:.14em}
+#fightGuide,#roadGuide{max-width:240px;margin-top:6px}
+#hud::after,#fightGuide::after,#roadGuide::after{content:'';display:block;height:2px;background:#ffc66b;opacity:var(--pulse,0);transform-origin:left;transform:scaleX(var(--pulse,0))}
+#guidePointer{position:fixed;pointer-events:none;width:28px;height:28px;z-index:4;filter:drop-shadow(0 2px 3px #090904)}
+#guidePointer::before{content:'';position:absolute;inset:7px;background:#ffbe54;transform:rotate(45deg);border:2px solid #fff1c7}
+#guidePointer.edge{background:#161a17ed;border:1px solid #f2bb69;border-radius:50%}
+#guidePointer.edge::before{inset:6px 5px 6px 8px;transform:none;border:0;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}
+#vehiclePrompt{position:absolute;bottom:86px;left:50%;transform:translateX(-50%);padding:10px 18px;background:#0e2025dd;border-bottom:1px solid #c99f65;font:13px Delta}
+body[data-guidance=cinematic] #hints span,body[data-guidance=cinematic] #combatUI .legend,body[data-guidance=cinematic] #bagStrip,body[data-guidance=cinematic] #districtRoads footer p,body[data-guidance=cinematic] header span,body[data-guidance=cinematic] header small{display:none}
+@media(max-width:1100px){#hints{gap:12px}#hints span b{display:none}}

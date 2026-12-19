@@ -31,9 +31,12 @@ with sync_playwright() as pw:
     page.locator('#decisions button').filter(has_text='Drive district').click()
     page.wait_for_function('!!window.roadStudy',polling=100)
     page.keyboard.press('p')
+    page.keyboard.press('Tab')
     page.keyboard.down('w')
     page.evaluate('tick(37)')
     assert not errors,errors
+    pointer=page.locator('#guidePointer').bounding_box()
+    assert pointer and pointer['x']+pointer['width']<page.locator('#districtRoads aside').bounding_box()['x'],pointer
     page.screenshot(path=root/'viewer/town-dist/roads.jpg')
     page.keyboard.up('w')
     page.evaluate('tick(41)')

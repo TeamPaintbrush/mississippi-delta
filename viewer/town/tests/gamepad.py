@@ -1,5 +1,8 @@
 """Drive the built game with a simulated controller. Build the menu and town first."""
 from pathlib import Path
+import sys
+from zipfile import ZipFile
+from shutil import which
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,9 +24,9 @@ def hold(page, button, on):
 
 def tap(page, button):
     hold(page, button, True)
-    page.wait_for_timeout(700)
+    page.evaluate("new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))")
     hold(page, button, False)
-    page.wait_for_timeout(700)
+    page.evaluate("new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))")
 
 
 def stick(page, x=0, y=0, rx=0, ry=0):
@@ -35,8 +38,20 @@ def state(page, name):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+    browser = p.chromium.launch(executable_path=which('chromium'),args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
     page = browser.new_page(viewport={"width": 1280, "height": 800})
+    if '--package' in sys.argv:
+        # Exercise the same download on test hosts without file navigation.
+        TOWN, MENU = ('http://localhost:3456/' + name for name in ('Town.html', 'Deputy.html'))
+        with ZipFile(ROOT.parent / 'Deputy.zip') as archive:
+            files = {name: archive.read(name) for name in ('Town.html', 'Deputy.html')}
+        # Skip GPU draws during input checks, as in the packaged mission tests.
+        page.add_init_script("""for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
+          WebGL2RenderingContext.prototype[name]=()=>{}
+        }""")
+        page.context.set_offline(True)
+        page.route('**/*', lambda route: route.fulfill(
+            body=files[route.request.url.split('?')[0].split('/')[-1]], content_type='text/html'))
     page.set_default_timeout(120000)
     page.add_init_script(FAKE)
     errors = []
@@ -56,7 +71,7 @@ with sync_playwright() as p:
     assert state(page, "townStudy")["entered"], "Start enters the town"
     start = state(page, "townStudy")["player"]
     stick(page, x=1)
-    page.wait_for_timeout(2500)
+    page.wait_for_function("x=>townStudy.getState().player.x > x + .3", arg=start["x"], timeout=15000)
     stick(page)
     assert state(page, "townStudy")["player"]["x"] > start["x"] + .3, "stick walks"
     tap(page, START)

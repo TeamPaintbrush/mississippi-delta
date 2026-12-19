@@ -1,3 +1,4 @@
+import {guidance} from '../town/guidance.js'
 import {gunfire} from './gunfire.js'
 import {shift} from '../town/shift.js'
 import {alley} from './alleys.js'
@@ -50,10 +51,10 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   document.body.insertAdjacentHTML('beforeend',`
     <div id="combatUI" hidden>
       <div id="damage"></div><div id="crowdNotice" hidden></div>
-      <section class="post"><small>Bayou Main Street</small><strong id="missionName">Last Light</strong><span id="remaining"></span></section>
+      <section class="post"><small>Bayou Main Street</small><strong id="missionName">Last Light</strong><span id="remaining"></span><div id="fightGuide"></div></section>
       <section class="life"><small>${officer}${kit.vest?' · vest':''}</small><div><b id="health">100</b> HP</div><div class="track"><div id="healthFill"></div></div><div id="condition"></div><div id="kits"></div></section>
       <section class="ammo"><small id="weapon"></small><div><b id="rounds"></b> / <span id="reserve"></span> spare</div><div id="statusText"></div></section>
-      <div class="legend">Z CLEAR STREET · X COMMAND · B BACKUP · HOLD E CUFF · G SECURE WEAPON · M AID · I INVENTORY · ESC PAUSE</div>
+      <div class="legend">TAB OBJECTIVE · Z CLEAR STREET · X COMMAND · B BACKUP · HOLD E CUFF · G SECURE WEAPON · M AID · I INVENTORY · ESC PAUSE</div>
       <div id="radioUnit"></div><div id="custody"><span id="dispatchText"></span><b id="policeAction"></b><span id="handoff"></span></div>
       <div id="bagStrip">Cash $${dutyStock.cash}　Product ${dutyStock.product}　<span id="onScene"></span>　Gear <span id="gearCount"></span>　Fuel ${dutyStock.fuel}%</div>
       <div id="cross"></div>
@@ -64,7 +65,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       <h1 id="fightTitle">Last Light</h1>
       <p id="brief">Civilians are near Magnolia Diner. Press Z to send them to cover. Watch your line of fire. Dodge or duck when you see AIM.</p>
       <small id="kitName">${officer} · ${gun.name} · ${gun.mag} rounds</small>
-      <div class="keys">WASD &nbsp; Move &nbsp; · &nbsp; Shift &nbsp; Run &nbsp; · &nbsp; C &nbsp; Crouch<br>Mouse &nbsp; Aim &nbsp; · &nbsp; Click or hold &nbsp; Fire<br>R Reload · H Draw / holster · F Light<br>Q Switch · I Inventory · Esc Pause<br>X Order surrender · B Backup<br>Hold E nearby to cuff · G Secure weapon<br>Hold M First aid · Hold T Aid suspect<br>Enter · Hand off and return to station<br>Walk over AMMO and AID cases to resupply.</div>
+      <div class="keys">WASD &nbsp; Move &nbsp; · &nbsp; Shift &nbsp; Run &nbsp; · &nbsp; C &nbsp; Crouch<br>Mouse &nbsp; Aim &nbsp; · &nbsp; Click or hold &nbsp; Fire<br>R Reload · H Draw / holster · F Light<br>Tab Objective · I Inventory · Esc Pause<br>Q Switch pistol<br>X Order surrender · B Backup<br>Hold E nearby to cuff · G Secure weapon<br>Hold M First aid · Hold T Aid suspect<br>Enter · Hand off and return to station<br>Walk over AMMO and AID cases to resupply.</div>
       <label>Sound <input id="fightVolume" type="range" min="0" max="100" value="38"></label>
       <label><input type="checkbox" id="calm"> Reduced flashes and shake</label>
       <button id="begin" disabled>Preparing Main Street…</button>
@@ -93,6 +94,8 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       </aside>
     </section>`)
   const audio=new TownAudio(),shots=gunfire(audio),keys=new KeyboardInput('combat')
+  keys.disabled=true
+  const guide=guidance($('fightGuide'),$('fightVolume').parentElement,audio,embedded)
   // Only use an installed voice. Captions and the radio cue work offline everywhere.
   const speech=window.speechSynthesis
   function issueOrder(words='Police! Drop the weapon!'){
@@ -439,7 +442,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   function play(reset){
     started=true
     if(reset){
-      effects.clear();supply.clear()
+      guide.reset();effects.clear();supply.clear()
       solids=resetStreet(stage)
       game=startGame();ending=hit=shake=deflections=0
       $('missionName').textContent=missions[stage].title
@@ -654,6 +657,17 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     $('handoff').textContent=rescue?.injured?'Hold T near Eli · '+Math.floor(rescue.aid/1.25*100)+'%':rescue?.escort?'Stay close to Eli · Escort west ←':police.clear?'Street clear · Enter to hand off and return to station':''
     if(chase)$('handoff').textContent=game.state.chase.hint
     if(yard)$('handoff').textContent='Moss 41 · '+towCondition(game.state.towHits||0)+' · '+$('handoff').textContent
+    if(!paused){
+      const phase=rescue?.injured?'aid':rescue?.escort?'escort':police.clear?'clear':'engage'
+      const gate=chase&&leg<4&&police.clear
+      const target=gate?{x:0,y:.7,z:route==='depot'?4.5:-7}:rescue&&!rescue.safe?{x:rescue.x,y:2.5,z:rescue.z}:null
+      const goal=chase?game.state.chase.hint.split(' · ').slice(0,leg===4?2:1).join(' · '):
+        rescue?.injured?'Reach Eli and hold T to help him':rescue?.escort?'Escort Eli to the west exit':
+        police.clear?'Press Enter to hand off the scene':garage?'Protect Eli and secure the garage':
+        yard?'Secure the yellow wrecker':operation==='robbery'?'Protect the store and stop the robbery':'Protect civilians and secure the street'
+      if($('fightGuide').textContent!==goal)$('fightGuide').textContent=goal
+      guide.update(now,stage+'/'+phase,keys.consume('objective'),$('calm').checked,camera,target)
+    }
     const pending=police.drops.filter(d=>d.secured).length
     $('onScene').textContent='Evidence '+dutyStock.evidence+' + '+pending+(pending?' !':'')
     $('onScene').classList.toggle('unfiled',pending>0)

@@ -74,6 +74,7 @@ const modes={
     ['Enter or leave vehicle',['V'],'V',['Y'],'Vehicle'],
     ['Emergency lights and siren',['L'],'L',['LB'],'Lights'],
     ['Dispatch radio',['R'],'R',['RB'],'Radio'],
+    ['Objective reminder',['Tab'],'Tab',[],'Objective'],
     ['Pause and case boards',['Esc'],'Esc',['START'],'Pause'],
     ['Inventory',['I'],'I',['BACK'],'Inventory'],
     ['Call backup',['B'],'B',['R3'],'Backup'],
@@ -85,6 +86,7 @@ const modes={
     ['Brake',['Space'],'Space',['B'],'Brake'],
     ['Interact',['E'],'E',['A'],'Interact'],
     ['Lights',['L'],'L',['LB'],'Lights'],
+    ['Objective reminder',['Tab'],'Tab',[],'Objective'],
     ['Start pursuit',['P'],'P',['RB'],'Pursuit'],
     ['Refuel',['F'],'F',['X'],'Refuel'],
     ['Repair',['R'],'R',['Y'],'Repair'],
@@ -107,6 +109,7 @@ const modes={
     ['First aid (hold)',['M'],'M',['LEFT'],'First aid'],
     ['Aid a suspect (hold)',['T'],'T',['RIGHT'],'Aid suspect'],
     ['Hand off and finish',['Enter'],'Enter',['BACK'],'Hand off'],
+    ['Objective reminder',['Tab'],'Tab',[],'Objective'],
     ['Pause and inventory',['Esc','I'],'Esc or I',['START'],'Pause']]},
   'Swamp Run':{mouse:'The mouse is not used here.',rows:[
     ['Walk',['W','A','S','D','↑','←','↓','→'],'WASD or arrows',['LS','DPAD'],'Walk / route'],
@@ -198,7 +201,7 @@ function draw(mode){
 
   const names=ids=>ids.map(id=>parts[id][4]).join(' or ')
   document.getElementById('list').innerHTML='<tr><th>Action</th><th>Keyboard and mouse</th><th>Controller</th></tr>'+
-    rows.map(([action,,key,buttons])=>`<tr><td>${action}</td><td>${key}</td><td>${names(buttons)}</td></tr>`).join('')
+    rows.map(([action,,key,buttons])=>`<tr><td>${action}</td><td>${key}</td><td>${names(buttons)||'Keyboard only'}</td></tr>`).join('')
   for(const button of document.getElementById('modes').children)
     button.setAttribute('aria-pressed',String(button.textContent===mode))
 }
