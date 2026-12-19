@@ -14,3 +14,10 @@ const html=read('developer/index.html').replace(/<script type="module".*?<\/scri
   '<script>/*'+read('node_modules/three/LICENSE')+'*/\n'+code+'</script>')
 mkdirSync('cast-dist',{recursive:true})
 writeFileSync('cast-dist/Cast.html',html)
+
+const music=await build({configFile:false,publicDir:false,build:{
+  write:false,lib:{entry:'developer/music.js',formats:['iife'],name:'MusicStudio'}
+}})
+const page=read('developer/music.html').replace(/<script type="module".*?<\/script>/,()=>
+  '<script>'+music[0].output[0].code+'</script>')
+writeFileSync('cast-dist/music.html',page.replace('./index.html','Cast.html?menu=1'))

@@ -1,3 +1,4 @@
+import {playerMusic} from '../music/player.js'
 import {guidance} from './guidance.js'
 import * as T from 'three'
 import {vehicle,fleet,crewCars} from '../fleet/vehicles.js'
@@ -28,6 +29,8 @@ export function driveTown(scene,renderer){
   el('a').href=url.href
   document.title='District roads · Mississippi Delta'
   const input=new KeyboardInput('drive'),audio=new TownAudio()
+  const music=playerMusic(el('aside canvas'),audio)
+  let chasing=false,resolved=0
   const guide=guidance(el('#roadGuide'),el('aside canvas'),audio)
   window.addEventListener('keydown',()=>audio.start().catch(()=>{}),{once:true})
   window.addEventListener('pagehide',life.save)
@@ -148,6 +151,10 @@ export function driveTown(scene,renderer){
     draw(car,b.ride,dt,sky.night)
     camera.position.set(car.x,24,car.z+15);camera.lookAt(car.x,0,car.z)
     audio.engine(s.t,Math.abs(car.speed),true,s.lights)
+    if(chasing&&(!s.target||s.stop))resolved=s.t+5
+    chasing=!!s.target&&!s.stop
+    music.update({cue:chasing?'chase':'station',speed:Math.abs(car.speed),pursuit:chasing,
+      clear:!chasing&&resolved>s.t,base:s.lights?2:0})
     audio.update(s.t,sky.night,life.rain,0,0)
     el('header small').textContent=sky.clock+'  /  $'+b.cash+'  /  FUEL '+b.fuel+'%'
     el('aside strong').textContent=garages[b.ride]+' · '+Math.round(Math.abs(car.speed)*2.237)+' mph'
@@ -164,7 +171,7 @@ export function driveTown(scene,renderer){
     guide.update(now,goal,input.consume('objective'),reduce,camera,dest&&distance(car,dest)>4?dest:null)
     map();renderer.render(scene,camera)
   }
-  window.roadStudy={state:s,bags:b}
+  window.roadStudy={state:s,bags:b,music:music.status}
   document.body.dataset.ready='true'
   requestAnimationFrame(frame)
 }

@@ -1,3 +1,5 @@
+import {battle} from '../music/director.js'
+import {playerMusic} from '../music/player.js'
 import {guidance} from '../town/guidance.js'
 import {gunfire} from './gunfire.js'
 import {shift} from '../town/shift.js'
@@ -94,6 +96,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       </aside>
     </section>`)
   const audio=new TownAudio(),shots=gunfire(audio),keys=new KeyboardInput('combat')
+  const music=playerMusic($('fightVolume').parentElement,audio,embedded)
   keys.disabled=true
   const guide=guidance($('fightGuide'),$('fightVolume').parentElement,audio,embedded)
   // Only use an installed voice. Captions and the radio cue work offline everywhere.
@@ -376,7 +379,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   }
   function panel(end=false){
     paused=true;keys.clear();keys.disabled=true;tap=firing=false
-    audio.level(true);speech?.cancel()
+    music.pause(true);audio.level(true);speech?.cancel()
     const s=game.state
     inventory()
     $('introFight').hidden=false;$('combatUI').hidden=true
@@ -442,7 +445,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   function play(reset){
     started=true
     if(reset){
-      guide.reset();effects.clear();supply.clear()
+      music.reset();guide.reset();effects.clear();supply.clear()
       solids=resetStreet(stage)
       game=startGame();ending=hit=shake=deflections=0
       $('missionName').textContent=missions[stage].title
@@ -453,6 +456,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     $('introFight').hidden=true;$('combatUI').hidden=false
     keys.clear();keys.disabled=false;paused=false
     canvas.tabIndex=0;canvas.focus()
+    music.pause(false)
     audio.start().then(shots.prepare).catch(()=>{})
     last=performance.now()
   }
@@ -518,6 +522,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     }
     const sky=life.advanceSky(paused?0:dt)
     const ambience=weather.update(clock,dt,player,sky.night,life.rain,$('calm').checked,false,false,sky.sun)
+    if(!paused)music.update(battle(game.state,{chase,leg,gang:crew[0].gang}))
     audio.update(clock,sky.night,life.rain,0,ambience.train)
     const units=[player,...foes]
     models.forEach((model,i)=>{
@@ -703,7 +708,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     leg:chase?leg:null,chase:game.state.chase,towHits:game.state.towHits||0,eli:game.state.eli,cleared:save.cleared,inventory:game.state.inventory(),medical:game.state.medical,police:game.state.police,stage,shake,deflections,mission:missions[stage].title,
     props:solids.filter(b=>b.mesh).map(b=>({material:b.material,fuel:b.fuel,fuse:b.fuse,x:b.x,z:b.z,screen:screen(b,1.18)})),
     pickups:game.state.pickups.map(p=>({...p})),paused,actor:kit.actor,gun:game.state.player.gun.name,player:{...game.state.player},result:game.state.result,
-    gunfire:shots.status(),shots:game.state.shots,hits:game.state.hits,elapsed:game.state.elapsed,
+    music:music.status(),gunfire:shots.status(),shots:game.state.shots,hits:game.state.hits,elapsed:game.state.elapsed,
     foes:game.state.foes.map(a=>({...a,hostile:hostile(a),screen:screen(a,1.18)}))
   })}
 }

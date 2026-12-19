@@ -49,6 +49,8 @@ Explore Town has a standalone deputy test for packing, carrying, dropping, recov
 
 ## Combat progression
 
+The [adaptive score](mechanics/adaptive-music.md) responds to current combat, threats, calls, vehicle pursuit, officer condition and mission state. Music Studio is developer-only. The current 12 cue sketches and four gang motifs use original procedural synthesis. Recordings of musical instruments are a future production step.
+
 The shared PC objective reminder uses Tab during gameplay. Dynamic guidance appears on a new step and fades within five seconds. Main Street, combat and district driving share the saved HUD setting. Crucial controls and safety warnings remain separate from the fading objective.
 
 Chapter One uses recorded gunfire. Reserve explosive hazards for later missions. The first trial is one marked fuel drum in the standalone Hard Angles encounter. Vehicles normally sustain damage without detonating. Future vehicle fires and larger incidents should depend on the scene and damage state. [Audio sources and license](../viewer/combat/sounds/README.md).

@@ -6,6 +6,8 @@
 
 ## Design package
 
+- [Chapter One music](music.md) maps story beats, combat, pursuit and the three Reception endings to the adaptive score.
+
 - This document defines the main story, every main-case choice and the chapter's decision framework.
 - [Side stories, police shifts and world events](activities.md) defines optional chains and ordinary duties.
 - [Environment, investigation screens and art](presentation.md) defines the locations, discovered information and image briefs.

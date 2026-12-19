@@ -260,6 +260,10 @@ The walk rolls from heel to toe with both feet down during weight transfer. The 
 
 ## Developer tools
 
+[Listen to the adaptive score](art/adaptive-score.mp3) · [See Music Studio](art/music-studio.jpg) · [Open the studio guide](viewer/developer/music-studio.md)
+
+**Music Studio** is included in the developer download. Open **Developer Tools → Music Studio** and press **Simulate encounter**. Compare all four gang themes, 12 original synthesized cue sketches and eight synchronized layers. The player build uses the same [adaptive music engine](docs/mechanics/adaptive-music.md). Set Music to zero for effects only.
+
 [Compare the crime bosses](art/bosses.jpg) · [View the Levee Kings lineup](art/levee.jpg)
 
 [Cast review](viewer/developer/README.md) has separate 3D character and lineup pages for 46 NPC studies, including 20 suspects, plus inspectors for vehicles, props, interiors, and weather. [Download the development build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/viewer/developer/Developer-Cast.zip), extract everything, open **Deputy.html** and choose **Developer Tools**. The local Vite menu also includes this link. The player downloads exclude this tool.
