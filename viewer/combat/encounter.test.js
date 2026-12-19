@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {blocked} from '../town/simulation.js'
-import {trace,encounter,pistols,cover,missionCover,shotPath,drift} from './encounter.js'
+import {trace,encounter,pistols,cover,missionCover,shotPath,drift,advanceFuel} from './encounter.js'
 
 function tick(game,count=1,input={}){
   for(let i=0;i<count;i++)game.step(.05,{x:0,z:0,aim:game.state.foes[0],...input})
@@ -567,4 +567,41 @@ test('a crossing civilian prevents fire, then only direct impacts damage the wre
     tick(g,8,{aim:truck})
   }
   assert.equal(g.state.shots,3)
+})
+
+test('only the marked Hard Angles drum ignites and a second shot never resets its timer',()=>{
+  for(const stage of [0,1,2]){
+    const solids=missionCover(cover,stage)
+    assert.equal(solids.filter(b=>b.fuel).length,stage===2?1:0)
+    for(const b of solids.filter(b=>b.barrel||b.car)){
+      const aim=()=>shotPath({x:b.x,z:b.z+1.5},Math.PI,solids,[],stage,1)
+      aim()
+      if(!b.fuel){assert.equal(b.fuse,undefined);continue}
+      assert.equal(advanceFuel(solids,[],1),undefined)
+      aim()
+      assert.ok(b.fuse<1)
+      assert.equal(advanceFuel(solids,[],1).drum,b)
+      assert.equal(advanceFuel(solids,[],2),undefined)
+    }
+  }
+})
+
+test('blast respects distance, solid cover and custody and breaks nearby glass',()=>{
+  const targets=[{x:2},{x:-2},{x:6},{x:1,outcome:'Surrendered'}].map(a=>({...a,hp:100,z:0}))
+  const wall={x:-1,z:0,w:.25,d:1,material:'concrete'}
+  const pane={x:1,z:0,w:.25,d:1,strength:.4,material:'glass'}
+  const solids=[wall,pane,{x:0,z:0,fuel:true,fuse:.01}]
+  assert.deepEqual(advanceFuel(solids,targets,.05).glass,[pane])
+  assert.deepEqual(solids,[wall])
+  assert.ok(targets[0].hp<targets[1].hp&&targets[1].hp<100)
+  assert.equal(targets[2].hp,100)
+  assert.equal(targets[3].hp,100)
+})
+
+test('nearby civilians react to an explosion even without a new shot',()=>{
+  const solids=missionCover(cover,2),game=encounter(solids,pistols.delta,false,2)
+  solids.find(b=>b.fuel).fuse=.01
+  tick(game)
+  assert.ok(game.state.events.some(e=>e.type==='blast'))
+  assert.ok(game.state.civilians.some(a=>a.reason==='Explosion'))
 })

@@ -99,6 +99,7 @@ export function bystanders(state,solids,trace){
   }
   function update(dt,input){
     crowd.time=Math.max(0,crowd.time-dt)
+    const blast=state.events.find(e=>e.type==='blast')
     const shots=state.events.filter(e=>e.type==='shot')
     const order=state.events.some(e=>e.type==='order')
     let reached=0
@@ -113,6 +114,10 @@ export function bystanders(state,solids,trace){
           alarm(a,shot.a,close?'Near miss':seen?'Saw gunfire':impact?'Nearby impact':'Heard gunfire')
           if(close){a.wait=0;a.plan=0}
         }
+      }
+      if(blast&&distance(a,blast.drum)<15){
+        alarm(a,blast.drum,'Explosion')
+        a.wait=0;a.plan=0
       }
       if(order&&distance(a,player)<7&&a.mode==='Calm')alarm(a,player,'Police order')
       if(input.evacuate&&distance(a,player)<(wall(a,player)?10:14)){

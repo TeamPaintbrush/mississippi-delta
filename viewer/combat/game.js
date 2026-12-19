@@ -1,3 +1,4 @@
+import {gunfire} from './gunfire.js'
 import {shift} from '../town/shift.js'
 import {alley} from './alleys.js'
 import {legs,routes,towCondition} from '../town/pursuit.js'
@@ -91,7 +92,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
         </div>
       </aside>
     </section>`)
-  const audio=new TownAudio(),keys=new KeyboardInput()
+  const audio=new TownAudio(),shots=gunfire(audio),keys=new KeyboardInput()
   // Only use an installed voice. Captions and the radio cue work offline everywhere.
   const speech=window.speechSynthesis
   function issueOrder(words='Police! Drop the weapon!'){
@@ -105,7 +106,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   const missions=[
     {title:'Last Light'},
     {title:'Broken Freight',tip:'Break crates and glass to open firing lanes. One suspect blends into the crowd. Watch for REACHING.'},
-    {title:'Hard Angles',tip:'Glancing hits on cars, drums and masonry now ricochet. Watch for MOVEMENT before a hidden suspect emerges.'}
+    {title:'Hard Angles',tip:'Glancing hits ricochet. Move away if the yellow-banded drum catches fire. Watch for MOVEMENT before a hidden suspect emerges.'}
   ]
   if(embedded){
     if(world){
@@ -448,7 +449,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     $('introFight').hidden=true;$('combatUI').hidden=false
     keys.clear();keys.disabled=false;paused=false
     canvas.tabIndex=0;canvas.focus()
-    audio.start().catch(()=>{})
+    audio.start().then(shots.prepare).catch(()=>{})
     last=performance.now()
   }
   $('begin').onclick=()=>{
@@ -549,10 +550,15 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       b.mesh.rotation.y=b.yaw
     }
     supply.tick(dt,game.state.pickups)
-    effects.tick(dt)
+    effects.tick(paused?0:dt,stage===2&&solids.find(b=>b.fuse>0))
     const allowShake=stage>0&&!$('calm').checked
     shake=allowShake?shake*Math.exp(-16*dt):0
     for(const event of game.state.events){
+      if(event.type==='blast'){
+        const power=effects.burst(event,player)
+        if(allowShake)shake=Math.max(shake,.35*power)
+        continue
+      }
       if(event.type!=='shot'){
         if(event.type==='treated')audio.chirp(630,.25,1.5,1.5)
         else if(event.type==='order')issueOrder()
@@ -567,7 +573,8 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       const own=event.a===player
       if(own)supply.eject(hero.muzzle,player)
       if(own&&event.end.hit)hit=.135
-      effects.emit(models[units.indexOf(event.a)].muzzle,event.path,own,own?player.gun.pitch:.78,stage)
+      shots.play(own?player.gun.name:null,event.a,player,own?player.gun.pitch:.78)
+      effects.emit(models[units.indexOf(event.a)].muzzle,event.path,own,stage)
       deflections+=event.path.length-1
       if(allowShake)shake=Math.max(shake,own?.085*player.gun.impulse:event.end.hit?.17:.026)
     }
@@ -670,9 +677,9 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   window.combatStudy={getState:()=>({
     crowd:{...game.state.crowd},civilians:game.state.civilians.map(({x,z,mode,clip,reason,reported})=>({x,z,mode,clip,reason,reported,screen:screen({x,z},1.18)})),
     leg:chase?leg:null,chase:game.state.chase,towHits:game.state.towHits||0,eli:game.state.eli,cleared:save.cleared,inventory:game.state.inventory(),medical:game.state.medical,police:game.state.police,stage,shake,deflections,mission:missions[stage].title,
-    props:solids.filter(b=>b.mesh).map(b=>({material:b.material,x:b.x,z:b.z,screen:screen(b,1.18)})),
+    props:solids.filter(b=>b.mesh).map(b=>({material:b.material,fuel:b.fuel,fuse:b.fuse,x:b.x,z:b.z,screen:screen(b,1.18)})),
     pickups:game.state.pickups.map(p=>({...p})),paused,actor:kit.actor,gun:game.state.player.gun.name,player:{...game.state.player},result:game.state.result,
-    shots:game.state.shots,hits:game.state.hits,elapsed:game.state.elapsed,
+    gunfire:shots.status(),shots:game.state.shots,hits:game.state.hits,elapsed:game.state.elapsed,
     foes:game.state.foes.map(a=>({...a,hostile:hostile(a),screen:screen(a,1.18)}))
   })}
 }

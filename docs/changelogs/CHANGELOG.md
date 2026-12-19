@@ -5,6 +5,9 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+
+- Eight CC0 firearm recordings for Chapter One and standalone combat, alternating takes, distance, stereo position and a short street reflection.
+- Hard Angles introduces a marked drum with a warning, a delayed blast, cover and distance effects, nearby glass damage, civilian reactions, smoke, debris and synthesized sound.
 - Chapter One interviews, signed testimony, four garage approaches, physical clues around Main Street, confirmation and three follow-ups at Reception. The notebook separates the official report and evidence custody and tracks outstanding work after the ending.
 - Unit 32 can cover three optional calls before acceptance. Covered calls award no evidence or pay. The first Picture House report now counts even after it leaves the recent report list.
 - Traffic stops and combat arrest pickups on Main Street. Drivers can refuse, passengers can flee, and backup can intercept. Two passengers can share one trip with individual dispositions and an arrest history in the Detective Notebook.

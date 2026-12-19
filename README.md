@@ -45,6 +45,10 @@ Extract [Deputy.zip](Deputy.zip), open **Deputy.html** and choose **Explore Town
 
 ## Last Light · playable combat
 
+**Sound** — Chapter One firefights and all three combat encounters use eight [CC0 pistol recordings](viewer/combat/sounds/README.md). Each officer pistol alternates between two takes. Other shooters use mid-distance takes with stereo positioning and distance falloff. The recordings are embedded in the offline build. A synthesized fallback covers startup and unsupported decoders. The older video below has a separate soundtrack.
+
+**Explosion preview** — Clear Last Light and Broken Freight, then select **Hard Angles**. The yellow-banded drum on the left can ignite after a direct hit. Move away when the warning appears. Its blast can break nearby glass, startle civilians and hurt nearby combatants. Solid cover limits damage. Reduced effects suppress the flash, flying metal, ringing and camera shake. The blast sound is synthesized. Ordinary drums and vehicles do not explode.
+
 [Watch the seven-second gameplay clip with sound](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/art/last-light.mp4) · [Download the PC build](https://github.com/TeamPaintbrush/mississippi-delta/raw/main/Deputy.zip)
 
 ![The deputy firing across Main Street in the rain](art/last-light.jpg)

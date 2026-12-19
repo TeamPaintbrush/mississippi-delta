@@ -1,3 +1,4 @@
+import {blastEffect} from './blast.js'
 import * as T from 'three'
 import {vehicle,crewCars} from '../fleet/vehicles.js'
 import {box} from '../fleet/parts.js'
@@ -28,6 +29,12 @@ export function street(scene,world){
   batchRigid(decor)
   const props=missionCover(obstacles,1).filter(b=>b.barrel||b.strength).map(b=>{
     const mesh=makeProp(b)
+    if(b.barrel){
+      const band=new T.Mesh(new T.CylinderGeometry(.424,.424,.27,24),new T.MeshStandardMaterial({color:0xffc32a}))
+      band.position.y=.69
+      mesh.userData.band=band
+      mesh.add(band)
+    }
     scene.add(mesh)
     return mesh
   })
@@ -37,7 +44,10 @@ export function street(scene,world){
     parts.forEach((b,i)=>{
       b.mesh=props[i]
       b.mesh.position.set(b.x,0,b.z)
-      if(b.barrel)b.mesh.userData.restore()
+      if(b.barrel){
+        b.mesh.userData.restore()
+        b.mesh.userData.band.visible=b.fuel
+      }
       b.mesh.rotation.y=0
       b.mesh.visible=!!stage||b.material==='wood'
     })
@@ -58,13 +68,14 @@ export function ballistics(scene,audio,reduced){
   const light=new T.PointLight(0xffb662,0,3.3)
   scene.add(light)
   const debris=impacts(scene,audio,reduced)
+  let fire
   let index=0
-  function emit(start,path,own,pitch,stage){
+  function emit(start,path,own,stage){
     for(const [i,end] of path.entries()){
-      start=segment(start,end,own,pitch,stage,i>0)
+      start=segment(start,end,own,stage,i>0)
     }
   }
-  function segment(start,end,own,pitch,stage,reflected){
+  function segment(start,end,own,stage,reflected){
     const p=pool[index++%pool.length]
     const at=new T.Vector3(end.x,end.hit?.crouch ? .9 : 1.12,end.z)
     p.reflected=reflected;p.age=0;p.group.visible=true;p.at=at
@@ -90,14 +101,12 @@ export function ballistics(scene,audio,reduced){
     if(reflected)return at
     light.position.copy(start)
     light.intensity=reduced()?0:stage?8:4
-    const gain=own?1:Math.max(.23,.74-start.distanceTo(at)*.032)
-    audio.noise(.076,4200*pitch,.49*gain)
-    audio.noise(.27,540*pitch,.86*gain)
-    audio.chirp(155*pitch,.16,2.6*gain,.37)
     if(!stage&&end.wall)audio.chirp(1450,.095,1.4,.59)
     return at
   }
-  function tick(dt){
+  function tick(dt,drum){
+    if(drum)fire??=blastEffect(scene,audio,reduced)
+    fire?.tick(dt,drum)
     debris.tick(dt)
     light.intensity=Math.max(0,light.intensity-dt*58)
     for(const p of pool){
@@ -113,5 +122,9 @@ export function ballistics(scene,audio,reduced){
       }
     }
   }
-  return {tick,emit,clear:debris.clear}
+  function burst(event,player){
+    fire??=blastEffect(scene,audio,reduced)
+    return fire.burst(event,player,debris)
+  }
+  return {tick,emit,burst,clear(){debris.clear();fire?.clear()}}
 }

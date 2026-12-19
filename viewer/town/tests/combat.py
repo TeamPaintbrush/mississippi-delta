@@ -51,6 +51,7 @@ with sync_playwright() as pw:
     page.click('#begin')
     page.evaluate('tick()')
     state = lambda: page.evaluate('combatStudy.getState()')
+    page.wait_for_function('combatStudy.getState().gunfire.decoded===8',polling=100)
     assert state()['actor']=='investigator' and state()['gun']=='Levee'
     assert len(state()['civilians'])==5
     civilian=state()['civilians'][-1]
@@ -115,7 +116,7 @@ with sync_playwright() as pw:
     point = state()['foes'][0]['screen']
     page.mouse.click(point['x'],point['y'])
     page.evaluate('tick()')
-    assert state()['hits']==1 and page.evaluate('layers>=2')
+    assert state()['hits']==1 and state()['gunfire']['played']>0
     page.keyboard.press('r')
     page.evaluate('tick()')
     assert state()['player']['reload']>0
@@ -204,6 +205,20 @@ with sync_playwright() as pw:
             page.evaluate('tick()')
             page.click('#again')
             page.evaluate('stamp=performance.now();tick()')
+            fuel=next(p for p in state()['props'] if p.get('fuel'))
+            page.mouse.click(**fuel['screen'])
+            page.evaluate('tick(5)')
+            assert any(p.get('fuse') for p in state()['props']),state()['props']
+            page.evaluate('tick(23);window.renderFrame=true;tick();window.renderFrame=false')
+            assert not any(p.get('fuel') for p in state()['props'])
+            assert 'Explosion' in state()['crowd']['notice']
+            assert state()['shake']==0 and not errors,errors
+            page.screenshot(path=root/'viewer/town-dist/blast.jpg')
+            page.keyboard.press('Escape')
+            page.evaluate('tick()')
+            page.click('#again')
+            page.evaluate('stamp=performance.now();tick()')
+            assert any(p.get('fuel') and not p.get('fuse') for p in state()['props'])
         if stage==1:
             page.evaluate("""()=>{
               const c=document.querySelector('#townCanvas')

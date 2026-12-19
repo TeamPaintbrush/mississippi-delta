@@ -99,6 +99,10 @@ Each needs a file and a backstory in [docs/story/characters/](docs/story/charact
 
 ## Chapter One
 
+- [x] Integrate recorded pistol audio for both officers and test the first blast separately in Hard Angles.
+- [ ] Review the mix on headphones and PC speakers. Add indoor acoustics when combat moves indoors.
+- [ ] Later missions can introduce vehicle smoke, leaks, fires, transformer failures, warehouse and fuel station incidents. Plan fire spread, emergency dispatch, persistent damage and civilian evacuation with each scene. Keep explosions exceptional.
+
 - [x] Connect the first three pause views to the existing story, neighbor request and patrol call.
 - [x] Save and resume individual mission parts per officer and allow switching leads across a combined shift.
 - [x] Connect the first Moss Motor encounter, five-part Porch Light story, Picture House alarm and Crates in the Road event.

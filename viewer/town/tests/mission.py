@@ -48,6 +48,8 @@ with sync_playwright() as pw:
             page.set_content(f'<iframe width="1024" height="640" src="http://localhost:3456/Town.html?mission=combat&scene=garage&approach={entry}"></iframe>')
             page.frame_locator('iframe').locator('#begin:enabled').click()
             state=page.frames[1].evaluate('()=>{tick();return combatStudy.getState()}')
+            page.frames[1].wait_for_function('combatStudy.getState().gunfire.decoded===8',polling=100)
+            assert not any(p.get('fuel') for p in state['props'])
             assert (state['player']['x'] < -7)==bool(entry%2),state['player']['x']
             assert bool(state['police']['eta'])==(entry>=2),state['police']
             print('Moss Motor approach',entry,'passed',flush=True)

@@ -1,5 +1,7 @@
 # Memory
 
+Keep recorded gunfire from Chapter One onward. Introduce explosions progressively in later missions. Use the yellow-banded drum in Hard Angles for the first trial. Preserve ordinary vehicle damage and avoid automatic vehicle explosions.
+
 Chapter One closes after confirmation at Reception. Keep side stories, shift calls and events playable afterward. Distinguish story completion from resolving every assignment. The Detective Notebook stores the choice per officer through the shift save. Use the packaged mission review in [The Build](../changelogs/THE_BUILD.md) when changing endings.
 
 Main Street’s [living world and character pass](../../opentask.md#npc-intelligence-and-living-world) adds a daily roster, weather, witness records, the west-lot emergency and new rig motions. The district save is separate from case saves. The west-lot incident plays once per officer. Combat and Swamp Run advance the shared sky without consuming the street event. Swamp Run uses the selected officer’s clock. Both lead models need art review.

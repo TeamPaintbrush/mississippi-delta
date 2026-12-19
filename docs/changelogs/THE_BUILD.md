@@ -6,6 +6,8 @@ What the project is built with today. History is in the [changelog](CHANGELOG.md
 
 ## Profiles
 
+The town build embeds eight MP3 takes via Vite. Check [provenance](../../viewer/combat/sounds/README.md) before replacing audio. Run `python3 viewer/town/tests/combat.py` for decoding, playback, ignition and reset. Run `python3 viewer/town/tests/mission.py --entrances` to confirm that the embedded Moss Motor approaches load the same clips without the fuel drum.
+
 | Profile | Purpose | Status | Where it runs | Notes |
 |---|---|---|---|---|
 | local-dev | Development | Active | Vite server on this PC | No env file needed |

@@ -49,6 +49,8 @@ Explore Town has a standalone deputy test for packing, carrying, dropping, recov
 
 ## Combat progression
 
+Chapter One uses recorded gunfire. Reserve explosive hazards for later missions. The first trial is one marked fuel drum in the standalone Hard Angles encounter. Vehicles normally sustain damage without detonating. Future vehicle fires and larger incidents should depend on the scene and damage state. [Audio sources and license](../viewer/combat/sounds/README.md).
+
 Introduce advanced shooting skills gradually in later missions. The current PC combat prototype tests this pacing through two follow-up encounters on the same block. All encounters include finite ammunition, stance-dependent aim, draw and holster controls and a weapon light. Broken Freight adds reactive cover and a second pistol after Last Light. Hard Angles adds ricochets and the third pistol after Broken Freight. The crew uses cover, shares sightings and investigates gunfire. Follow-up encounters introduce flanking, surrender and flight. Only Hard Angles allows an enemy reinforcement. All three encounters support surrender orders, detention, handcuffing, dropped-weapon recovery and calling the other lead for assistance. Both leads can treat injuries and stabilize downed suspects with limited first-aid kits. The field pouch holds an extra starting kit. Each officer’s first clears, weapon progression, surplus supplies, arrest and stabilization totals and weapon evidence persist locally with export and import. Press I to inspect Gear and Evidence. Cash, Product and Fuel remain planned. Combat stays separate from the opening investigation and free roam. Campaign placement remains open.
 
 ## Civilian behavior
