@@ -6,7 +6,8 @@ import {batchRigid} from './batch.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
-export function makeWorld(scene){
+import {extendTown} from './bayou.js'
+export function makeWorld(scene,expanded=false){
   let seed=581
   const random=()=>((seed=seed*16807%2147483647)-1)/2147483646
   const doors=[],obstacles=[],places=[],windows=[],lamps=[],signLights=[]
@@ -346,20 +347,22 @@ export function makeWorld(scene){
     if(z>-24&&z<28&&Math.abs(x)<43)continue
     // Leave a clear view of the Picture House and its parking bay.
     if(x>43&&z>-24&&z<28)x+=18
+    if(expanded&&(Math.abs(x)>42||Math.abs(z)>26))continue
     if(i%3)swampWood.cypress(x,z)
     else swampWood.oak(x,z)
   }
   // Cypress standing in the pool, a far tree line, and oaks behind the back lots.
-  for(let x=-58;x<=58;x+=9)swampWood.cypress(x+random()*5,43+random()*9,7+random()*5)
-  for(let x=-64;x<=64;x+=5.5)swampWood.cypress(x+random()*3,56+random()*6,11+random()*8)
-  for(const [x,z] of [[-44,29],[-9,31],[27,30],[50,31],[-34,-38],[6,-39],[38,-37]])swampWood.oak(x,z)
+  if(!expanded)for(let x=-58;x<=58;x+=9)swampWood.cypress(x+random()*5,43+random()*9,7+random()*5)
+  if(!expanded)for(let x=-64;x<=64;x+=5.5)swampWood.cypress(x+random()*3,56+random()*6,11+random()*8)
+  for(const [x,z] of [[-44,29],[-9,31],[27,30],[50,31],[-34,-38],[6,-39],[38,-37]])if(!expanded||z<0)swampWood.oak(x,z)
   swampWood.finish()
   const updateMoss=swampWood.update
   // Low swamp pool behind the homes, away from the walkable perimeter.
   const waterMat=new T.MeshPhongMaterial({color:'#47665d',specular:'#c7baa1',shininess:78,transparent:true,opacity:.9})
   const swamp=new T.Mesh(new T.PlaneGeometry(146,40,1,1),waterMat)
-  swamp.rotation.x=-Math.PI/2;swamp.position.set(0,-.02,51);root.add(swamp)
-  for(let i=0;i<160;i++){
+  if(expanded)extendTown(root,obstacles,label,waterMat)
+  swamp.rotation.x=-Math.PI/2;swamp.position.set(0,-.02,51);if(!expanded)root.add(swamp)
+  for(let i=0;i<(expanded?0:160);i++){
     const x=random()*126-63,z=32+random()*15
     if(random()>.7)cylinder(x,.18,z,.6,.03,'leaf',.6)
     for(let j=0;j<3;j++){
@@ -460,7 +463,7 @@ export function makeWorld(scene){
     for(let n=-2;n<3;n++)box(i*8+n,1.6,1.28,.03,2.3,.06,'iron',0,train)
   }
   batchRigid(train)
-  train.position.set(-90,0,-36)
+  train.position.set(-90,0,expanded?-52:-36)
   for(const z of [-37,-35])box(0,.06,z,240,.1,.09,'iron')
   // Flatten static geometry by material to keep the block inexpensive to render.
   for(const [material,geos] of buckets){

@@ -75,7 +75,9 @@ for x, z in ((-48,74),(48,70)): layers['roads'].append(f'<rect x="{X(x-4):.0f}" 
 
 # buildings
 placed = []
+lots = []
 def building(district, x, z, w=10, d=8, name='', built=False, rot=0):
+    lots.append((district, x, z, w, d, name))
     placed.append((x, z, max(w, d))); counts[district] = counts.get(district, 0) + 1
     tr = f'transform="rotate({rot:.0f} {X(x):.0f} {Y(z):.0f})"'
     x0, y0, ww, hh = X(x-w/2), Y(z-d/2), w*S, d*S
@@ -107,6 +109,40 @@ for x, z, n in [(138,-22,'Gas station'),(176,-34,'Motel'),(214,-6,'House'),(236,
                 (246,48,'Barn'),(172,70,'Farm shed'),(250,84,'Equipment shed'),(205,92,'House'),(160,95,'House'),(262,22,'House')]:
     building('Outskirts', x, z, 13 if n in ('Motel','Barn') else 10, 9, n, rot=R.uniform(-12,12))
 assert counts == {'Downtown':20,'Industrial district':16,'Old neighborhood':34,'Forgotten streets':14,'Outskirts':12}, counts
+
+# Export the same map for the walkable town without rewriting the illustrations.
+import sys
+if '--game' in sys.argv:
+    import json
+    from math import hypot
+    def samples(line):
+        for (x,z),(a,b) in zip(line,line[1:]):
+            n = max(1,math.ceil(hypot(a-x,b-z)))
+            for i in range(n):
+                yield x+(a-x)*i/n,z+(b-z)*i/n
+    roads = [(name,W[kind],line) for name,kind,line in ROADS]
+    # Keep the original block straight and align the two bridge decks.
+    roads[0][2][:] = [(-265,48),(-215,24),(-160,6),(-105,0),(105,0),(165,-8),(215,-30),(265,-36)]
+    spans = [(x,z,width/2) for _,width,line in roads for x,z in samples(line)]
+    spans += [(x,z,width) for line,width in [(bayou,10),(oxbow,7),([(-265,-52),(265,-52)],2)] for x,z in samples(line)]
+    out = []
+    for district,x,z,w,d,name in lots:
+        w,d = round(w),round(d)
+        def clear(a,b):
+            if abs(a)<46 and 8<b<30: return False
+            if abs(a)>256 or b>200 or b< -190: return False
+            if any(abs(a-u)<(w+ww)/2+2 and abs(b-v)<(d+dd)/2+2 for _,u,v,ww,dd,_ in out): return False
+            return all(abs(a-u)>w/2+r+1 or abs(b-v)>d/2+r+1 for u,v,r in spans)
+        if len(out)>=8:
+            x,z = next((round(x+i),round(z+j)) for i,j in offsets if clear(round(x+i),round(z+j)))
+        else:
+            offsets = sorted(((i,j) for i in range(-45,46) for j in range(-45,46)),key=lambda q:q[0]**2+q[1]**2)
+        out.append([district,x,z,w,d,name])
+    def rounded(line):
+        return [[round(x,2),round(z,2)] for x,z in line]
+    data = dict(roads=[[name,width,rounded(line)] for name,width,line in roads],lots=out,bayou=rounded(bayou),oxbow=rounded(oxbow))
+    (Path(__file__).resolve().parents[5]/'viewer/town/layout.json').write_text(json.dumps(data,separators=(',',':'))+'\n')
+    sys.exit()
 
 # fields
 layers['ground'].append('<defs><pattern id="rows" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><rect width="9" height="9" fill="#c4d08e"/><line x1="0" y1="4" x2="9" y2="4" stroke="#6d8a46" stroke-width="3"/></pattern></defs>')

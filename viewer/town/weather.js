@@ -114,6 +114,8 @@ export function makeWeather(scene,renderer,world,audio,announce){
     fog.color.lerp(new T.Color(0xb0c8d4),elevation)
     fog.density=.008+rain*.004+.002*Math.sin(t*.045)
     scene.background.copy(fog.color)
+    sky.position.set(player.x,0,player.z)
+    sun.position.add(sky.position);sun.target.position.copy(sky.position)
     sky.material.uniforms.night.value=night
     fogs.visible=!low
     if(world){

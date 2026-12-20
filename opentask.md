@@ -25,7 +25,7 @@ The current work is the Chapter One checklist above. The numbers below stay fixe
 | **5** | **Complete police arrest-to-booking system** | Review all arrest sources, paired escorts and pickup locations with both leads. |
 | **6** | **Resources, economy and corrupt officer gameplay** | Playtest salary, debt and review thresholds. Deepen crew relationships and investigations. |
 | **7** | **Character and animation improvements** | Refine cuff contact, searches, seating, entry and exit, injuries, faces, outfits and movement styles. |
-| 8 | Build the complete Bayou Main Street town | Expand in tested blocks after the streaming and performance checks. |
+| 8 | Build the complete Bayou Main Street town | First walkable layout built. Check performance on hardware, tune scenery and collisions, add district life and interiors, and integrate vehicle routes. |
 | 9 | Expand into the remaining Delta Loop locations | Connect routes and settlements. Revisit gang territories and hideouts here. |
 | 10 | Build remaining story chapters | Connect case arcs, dispatch, side stories and consequences. |
 | 11 | Final presentation and optimization | Art, audio, controls, accessibility and stability review. |
@@ -114,6 +114,8 @@ Each needs a file and a backstory in [docs/story/characters/](docs/story/charact
 - [ ] Replace the placeholder name for the informant ([the-informant.md](docs/story/characters/the-informant.md)).
 
 ## Chapter One
+
+- [x] Expand the walking area around Chapter One using the 96 sites from the swamp map. Add two bridge crossings and a position map.
 
 - [x] Refresh the offline controls guide for keyboard, Xbox and PlayStation. Separate combat movement from D-pad commands.
 - [ ] Test Chapter One with physical Xbox and PlayStation pads.

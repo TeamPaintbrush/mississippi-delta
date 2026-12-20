@@ -21,11 +21,11 @@ test('movement slides along a wall instead of freezing both axes',()=>{
   for(let i=0;i<60;i++)advance(p,{x:1,z:1,run:true},1/60,[{x:1,z:0,w:.1,d:6}])
   assert.ok(p.x<.64&&p.z>2)
 })
-test('boundary contains the player and keeps water inaccessible',()=>{
-  const p={x:43,z:29}
+test('outer town boundary contains the player',()=>{
+  const p={x:264,z:209}
   advance(p,{x:1,z:1,run:true},3,[])
-  assert.ok(p.x<=43.68&&p.z<=29.68)
-  assert.ok(blocked(0,-10,[]))
+  assert.ok(p.x<=264.68&&p.z<=209.68)
+  assert.ok(blocked(0,-201,[]))
 })
 test('surface audio follows the physical road and pavement layout',()=>{
   assert.equal(surfaceAt(0,0),'road')

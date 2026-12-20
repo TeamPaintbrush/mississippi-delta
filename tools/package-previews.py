@@ -15,6 +15,7 @@ Open controls.html for the Chapter One keyboard, Xbox and PlayStation diagrams.
 Press a controller button to connect. Left stick moves, A / Cross interacts,
 Menu / Options pauses. In Combat the right stick aims and RT / R2 fires.
 
+M: open the Bayou Main Street map. Gold marks your position. Esc returns.
 WASD / arrows: walk
 T: talk to a nearby resident or staff member
 V: enter a nearby cruiser or exit when stopped. W/S forward and reverse, A/D change lanes.

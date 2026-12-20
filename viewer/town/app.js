@@ -27,6 +27,7 @@ import {residentFactory,neighborhood} from './residents.js'
 import './style.css'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {locationName,drawMap,buildingCount} from './bayou.js'
 import {makeWorld} from './world.js'
 import {makeWeather} from './weather.js'
 import {legs} from './pursuit.js'
@@ -57,7 +58,7 @@ else if(mission==='combat'){
 }else await explore()
 
 async function explore(){
-const world=makeWorld(scene)
+const world=makeWorld(scene,true)
 const cruiser=world.cruiser
 let driving=false,radio,sites,signal=0,escort,fuelDistance=0
 cruiser.title='Cruiser · rear seat'
@@ -135,6 +136,9 @@ function changeArea(inside,index=0){
   resume()
 }
 $('transfer').onclick=()=>changeArea(!indoors,world.places.indexOf(nearest))
+$('openMap').onclick=()=>input.once.add('map')
+$('townMap').onclose=resume
+$('townMap').onkeydown=e=>{if(e.code==='KeyM'&&!e.repeat)$('townMap').close()}
 const camera=new T.PerspectiveCamera(42,1,.1,450)
 const input=new KeyboardInput('town'),audio=new TownAudio()
 const player={x:-30,z:-7.7,heading:0}
@@ -740,6 +744,12 @@ function loop(now){
   if(!paused){
     time+=dt
     if(input.consume('Escape')){$('pauseButton').click();return}
+    if(input.consume('KeyM')||input.consume('map')){
+      setPause(true)
+      drawMap($('atlas'),indoors?world.places[building]:player)
+      $('townMap').showModal()
+      return
+    }
     if(input.consume('KeyI')){escort.inventory(indoors);return}
     if(input.consume('KeyB')&&cases.respond('backup'))announce('Backup responding')
     if(input.consume('KeyR')){
@@ -857,7 +867,7 @@ function loop(now){
     const nearVehicle=cases.call.stage<6&&!indoors&&!driving&&Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3&&!nearest
     $('vehiclePrompt').hidden=!nearVehicle
     if(nearVehicle)$('vehiclePrompt').textContent='V · Enter '+fleet[unit.selectedIndex][0]
-    $('district').textContent=driving?'Patrol · '+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:player.z>12?'The porches':player.x>24?'The quiet end of Main':'Bayou Main Street'
+    $('district').textContent=driving?'Patrol · '+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:locationName(player)
   }
   if(model){
     model.visible=!driving||!!ride
@@ -872,7 +882,7 @@ function loop(now){
     }
     marker.position.set(player.x,model.position.y+.015,player.z)
   }
-  const target=indoors?new T.Vector3(player.x,0,player.z):survey?new T.Vector3(0,0,-3):new T.Vector3(player.x,0,player.z-2)
+  const target=indoors?new T.Vector3(player.x,0,player.z):survey?new T.Vector3(player.x,0,player.z-3):new T.Vector3(player.x,0,player.z-2)
   aim.lerp(target,1-Math.exp(-dt*5))
   const height=indoors?.43*zoom:survey?1.9:zoom
   camera.position.copy(aim).addScaledVector(offset,height)
@@ -900,7 +910,7 @@ window.townStudy={getState:()=>({
   ready:visible,tracked:cases.tracked,records:cases.records,spill:cases.spill,step:cases.job.step,result:cases.job.result?.[0],indoors,actor,nearby,entered,paused,player:{...player},surface:surfaceAt(player.x,player.z),
   motion:activeMotion,time,nearest:nearest?.title||null,
   building:indoors?room.title:null,wagon:{...wagon},car:{...car},drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
-  music:music.status(),audio:audio.ctx?.state||"idle",clock:daylight(life.minutes),incident:life.incident,night:daylight(life.minutes).night,rain:Number(rain.value)/100,environment:environmentState,fps:lastFPS,occluded,buildings:world.places.length,obstacleCount:world.obstacles.length
+  music:music.status(),audio:audio.ctx?.state||"idle",clock:daylight(life.minutes),incident:life.incident,night:daylight(life.minutes).night,rain:Number(rain.value)/100,environment:environmentState,fps:lastFPS,occluded,buildings:buildingCount,obstacleCount:world.obstacles.length
 })}
 
 }

@@ -1,5 +1,12 @@
 # Chapter One map
 
+## Playable town study
+
+Open Town and press **M** on foot. The street network follows the swamp study. The new 88 exteriors use the planned district counts with adjusted lot positions and simplified roof shapes. The town map uses the playable positions. The sheriff’s office, general store and diner have interiors. The pursuit arenas and driving grid remain separate.
+
+From the repository root run `python3 docs/world/locations/bayou-main-street/maps/build_swamp_town_map.py --game` to regenerate `viewer/town/layout.json` with Python 3.12. The original eight addresses stay fixed. The export moves overlapping sites away from roads, water, other buildings and the mission yard. Run `npm --prefix viewer run test:town` for the path and bridge checks.
+
+
 **[Open the interactive map](chapter-one-map.html)** in a browser.
 
 ![Chapter One map](chapter-one-map.png)
@@ -31,7 +38,7 @@ A top-down plan of [The Last Delivery](../../../../story/chapter-01-the-last-del
 - **Units** match `viewer/town/world.js`: x runs east, z runs south, and the road is centered on z = 0.
 - **Solid shapes** are built today, at their in-game positions and sizes.
 - **Dashed shapes** are proposals, with rough positions to adjust in play.
-- The **alley chase** is part of [Chapter One](../../../../story/chapter-01-the-last-delivery/plan.md#the-alley-chase) and is not built yet.
+- The **alley chase** is part of [Chapter One](../../../../story/chapter-01-the-last-delivery/plan.md#the-alley-chase) and runs as five separate encounters.
 
 ## Suggested order
 

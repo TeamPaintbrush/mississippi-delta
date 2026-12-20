@@ -1,5 +1,5 @@
 // Engine-independent movement and collision rules. All distances are meters.
-export const LIMITS={minX:-44,maxX:44,minZ:-9.4,maxZ:30}
+export const LIMITS={minX:-265,maxX:265,minZ:-200,maxZ:210}
 export const WALK=1.32, RUN=3
 export function blocked(x,z,obstacles,radius=.32){
   if(x<LIMITS.minX+radius||x>LIMITS.maxX-radius||z<LIMITS.minZ+radius||z>LIMITS.maxZ-radius)return true
