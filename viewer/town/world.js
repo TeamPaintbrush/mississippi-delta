@@ -360,7 +360,7 @@ export function makeWorld(scene,expanded=false){
   // Low swamp pool behind the homes, away from the walkable perimeter.
   const waterMat=new T.MeshPhongMaterial({color:'#47665d',specular:'#c7baa1',shininess:78,transparent:true,opacity:.9})
   const swamp=new T.Mesh(new T.PlaneGeometry(146,40,1,1),waterMat)
-  if(expanded)extendTown(root,obstacles,label,waterMat)
+  const town=expanded?extendTown(root,obstacles,label,waterMat,windows):null
   swamp.rotation.x=-Math.PI/2;swamp.position.set(0,-.02,51);if(!expanded)root.add(swamp)
   for(let i=0;i<(expanded?0:160);i++){
     const x=random()*126-63,z=32+random()*15
@@ -471,6 +471,6 @@ export function makeWorld(scene,expanded=false){
     const mesh=new T.Mesh(merged,material);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
     for(const g of geos)g.dispose()
   }
-  return {selectUnit,unitLights,cruiser,doors,courier,finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,wagon,train,waterMat,updateMoss}
+  return {town,selectUnit,unitLights,cruiser,doors,courier,finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,wagon,train,waterMat,updateMoss}
 }
 const pi2=Math.PI*2

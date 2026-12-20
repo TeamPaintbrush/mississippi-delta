@@ -115,6 +115,9 @@ Each needs a file and a backstory in [docs/story/characters/](docs/story/charact
 
 ## Chapter One
 
+- [x] Second exterior pass on downtown, freight buildings, homes and both bridges. Check access to all sites and the four new inspection prompts.
+- [ ] Review frame times on target PC hardware and add district-specific pedestrian activities beyond the original block.
+
 - [x] Expand the walking area around Chapter One using the 96 sites from the swamp map. Add two bridge crossings and a position map.
 
 - [x] Refresh the offline controls guide for keyboard, Xbox and PlayStation. Separate combat movement from D-pad commands.

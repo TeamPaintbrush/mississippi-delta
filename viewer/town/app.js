@@ -811,6 +811,7 @@ function loop(now){
     nearest=driving||ride?null:nearestPlace(player,indoors?room.places:world.places)
     if(!indoors&&!driving&&!nearest)nearest=nearestPlace(player,sites.nearby())
     if(!indoors&&!driving&&cases.spill<3&&!nearest)nearest=nearestPlace(player,[road.place])
+    if(!indoors&&!driving&&!nearest)nearest=nearestPlace(player,world.town.sites)
     if(cases.call.stage>=6&&!driving){
       const target=escort.target(indoors)
       if(indoors&&(building!==0||cases.call.stage<9||cases.call.stage>=12))nearest=nearestPlace(player,[room.places.at(-1)])

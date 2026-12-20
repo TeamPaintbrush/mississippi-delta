@@ -1,5 +1,7 @@
 # Memory
 
+The town has four optional street details at the two bridge gauges, Post Office and County Supply 11. Keep these separate from mission objectives and evidence custody.
+
 The owner reopened Bayou Main Street expansion. The first walking pass uses 96 sites and two bridges. Keep the original eight mission addresses fixed and use M for the town map. The [remaining-work list](../../opentask.md#current-focus--finish-chapter-one) is the current priority. Keep the larger PC roadmap and deferred music production in their existing files for later.
 
 The alley chase now has waves, vehicle ambushes, downable backup and six gunman weapons (2026-12-19). Downloaded sounds are local only until their licence is confirmed. It passes the logic tests but has had only partial on-screen play. The download zips do not include it yet. [Later ambush ideas](../mechanics/ambushes.md) are saved for other missions.

@@ -1,3 +1,4 @@
+import {frontage,weathered} from './finishing.js'
 import * as T from 'three'
 import layout from './layout.json' with {type:'json'}
 export const buildingCount=layout.lots.length
@@ -28,11 +29,16 @@ export function locationName({x,z}){
   return z>41?'The bayou':'Bayou Main Street'
 }
 
-export function extendTown(root,obstacles,label,water){
+export function extendTown(root,obstacles,label,water,windows=[]){
   // Batch repeated architecture by area so distant streets can be culled.
   const batches=new Map(),matrix=new T.Object3D()
   const solid=new T.MeshStandardMaterial({roughness:.84})
-  const shapes=[new T.BoxGeometry(),new T.IcosahedronGeometry(1,0)]
+  const sites=[]
+  const update=weathered(solid,water)
+  const glow=new T.MeshStandardMaterial({color:0x64553f,emissive:0xffae54})
+  windows.push(glow)
+  const lit=(x,y,z,w,h,d)=>part(x,y,z,w,h,d,0xffffff,0,0,2)
+  const shapes=[new T.BoxGeometry(),new T.IcosahedronGeometry(1,0),new T.BoxGeometry()]
   function part(x,y,z,w,h,d,color,angle=0,pitch=0,shape=0){
     const key=[Math.floor(x/64),Math.floor(z/64),shape].join('/')
     if(!batches.has(key))batches.set(key,{shape,items:[]})
@@ -69,7 +75,16 @@ export function extendTown(root,obstacles,label,water){
       part(x+i+.5,0,z,.38,.14,d,0x745d3d)
     }
   }
-  for(const [name,width,line] of roads)segments(line,(x,z,len,angle)=>{
+  function approach(name,line){
+    const bridge=name==='Canal Road'?crossings[0]:name==='Gin Road'?crossings[1]:null
+    if(!bridge)return line
+    return line.map(([x,z])=>{
+      const blend=Math.min(1,Math.max(0,(Math.abs(z-bridge[1])-14)/9))
+      return [bridge[0]+blend*(x-bridge[0]),z]
+    })
+  }
+  for(const [name,width,line] of roads)segments(approach(name,line),(x,z,len,angle)=>{
+    if((name==='Canal Road'||name==='Gin Road')&&crossings.some(([a,b])=>Math.abs(x-a)<4&&Math.abs(z-b)<10))return
     const lane=width<5,level=width===10.8?.022:width===8?.018:lane?.008:.014
     part(x,level-.04,z,len+.55,.08,width+1.1,0x897d5d,angle)
     part(x,level-.014,z,len+.3,.04,width,lane?0xa49370:0x464642,angle)
@@ -90,33 +105,56 @@ export function extendTown(root,obstacles,label,water){
   }
   for(const z of [-52.8,-51.2])part(0,.09,z,530,.12,.12,0x51483e)
   for(let x=-264;x<265;x+=1.4)part(x,.02,-52,.28,.09,2.6,0x544334)
-  const shops=['DELTA FEED','RIVER BANK','LARK PHARMACY','POST OFFICE','HARDWARE','LAUNDRY','BARBER','RECORDS','MARKET','BAKERY','CAFÉ','PRINT SHOP']
-  lots.forEach(([area,x,z,w,d,name],i)=>{
-    if(i<8)return
-    const shed=area==='Industrial district',shop=area==='Downtown',old=area==='Forgotten streets'
-    const front=shed?(z< -76?1:-1):z<0?1:-1
-    const h=shed?6:shop?4.7:3.4,face=z+front*d/2
-    const wall=shed?0x938b78:shop?0x965841:old?0x736d60:[0xb6aa8d,0x637873,0x99896a,0x859899][i%4]
-    const roof=i%3?0x464845:0x854934
-    obstacles.push({x,z,w,d,height:h+1,material:shed?'metal':'wood'})
-    part(x,h/2,z,w,h,d,wall)
-    part(x,.27,z,w+.2,.55,d+.2,0x554d44)
-    for(const s of [-1,1]){
-      part(x,h+.55,z+s*d/4,w+.7,.22,d*.52+.5,roof,0,s*.24)
-      for(const dx of [-w*.31,w*.31]){
-        part(x+dx,1.81,z+s*d*.5,shop?2.9:1.65,1.65,.22,0xd3bf99)
-        part(x+dx,1.81,z+s*(d*.5+.13),shop?2.68:1.43,1.45,.08,old?0x403c31:0x344348)
-        part(x+dx,1.81,z+s*(d*.5+.2),.075,1.5,.08,0xcab693)
+  for(const side of [-1,1]){
+    for(const edge of [-1,1]){
+      part(side*81,.036,edge*7.1,36,.22,3.4,0x969086)
+      part(side*81,.085,edge*5.46,36,.27,.18,0xb4aa96)
+      for(let i=64;i<99;i+=2)part(side*i,.151,edge*7.1,.024,.01,3.2,0x4a443d)
+      for(const i of [74,93]){
+        const x=side*i,z=edge*6
+        part(x,2.2,z,.12,4.45,.12,0x292f2b)
+        part(x,.32,z,.29,.69,.29,0x282a26)
+        part(x,4.4,z-edge*.52,.12,.13,1.15,0x2c322f)
+        part(x,4.31,z-edge*1,.52,.14,.63,0x393930)
+        lit(x,4.18,z-edge*1,.41,.12,.53)
+        obstacles.push({x,z,w:.2,d:.2,height:1})
       }
     }
-    part(x,1.28,face,shed?5:1.32,shed?4.5:2.65,.24,0x3c403c)
-    part(x,2.88,face+front*.86,w*.79,.15,2,roof,0,front*.16)
-    for(const s of [-1,1])part(x+s*w*.36,1.37,face+front*1.6,.14,2.75,.14,0xc6bda4)
-    if(shop||shed||name==='Motel'||name==='Gas station')
-      label(shop?shops[i-8]:shed?'DELTA STORAGE  '+(i-19):name.toUpperCase(),x,3.81,face+front*.18,w*.82,1.15,{rotation:front===1?0:Math.PI})
-  })
+    for(let z=-4.7;z<5;z+=.9)part(side*99,.058,z,2,.01,.43,0xc0bfa6)
+  }
+  lots.slice(8).forEach((lot,i)=>frontage(part,lit,label,obstacles,sites,lot,i+8))
+  for(const [x,z,title] of [[-50,57,'CANAL ROAD'],[52,54,'GIN ROAD']]){
+    const u=x+3.8
+    part(u,1.2,z,.15,2.7,.15,0x463a30)
+    label(title,u,2.12,z+.1,2.85,.69,{bg:'#23554a',rotation:0})
+    label(title,u,2.12,z-.1,2.85,.69,{bg:'#23554a',rotation:Math.PI})
+    sites.push({x:u-1,z,title:title+' · flood gauge',text:'The brass marker sits above the handrail. In the last big flood the bayou came up over the boards. Two water lines are still visible on the post.'})
+    for(let j=0;j<10;j++)part(u,1+j*.09,z-.1,j%5?.12:.26,.03,.04,0xe2dbb5)
+    for(const side of [-1,1]){
+      for(const end of [z,z+26]){
+        part(x+side*3.4,1.27,end,.32,.67,.3,0x292a26)
+        for(const y of [1.09,1.37])part(x+side*3.4,y,end,.34,.14,.32,0xffbc42)
+        lit(x+side*3.4,1.65,end,.3,.1,.3)
+      }
+    }
+  }
   let seed=826
   const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+  for(const line of [bayou,oxbow])segments(line,(x,z,len,angle)=>{
+    for(const side of [-1,1]){
+      for(let n=0;n<len;n+=.85){
+        const u=n-len/2,v=side*((line===bayou?9:6.5)+rand()*1.6-.9)
+        const a=x+u*Math.cos(angle)+v*Math.sin(angle),b=z-u*Math.sin(angle)+v*Math.cos(angle)
+        if(nearRoad(a,b,2))continue
+        part(a,.02,b,.96,.17+rand()*.25,.79,0x585533,angle,0,1)
+        for(let j=0;j<4;j++){
+          const h=.38+rand()*.82
+          part(a+rand()-.5,h/2,b+rand()-.5,.065,h,.064,j%2?0x948747:0x596032,rand()*5,rand()-.5)
+        }
+        if(rand()<.21)part(a-v*.25*Math.sin(angle),.013,b-v*.25*Math.cos(angle),.33,.022,.32,0x78904c,angle,0,1)
+      }
+    }
+  })
   for(let i=0;i<2150;i++){
     const x=rand()*570-285,z=rand()*450-220
     if(Math.abs(x)<63&&z> -40&&z<45||nearRoad(x,z,3)||Math.abs(z+52)<4||
@@ -124,14 +162,24 @@ export function extendTown(root,obstacles,label,water){
     if(Math.abs(x)<210&&Math.abs(z)<170&&rand()<.65)continue
     const h=5+rand()*9
     part(x,h*.4,z,.5,h*.82,.51,0x493e2f)
+    obstacles.push({x,z,w:.48,d:.48,height:1})
+    if(z>43&&z<94){
+      for(let j=0;j<6;j++){
+        const u=Math.cos(j*1.05),v=Math.sin(j*1.05)
+        part(x+u*.31,.53,z+v*.31,.26,1.5,.31,0x504431,j*1.05,.32)
+        part(x+u*1.43,h*.67,z+v*1.43,1.9,1.45,1.86,0x455938,j*.57,0,1)
+        for(let k=0;k<3;k++)part(x+u*2+k*.16,h*.53+k*.2,z+v*2,.085,1.9-k*.34,.125,0x787c5c)
+      }
+    }
     for(let j=0;j<3;j++)part(x+rand()*4-2,h*.74+rand()*2,z+rand()*4-2,3,2.7,3,[0x455c36,0x344d33,0x637144][j],0,0,1)
   }
   for(const {shape,items} of batches.values()){
-    const mesh=new T.InstancedMesh(shapes[shape],solid,items.length)
+    const mesh=new T.InstancedMesh(shapes[shape],shape===2?glow:solid,items.length)
     items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
     mesh.receiveShadow=mesh.castShadow=true
     root.add(mesh)
   }
+  return {sites,update}
 }
 
 export function drawMap(canvas,player){
@@ -149,8 +197,11 @@ export function drawMap(canvas,player){
   for(const [,x,z,w,d] of lots){
     c.fillStyle='#d28c5f';c.fillRect(x-w/2,z-d/2,w,d)
   }
+  for(const [x,z] of [[-50,70],[52,67]]){
+    c.fillStyle='#dfb075';c.fillRect(x-3.6,z-13,7.2,26)
+  }
   c.textAlign='center';c.font='bold 9px Georgia'
-  for(const [s,x,z] of [['WAREHOUSE ROW',0,-108],['MAIN STREET',0,4],['OLD NEIGHBORHOOD',0,185],['FORGOTTEN STREETS',-184,-10],['OUTSKIRTS',198,20],['CANAL RD',-78,55],['GIN RD',76,55],['SHERIFF',-31,-31],['N ↑',241,-174]]){
+  for(const [s,x,z] of [['DELTA FEED',-82,-25],['POST OFFICE',78,-25],['MOTEL',176,-44],['WAREHOUSE ROW',0,-108],['MAIN STREET',0,4],['OLD NEIGHBORHOOD',0,185],['FORGOTTEN STREETS',-184,-10],['OUTSKIRTS',198,20],['CANAL RD',-78,55],['GIN RD',76,55],['SHERIFF',-31,-31],['N ↑',241,-174]]){
     c.lineWidth=3;c.strokeStyle='#1b2621';c.strokeText(s,x,z)
     c.fillStyle='#ffebbc';c.fillText(s,x,z)
   }

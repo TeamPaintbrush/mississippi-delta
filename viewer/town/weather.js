@@ -119,6 +119,7 @@ export function makeWeather(scene,renderer,world,audio,announce){
     sky.material.uniforms.night.value=night
     fogs.visible=!low
     if(world){
+      world.town?.update(reduced?0:t)
       world.finish.update(night,rain)
       world.road.roughness=.83-rain*.6
       world.windows.forEach(m=>m.emissiveIntensity=.25+night*1.7)

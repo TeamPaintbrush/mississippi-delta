@@ -2,6 +2,10 @@
 
 ## Playable town study
 
+[Downtown](../../../../../art/bayou-shops.png) · [Warehouse Row](../../../../../art/warehouse-row.png) · [Canal Road](../../../../../art/canal-road-bridge.png)
+
+Use **E** at the Post Office mail slot, the stack of crates at County Supply 11 and the north end of each bridge. These are optional observations. They do not change the case file. The windows brighten after dusk and reduced motion freezes the water texture.
+
 Open Town and press **M** on foot. The street network follows the swamp study. The new 88 exteriors use the planned district counts with adjusted lot positions and simplified roof shapes. The town map uses the playable positions. The sheriff’s office, general store and diner have interiors. The pursuit arenas and driving grid remain separate.
 
 From the repository root run `python3 docs/world/locations/bayou-main-street/maps/build_swamp_town_map.py --game` to regenerate `viewer/town/layout.json` with Python 3.12. The original eight addresses stay fixed. The export moves overlapping sites away from roads, water, other buildings and the mission yard. Run `npm --prefix viewer run test:town` for the path and bridge checks.
