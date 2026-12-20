@@ -2,7 +2,7 @@
 
 Downloaded effects. Copies of one reload, one ready and a six-second fire loop are used by combat, from `viewer/combat/sounds/local/`. Sorted by file name and length; nobody has auditioned the sorting.
 
-**Licence not confirmed.** The names look like Pixabay downloads. Record the source and licence of each file before shipping it. The audio is kept out of Git because the repository is public.
+**Licence not confirmed.** See [sources](sources.md). Record the source and licence of each file before shipping it. The audio is kept out of Git because the repository is public.
 
 ## rifle/
 

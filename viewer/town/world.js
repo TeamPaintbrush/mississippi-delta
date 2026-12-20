@@ -1,6 +1,7 @@
 import {wrecker} from '../fleet/wrecker.js'
 import {fleet,vehicle} from '../fleet/vehicles.js'
 import {streetFinish} from './finishes.js'
+import {swampTrees} from './trees.js'
 import {batchRigid} from './batch.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -8,7 +9,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export function makeWorld(scene){
   let seed=581
   const random=()=>((seed=seed*16807%2147483647)-1)/2147483646
-  const doors=[],obstacles=[],places=[],windows=[],lamps=[],signLights=[],moss=[]
+  const doors=[],obstacles=[],places=[],windows=[],lamps=[],signLights=[]
   const buckets=new Map()
   const root=new T.Group()
   scene.add(root)
@@ -72,7 +73,7 @@ export function makeWorld(scene){
     concrete:mat('#b8b29c','plaster'),curb:mat('#a9a48f'),iron:mat('#28332d',null,.53),
     roof:mat('#555d55','wood',.65),rust:mat('#a26e46','wood',.62),dark:mat('#171f20'),
     trim:mat('#b3ad8a','wood'),stripe:mat('#d1ae60'),leaf:mat('#4f6140'),bark:mat('#665d44','wood'),
-    moss:mat('#80876a'),glass:new T.MeshStandardMaterial({color:0x597775,roughness:.21,metalness:.45}),
+    glass:new T.MeshStandardMaterial({color:0x597775,roughness:.21,metalness:.45}),
     red:mat('#9b4f35'),seat:mat('#41514b')
   }
   function staticMesh(geometry,material,parent=root){
@@ -337,41 +338,27 @@ export function makeWorld(scene){
       staticMesh(new T.TubeGeometry(curve,20,.012,3,false),mats.iron)
     }
   }
-  // Organic cypress, roots and sparse crowns. Wind moves moss independently.
-  for(let i=0;i<47;i++){
-    let x=random()*122-61,z=random()*68-34
+  // Swamp trees ring the block, leaving the angled camera a clear view of the streets.
+  const swampWood=swampTrees({random,add:staticMesh,root,bark:mats.bark})
+  for(let i=0;i<30;i++){
+    let x=random()*122-61
+    const z=random()*68-34
     if(z>-24&&z<28&&Math.abs(x)<43)continue
-    // Leave the angled camera a clear view of the Picture House and its parking bay.
+    // Leave a clear view of the Picture House and its parking bay.
     if(x>43&&z>-24&&z<28)x+=18
-    const h=7+random()*9,r=.3+random()*.45
-    cylinder(x,h/2,z,r,h,mats.bark,r*.42)
-    cylinder(x,.4,z,r*2,.8,'bark',r)
-    for(let j=0;j<4;j++){
-      const angle=j*pi2/4+random(),len=2.5+random()*3
-      const a=new T.Vector3(x,h*(.55+j*.08),z),b=new T.Vector3(x+Math.cos(angle)*len,h*(.68+j*.08),z+Math.sin(angle)*len)
-      segment(a,b,r*.38,mats.bark)
-      const g=new T.IcosahedronGeometry(1,1).scale(len,1.1+random(),len*.65)
-      g.rotateY(angle).translate(b.x,b.y+.6,b.z);staticMesh(g,mats.leaf)
-      for(let k=0;k<4;k++)moss.push({x:b.x+(random()-.5)*len,y:b.y,z:b.z+(random()-.5)*len,h:1+random()*2.5,phase:random()*6})
-    }
+    if(i%3)swampWood.cypress(x,z)
+    else swampWood.oak(x,z)
   }
-  const mossGeo=new T.ConeGeometry(.24,1,5)
-  const mossMesh=new T.InstancedMesh(mossGeo,mats.moss,moss.length)
-  mossMesh.castShadow=true;root.add(mossMesh)
-  function updateMoss(t){
-    moss.forEach((m,i)=>{
-      temp.position.set(m.x,m.y-m.h/2,m.z)
-      temp.scale.set(1,m.h,1)
-      temp.rotation.set(.065*Math.sin(t*.8+m.phase),0,.11*Math.sin(t*.7+m.phase))
-      temp.updateMatrix();mossMesh.setMatrixAt(i,temp.matrix)
-    })
-    mossMesh.instanceMatrix.needsUpdate=true
-  }
-  updateMoss(0)
+  // Cypress standing in the pool, a far tree line, and oaks behind the back lots.
+  for(let x=-58;x<=58;x+=9)swampWood.cypress(x+random()*5,43+random()*9,7+random()*5)
+  for(let x=-64;x<=64;x+=5.5)swampWood.cypress(x+random()*3,56+random()*6,11+random()*8)
+  for(const [x,z] of [[-44,29],[-9,31],[27,30],[50,31],[-34,-38],[6,-39],[38,-37]])swampWood.oak(x,z)
+  swampWood.finish()
+  const updateMoss=swampWood.update
   // Low swamp pool behind the homes, away from the walkable perimeter.
   const waterMat=new T.MeshPhongMaterial({color:'#47665d',specular:'#c7baa1',shininess:78,transparent:true,opacity:.9})
-  const swamp=new T.Mesh(new T.PlaneGeometry(130,24,1,1),waterMat)
-  swamp.rotation.x=-Math.PI/2;swamp.position.set(0,-.02,43);root.add(swamp)
+  const swamp=new T.Mesh(new T.PlaneGeometry(146,40,1,1),waterMat)
+  swamp.rotation.x=-Math.PI/2;swamp.position.set(0,-.02,51);root.add(swamp)
   for(let i=0;i<160;i++){
     const x=random()*126-63,z=32+random()*15
     if(random()>.7)cylinder(x,.18,z,.6,.03,'leaf',.6)

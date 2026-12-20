@@ -18,6 +18,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Right click now reloads; Q switches pistols. R still reloads.
 - You now leave the cruiser by the driver’s door, and walk round to it to get in.
 - Recorded reload and ready sounds, and fire crackling for burning wrecks and drums. The files are local only until their licence is confirmed.
+- Swamp trees around Main Street: bald cypress with flared trunks and knees, spreading live oaks and swaying Spanish moss, including cypress standing in the pool.
 - Alley gunmen carry different guns: compact and service pistols, revolvers, pump shotguns, carbines and hunting rifles, each with its own damage, range, warning time, sound and hold. Heavier guns appear as the chase goes on.
 - Dive out of the way: Space, or crouch while running (LT + B on a controller).
 - Chapter One controls guide with Xbox, PlayStation and keyboard diagrams in each download. Fixed combat movement triggering D-pad commands.
