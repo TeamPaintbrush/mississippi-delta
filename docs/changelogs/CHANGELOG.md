@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Restored the usual officer, backup and suspect appearance at the motor inn.
+
 ### Changed
 
 - Bayou Motor Inn now has seamed roofs, sunshades, air conditioners, a tiled pool, lit parking bays, a vacancy sign and an incident HUD. The town and the lockdown use the same courtyard model.

@@ -1,27 +1,8 @@
-import * as T from 'three'
-import {ink} from '../town/inn-art.js'
 import portrait from '../partners.png?inline'
 
 const el=id=>document.getElementById(id)
-function silhouette(model,tint,flash){
-  const edge={value:new T.Color(tint)},hit={value:new T.Color(flash)},pulse={value:0}
-  model.pivot.traverse(o=>{
-    if(!o.isSkinnedMesh)return
-    o.material.onBeforeCompile=shader=>{
-      Object.assign(shader.uniforms,{edge,hit,pulse})
-      shader.fragmentShader='uniform vec3 edge,hit;uniform float pulse;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-        float rim=1.-abs(dot(normal,normalize(vViewPosition)));
-        outgoingLight+=diffuseColor.rgb*.32+edge*(.06+1.25*rim*rim)+hit*pulse;
-        #include <opaque_fragment>`)
-    }
-    o.material.customProgramCacheKey=()=> 'innRim'
-  })
-  return (actor,calm)=>{pulse.value=!calm&&actor?.hurt>.16?1.5:0}
-}
 
-export function innUI(models,partner,helpers,actor,keys){
-  const accents=models.map((m,i)=>silhouette(m,i?ink.red:ink.amber,i?0xffecd6:ink.red))
-  const support=[partner,...helpers].map(m=>silhouette(m,ink.blue,0xffead1))
+export function innUI(actor,keys){
   const life=document.querySelector('#combatUI .life')
   life.insertAdjacentHTML('afterbegin','<div id="badgePhoto"></div>')
   el('badgePhoto').style.backgroundImage='url('+portrait+')'
@@ -39,11 +20,9 @@ export function innUI(models,partner,helpers,actor,keys){
   let pad=null
   addEventListener('keydown',()=>pad=null)
   addEventListener('pointerdown',()=>pad=null)
-  return (s,calm)=>{
+  return s=>{
     const p=s.player
-    accents.forEach((fn,i)=>fn(i?s.foes[i-1]:p,calm))
     const officers=[s.police.partner,...s.support]
-    support.forEach((fn,i)=>fn(officers[i],calm))
     el('units').textContent=officers.filter(Boolean).slice(0,2).map((a,i)=>
       'Unit '+(i+1)+'  '+(a.hp?a.hp+' HP':a.dead?'Lost':Math.ceil(a.left??30)+'s')).join('   ·   ')
     const device=[...(navigator.getGamepads?.()||[])].find(d=>d?.mapping==='standard'&&(d.buttons.some(b=>b.pressed)||d.axes.some(a=>Math.abs(a)>.45)))

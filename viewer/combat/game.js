@@ -216,7 +216,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   const helpers=(big?[0,1]:[]).map(()=>fighter(scene,sources[Number(other==='investigator')],null,{actor:other,vest:true}))
   const opponents=roster.map(c=>fighter(scene,sources[c.base],c,kit))
   const models=[hero,...opponents]
-  const showInn=motor?innUI(models,partner,helpers,kit.actor,keys):null
+  const showInn=motor?innUI(kit.actor,keys):null
   const markers=opponents.map(()=>{
     const line=document.createElement('div')
     line.className='warning'
@@ -805,7 +805,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       bag.visible=!p.taken;label.hidden=p.taken
       label.style.left=pt.x+'px';label.style.top=pt.y+'px'
     })
-    showInn?.(game.state,$('calm').checked)
+    showInn?.(game.state)
     const critical=player.hp<=30
     $('condition').textContent=!player.hp?'DOWN':(critical?'NO SPRINT':player.hp<100?'WOUNDED':'HEALTHY')+
       (med.bleeding&&!police.clear?' · BLEEDING':'')
