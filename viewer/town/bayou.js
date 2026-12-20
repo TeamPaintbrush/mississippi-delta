@@ -126,7 +126,7 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
     for(let z=-4.7;z<5;z+=.9)part(side*99,.058,z,2,.01,.43,0xc0bfa6)
   }
   lots.slice(8).forEach((lot,i)=>{
-    if(isHome(lot))house(part,obstacles,links,lot,i+8)
+    if(isHome(lot))house(part,obstacles,links,lot,i+8,sites)
     else if(lot[5]==='Motel')motel(part,lit,label,obstacles,lot)
     else frontage(part,lit,label,obstacles,sites,lot,i+8)
   })
@@ -165,6 +165,15 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
       }
     }
   })
+  // Low swales among the abandoned lots. Keep the old trail clear.
+  for(const [x,z] of [[-112,143],[-138,149],[-151,145],[-174,132],[-165,170],[-192,159]]){
+    part(x,-.022,z,6.6,.03,3.2,0x424e37,0,0,1)
+    for(let j=0;j<38;j++){
+      const angle=j*2.4,u=x+Math.cos(angle)*5.5,v=z+Math.sin(angle)*2.55
+      part(u,.35,v,.1,.6+rand()*.75,.08,0x7d733c,angle,.28)
+      part(u,.06,v,.63,.21,.48,0x505734,angle,0,1)
+    }
+  }
   for(let i=0;i<2150;i++){
     const x=rand()*570-285,z=rand()*450-220
     if(Math.abs(x)<63&&z> -40&&z<45||nearRoad(x,z,3)||Math.abs(z+52)<4||
@@ -173,7 +182,7 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
     const h=5+rand()*9
     part(x,h*.4,z,.5,h*.82,.51,0x493e2f)
     obstacles.push({x,z,w:.48,d:.48,height:1})
-    if(z>43&&z<94){
+    if(z>43&&z<94||x< -90&&z>120){
       for(let j=0;j<6;j++){
         const u=Math.cos(j*1.05),v=Math.sin(j*1.05)
         part(x+u*.31,.53,z+v*.31,.26,1.5,.31,0x504431,j*1.05,.32)
@@ -208,13 +217,13 @@ export function drawMap(canvas,player){
   for(const {x,z,spaces,drive} of parking)c.fillRect(x-spaces*1.45,z-3,spaces*2.9,drive+3)
   for(const lot of lots.concat(wings)){
     const [,x,z,w,d]=lot
-    c.fillStyle=isHome(lot)?'#a8d8bf':'#d28c5f' ;c.fillRect(x-w/2,z-d/2,w,d)
+    c.fillStyle=lot[6]==='vacant'?'#c6b5da':isHome(lot)?'#a8d8bf':'#d28c5f' ;c.fillRect(x-w/2,z-d/2,w,d)
   }
   for(const [x,z] of [[-50,70],[52,67]]){
     c.fillStyle='#dfb075';c.fillRect(x-3.6,z-13,7.2,26)
   }
   c.textAlign='center';c.font='bold 9px Georgia'
-  for(const [s,x,z] of [['DELTA FEED',-82,-25],['POST OFFICE',78,-25],['MOTEL',176,-44],['WAREHOUSE ROW',0,-108],['MAIN STREET',0,4],['OLD NEIGHBORHOOD',0,185],['FORGOTTEN STREETS',-184,-10],['OUTSKIRTS',198,20],['CANAL RD',-78,55],['GIN RD',76,55],['SHERIFF',-31,-31],['N ↑',241,-174]]){
+  for(const [s,x,z] of [['DELTA FEED',-82,-25],['POST OFFICE',78,-25],['MOTEL',176,-44],['WAREHOUSE ROW',0,-108],['MAIN STREET',0,4],['OLD NEIGHBORHOOD',0,185],['SWAMP TRAIL',-151,181],['FORGOTTEN STREETS',-184,-10],['OUTSKIRTS',198,20],['CANAL RD',-78,55],['GIN RD',76,55],['SHERIFF',-31,-31],['N ↑',241,-174]]){
     c.lineWidth=3;c.strokeStyle='#1b2621';c.strokeText(s,x,z)
     c.fillStyle='#ffebbc';c.fillText(s,x,z)
   }

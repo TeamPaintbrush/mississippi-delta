@@ -2,6 +2,12 @@
 
 Kept in its own file so [bayou-main-street.md](bayou-main-street.md) stays unchanged. Matches the [concept image](../../../../references/concepts/towns-and-swamp-lands.png) (top panel). The picture is mood only, not the final game art.
 
+## Hard living along the water
+
+Use the age of the repairs to tell a story. On one porch the new boards stop at the last flood mark. Next door, a family still uses a swing under a patched roof. Farther down the trail, weeds grow through missing rails. Keep vacant windows dark. Place reeds, cypress knees and hanging moss close to the low ground.
+
+Crime should leave particular traces. A torn sheriff’s seal at Cottonwood House and stripped wiring at the Pump House give the player different things to discover. Keep homes, workplaces and ordinary neighbors mixed into the area. Carry this direction forward across Delta locations.
+
 ## The street
 
 - **Palette:** pale gold light through morning haze, faded red brick, whitewashed and gray weathered wood, rust orange tin, olive reeds, brown puddles.

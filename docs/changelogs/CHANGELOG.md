@@ -8,6 +8,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Reordered the open task summary around Chapter One completion and retained the wider roadmap and deferred music work for later.
 
 ### Added
+- Added four abandoned homes on Swamp Trail, readable porch details and a map key distinguishing 13 vacant houses from 48 occupied homes.
 - Added a two-story L-shaped motor inn, L and T warehouse additions, and striped parking at the motel and gas station.
 - Added dedicated residential models to 55 outer lots. The town map now marks 57 homes in green, including the two original Main Street residences.
 - Detailed the expanded town with storefronts, freight yards, warm windows, porches, planted banks, moving water and bridge signs. Four new inspection prompts provide local history.

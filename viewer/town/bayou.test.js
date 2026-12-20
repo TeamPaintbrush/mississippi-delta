@@ -7,8 +7,14 @@ import layout from './layout.json' with {type:'json'}
 
 test('districts connect on foot and both bridges cross the channel',()=>{
   const obstacles=layout.lots.slice(0,8).map(([,x,z,w,d])=>({x,z,w,d}))
-  extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial())
-  assert.equal(buildingCount,96)
+  const {sites}=extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial())
+  assert.equal(buildingCount,100)
+  const trail=sites.filter(site=>layout.lots.some(l=>l[0]==='Swamp trail'&&l[5]===site.title))
+  assert.equal(trail.length,4)
+  for(const place of trail){
+    assert.ok(place.text)
+    assert.ok(!blocked(place.x,place.z,obstacles),place.title)
+  }
   // Both sides of the T remain open. At the L, only the west wing
   // and occupied parking spaces should block the path into the courtyard.
   for(const [x,z] of [[-62,-104],[172,-24],[177.1,-26],[182.9,-26]])

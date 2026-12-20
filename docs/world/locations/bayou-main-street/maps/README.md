@@ -4,13 +4,13 @@
 
 The [Bayou Motor Inn](../../../../../art/bayou-motor-inn.png) on the east road has an L-shaped two-story exterior. The motel and gas station have marked parking. Warehouse Row has rear L and T extensions. The stair and upper walkway are scenery. Parked cars are static. These additions share their original parcel addresses.
 
-**Finding homes** — Press M. Green lots are residences, orange lots are other buildings and the gold marker is your officer. Cross Gin Road bridge and follow Porch Lane east to see [the houses](../../../../../art/porch-lane.png). The current mix is 34 homes in the old neighborhood, 14 on Forgotten Streets, seven in the outskirts and two on Main Street. These counts describe exterior models, including vacant houses.
+**Finding homes** — Press M. Green lots are occupied homes, lavender lots are vacant houses, orange lots are other buildings and the gold marker is your officer. Cross Gin Road bridge and follow Porch Lane east to see [the houses](../../../../../art/porch-lane.png). The current mix is 34 homes in the old neighborhood, 14 on Forgotten Streets, seven in the outskirts, two on Main Street and four on Swamp Trail. These counts describe exterior models, including vacant houses.
 
 [Downtown](../../../../../art/bayou-shops.png) · [Warehouse Row](../../../../../art/warehouse-row.png) · [Canal Road](../../../../../art/canal-road-bridge.png)
 
 Use **E** at the Post Office mail slot, the stack of crates at County Supply 11 and the north end of each bridge. These are optional observations. They do not change the case file. The windows brighten after dusk and reduced motion freezes the water texture.
 
-Open Town and press **M** on foot. The street network follows the swamp study. The new 88 exteriors use the planned district counts with adjusted lot positions and simplified roof shapes. The town map uses the playable positions. The sheriff’s office, general store and diner have interiors. The pursuit arenas and driving grid remain separate.
+Open Town and press **M** on foot. The street network follows the swamp study. The 96-site illustration is the base. The game adds four vacant homes along Swamp Trail for a total of 100. Press E near the front steps to inspect each property. These observations are optional and do not advance the mission. The town map uses the playable positions. The sheriff’s office, general store and diner have interiors. The pursuit arenas and driving grid remain separate.
 
 From the repository root run `python3 docs/world/locations/bayou-main-street/maps/build_swamp_town_map.py --game` to regenerate `viewer/town/layout.json` with Python 3.12. The original eight addresses stay fixed. The export moves overlapping sites away from roads, water, other buildings and the mission yard. Run `npm --prefix viewer run test:town` for the path and bridge checks.
 

@@ -131,7 +131,7 @@ if '--game' in sys.argv:
         def clear(a,b):
             if abs(a)<46 and 8<b<30: return False
             if abs(a)>256 or b>200 or b< -190: return False
-            if any(abs(a-u)<(w+ww)/2+2 and abs(b-v)<(d+dd)/2+2 for _,u,v,ww,dd,_ in out): return False
+            if any(abs(a-u)<(w+ww)/2+2 and abs(b-v)<(d+dd)/2+2 for _,u,v,ww,dd,*_ in out): return False
             return all(abs(a-u)>w/2+r+1 or abs(b-v)>d/2+r+1 for u,v,r in spans)
         if len(out)>=8:
             x,z = next((round(x+i),round(z+j)) for i,j in offsets if clear(round(x+i),round(z+j)))
@@ -140,6 +140,19 @@ if '--game' in sys.argv:
         out.append([district,x,z,w,d,name])
     def rounded(line):
         return [[round(x,2),round(z,2)] for x,z in line]
+    # Game-only additions beyond the original 96-site illustration.
+    vacant = {(-195,44),(-140,64),(-130,18),(-143,25),(-119,42),(-191,31),(-57,94),(94,144),(230,-44)}
+    for lot in out:
+        if tuple(lot[1:3]) in vacant:
+            lot.append('vacant')
+    for x,z,w,d,name in [
+        (-113,154,9,10,'High Water Cottage'),
+        (-128,155,11,8,'Cottonwood House'),
+        (-160,152,10,9,'The Pump House'),
+        (-177,145,11,9,'Last House on the Trail')
+    ]:
+        x,z = next((x+i,z+j) for i,j in offsets if clear(x+i,z+j))
+        out.append(['Swamp trail',x,z,w,d,name,'vacant'])
     data = dict(roads=[[name,width,rounded(line)] for name,width,line in roads],lots=out,bayou=rounded(bayou),oxbow=rounded(oxbow))
     (Path(__file__).resolve().parents[5]/'viewer/town/layout.json').write_text(json.dumps(data,separators=(',',':'))+'\n')
     sys.exit()

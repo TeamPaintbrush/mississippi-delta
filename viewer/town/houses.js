@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 export function isHome([area,,,,,name]){
-  return area==='Old neighborhood'||area==='Forgotten streets'||
+  return area==='Swamp trail'||area==='Old neighborhood'||area==='Forgotten streets'||
     ['House','Farmhouse','Willow Cottage','The Porch'].includes(name)
 }
 
@@ -27,7 +27,7 @@ function facing(x,z,links){
   return {angle,toStreet}
 }
 
-export function house(part,obstacles,links,lot,i){
+export function house(part,obstacles,links,lot,i,sites){
   const [area,x,z,w,d,name]=lot
   const {angle,toStreet}=facing(x,z,links),sin=Math.round(Math.sin(angle)),cos=Math.round(Math.cos(angle))
   const across=sin?d:w,depth=sin?w:d
@@ -35,7 +35,7 @@ export function house(part,obstacles,links,lot,i){
   function add(u,y,v,width,height,length,color,turn=0,pitch=0,shape=0){
     part(x+u*cos+v*sin,y,z+v*cos-u*sin,width,height,length,color,angle+turn,pitch,shape)
   }
-  const worn=area==='Forgotten streets',vacant=worn&&i%4===0
+  const vacant=lot[6]==='vacant',worn=vacant||area==='Forgotten streets'
   const style=name==='Farmhouse'?3:i%4
   const shotgun=style===0,raised=style===2
   const width=shotgun?5.4:across-.9,length=depth-2.5
@@ -43,7 +43,7 @@ export function house(part,obstacles,links,lot,i){
   const floor=raised?1.02:.48,wallTop=floor+(style===3?3.7:3.05)
   const paint=worn?[0x978973,0x817f70,0x8c9586][i%3]:[0x90aea4,0xd4b478,0xb3c5ce,0xe4d3b4,0xb57b69,0xabb182,0xd4c5ae][i%7]
   const trim=worn?0xb6a486:0xf3e5c7,accent=[0x415944,0x663e33,0x264956,0x535d53][i%4]
-  const roof=[0x684239,0x3d474a,0x52635f,0x68564b][i%4]
+  const roof=vacant?[0x643926,0x433d36,0x714634][i%3]:[0x684239,0x3d474a,0x52635f,0x68564b][i%4]
   const brick=0x844a37
   const door=shotgun?-1.05:style===1?-.65:0
   const doorTop=floor+2.24
@@ -57,6 +57,17 @@ export function house(part,obstacles,links,lot,i){
       const du=shift*Math.cos(turn),dv=-shift*Math.sin(turn)
       add(u+du,y+rise/2+.04,v+dv,b+.65,.21,Math.hypot(a/2,rise)+.53,trim,turn+half,slope*s)
       add(u+du,y+rise/2+.16,v+dv,b+.72,.12,Math.hypot(a/2,rise)+.58,roof,turn+half,slope*s)
+    }
+    if(vacant&&y===wallTop){
+      // Weathered sheet metal, mismatched repairs and tarps on the roof.
+      for(const s of [-1,1])for(let j=0;j<8;j++){
+        const shift=s*a/4,along=b*((j+.5)/8-.5)
+        const dx=shift*Math.cos(turn)+along*Math.sin(turn)
+        const dz=-shift*Math.sin(turn)+along*Math.cos(turn)
+        const patch=[0x794d34,0x473f36,0x6b3826,0x4c4537,0x554e43][(i+j*3+s+1)%5]
+        add(u+dx,y+rise/2+.237,v+dz,b/8-.035,.04,Math.hypot(a/2,rise)+.35,patch,turn+half,slope*s)
+        if(j===3&&s===-1&&i%2) add(u+dx,y+rise/2+.31,v+dz,b*.44,.052,a*.46,0x354f58,turn+half,slope*s)
+      }
     }
     add(u,y+rise+.22,v,.22,.14,b+.77,roof,turn)
   }
@@ -108,12 +119,43 @@ export function house(part,obstacles,links,lot,i){
       add(u,floor/2,front+1.64,.29,floor,.31,brick)
       add(u,floor+1.31,front+1.64,.14,2.63,.14,trim)
     }
+    if(vacant&&s===1)continue
     add((a+b)/2,floor+.85,front+1.64,Math.abs(a-b),.1,.14,trim)
     for(let j=.18;j<Math.abs(a-b);j+=.22)add(b+s*j,floor+.41,front+1.64,.06,.82,.06,trim)
   }
   if(style===1||style===3)pitched(0,floor+2.67,front+.55,span,2.54,1.18,0)
   else add(0,floor+2.82,front+.85,span+.53,.17,2.42,roof,0,.18)
-  if(!vacant){
+  if(vacant){
+    // High-water stain, an eviction notice and boards over the door.
+    for(const side of [-1,1]){
+      add(0,floor+.37,side===1?front+.05:back-.05,width,.74,.08,0x554e38)
+      add(side*width/2,floor+.37,-1,.12,.74,length,0x554e38)
+    }
+    for(const y of [.54,1.14,1.81])add(door,floor+y,front+.34,1.56,.26,.09,0x896346)
+    add(door,floor+1.57,front+.41,.47,.62,.035,0xcbb78c)
+    add(door,floor+1.75,front+.44,.38,.09,.025,0x872f19)
+    for(let j=0;j<27;j++){
+      const u=Math.sin(i+j*17)*width*.5
+      const h=.42+.53*Math.abs(Math.cos(j*2.8))
+      if(Math.abs(u-door)>.85)add(u,h*.46,front+1.96+(j%5)*.19,.11,h,.12,0x66602c,j,h*.44)
+    }
+    if(area==='Swamp trail'){
+      const notes={
+        'High Water Cottage':'A child marked each flood on the porch post in pencil. The last line is above the doorknob. A forwarding address has washed off the mail.',
+        'Cottonwood House':'A sheriff’s seal hangs torn from the jamb. The incident slip says the tenants reported a break-in twice before they left.',
+        'The Pump House':'Fresh tire tracks stop beside the steps. Someone stripped the wiring and left a pile of empty cable jackets under the porch.',
+        'Last House on the Trail':'The boarded window faces the trail. A neighbor has pinned up a missing tools notice with three names written below it.'
+      }
+      const v=front+2.8
+      sites.push({x:x+door*cos+v*sin,z:z+v*cos-door*sin,title:name,text:notes[name]})
+      if(name==='Cottonwood House'){
+        for(const h of [.91,1.35]){
+          add(0,floor+h,front+1.82,span,.12,.04,0xe9bb2c)
+          for(let j=-4;j<=4;j++)add(j*span/10,floor+h,front+1.85,.31,.065,.02,0x282419)
+        }
+      }
+    }
+  }else{
     // Suspended bench and chains.
     const seat=shotgun?1.04:-span*.29
     add(seat,floor+.5,front+.94,1.45,.1,.52,accent)
@@ -137,9 +179,11 @@ export function house(part,obstacles,links,lot,i){
     for(let j=0;j<4;j++)add(0,wallTop+.42+j*.105,front+.045,.72,.061,.08,accent)
   }
   const post=width*.42
-  add(post,.56,front+2.49,.1,1.12,.1,0x73533b)
-  add(post,1.14,front+2.49,.36,.3,.52,accent)
-  add(post+.2,1.32,front+2.49,.055,.34,.06,0xbc3928)
+  if(!vacant){
+    add(post,.56,front+2.49,.1,1.12,.1,0x73533b)
+    add(post,1.14,front+2.49,.36,.3,.52,accent)
+    add(post+.2,1.32,front+2.49,.055,.34,.06,0xbc3928)
+  }
   for(const side of [-1,1])for(let j=0;j<5;j++){
     const u=side*(width*.45-j*.45)
     if(Math.abs(u-door)<1.16||Math.abs(u)<1)continue

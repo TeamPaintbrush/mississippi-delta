@@ -2,7 +2,7 @@
 
 See [open tasks and the owner’s model preference](../opentask.md) before milestone reviews.
 
-**Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. The Chapter One block now connects on foot to a 96-building town study based on the swamp map. The additional 88 buildings are exteriors. Its input and movement rules are separated for later mobile adapters; mobile remains untested. The Last Delivery is the first playable mission prototype. Its [optional pursuit](story/chapter-01-the-last-delivery/plan.md#the-alley-chase) saves between five combat arenas while Main Street stays paused. The Missing Tow Truck supports damage, manual return and dispatch recovery. Full town streaming and the separate four-wave boss milestone remain open.
+**Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. The Chapter One block now connects on foot to a 100-building town study based on the swamp map. The additional 92 buildings are exteriors. Its input and movement rules are separated for later mobile adapters; mobile remains untested. The Last Delivery is the first playable mission prototype. Its [optional pursuit](story/chapter-01-the-last-delivery/plan.md#the-alley-chase) saves between five combat arenas while Main Street stays paused. The Missing Tow Truck supports damage, manual return and dispatch recovery. Full town streaming and the separate four-wave boss milestone remain open.
 
 This brief consolidates the material available in the supplied project documents and conversation screenshots. It separates the user's direction from ideas and technical assumptions in older road-planning notes.
 
@@ -36,6 +36,8 @@ Use the [asset overview](asset-reference-guide.md) and [detailed reference guide
 The user chose all three investigation interface concepts. The Station Case Board shows available missions. The Detective Notebook holds current and past missions. The [menu plan](mechanics/investigation-menus.md) proposes the Field Command Board for live dispatch calls, incident locations and response status. All three are accessible through the shared pause menu and use the same mission progress. Play and Explore Town share per-officer progress for the main story, both side stories, four dispatch types and three world events. These are first playable versions on one block. Moss Motor includes visible Eli, urgent aid and a short westbound escort. Field Command provides selectable objective pins, and the notebook links discovered evidence. The standalone combat demo keeps separate progression.
 
 ## Town 1 direction
+
+Carry the Mississippi swamp setting into future locations. Favor residential streets, with flood-damaged and abandoned houses among occupied homes. Show hard living through makeshift repairs, patched roofs, and rising water. Use specific stories of theft, break-ins and illegal activity to distinguish troubled areas. Preserve everyday life alongside them.
 
 [Bayou Main Street](world/locations/bayou-main-street/bayou-main-street.md) is a medium town with 75–120 buildings including a police station. It combines working businesses, older neighborhoods and forgotten areas with space between them. Include specific criminal hangouts, drug houses and warehouses. The town name, exact layout, distances and story connections remain open.
 

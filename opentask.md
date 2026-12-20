@@ -115,6 +115,9 @@ Each needs a file and a backstory in [docs/story/characters/](docs/story/charact
 
 ## Chapter One
 
+- [x] Add four abandoned houses on Swamp Trail, flood damage and signs of break-ins and theft.
+- [ ] Carry the mix of occupied and abandoned houses, marshland and crime stories into future locations.
+
 - [x] Build initial L and T wings, a two-story exterior and two parking areas.
 - [ ] Apply varied footprints, building heights and site-appropriate parking to future locations.
 

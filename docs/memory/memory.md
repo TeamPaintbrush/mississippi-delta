@@ -1,8 +1,10 @@
 # Memory
 
+Future locations should reflect hard living in the swamps. Favor homes and include abandoned houses, specific signs of crime and flood damage. The walking map now has 100 buildings including 61 homes, 13 vacant. See the [art direction](../world/locations/bayou-main-street/look-and-feel.md).
+
 Across locations, use a mix of building shapes and heights. Give T and L footprints separate collision rectangles, and include parking where the use and available frontage justify it. See viewer/town/parcels.js.
 
-Keep the business models in viewer/town/finishing.js. The separate residential builder in viewer/town/houses.js handles 55 outer houses. Willow Cottage and the Porch on Main keep their story models.
+Keep the business models in viewer/town/finishing.js. The separate residential builder in viewer/town/houses.js handles 59 outer houses. Willow Cottage and the Porch on Main keep their story models.
 
 The town has four optional street details at the two bridge gauges, Post Office and County Supply 11. Keep these separate from mission objectives and evidence custody.
 
