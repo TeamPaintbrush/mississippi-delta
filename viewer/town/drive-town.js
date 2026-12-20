@@ -97,14 +97,14 @@ export function driveTown(scene,renderer){
   batchRigid(lot)
   const specs=[fleet[0],...['sedan','suv','truck','van'].map((type,i)=>[garages[i+1],type,[0x826044,0xc1ad83,0x375865,0x596451][i],0x49413b,'','',-1]),[crewCars[3][0],'sedan',0x826044,0x383738,'','',3]]
   const models=new Map()
-  function draw(a,id,dt,night){
+  function draw(a,id,dt,night,controls){
     if(!models.has(a)){
       const m=vehicle(specs[id])
       models.set(a,m);scene.add(m.root)
     }
     const m=models.get(a)
     m.root.position.set(a.x,.08,a.z);m.root.rotation.y=-a.angle
-    m.update(s.t,a.speed,dt,night,a===car&&s.lights,reduce)
+    m.update(s.t,a.speed,dt,night,a===car&&s.lights,reduce,controls)
   }
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
   const ctx=el('canvas').getContext('2d')
@@ -137,7 +137,8 @@ export function driveTown(scene,renderer){
         sim.tell('E again · Steal '+garages[confirm]+' · +35 law / +18 street')
       }
     }
-    sim.tick(dt,{...input.drive(),brake:input.keys.has('Space')})
+    const controls=input.drive()
+    sim.tick(dt,controls)
     const sky=life.advanceSky(dt,life.autoDay)
     sun.intensity=2.45-2*sky.night
     for(const {p,lights} of signals)for(const [i,lamp] of lights.entries()){
@@ -148,7 +149,7 @@ export function driveTown(scene,renderer){
     }
     for(const a of lots)draw(a,a.id,dt,sky.night)
     for(const a of s.traffic)draw(a,a.kind,dt,sky.night)
-    draw(car,b.ride,dt,sky.night)
+    draw(car,b.ride,dt,sky.night,controls)
     camera.position.set(car.x,24,car.z+15);camera.lookAt(car.x,0,car.z)
     audio.engine(s.t,Math.abs(car.speed),true,s.lights)
     if(chasing&&(!s.target||s.stop))resolved=s.t+5

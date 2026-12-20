@@ -1,6 +1,6 @@
 # Memory
 
-Main Street vehicles use heading in radians clockwise from east. Keep collision, seats and door exits aligned through viewer/town/patrol.js. Test the station turn with `python3 viewer/town/tests/mission.py --patrol --uturn` and the round trip with `--patrol`. District drive and Swamp Run have separate driving rules.
+Main Street vehicles use heading in radians clockwise from east. Keep collision, seats and door exits aligned through viewer/town/patrol.js. Test the station turn with `python3 viewer/town/tests/mission.py --patrol --uturn` and the round trip with `--patrol`. Run `python3 viewer/town/tests/mission.py --padturn` for a simulated partial-stick turn, full lock and braking. District Drive has a separate simulation in roads.js and a packaged pursuit test in viewer/town/tests/roads.py. Swamp Run uses route choices.
 
 Future locations should reflect hard living in the swamps. Favor homes and include abandoned houses, specific signs of crime and flood damage. The walking map now has 100 buildings including 61 homes, 13 vacant. See the [art direction](../world/locations/bayou-main-street/look-and-feel.md).
 

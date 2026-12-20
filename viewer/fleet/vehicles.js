@@ -132,10 +132,18 @@ export function vehicle(spec){
   }
   if(long)root.scale.x=1.1
   batchRigid(body)
-  function update(time,speed,dt,night,on,reduced){
-    for(const wheel of wheels)wheel.rotation.z-=speed*dt/r
+  function update(time,speed,dt,night,on,reduced,controls){
+    const steer=controls?.steer??0
+    for(const wheel of wheels){
+      wheel.rotation.z-=speed*dt/r
+      if(wheel.position.x>0){
+        const target=-steer*.48
+        wheel.rotation.y+=(target-wheel.rotation.y)*(1-Math.exp(-14*dt))
+      }
+    }
     head.emissiveIntensity=.14+night*1.85
-    tail.emissiveIntensity=.2+night
+    const braking=controls&&(controls.brake||controls.throttle*speed<0)
+    tail.emissiveIntensity=braking?3.6:.2+night
     lights.forEach((m,i)=>m.emissiveIntensity=on?(reduced?1.25:Math.floor(time*4)%2===i?3.8:.15):0)
   }
   return {root,update,width:long?5.55:4.99}

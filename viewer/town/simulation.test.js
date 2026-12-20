@@ -212,7 +212,7 @@ test('the porch encounter respects visit order and locks each outcome',()=>{
 
 import {members,crews,suspects} from '../people/crews.js'
 import {equipment} from '../people/equipment.js'
-import {callout,drive,exitPoint,clearLane} from './patrol.js'
+import {callout,drive,exitPoint,clearLane,advanceTraffic} from './patrol.js'
 
 test('crew identities, roles, gear and attributes stay distinct',()=>{
   assert.equal(new Set([...cast,...members].map(c=>c.id)).size,46)
@@ -258,6 +258,85 @@ test('a quarter turn rotates the bumper, foot collision and usable doors',()=>{
   assert.ok(!clearLane(car,0,0,[],[{x:0,z:3}]))
   assert.ok(blocked(0,2,[car])&&!blocked(2,0,[car]))
   assert.ok(exitPoint(car,[car,wall],[]).x<0)
+})
+
+test('both chassis lengths can turn either way at different frame rates',()=>{
+  for(const w of [4.99,5.55])for(const steer of [-1,1])for(const fps of [20,30,60,120]){
+    const car={x:0,z:0,w,d:2,speed:0,angle:0}
+    for(let i=0;i<fps*4&&Math.abs(car.angle)<3.09;i++)
+      drive(car,{throttle:1,steer},1/fps,[],[])
+    drive(car,{throttle:1,steer:0},.5,[],[])
+    assert.equal(Math.abs(car.angle),Math.PI)
+    assert.ok(car.z*steer>7&&car.x<0)
+  }
+})
+
+test('front wheels steer independently of wheel roll and brake lamps release',async()=>{
+  const {vehicle,fleet}=await import('../fleet/vehicles.js')
+  const model=vehicle(fleet.find(([name])=>name==='Unmarked sedan'))
+  const wheels=model.root.children.filter(o=>o.position.x!==0)
+  const lamps=new Set()
+  model.root.traverse(o=>{
+    if(o.material?.emissive?.getHex())lamps.add(o.material)
+  })
+  const frame=controls=>model.update(0,4,.1,0,false,false,controls)
+  frame({steer:1,brake:true})
+  assert.equal(wheels.length,4)
+  for(const wheel of wheels){
+    assert.ok(wheel.rotation.z<0)
+    assert.ok(wheel.position.x>0?wheel.rotation.y<0:wheel.rotation.y===0)
+  }
+  const bright=[...lamps].filter(m=>m.emissiveIntensity>3)
+  assert.equal(bright.length,1)
+  frame({steer:-1,brake:false})
+  assert.ok(bright[0].emissiveIntensity<1)
+  assert.ok(wheels.filter(o=>o.position.x>0).every(o=>o.rotation.y>0))
+})
+
+test('fuel distance excludes getting in, idling and travel rejected by a wall',()=>{
+  const car={x:0,z:0,w:5,d:2,speed:0}
+  const controls={throttle:1,steer:0},wall={x:5,z:0,w:1,d:4}
+  assert.equal(drive(car,{...controls,throttle:0},1,[],[]),0)
+  const distance=drive(car,controls,2,[wall],[])
+  assert.ok(distance>1.8&&distance<=2)
+  assert.equal(distance,car.x)
+  const reverse=drive(car,{...controls,throttle:-1},.4,[],[])
+  assert.ok(Math.abs(reverse-(distance-car.x))<1e-9)
+})
+
+test('traffic cannot roll through a crosswise cruiser or wrap onto it',()=>{
+  const cruiser={x:0,z:0,w:5,d:2,angle:Math.PI/2}
+  const traffic={x:-3.4,z:1.65,direction:1,speed:5}
+  const walker={x:0,z:12}
+  advanceTraffic(traffic,walker,cruiser,.05)
+  assert.equal(traffic.x,-3.4)
+  assert.equal(traffic.speed,0)
+  traffic.x=68
+  cruiser.x=-68
+  advanceTraffic(traffic,walker,cruiser,.05)
+  assert.equal(traffic.x,68)
+  cruiser.z=10
+  advanceTraffic(traffic,walker,cruiser,.05)
+  assert.equal(traffic.x,-68)
+})
+
+test('auto alignment leaves room to back away beside a tight corner',()=>{
+  const car={x:0,z:0,w:5,d:2,angle:.05,speed:0}
+  const post={x:-2,z:1.01,w:.1,d:.1}
+  assert.ok(clearLane(car,0,0,[post],[]))
+  assert.ok(!clearLane(car,0,0,[post],[],0))
+  drive(car,{throttle:-1,steer:0},.1,[post],[])
+  assert.ok(car.x<0)
+})
+
+test('a blocked district turn rejects both translation and rotation',()=>{
+  const sim=roads(precinct()())
+  const car=sim.state.car
+  Object.assign(car,{x:0,z:4.78,speed:5,angle:0})
+  sim.tick(.05,{steer:1,throttle:1})
+  assert.equal(car.angle,0)
+  assert.equal(car.z,4.78)
+  assert.ok(car.speed<0)
 })
 
 test('driver stops behind parked vehicles and exits on a clear side',()=>{

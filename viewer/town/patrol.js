@@ -1,7 +1,8 @@
-import {blocked,LIMITS} from './simulation.js'
+import {advanceVehicle,blocked,LIMITS} from './simulation.js'
 
 // Heading is measured clockwise from east. Reverse through the same arc.
 export function drive(box,controls,dt,obstacles,traffic){
+  let distance=0
   const steer=controls.steer
   const target=controls.brake?0:controls.throttle*(controls.throttle<0?4:8-2*Math.abs(steer))
   const steps=Math.max(1,Math.ceil(dt/.025))
@@ -15,14 +16,31 @@ export function drive(box,controls,dt,obstacles,traffic){
     // Let a digital steering release settle onto a straight street.
     const heading=box.angle??0
     const cardinal=Math.round(heading/(Math.PI/2))*Math.PI/2
-    const mid=!steer&&Math.abs(heading-cardinal)<.055?cardinal:heading+turn/2
+    const align=!steer&&heading!==cardinal&&Math.abs(heading-cardinal)<.055
+    const mid=align&&clearLane(box,box.x,box.z,obstacles,traffic,cardinal)?cardinal:heading+turn/2
     const x=box.x+Math.cos(mid)*travel,z=box.z+Math.sin(mid)*travel
     const angle=mid+turn/2
     if(!clearLane(box,x,z,obstacles,traffic,angle)){
       box.speed=0
-      return
+      break
     }
+    distance+=Math.abs(travel)
     Object.assign(box,{x,z,angle:Math.atan2(Math.sin(angle),Math.cos(angle))})
+  }
+  return distance
+}
+
+// Traffic may approach from either direction or wrap onto a newly occupied road.
+export function advanceTraffic(vehicle,pedestrian,cruiser,dt){
+  const ahead=(cruiser.x-vehicle.x)*vehicle.direction
+  const angle=cruiser.angle??0
+  const reach=(Math.abs(Math.sin(angle))*cruiser.w+Math.abs(Math.cos(angle))*cruiser.d)/2
+  const inLane=ahead>0&&ahead<10&&Math.abs(cruiser.z-vehicle.z)<reach+1.1
+  const oldX=vehicle.x
+  advanceVehicle(vehicle,inLane?{x:cruiser.x-3*vehicle.direction,z:vehicle.z}:pedestrian,dt)
+  if(!clearLane(cruiser,cruiser.x,cruiser.z,[],[vehicle])){
+    vehicle.x=oldX
+    vehicle.speed=0
   }
 }
 

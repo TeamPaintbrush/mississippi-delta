@@ -10,7 +10,7 @@ import {investigation} from "./boards.js"
 import {playRun} from './play-run.js'
 import {combat} from '../combat/game.js'
 import {fleet} from '../fleet/vehicles.js'
-import {drive,exitPoint,clearLane,carPoint} from './patrol.js'
+import {advanceTraffic,drive,exitPoint,clearLane,carPoint} from './patrol.js'
 import {dispatch} from './dispatch.js'
 import {visitors,roomLighting} from './visitors.js'
 import {optimizeActor} from './batch.js'
@@ -34,7 +34,7 @@ import {legs} from './pursuit.js'
 import {KeyboardInput} from './input.js'
 import {makeShop} from './shops.js'
 import {conversation,closestSpeaker} from './dialogue.js'
-import {RUN,WALK,advance,surfaceAt,nearestPlace,advanceVehicle} from './simulation.js'
+import {RUN,WALK,advance,surfaceAt,nearestPlace} from './simulation.js'
 import {TownAudio} from './audio.js'
 
 const $=id=>document.getElementById(id)
@@ -87,8 +87,9 @@ function toggleCar(){
     cases.park(cruiser)
     cruiser.speed=0;signal=0
   }else if(Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3){
-    // Walk round to the driver's door, unless it is blocked.
-    ride={enter:true,spot:exitPoint(cruiser,world.obstacles,[car,wagon])??{...player},left:.85}
+    const spot=exitPoint(cruiser,world.obstacles,[car,wagon])
+    if(!spot)return announce('Both doors are blocked')
+    ride={enter:true,spot,left:.85}
     torch.visible=false
     survey=false
     $('survey').textContent='Survey the block'
@@ -778,11 +779,11 @@ function loop(now){
     if(input.consume('KeyF')&&!driving)torch.visible=!torch.visible
     if(input.zoom)zoom=T.MathUtils.clamp(zoom+input.zoom*dt*.9,.58,1.8)
     const intent=ride?{x:0,z:0,run:false}:input.read(cameraYaw)
-    if(driving&&!ride){
-      const controls=cases.bags.fuel?input.drive():{throttle:0,steer:0}
+    const controls=driving&&!ride?input.drive():null
+    if(controls){
+      if(!cases.bags.fuel)controls.throttle=0
       if(cases.transporting&&cases.records.tow[3].details.condition==='Damaged')controls.throttle*=.55
-      drive(cruiser,controls,dt,world.obstacles,[car,wagon])
-      fuelDistance+=Math.hypot(player.x-cruiser.x,player.z-cruiser.z)
+      fuelDistance+=drive(cruiser,controls,dt,world.obstacles,[car,wagon])
       if(fuelDistance>=10){
         fuelDistance-=10
         if(cases.spend('drive')&&!cases.bags.fuel)announce('Out of fuel · I for emergency reserve')
@@ -831,16 +832,11 @@ function loop(now){
     }
     briefing()
     const pedestrian=indoors?{x:0,z:100}:player
-    const trafficTarget=v=>{
-      const dx=(cruiser.x-v.x)*v.direction
-      const extent=Math.abs(Math.sin(cruiser.angle??0))*cruiser.w/2+Math.abs(Math.cos(cruiser.angle??0))
-      return dx>0&&dx<10&&Math.abs(cruiser.z-v.z)<extent+1.1?{x:cruiser.x-3*v.direction,z:v.z}:pedestrian
-    }
     const yielding=life.incident.travel>0||signal===2
     car.cruise=trafficSpeed(4.2,sky.period,wet,yielding)
     wagon.cruise=trafficSpeed(5.1,sky.period,wet,yielding)
-    advanceVehicle(car,trafficTarget(car),dt)
-    advanceVehicle(wagon,trafficTarget(wagon),dt)
+    advanceTraffic(car,pedestrian,cruiser,dt)
+    advanceTraffic(wagon,pedestrian,cruiser,dt)
     world.wagon.position.set(wagon.x,.04,wagon.z)
     world.pickup.position.set(car.x,.04,car.z)
     const atmosphere=weather.update(time,dt,player,night,wet,reduced.checked,quality.value==='low',flashRequest,sky.sun)
@@ -851,7 +847,7 @@ function loop(now){
     if(!indoors)life.observe(player,signal===2)
     incidentScene(dt,time,life,sky,nearby,indoors,reduced.checked)
     for(const person of nearby)if(person.memory)life.remember(person.id,person.memory)
-    world.unitLights(time,dt,night,signal>0,reduced.checked)
+    world.unitLights(time,dt,night,signal>0,reduced.checked,controls)
     spill.intensity=signal?9:0
     spill.color.setHex(reduced.checked?0x9b96ff:Math.floor(time*4)%2?0xff2822:0x254aff)
     beam.intensity=driving?night*54:0
@@ -874,7 +870,7 @@ function loop(now){
     const nearVehicle=cases.call.stage<6&&!indoors&&!driving&&Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3&&!nearest
     $('vehiclePrompt').hidden=!nearVehicle
     if(nearVehicle)$('vehiclePrompt').textContent='V · Enter '+fleet[unit.selectedIndex][0]
-    $('district').textContent=driving?'Patrol · '+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:locationName(player)
+    $('district').textContent=driving?(cruiser.speed<-.01?'Reverse · ':'Patrol · ')+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:locationName(player)
   }
   if(model){
     model.visible=!driving||!!ride

@@ -66,8 +66,8 @@ export function roads(duty){
     const target=input.brake?0:input.throttle*max*(input.throttle<0?.4:1)
     const change=dt*(input.brake?19:target===0?6:8)*(1-tires*.005)
     car.speed+=Math.max(-change,Math.min(change,target-car.speed))
-    car.angle+=input.steer*dt*Math.max(-1,Math.min(1,car.speed/4))*1.9*(1-tires*.006)
     const old={...car}
+    car.angle+=input.steer*dt*Math.max(-1,Math.min(1,car.speed/4))*1.9*(1-tires*.006)
     const step=car.speed*dt
     car.x+=Math.cos(car.angle)*step;car.z+=Math.sin(car.angle)*step
     let blocked=!bumpers(car).every(p=>street(p.x,p.z))
@@ -89,7 +89,7 @@ export function roads(duty){
       const v=crash(car,a)
       if(v){impact(v);blocked=true}
     }
-    if(blocked){car.x=old.x;car.z=old.z}
+    if(blocked){car.x=old.x;car.z=old.z;car.angle=old.angle}
     for(const p of junctions){
       if(distance(old,p)>=5&&distance(car,p)<5&&!s.lights&&green(p,s.t)!==(Math.abs(Math.cos(car.angle))>.7)){
         duty.transact('red');tell('Red light · +3 law suspicion')

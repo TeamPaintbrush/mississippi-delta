@@ -107,7 +107,7 @@ export function gamepad(keys,mode){
     requestAnimationFrame(poll)
     // The Moss Motor fight runs in a frame and reads the controller itself.
     const pad=document.hidden||document.getElementById('garage')?null:read()
-    if(keys)keys.stick=keys.zoom=null
+    if(keys){keys.stick=keys.zoom=null;keys.steering=0}
     if(!pad){release();before=new Set();latched.clear();return}
     const {down,lx,ly,rx,ry}=pad
     // In fights the physical D-pad issues commands. Only menus may
@@ -115,8 +115,13 @@ export function gamepad(keys,mode){
     const screen=keys?openScreen():openScreen()||document.body
     const walking=mode==='combat'&&!screen
     const directions=walking?new Set():down
-    if(lx<-.5)directions.add(LEFT)
-    if(lx>.5)directions.add(RIGHT)
+    const driving=!screen&&(mode==='drive'||(mode==='town'&&keys.inVehicle))
+    if(driving){
+      keys.steering=Math.sign(lx)*Math.max(0,(Math.abs(lx)-DEAD)/(1-DEAD))
+    }else{
+      if(lx<-.5)directions.add(LEFT)
+      if(lx>.5)directions.add(RIGHT)
+    }
     if(ly<-.5)directions.add(UP)
     if(ly>.5)directions.add(DOWN)
     const pressed=[...down].filter(i=>!before.has(i))

@@ -430,8 +430,8 @@ export function makeWorld(scene,expanded=false){
     cruiser.w=unit.width
   }
   selectUnit(0)
-  function unitLights(t,dt,night,on,reduced){
-    unit.update(t,cruiser.speed,dt,night,on,reduced)
+  function unitLights(t,dt,night,on,reduced,controls){
+    unit.update(t,cruiser.speed,dt,night,on,reduced,controls)
   }
   // Public parking bays beside the theater.
   box(43.8,-.015,-12.74,7.24,.12,7.54,'road')

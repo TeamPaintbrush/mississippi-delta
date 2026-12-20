@@ -10,7 +10,8 @@ lead='deputy' if '--deputy' in sys.argv else 'investigator'
 review="--review" in sys.argv
 living="--living" in sys.argv
 traffic="--traffic" in sys.argv
-patrol="--patrol" in sys.argv or traffic
+padturn='--padturn' in sys.argv
+patrol="--patrol" in sys.argv or traffic or padturn
 porch="--porch" in sys.argv
 spill="--spill" in sys.argv
 chase=next((v.split('=')[1] for v in sys.argv if v.startswith('--chase=')),None)
@@ -467,8 +468,15 @@ with sync_playwright() as pw:
             # Wait for both lanes to clear, then steer out from the curb.
             page.wait_for_function("""()=>{const {car,wagon}=townStudy.getState()
               return (car.x<-44||car.x>-14)&&(wagon.x<-38||wagon.x>12)}""")
-            parkedCar=page.evaluate("""async uturn=>{
-              const key=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}))
+            parkedCar=page.evaluate("""async ([uturn,padturn])=>{
+              const pad={connected:true,mapping:'standard',axes:[0,0,0,0],
+                buttons:Array.from({length:17},()=>({pressed:false,value:0}))}
+              if(padturn)navigator.getGamepads=()=>[pad]
+              function key(code,down){
+                if(!padturn)return window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}))
+                if(code==='KeyA')pad.axes[0]=down?-1:0
+                else pad.buttons[code==='Space'?1:7]={pressed:down,value:down?1:0}
+              }
               const car=()=>townStudy.getState().cruiser
               async function until(done){
                 for(let i=0;i<300;i++){
@@ -478,6 +486,13 @@ with sync_playwright() as pw:
                 throw Error(JSON.stringify(car()))
               }
               key('KeyW',true)
+              if(padturn){
+                // Half steering after the stick dead zone. Compare yaw to distance.
+                pad.axes[0]=-.675
+                await until(c=>c.x>-29.7)
+                const ratio=-car().angle*3.6/(car().x+30)
+                if(Math.abs(ratio-.5)>.04)throw Error('Steering ratio '+ratio)
+              }
               key('KeyA',true)
               await until(c=>Math.abs(c.angle)>=(uturn?3.09:1.53))
               key('KeyA',false)
@@ -495,8 +510,9 @@ with sync_playwright() as pw:
               await until(c=>c.speed===0)
               key('Space',false)
               return car()
-            }""",'--uturn' in sys.argv)
-            if '--uturn' in sys.argv:
+            }""",['--uturn' in sys.argv or padturn,padturn])
+            if '--uturn' in sys.argv or padturn:
+                assert not errors,errors
                 assert abs(parkedCar['angle'])>3.13 and parkedCar['z']<-2
                 print('Station U-turn and brake',parkedCar)
                 sys.exit(0)
