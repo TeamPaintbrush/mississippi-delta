@@ -88,3 +88,49 @@
 #selfBar{position:absolute;transform:translate(-50%,-100%);width:74px;height:9px;background:#291a14;border:1px solid #f5e7cb;pointer-events:none}
 #selfBar u{display:block;height:100%}
 @media(max-width:1120px){#combatUI .life{width:240px}#combatUI .life .track{height:12px}}
+
+/* Bayou Motor Inn • county incident file */
+.motor{--paper:linear-gradient(110deg,#e6d3a9,#f5e5bf 56%,#d6bd8e);--ink:#30221a}
+.motor #combatUI section,.motor #introFight{
+  background:var(--paper);color:var(--ink);text-shadow:none;border:1px solid #9c7741;
+  outline:1px solid #70543188;outline-offset:-5px;box-shadow:0 4px 16px #10090388
+}
+.motor #combatUI section{padding:12px 18px}
+.motor #combatUI section small,.motor #introFight :is(small,.keys,label,h1,a){color:#693922}
+.motor #combatUI .post{border-left:6px solid #923421;left:2%;top:3%}
+.motor #combatUI .post strong{font:bold 24px Georgia}
+.motor #combatUI .post span{font:14px Delta;letter-spacing:.09em}
+.motor #combatUI .legend{display:none}
+.motor #combatUI .life{left:2%;bottom:3%;width:248px;padding-left:92px;min-height:98px}
+.motor #combatUI .life .track{height:10px;border:1px solid #645138;background:#b79d73;margin:3px 0}
+.motor #badgePhoto{position:absolute;left:10px;top:12px;width:72px;height:72px;border:3px solid #4b3521;outline:2px solid #bb9556;border-radius:50%;background-size:355% auto}
+.motor #units{color:#26496c;font:12px Delta}
+.motor #combatUI .ammo{right:2%;bottom:3%;min-height:98px;min-width:162px}
+.motor #combatUI #statusText,.motor #combatUI #condition{color:#683322}
+.motor #combatUI #actions{bottom:3%;left:50%;transform:translateX(-50%);display:flex;padding:0;background:none;outline:none;border:0;gap:5px}
+.motor #actions>div{display:grid;justify-items:center;align-content:center;width:66px;height:78px;background:#261f1aef;color:#f9e5bb;border:1px solid #d7ad70;text-transform:uppercase;font:14px Delta;gap:3px}
+.motor #actions kbd{color:#352214;background:var(--paper);padding:0 7px;border-radius:2px;font:15px Delta}
+.motor #combatUI #actions small{font:10px Delta;color:#ecc185}
+.motor #actions .dim{opacity:.72}
+.motor #actions .held{background:#82442a;outline:2px solid #ffca72;opacity:1}
+.motor #custody{bottom:calc(3% + 88px)}
+.motor #bagStrip{background:#201e1bd9;border-color:#bd9158;top:3%;right:2%}
+.motor #introFight #begin{background:#853720;color:#ffe4aa}
+.motor #introFight #locker{background:#30281f;color:#ecd9b2;padding:14px}
+.motor #introFight #locker :is(small,label){color:#e7c696}
+.motor #combatUI .foe span{background:#942d1e;border-bottom:1px solid #fdb582}
+.motor #combatUI .ammoLabel{background:#332417;color:#ffda93;font:12px Delta}
+.motor #cross{box-shadow:0 0 0 2px #2a1f17}
+.motor #selfBar{border-color:#d5ac6b}
+@media(max-width:960px){
+.motor #combatUI #actions{left:54%;gap:2px}
+.motor #actions>div{width:48px;font-size:12px}
+.motor #combatUI .life{width:178px;padding-left:16px}
+.motor #badgePhoto{display:none}
+.motor #combatUI .ammo{min-width:120px}
+}
+@media(max-width:680px){
+.motor #combatUI #actions{bottom:120px;left:50%}
+.motor #custody{bottom:204px}
+.motor #bagStrip{display:none}
+}

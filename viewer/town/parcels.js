@@ -91,7 +91,7 @@ export function motel(part,lit,label,obstacles,car,[,x,z,w,d]){
   rooms(part,lit,obstacles,6,inner/3,x-inner,face,1,0,0,1)
   rooms(part,lit,obstacles,3,13/3,x-inner,face,0,1,1,0)
   rooms(part,lit,obstacles,3,13/3,x+inner,face,0,1,-1,0)
-  label('BAYOU  MOTOR  INN',x,7.75,face,16,2.2,{bg:'#6a352a'})
+  label('BAYOU  MOTOR  INN',x,8.25,face+1.24,16,2.2,{bg:'#541816',color:'#ffb863',size:99,lit:true})
   label('BAYOU  MOTOR  INN',x,7.75,z-d/2,16,2.2,{bg:'#6a352a',rotation:Math.PI})
   // Stairs up to the walkway at both corners.
   for(const side of [-1,1]){
@@ -114,10 +114,15 @@ export function motel(part,lit,label,obstacles,car,[,x,z,w,d]){
   const paint=['#894434','#587469','#aaa690','#3d4f66','#8a7440']
   for(const [row,taken] of [[20,[0,2,3,4,9,11]],[33,[1,4,5,9,10,13]]]){
     for(let j=0;j<=14;j++)part(cx-22.4+j*3.2,.012,row,.09,.012,5.4,0xe7d7aa)
+    for(let j=0;j<14;j++){
+      const u=cx-20.8+j*3.2
+      part(u,.08,row-2.32,1.85,.15,.21,0xb6a889)
+      for(const s of [-1,1])part(u+s*.62,.16,row-2.32,.25,.02,.21,0xe9ad4e)
+    }
     for(const j of taken){
-      const u=cx-20.8+j*3.2,sedan=car(paint[j%paint.length])
+      const u=cx-20.8+j*3.2,sedan=car(paint[j%paint.length],j%3===0?'pickup':j%3===1?'wagon':'parked')
       sedan.position.set(u,.045,row)
-      sedan.rotation.y=Math.PI/2
+      sedan.rotation.y=(j%2?1:-1)*Math.PI/2
       obstacles.push({x:u,z:row,w:2,d:4.7,height:1.7,material:'metal'})
     }
   }
@@ -162,7 +167,7 @@ export function motel(part,lit,label,obstacles,car,[,x,z,w,d]){
     lit(u,5.15,south,.5,.5,.5)
   }
   part(gate.x,4.25,south,gate.w,.2,.3,0x2c322f)
-  for(const turn of [0,Math.PI])label('BAYOU MOTOR INN · VACANCY',gate.x,5,south+(turn?-.1:.1),gate.w,1.25,{bg:'#23554a',rotation:turn})
+  for(const turn of [0,Math.PI])label('BAYOU MOTOR INN · VACANCY',gate.x,5,south+(turn?-.1:.1),gate.w,1.25,{bg:'#6c1018',color:'#ffaf72',lit:true,rotation:turn})
 }
 
 export function parkingLot(part,obstacles,car,{x,z,spaces,drive,cars}){
@@ -175,7 +180,7 @@ export function parkingLot(part,obstacles,car,{x,z,spaces,drive,cars}){
     if(!cars.includes(j))continue
     const sedan=car(j===0?'#894434':j===1?'#587469':'#aaa690')
     sedan.position.set(u,.045,z+.21)
-    sedan.rotation.y=Math.PI/2
+    sedan.rotation.y=(j%2?1:-1)*Math.PI/2
     obstacles.push({x:u,z:z+.21,w:2,d:4.7,height:1.7,material:'metal'})
   }
 }

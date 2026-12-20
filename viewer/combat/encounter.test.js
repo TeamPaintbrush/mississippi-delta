@@ -667,8 +667,9 @@ test('alley gunmen use doors and used supplies return only out of sight',()=>{
 })
 
 test('alley backup follows across the big lot and gunmen keep apart',()=>{
+  // Keep the random vehicle ambush from adding new gunmen to this spacing test.
   const solids=alley(new T.Group(),0,'alley').reset()
-  const game=encounter(solids,pistols.delta,false,0,false,null,true,Array(4).fill([0,0]),{...rush(0),waves:[]})
+  const game=encounter(solids,pistols.delta,false,0,false,null,true,Array(4).fill([0,0]),{...rush(0),waves:[],luck:()=>1})
   const {state}=game
   Object.assign(state.player,{x:-1,z:18})
   for(const [i,a] of state.foes.entries())Object.assign(a,{x:-6+i*4,z:-7,cool:99})
@@ -933,4 +934,37 @@ test('alley gunmen carry different guns that behave differently',async()=>{
     assert.equal(rounds,gun.burst??1,name)
     assert.ok(state.player.hp<100,name+' can hit')
   }
+})
+
+test('motor inn lockdown advances from parking to room doors and upstairs, with three arriving cars',async t=>{
+  // The earlier alley test installs a canvas stub. Run the town in headless mode.
+  const canvasStub=globalThis.document
+  if(canvasStub)t.after(()=>{globalThis.document=canvasStub})
+  delete globalThis.document
+  const {inn,ORIGIN,waves,rushRules}=await import('./inn.js')
+  const {extendTown}=await import('../town/bayou.js')
+  const scene=new T.Group(),walls=[]
+  extendTown(scene,walls,()=>{},new T.MeshBasicMaterial())
+  for(const wall of walls){wall.x-=ORIGIN.x;wall.z-=ORIGIN.z}
+  const arena=inn(scene,walls)
+  const game=encounter(arena.reset(),pistols.delta,false,0,false,null,true,Array(waves[0]).fill([0,0]),rushRules())
+  const s=game.state
+  arena.setup(s)
+  const advance=n=>{
+    for(let i=0;i<n;i++){
+      s.player.hp=100
+      tick(game)
+      arena.step(s,.05,true)
+    }
+  }
+  assert.equal(s.foes.length,4)
+  for(const wave of [2,3]){
+    for(const foe of s.foes)foe.hp=0
+    advance(50)
+    assert.equal(s.wave,wave)
+    assert.equal(s.foes.filter(f=>wave===3?f.perch:f.hold).length,waves[wave-1])
+    advance(110)
+  }
+  assert.equal(s.cars.filter(c=>c.called&&c.mode!=='parked').length,3)
+  assert.equal(s.pending,0)
 })

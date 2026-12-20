@@ -1,5 +1,7 @@
 # The Build
 
+The Bayou Motor Inn uses Blender 4.3.2. Run `blender -b --factory-startup -P art/motor_inn.py` from the root to regenerate the Blender scene and the uncompressed GLB. The offline town packager embeds that GLB alongside the officers.
+
 All PC archives include the same offline `docs/mechanics/controls.html` at the archive root. After packaging, run `python3 viewer/town/tests/gamepad.py --package` for simulated standard controller input.
 
 Last updated: 2026-12-17

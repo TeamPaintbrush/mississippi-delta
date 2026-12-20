@@ -1,3 +1,4 @@
+import {innUI} from './inn-ui.js'
 import {battle} from '../music/director.js'
 import {playerMusic} from '../music/player.js'
 import {guidance} from '../town/guidance.js'
@@ -43,6 +44,10 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   const big=chase||motor
   const world=chase?null:makeWorld(scene,motor)
   const yard=operation==='yard'
+  if(motor){
+    document.body.classList.add('motor')
+    await world.town.inn.kit
+  }
   const embedded=chase||motor||garage||operation==='yard'||operation==='robbery'
   const site=chase?(leg+1)+'/5 · '+legs[leg].title:garage?'Moss Motor':motor?'Bayou Motor Inn':operation==='yard'?'Loading Yard':'Delta General'
   const kit={cool:params.get('lamp')==='cool',actor:params.get('actor')==='investigator'?'investigator':'deputy',vest:params.get('armor')==='vest',pouch:params.get('utility')==='pouch'}
@@ -211,6 +216,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   const helpers=(big?[0,1]:[]).map(()=>fighter(scene,sources[Number(other==='investigator')],null,{actor:other,vest:true}))
   const opponents=roster.map(c=>fighter(scene,sources[c.base],c,kit))
   const models=[hero,...opponents]
+  const showInn=motor?innUI(models,partner,helpers,kit.actor,keys):null
   const markers=opponents.map(()=>{
     const line=document.createElement('div')
     line.className='warning'
@@ -799,11 +805,12 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       bag.visible=!p.taken;label.hidden=p.taken
       label.style.left=pt.x+'px';label.style.top=pt.y+'px'
     })
+    showInn?.(game.state,$('calm').checked)
     const critical=player.hp<=30
     $('condition').textContent=!player.hp?'DOWN':(critical?'NO SPRINT':player.hp<100?'WOUNDED':'HEALTHY')+
       (med.bleeding&&!police.clear?' · BLEEDING':'')
     $('kits').textContent='M · FIRST AID  × '+med.kits+(big?'  ·  B BACKUP '+(game.state.backupWait>0?Math.ceil(game.state.backupWait)+' s':'READY'):'')
-    $('healthFill').style.background=critical?'#ff755b':med.bleeding?'#ffab62':'#efca8f'
+    $('healthFill').style.background=critical?'#ff755b':med.bleeding?'#ffab62':motor?'#54754a':'#efca8f'
     $('dispatchText').textContent=med.time?med.notice:police.time?police.notice:police.eta?'Backup · '+police.eta.toFixed(1)+'s':''
     $('policeAction').textContent=game.state.aidProgress?'Aiding officer · '+Math.floor(game.state.aidProgress*100)+'%':med.prompt||[police.prompt,med.available].filter(Boolean).join(' · ')
     const rescue=game.state.eli

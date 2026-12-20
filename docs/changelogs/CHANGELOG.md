@@ -6,6 +6,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ### Changed
 
+- Bayou Motor Inn now has seamed roofs, sunshades, air conditioners, a tiled pool, lit parking bays, a vacancy sign and an incident HUD. The town and the lockdown use the same courtyard model.
+
 - Bayou Motor Inn lockdown: take the call at its gate, the lot is barricaded, three waves move from the parking lot to the ground floor to upstairs shooters on the walkway and ambush cars burst through the gate and both side gaps. Winning returns you to the open town.
 - The motor inn has a gated entrance from the south road and a wall round the lot. The house that stood between them moved west.
 - Bayou Motor Inn rebuilt south of Main Street: a two-story U with 24 room doors, upstairs walkway, a large lot with parked cars, barriers, a pool and other cover.

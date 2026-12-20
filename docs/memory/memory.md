@@ -16,7 +16,7 @@ The alley chase now has waves, vehicle ambushes, downable backup and six gunman 
 
 The Bayou Motor Inn has a lockdown fight in viewer/combat/inn.js, started at the inn gate in the open town: parking lot, then the ground floor, then upstairs gunmen on the walkway (2026-12-19). It uses the alley camera. The player cannot climb the stairs yet, and difficulty has not been playtested. Fuel use is paused (`fuelPaused` in viewer/town/duty.js).
 
-Art direction for the whole game (2026-12-20): [the mix](../../references/deadfall/art-direction.md). Shadow Tactics base, No Rest for the Wicked atmosphere, Hades II combat impact only. Not yet built; the owner wants Codex to build it from that handoff.
+Art direction for the whole game (2026-12-20): [the mix](../../references/deadfall/art-direction.md). Shadow Tactics base, No Rest for the Wicked atmosphere, Hades II combat impact only. The first Motor Inn visual pass is ready for review in art/inn-review. The handoff’s written reference descriptions guided it. Wait for review before applying the look to other locations.
 
 Focus on Chapter One. Defer recorded music, arena continuity and additional gang scoring until the next audio pass. Keep [controls.html](../mechanics/controls.html) aligned with the standard browser gamepad map for Xbox and PlayStation.
 

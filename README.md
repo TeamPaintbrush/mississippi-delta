@@ -144,6 +144,10 @@ At Delta General and Magnolia Diner, ask questions in any order. Decide whether 
 
 At Reception, review the proposed report, then confirm or go back. **Esc → Detective Notebook** shows the official version alongside your evidence, who holds the originals and what happened afterward. Visit the grocer and the station again for follow-up dialogue. The main story can end before patrol does. Resolve both side stories, all four call types and all three street events for **All chapter assignments resolved**.
 
+### Bayou Motor Inn
+
+Choose **Play** or **Explore Town** and press **M** outdoors. Follow the road to the south gate of the Motor Inn in the eastern outskirts. Approach the gate and select **Lock it down and go in**, then **Lock it down**. The fight moves from the parking lot to the doors and upstairs walkway. Use the parked vehicles and low walls as cover. [Compare the courtyard and fight views](art/inn-review/README.md).
+
 ### Chapter One on Main Street
 
 Press **M** on foot for the [town map](docs/world/locations/bayou-main-street/maps/README.md). Of the 61 homes, 48 are green and 13 vacant houses are lavender. Follow Swamp Trail west past the old neighborhood and press **E** at the four [abandoned houses](art/swamp-trail.png). Cross Gin Road bridge and turn east on Porch Lane to see [the residential neighborhood](art/porch-lane.png). The gold dot marks your location. The original eight buildings anchor Chapter One. Walk west from the station to Canal Road, then south over the bayou to the old neighborhood or north across the tracks to Warehouse Row. The 92 new buildings are exterior studies. The cruiser can turn onto side streets. Dispatch calls still use their existing locations. [Field Command](docs/story/chapter-01-the-last-delivery/field-preview.png) plots current objectives against street coordinates. Select a numbered pin and then a lead to track it. A shared pin lists the cases at that location. Open **Detective Notebook → Evidence trail** to inspect discovered links.

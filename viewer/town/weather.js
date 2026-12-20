@@ -120,6 +120,15 @@ export function makeWeather(scene,renderer,world,audio,announce){
     fogs.visible=!low
     if(world){
       world.town?.update(reduced?0:t)
+      world.town?.inn?.update(reduced?0:t,night,rain,low,player)
+      const lockdown=world.town&&world.root.position.x===-210
+      if(lockdown){
+        hemi.color.lerp(new T.Color(0x98aaff),night)
+        hemi.intensity+=night*.52
+        fog.color.lerp(new T.Color(0x27354f),night)
+        fog.density*=.68
+        sun.color.lerp(new T.Color(0xffa458),4*night*(1-night))
+      }
       world.finish.update(night,rain)
       world.road.roughness=.83-rain*.6
       world.windows.forEach(m=>m.emissiveIntensity=.25+night*1.7)
@@ -128,7 +137,7 @@ export function makeWeather(scene,renderer,world,audio,announce){
         if(i>0&&Math.abs(l.position.x-player.x)<Math.abs(world.lamps[nearestLamp].position.x-player.x))nearestLamp=i
       })
       world.lamps.forEach((l,i)=>{
-        l.visible=!low||i===0||i===nearestLamp
+        l.visible=!lockdown&&(!low||i===0||i===nearestLamp)
         l.intensity=night*(i===0?14:36)
       })
       const flicker=reduced?1:Math.sin(t*17)*Math.sin(t*3.9)>.56?.15:1

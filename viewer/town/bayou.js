@@ -1,3 +1,4 @@
+import {innArt} from './inn-art.js'
 import {parcels,buildWing,motel,parkingLot,MOTEL_LOT} from './parcels.js'
 import {house,isHome,gable} from './houses.js'
 import {frontage,weathered} from './finishing.js'
@@ -195,13 +196,14 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
     }
     for(let j=0;j<3;j++)part(x+rand()*4-2,h*.74+rand()*2,z+rand()*4-2,3,2.7,3,[0x455c36,0x344d33,0x637144][j],0,0,1)
   }
+  const inn=typeof document==='undefined'?null:innArt(root,part,lit,label)
   for(const {shape,items} of batches.values()){
     const mesh=new T.InstancedMesh(shapes[shape],shape===2?glow:solid,items.length)
     items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
     mesh.receiveShadow=mesh.castShadow=true
     root.add(mesh)
   }
-  return {sites,update}
+  return {sites,update,inn}
 }
 
 export function drawMap(canvas,player){
