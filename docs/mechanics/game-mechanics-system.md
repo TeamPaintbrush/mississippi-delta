@@ -99,7 +99,7 @@ The hybrid structure is approved. Detailed mechanics below remain proposals unle
 
 ## 2. Reference review
 
-The [reference notes](../REFERENCES.md) point to [9:20–11:30](https://www.youtube.com/watch?v=SNiOGPa752Q&t=560s). The [Deadfall folder](../../deadfall) is now available on GitHub. Eleven screenshots were reviewed after fetching commit 035bea5. They show the reference game in a video player, including an overhead action scene, environment views, main menu, upgrade screens and character comparison renders. These still images establish composition and visual treatment. They do not verify control behavior, animation timing or the complete game plan. The earlier written summary supplies the reported extraction and automated-playtest observations.
+The [reference notes](../REFERENCES.md) point to [9:20–11:30](https://www.youtube.com/watch?v=SNiOGPa752Q&t=560s). The [Deadfall folder](../../references/deadfall) is now available on GitHub. Eleven screenshots were reviewed after fetching commit 035bea5. They show the reference game in a video player, including an overhead action scene, environment views, main menu, upgrade screens and character comparison renders. These still images establish composition and visual treatment. They do not verify control behavior, animation timing or the complete game plan. The earlier written summary supplies the reported extraction and automated-playtest observations.
 
 | Reported observation | Question for Mississippi Delta |
 | --- | --- |

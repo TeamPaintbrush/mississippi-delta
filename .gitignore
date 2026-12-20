@@ -14,3 +14,6 @@
 docs/sounds/**/*.mp3
 docs/sounds/**/*.wav
 viewer/combat/sounds/local/
+
+# Screenshots from another game, kept local: repository is public.
+/references/shadow-tactics/

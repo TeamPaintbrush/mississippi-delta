@@ -45,6 +45,12 @@ The current work is the Chapter One checklist above. The numbers below stay fixe
 - [ ] Decide whether the officer can climb the stairs and clear the upstairs rooms.
 - [ ] Turn fuel use back on once the Main Street tank is sized for the larger town.
 
+## Art direction
+
+- [ ] Test the [new look](references/deadfall/art-direction.md) on the motor inn at dusk, with a new fight HUD and before and after screenshots.
+- [ ] Rework one road bend and junction in code, and build one house in Blender, for approval.
+- [ ] If approved, apply it across the game.
+
 ## Later missions
 
 - [ ] Pick ambushes for future missions from [the ambush ideas](docs/mechanics/ambushes.md).

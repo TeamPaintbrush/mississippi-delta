@@ -4,7 +4,7 @@ See [open tasks and model reminder](opentask.md) for development milestones.
 
 Mississippi Delta is an original game concept set in the swamps, bayous, farmland, levees, and rural backroads of Mississippi. The project aims for an angled top-down 3D presentation with expressive animation, atmospheric environments, readable action, and a development process built around playable iterations and testing.
 
-The visual and production reference is Matt Wolfe's *Deadfall*. The project will create its own story, characters, places, and identity; the reference is not a request to copy its content.
+The look follows the [art direction](references/deadfall/art-direction.md). Matt Wolfe's *Deadfall* remains a production reference. The project will create its own story, characters, places, and identity; the reference is not a request to copy its content.
 
 ## Status
 

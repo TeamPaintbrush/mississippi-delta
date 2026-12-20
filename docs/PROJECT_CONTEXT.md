@@ -17,7 +17,8 @@ The district driving prototype has six road blocks and twelve intersections. It 
 - The user referenced Matt Wolfe's *Deadfall* for its look, animation, polish, and iterative development approach. Build an original story, characters, places, and identity; do not reproduce the reference game's protected content.
 - Develop through small playable versions, repeated playtesting, and improvements to presentation and balance. The [game mechanics draft](mechanics/game-mechanics-system.md) collects open design questions. The reference notes describe an extraction objective and optional missions, and the user has selected a hybrid structure combining open-world exploration, police assignments, personal activities and persistent consequences. Detailed controls and progression remain open.
 - **Decision (2026-12-16): Synty packs are reference only.** The Synty packs the user owns (including the Police Station pack) are used only to study how things are built (kit structure, scale, proportions, interior layout). They are not imported, modified, or shipped, and nothing from them goes into the repo. All game art is built from scratch. See [Synty asset notes](syntystore-assets.md).
-- **Look target: the *Deadfall* look** (gritty, hand-textured, dramatic lighting, layered environments), not the clean low-poly Synty look. Deadfall remains a high-level look reference only. The setting is a Mississippi swamp police drama, so references must match that tone: grounded, rural Southern law enforcement, not sci-fi. (An early generated weapon came out sci-fi and was corrected.)
+- **Decision (2026-12-20): [art direction for the whole game](../references/deadfall/art-direction.md).** *Shadow Tactics* is the base for colors, readability and UI, *No Rest for the Wicked* for weather and atmosphere, and *Hades II* only for combat impact such as hit flashes and rim light. This replaces the *Deadfall* look target below.
+- **Earlier look target (replaced 2026-12-20): the *Deadfall* look** (gritty, hand-textured, dramatic lighting, layered environments), not the clean low-poly Synty look. Deadfall remains a high-level look reference only. The setting is a Mississippi swamp police drama, so references must match that tone: grounded, rural Southern law enforcement, not sci-fi. (An early generated weapon came out sci-fi and was corrected.)
 
 Use the [asset overview](asset-reference-guide.md) and [detailed reference guides](reference/README.md) for visual work. The county sheriff’s office and municipal department have separate identities. County and town names remain open.
 
@@ -67,7 +68,7 @@ Combat supports five independent bystanders, warnings between neighbors, Z to cl
 
 ## Direct screenshot review
 
-The [Deadfall folder](../deadfall) was added on GitHub and its 11 screenshots reviewed. They establish an angled overhead action presentation, layered environments, upgrade and objective interfaces, and detailed stylized characters. Use that as the high-level visual and gameplay reference. Screenshots do not establish animation timing or control feel. The earlier suggestion to prioritize photorealistic models was not a user decision.
+The [Deadfall folder](../references/deadfall) was added on GitHub and its 11 screenshots reviewed. They establish an angled overhead action presentation, layered environments, upgrade and objective interfaces, and detailed stylized characters. Use that as a gameplay and action-presentation reference. The look now follows the [art direction](../references/deadfall/art-direction.md). Screenshots do not establish animation timing or control feel. The earlier suggestion to prioritize photorealistic models was not a user decision.
 
 ## Reference-footage observations
 
