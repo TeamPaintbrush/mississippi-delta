@@ -2,6 +2,10 @@
 
 ## Playable town study
 
+The [Bayou Motor Inn](../../../../../art/bayou-motor-inn.png) on the east road has an L-shaped two-story exterior. The motel and gas station have marked parking. Warehouse Row has rear L and T extensions. The stair and upper walkway are scenery. Parked cars are static. These additions share their original parcel addresses.
+
+**Finding homes** — Press M. Green lots are residences, orange lots are other buildings and the gold marker is your officer. Cross Gin Road bridge and follow Porch Lane east to see [the houses](../../../../../art/porch-lane.png). The current mix is 34 homes in the old neighborhood, 14 on Forgotten Streets, seven in the outskirts and two on Main Street. These counts describe exterior models, including vacant houses.
+
 [Downtown](../../../../../art/bayou-shops.png) · [Warehouse Row](../../../../../art/warehouse-row.png) · [Canal Road](../../../../../art/canal-road-bridge.png)
 
 Use **E** at the Post Office mail slot, the stack of crates at County Supply 11 and the north end of each bridge. These are optional observations. They do not change the case file. The windows brighten after dusk and reduced motion freezes the water texture.

@@ -9,6 +9,12 @@ test('districts connect on foot and both bridges cross the channel',()=>{
   const obstacles=layout.lots.slice(0,8).map(([,x,z,w,d])=>({x,z,w,d}))
   extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial())
   assert.equal(buildingCount,96)
+  // Both sides of the T remain open. At the L, only the west wing
+  // and occupied parking spaces should block the path into the courtyard.
+  for(const [x,z] of [[-62,-104],[172,-24],[177.1,-26],[182.9,-26]])
+    assert.ok(blocked(x,z,obstacles),'expected solid at '+[x,z])
+  for(const [x,z] of [[-69,-104],[-55,-104],[175,-24],[180,-26]])
+    assert.ok(!blocked(x,z,obstacles),'expected open at '+[x,z])
   for(const [,x,z] of layout.lots)assert.ok(blocked(x,z,obstacles))
   for(const [x,z] of [[-50,70],[52,67]]){
     const player={x,z:z-15}

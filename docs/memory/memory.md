@@ -1,5 +1,9 @@
 # Memory
 
+Across locations, use a mix of building shapes and heights. Give T and L footprints separate collision rectangles, and include parking where the use and available frontage justify it. See viewer/town/parcels.js.
+
+Keep the business models in viewer/town/finishing.js. The separate residential builder in viewer/town/houses.js handles 55 outer houses. Willow Cottage and the Porch on Main keep their story models.
+
 The town has four optional street details at the two bridge gauges, Post Office and County Supply 11. Keep these separate from mission objectives and evidence custody.
 
 The owner reopened Bayou Main Street expansion. The first walking pass uses 96 sites and two bridges. Keep the original eight mission addresses fixed and use M for the town map. The [remaining-work list](../../opentask.md#current-focus--finish-chapter-one) is the current priority. Keep the larger PC roadmap and deferred music production in their existing files for later.

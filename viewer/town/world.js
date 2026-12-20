@@ -360,7 +360,6 @@ export function makeWorld(scene,expanded=false){
   // Low swamp pool behind the homes, away from the walkable perimeter.
   const waterMat=new T.MeshPhongMaterial({color:'#47665d',specular:'#c7baa1',shininess:78,transparent:true,opacity:.9})
   const swamp=new T.Mesh(new T.PlaneGeometry(146,40,1,1),waterMat)
-  const town=expanded?extendTown(root,obstacles,label,waterMat,windows):null
   swamp.rotation.x=-Math.PI/2;swamp.position.set(0,-.02,51);if(!expanded)root.add(swamp)
   for(let i=0;i<(expanded?0:160);i++){
     const x=random()*126-63,z=32+random()*15
@@ -417,6 +416,7 @@ export function makeWorld(scene,expanded=false){
     batchRigid(group)
     root.add(group);return group
   }
+  const town=expanded?extendTown(root,obstacles,label,waterMat,windows,car):null
   const patrol=new T.Group(),motorPool=new Map()
   root.add(patrol);patrol.position.set(-30,.06,4.3)
   obstacle(-30,4.3,5,2)

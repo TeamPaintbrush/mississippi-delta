@@ -115,6 +115,11 @@ Each needs a file and a backstory in [docs/story/characters/](docs/story/charact
 
 ## Chapter One
 
+- [x] Build initial L and T wings, a two-story exterior and two parking areas.
+- [ ] Apply varied footprints, building heights and site-appropriate parking to future locations.
+
+- [x] Give the residential streets their own houses and identify homes on the town map. Preserve the existing storefronts.
+
 - [x] Second exterior pass on downtown, freight buildings, homes and both bridges. Check access to all sites and the four new inspection prompts.
 - [ ] Review frame times on target PC hardware and add district-specific pedestrian activities beyond the original block.
 

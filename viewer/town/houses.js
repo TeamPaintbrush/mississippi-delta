@@ -1,0 +1,149 @@
+import * as T from 'three'
+
+export function isHome([area,,,,,name]){
+  return area==='Old neighborhood'||area==='Forgotten streets'||
+    ['House','Farmhouse','Willow Cottage','The Porch'].includes(name)
+}
+
+// A unit gable with the ridge running front to back. Reused for porch roofs.
+export function gable(){
+  const section=new T.Shape()
+  section.moveTo(-.5,0);section.lineTo(0,1);section.lineTo(.5,0);section.closePath()
+  return new T.ExtrudeGeometry(section,{depth:1,bevelEnabled:false}).translate(0,0,-.5)
+}
+
+function facing(x,z,links){
+  let nearest=Infinity,angle=0,toStreet
+  for(const r of links){
+    const t=Math.max(0,Math.min(1,((x-r.x)*r.u+(z-r.z)*r.v)/r.len))
+    const dx=r.x+t*r.u-x,dz=r.z+t*r.v-z
+    const distance=Math.hypot(dx,dz)-r.width/2
+    if(distance<nearest){
+      nearest=distance
+      toStreet={dx,dz,radius:r.width/2}
+      angle=Math.round(Math.atan2(dx,dz)/(Math.PI/2))*Math.PI/2
+    }
+  }
+  return {angle,toStreet}
+}
+
+export function house(part,obstacles,links,lot,i){
+  const [area,x,z,w,d,name]=lot
+  const {angle,toStreet}=facing(x,z,links),sin=Math.round(Math.sin(angle)),cos=Math.round(Math.cos(angle))
+  const across=sin?d:w,depth=sin?w:d
+  // Work in local metres with the front door facing positive Z.
+  function add(u,y,v,width,height,length,color,turn=0,pitch=0,shape=0){
+    part(x+u*cos+v*sin,y,z+v*cos-u*sin,width,height,length,color,angle+turn,pitch,shape)
+  }
+  const worn=area==='Forgotten streets',vacant=worn&&i%4===0
+  const style=name==='Farmhouse'?3:i%4
+  const shotgun=style===0,raised=style===2
+  const width=shotgun?5.4:across-.9,length=depth-2.5
+  const front=length/2-1,back=front-length
+  const floor=raised?1.02:.48,wallTop=floor+(style===3?3.7:3.05)
+  const paint=worn?[0x978973,0x817f70,0x8c9586][i%3]:[0x90aea4,0xd4b478,0xb3c5ce,0xe4d3b4,0xb57b69,0xabb182,0xd4c5ae][i%7]
+  const trim=worn?0xb6a486:0xf3e5c7,accent=[0x415944,0x663e33,0x264956,0x535d53][i%4]
+  const roof=[0x684239,0x3d474a,0x52635f,0x68564b][i%4]
+  const brick=0x844a37
+  const door=shotgun?-1.05:style===1?-.65:0
+  const doorTop=floor+2.24
+  const span=style===1?width*.65:width
+  const half=Math.PI/2
+  function pitched(u,y,v,a,b,rise,turn){
+    add(u,y,v,a,rise,b,paint,turn,0,3)
+    const slope=Math.atan2(rise,a/2)
+    for(const s of [-1,1]){
+      const shift=s*a/4
+      const du=shift*Math.cos(turn),dv=-shift*Math.sin(turn)
+      add(u+du,y+rise/2+.04,v+dv,b+.65,.21,Math.hypot(a/2,rise)+.53,trim,turn+half,slope*s)
+      add(u+du,y+rise/2+.16,v+dv,b+.72,.12,Math.hypot(a/2,rise)+.58,roof,turn+half,slope*s)
+    }
+    add(u,y+rise+.22,v,.22,.14,b+.77,roof,turn)
+  }
+  const high=wallTop+(shotgun?1.86:2.25)
+  obstacles.push({x,z,w:sin?depth:width,d:sin?width:depth,height:high,material:'wood'})
+  add(0,(wallTop+floor)/2,-1,width,wallTop-floor,length,paint)
+  add(0,floor-.09,-1,width+.12,.24,length+.12,accent)
+  for(const s of [-1,1]){
+    for(const v of [front,-1,back])add(s*(width/2-.22),floor/2,v,.4,floor,.4,brick)
+    for(const v of [front,back])add(s*width/2,(floor+wallTop)/2,v,.16,wallTop-floor,.16,trim)
+    for(let y=floor+.21;y<wallTop;y+=.25){
+      add(0,y,s===1?front:back,width,.025,.055,0x806f5c)
+      add(s*width/2,y,-1,.052,.026,length,0x806f5c)
+    }
+  }
+  pitched(0,wallTop,-1,shotgun?width:length,shotgun?length:width,high-wallTop,shotgun?0:half)
+  if(!shotgun){
+    add(width*.31,wallTop+.83,-1.8,.75,3.8,.82,brick)
+    add(width*.31,wallTop+2.77,-1.8,.9,.18,.97,0xc2b299)
+  }
+  function windowAt(u,v,turn,glow){
+    function frame(dx,y,out,a,b,c,color,shape=0){
+      add(u+dx*Math.cos(turn)+out*Math.sin(turn),floor+y,v+out*Math.cos(turn)-dx*Math.sin(turn),a,b,c,color,turn,0,shape)
+    }
+    frame(0,1.62,.07,1.22,1.75,.14,trim)
+    frame(0,1.62,.16,1,1.53,.05,glow?0xffffff:0x384549,glow?2:0)
+    frame(0,1.62,.21,.05,1.52,.05,trim)
+    frame(0,1.62,.21,1,.07,.05,trim)
+    for(const s of [-1,1]){
+      frame(s*.78,1.62,.08,.31,1.73,.1,accent)
+      if(vacant)frame(0,1.62+s*.34,.27,1.52,.21,.09,0x76523a)
+    }
+  }
+  for(const s of [-1,1]){
+    if(!shotgun||s===1)windowAt(s*width*.29,front,0,!vacant)
+    windowAt(s*width*.26,back,Math.PI,!vacant&&s===1)
+    for(const v of [-1-length*.25,-1+length*.25])windowAt(s*width/2,v,s*half,!vacant&&v< -1)
+  }
+  add(door,floor+1.14,front+.08,1.29,2.35,.16,trim)
+  add(door,floor+1.1,front+.19,1.08,2.2,.1,accent)
+  add(door,doorTop-.62,front+.26,.79,.79,.05,0x594d36,0,0,vacant?0:2)
+  add(door+.4,floor+1,front+.28,.09,.09,.11,0xd8ac5d)
+  // Deep front porch, open stairs, and a gate between the railings.
+  add(0,floor-.1,front+.87,span,.21,1.88,0x88684d)
+  for(let j=0;j<4;j++)add(door,floor*(j+1)/8,front+2.48-j*.23,1.76,floor*(j+1)/4,.25,0xa08366)
+  for(const s of [-1,1]){
+    const a=s*span*.47,b=door+s*.99
+    for(const u of [a,b]){
+      add(u,floor/2,front+1.64,.29,floor,.31,brick)
+      add(u,floor+1.31,front+1.64,.14,2.63,.14,trim)
+    }
+    add((a+b)/2,floor+.85,front+1.64,Math.abs(a-b),.1,.14,trim)
+    for(let j=.18;j<Math.abs(a-b);j+=.22)add(b+s*j,floor+.41,front+1.64,.06,.82,.06,trim)
+  }
+  if(style===1||style===3)pitched(0,floor+2.67,front+.55,span,2.54,1.18,0)
+  else add(0,floor+2.82,front+.85,span+.53,.17,2.42,roof,0,.18)
+  if(!vacant){
+    // Suspended bench and chains.
+    const seat=shotgun?1.04:-span*.29
+    add(seat,floor+.5,front+.94,1.45,.1,.52,accent)
+    add(seat,floor+.8,front+.72,1.45,.53,.09,accent)
+    for(const s of [-1,1])add(seat+s*.61,floor+1.57,front+.91,.025,2.09,.025,0x2b3028)
+  }
+  // Lead from the last step to the near edge of the lane.
+  const du=toStreet.dx*cos-toStreet.dz*sin-door
+  const dv=toStreet.dx*sin+toStreet.dz*cos-front-2.59
+  const distance=Math.hypot(du,dv)
+  const pathLength=distance-toStreet.radius
+  if(dv>0&&pathLength>.25&&pathLength<13){
+    const count=Math.ceil(pathLength/1.05)
+    for(let k=0;k<count;k++){
+      const t=(k+.5)*pathLength/count/distance
+      add(door+du*t,-.029,front+2.59+dv*t,1.16,.065,pathLength/count-.035,
+        worn?0x877761:0xbab49e,Math.atan2(du,dv))
+    }
+  }
+  if(shotgun){
+    for(let j=0;j<4;j++)add(0,wallTop+.42+j*.105,front+.045,.72,.061,.08,accent)
+  }
+  const post=width*.42
+  add(post,.56,front+2.49,.1,1.12,.1,0x73533b)
+  add(post,1.14,front+2.49,.36,.3,.52,accent)
+  add(post+.2,1.32,front+2.49,.055,.34,.06,0xbc3928)
+  for(const side of [-1,1])for(let j=0;j<5;j++){
+    const u=side*(width*.45-j*.45)
+    if(Math.abs(u-door)<1.16||Math.abs(u)<1)continue
+    add(u,.3,front+2.06,.45,.4,.43,j%2?0x465932:0x607743,0,0,1)
+    if(!worn)for(const dx of [-.18,.12])add(u+dx,.63,front+2.2,.14,.14,.16,i%2?0xcd7868:0xdbcaa8,0,0,1)
+  }
+}

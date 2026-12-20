@@ -8,6 +8,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 - Reordered the open task summary around Chapter One completion and retained the wider roadmap and deferred music work for later.
 
 ### Added
+- Added a two-story L-shaped motor inn, L and T warehouse additions, and striped parking at the motel and gas station.
+- Added dedicated residential models to 55 outer lots. The town map now marks 57 homes in green, including the two original Main Street residences.
 - Detailed the expanded town with storefronts, freight yards, warm windows, porches, planted banks, moving water and bridge signs. Four new inspection prompts provide local history.
 - Connected the Chapter One block on foot to 88 more exteriors, both bayou bridges and the freight line. Press M to locate your officer on the town map.
 - Ambush vehicles in the alley chase. A parked car, pickup, SUV or van may rev, charge in a straight line, scatter crates and dumpsters, wreck and let one to three gunmen out.

@@ -1,8 +1,11 @@
+import {parcels,buildWing,motel,parkingLot} from './parcels.js'
+import {house,isHome,gable} from './houses.js'
 import {frontage,weathered} from './finishing.js'
 import * as T from 'three'
 import layout from './layout.json' with {type:'json'}
 export const buildingCount=layout.lots.length
 const {roads,lots,bayou,oxbow}=layout
+const {wings,parking}=parcels(lots)
 const segments=(line,fn)=>{
   for(let i=1;i<line.length;i++){
     const [x,z]=line[i-1],[a,b]=line[i]
@@ -29,7 +32,7 @@ export function locationName({x,z}){
   return z>41?'The bayou':'Bayou Main Street'
 }
 
-export function extendTown(root,obstacles,label,water,windows=[]){
+export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.Group()){
   // Batch repeated architecture by area so distant streets can be culled.
   const batches=new Map(),matrix=new T.Object3D()
   const solid=new T.MeshStandardMaterial({roughness:.84})
@@ -38,7 +41,7 @@ export function extendTown(root,obstacles,label,water,windows=[]){
   const glow=new T.MeshStandardMaterial({color:0x64553f,emissive:0xffae54})
   windows.push(glow)
   const lit=(x,y,z,w,h,d)=>part(x,y,z,w,h,d,0xffffff,0,0,2)
-  const shapes=[new T.BoxGeometry(),new T.IcosahedronGeometry(1,0),new T.BoxGeometry()]
+  const shapes=[new T.BoxGeometry(),new T.IcosahedronGeometry(1,0),new T.BoxGeometry(),gable()]
   function part(x,y,z,w,h,d,color,angle=0,pitch=0,shape=0){
     const key=[Math.floor(x/64),Math.floor(z/64),shape].join('/')
     if(!batches.has(key))batches.set(key,{shape,items:[]})
@@ -122,7 +125,11 @@ export function extendTown(root,obstacles,label,water,windows=[]){
     }
     for(let z=-4.7;z<5;z+=.9)part(side*99,.058,z,2,.01,.43,0xc0bfa6)
   }
-  lots.slice(8).forEach((lot,i)=>frontage(part,lit,label,obstacles,sites,lot,i+8))
+  lots.slice(8).forEach((lot,i)=>{
+    if(isHome(lot))house(part,obstacles,links,lot,i+8)
+    else if(lot[5]==='Motel')motel(part,lit,label,obstacles,lot)
+    else frontage(part,lit,label,obstacles,sites,lot,i+8)
+  })
   for(const [x,z,title] of [[-50,57,'CANAL ROAD'],[52,54,'GIN ROAD']]){
     const u=x+3.8
     part(u,1.2,z,.15,2.7,.15,0x463a30)
@@ -138,6 +145,9 @@ export function extendTown(root,obstacles,label,water,windows=[]){
       }
     }
   }
+  for(const addition of wings)buildWing(part,lit,obstacles,addition)
+  for(const lot of parking)parkingLot(part,obstacles,car,lot)
+  const buildings=lots.concat(wings)
   let seed=826
   const rand=()=>((seed=seed*16807%2147483647)/2147483647)
   for(const line of [bayou,oxbow])segments(line,(x,z,len,angle)=>{
@@ -158,7 +168,7 @@ export function extendTown(root,obstacles,label,water,windows=[]){
   for(let i=0;i<2150;i++){
     const x=rand()*570-285,z=rand()*450-220
     if(Math.abs(x)<63&&z> -40&&z<45||nearRoad(x,z,3)||Math.abs(z+52)<4||
-      lots.some(([,a,b,w,d])=>Math.abs(x-a)<w/2+3&&Math.abs(z-b)<d/2+3))continue
+      parking.some(p=>Math.abs(x-p.x)<8&&Math.abs(z-p.z)<16)||buildings.some(([,a,b,w,d])=>Math.abs(x-a)<w/2+3&&Math.abs(z-b)<d/2+3))continue
     if(Math.abs(x)<210&&Math.abs(z)<170&&rand()<.65)continue
     const h=5+rand()*9
     part(x,h*.4,z,.5,h*.82,.51,0x493e2f)
@@ -194,8 +204,11 @@ export function drawMap(canvas,player){
   path(bayou,18,'#568592');path(oxbow,13,'#568592')
   path([[-265,-52],[265,-52]],1,'#252720')
   for(const [,width,line] of roads)path(line,width*.73,'#b8ab8a')
-  for(const [,x,z,w,d] of lots){
-    c.fillStyle='#d28c5f';c.fillRect(x-w/2,z-d/2,w,d)
+  c.fillStyle='#83857b'
+  for(const {x,z,spaces,drive} of parking)c.fillRect(x-spaces*1.45,z-3,spaces*2.9,drive+3)
+  for(const lot of lots.concat(wings)){
+    const [,x,z,w,d]=lot
+    c.fillStyle=isHome(lot)?'#a8d8bf':'#d28c5f' ;c.fillRect(x-w/2,z-d/2,w,d)
   }
   for(const [x,z] of [[-50,70],[52,67]]){
     c.fillStyle='#dfb075';c.fillRect(x-3.6,z-13,7.2,26)
