@@ -39,6 +39,12 @@ The current work is the Chapter One checklist above. The numbers below stay fixe
 - [ ] Review paired hand placement, door transitions and each vehicle with both leads.
 - [ ] Playtest the economy and review threshold before extending beyond patrol.
 
+## Motor inn lockdown
+
+- [ ] Play the three waves and tune difficulty, car ambushes and how much of the walkway is visible.
+- [ ] Decide whether the officer can climb the stairs and clear the upstairs rooms.
+- [ ] Turn fuel use back on once the Main Street tank is sized for the larger town.
+
 ## Later missions
 
 - [ ] Pick ambushes for future missions from [the ambush ideas](docs/mechanics/ambushes.md).
