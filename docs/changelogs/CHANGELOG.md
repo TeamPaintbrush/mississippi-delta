@@ -4,6 +4,18 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Changed
+
+- Bayou Motor Inn lockdown: take the call at its gate, the lot is barricaded, three waves move from the parking lot to the ground floor to upstairs shooters on the walkway and ambush cars burst through the gate and both side gaps. Winning returns you to the open town.
+- The motor inn has a gated entrance from the south road and a wall round the lot. The house that stood between them moved west.
+- Bayou Motor Inn rebuilt south of Main Street: a two-story U with 24 room doors, upstairs walkway, a large lot with parked cars, barriers, a pool and other cover.
+- Homes moved back from Main Street and North Highway; front doors and walks now face side lanes.
+- Drive-in Road now crosses the tracks to meet Depot Street and Warehouse Row.
+- Holding Shift drives faster (about 2.25x in Main Street, 1.5x in the driving district).
+- Fuel use is paused in both driving modes; the tank stays full (`fuelPaused` in `viewer/town/duty.js`).
+- Driving district: the car also steers toward the mouse pointer (W/S still drive; A/D still steer). Trial.
+- Driving district: the Motor Pool panel (map, car condition, HUD and music settings) and the District Route box (messages and controls) are hidden until Tab is pressed; Tab again closes it.
+
 ### Fixed
 - Main Street counts fuel by actual travel and checks moving traffic against the parked vehicle, including at the ends of the traffic loop. Blocked District Drive turns preserve heading. Both modes support proportional stick steering, front-wheel movement and brake lights.
 - Main Street vehicles can turn, make U-turns and steer in reverse. Space or the controller brake stops the vehicle. Doors, passengers and collisions follow the vehicle heading.

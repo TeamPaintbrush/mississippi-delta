@@ -10,11 +10,13 @@ import {KeyboardInput} from './input.js'
 import {TownAudio} from './audio.js'
 import {district} from './living.js'
 import {shift} from './shift.js'
+import {fuelPaused} from './duty.js'
 
 export function driveTown(scene,renderer){
   const url=new URL(location.href)
   const actor=url.searchParams.get('actor')==='investigator'?'investigator':'deputy'
   const duty=shift(actor,false),b=duty.bags,life=district(actor)
+  if(fuelPaused)b.fuel=100
   url.searchParams.delete('mission')
   const exit=()=>location.assign(url)
   if(duty.call.stage||duty.transporting||duty.activeCall())return exit()
@@ -22,8 +24,8 @@ export function driveTown(scene,renderer){
   const canvas=renderer.domElement,ui=document.createElement('div')
   ui.id='districtRoads'
   ui.innerHTML=`<header><a>‹ Main Street</a> BAYOU  /  DISTRICT ROADS <small></small></header>
-    <aside><div class="eyebrow">MOTOR POOL</div><strong></strong><p></p><canvas width="224" height="152"></canvas></aside>
-    <footer><div class="eyebrow"></div><strong></strong><p>W / S drive &nbsp; A / D steer &nbsp; Space brake &nbsp; L lights &nbsp; E interact<br>F refuel &nbsp; R repair &nbsp; Esc return &nbsp; Tab objective</p><div id="roadGuide"></div></footer>`
+    <aside hidden><div class="eyebrow">MOTOR POOL</div><strong></strong><p></p><canvas width="224" height="152"></canvas></aside>
+    <footer hidden><div class="eyebrow"></div><strong></strong><p>W / S drive &nbsp; Mouse or A / D steer &nbsp; Space brake &nbsp; L lights &nbsp; E interact<br>F refuel &nbsp; R repair &nbsp; Esc return &nbsp; Tab show / hide</p><div id="roadGuide"></div></footer>`
   document.body.replaceChildren(canvas,ui)
   const el=q=>ui.querySelector(q)
   el('a').href=url.href
@@ -119,6 +121,23 @@ export function driveTown(scene,renderer){
       ctx.beginPath();ctx.arc(112+a.x*2,76+a.z*2,a===car||a===s.target?4:2,0,7);ctx.fill()
     }
   }
+  // Mouse steering: the car turns toward the pointer. A, D or the stick take over until the mouse moves again.
+  let pointer=null
+  const ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0),aim=new T.Vector3()
+  window.addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse')pointer=e.target===canvas?new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2):null
+  })
+  document.addEventListener('pointerleave',()=>pointer=null)
+  function steering(){
+    const drive=input.drive()
+    if(drive.steer)pointer=null
+    if(!pointer)return drive
+    ray.setFromCamera(pointer,camera)
+    if(!ray.ray.intersectPlane(ground,aim)||distance(car,aim)<2)return drive
+    const turn=Math.atan2(aim.z-car.z,aim.x-car.x)-car.angle
+    const steer=Math.max(-1,Math.min(1,Math.atan2(Math.sin(turn),Math.cos(turn))*2))
+    return {...drive,steer:car.speed<0?-steer:steer}
+  }
   let last=performance.now(),confirm=0
   function frame(now){
     requestAnimationFrame(frame)
@@ -137,7 +156,7 @@ export function driveTown(scene,renderer){
         sim.tell('E again · Steal '+garages[confirm]+' · +35 law / +18 street')
       }
     }
-    const controls=input.drive()
+    const controls=steering()
     sim.tick(dt,controls)
     const sky=life.advanceSky(dt,life.autoDay)
     sun.intensity=2.45-2*sky.night
@@ -169,7 +188,9 @@ export function driveTown(scene,renderer){
     const dest=s.stop||s.target||(!b.ride?{x:-34,z:2}:null)
     const goal=s.stop?'Approach the stopped vehicle':s.target?'Follow the suspect with lights on':b.ride?'Explore the district':'Sheriff’s office · P to start a pursuit'
     el('#roadGuide').textContent=goal+(dest?' · '+Math.ceil(distance(car,dest))+' m':'')
-    guide.update(now,goal,input.consume('objective'),reduce,camera,dest&&distance(car,dest)>4?dest:null)
+    const called=input.consume('objective')
+    if(called)el('aside').hidden=el('footer').hidden=!el('aside').hidden
+    guide.update(now,goal,called,reduce,camera,dest&&distance(car,dest)>4?dest:null)
     map();renderer.render(scene,camera)
   }
   window.roadStudy={state:s,bags:b,music:music.status}

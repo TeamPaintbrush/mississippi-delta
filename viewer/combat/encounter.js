@@ -197,10 +197,14 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     foes.push(reinforcement);roster.push(reinforcement)
   })
   function move(a,x,z,dt,speed){
+    // Gunmen on an upstairs walkway stay where they came out.
+    if(a.perch){a.pace=0;return 0}
     const before={...a}
     const dist=advance(a,{x,z},dt*speed/1.32,solids)
     a.x=Math.max(bounds.left,Math.min(bounds.right,a.x))
     a.z=Math.max(bounds.back,Math.min(bounds.front,a.z))
+    // Defenders will not come further out than their line.
+    if(a.hold!=null)a.z=Math.min(a.z,Math.max(a.hold,before.z))
     // A gunman stuck out of sight for a while squeezes past the others.
     if(!(a.blind>6)&&roster.some(b=>a!==b&&hostile(b)&&range(a,b)<.8&&range(a,b)<range(before,b))){
       a.x=before.x;a.z=before.z
@@ -264,12 +268,20 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     }
     waveIn-=dt
     if(waveIn>0)return
+    // An arena can choose where each wave comes from.
+    const chosen=rules.pick?.(state.wave+1)
+    if(chosen){
+      coming=chosen;comingIn=.6
+      for(const [i,p] of coming.entries())if(p.door)state.arrivals.push({door:p.door,at:state.elapsed+i*(rules.stagger??0)})
+      return
+    }
     const open=rules.entries.filter(p=>!blocked(p.x,p.z,solids)&&roster.every(o=>range(p,o)>1.2))
     const far=open.filter(p=>range(p,player)>=8).sort((a,b)=>range(a,player)-range(b,player))
     const points=[...far,...open.filter(p=>!far.includes(p)).sort((a,b)=>range(b,player)-range(a,player))]
     // Doors swing first, then the gunmen step through.
     coming=points.slice(0,size);comingIn=.6
-    for(const p of coming)if(p.door)state.arrivals.push({door:p.door,at:state.elapsed})
+    // Some arenas open their doors one after another.
+    for(const [i,p] of coming.entries())if(p.door)state.arrivals.push({door:p.door,at:state.elapsed+i*(rules.stagger??0)})
   }
   // Vehicle crews add to the fight without counting as one of the waves.
   function join(points){
@@ -278,7 +290,9 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
       if(rules.leg!=null)arm(next,gunFor(rules.leg,foes.length))
       // A vehicle's crew can land just past the edge, where no route starts.
       if(bounds){next.x=Math.max(bounds.left,Math.min(bounds.right,x));next.z=Math.max(bounds.back,Math.min(bounds.front,z))}
-      Object.assign(next,{cool:1.2+i*.35,morale:6,from:door&&{x:door.x,z:door.z,at:state.elapsed}})
+      const {perch,hold,gun}=points[i]
+      if(gun)arm(next,gun)
+      Object.assign(next,{perch,hold,cool:1.2+i*.35,morale:6,from:door&&{x:door.x,z:door.z,at:state.elapsed+i*(rules.stagger??0)}})
       // A hurt driver gives up where they are. Cuffing them is worth a lead.
       if(points[i].hurt){
         Object.assign(next,{hp:25,mode:'Hands up',outcome:'Surrendered',driver:true,crouch:true})
@@ -296,7 +310,7 @@ export function encounter(solids,gun=pistols.delta,vest=false,stage=0,pouch=fals
     for(const p of [...state.pickups,...state.medical.supplies])if(p.taken)p.wait=0
     player.reserve=Math.max(player.reserve,player.gun.mag*2)
     player.hp=Math.min(100,player.hp+25)
-    crowd.announce('Wave '+state.wave+' of '+state.waves+' · Resupply in the alley')
+    crowd.announce('Wave '+state.wave+' of '+state.waves+' · '+(rules.resupply??'Resupply in the alley'))
     state.events.push({type:'radio'})
   }
   // In the alleys backup can be shot down, and each call starts a cooldown.

@@ -1,4 +1,6 @@
 import {accounts,transact} from './accounts.js'
+// Fuel use is paused for now; set to false to have driving empty the tank again.
+export const fuelPaused=true
 // Patrol balances are per officer. Replaying a saved call never pays out again.
 export function duty(saved){
   const count=(key,start=0,max=999999)=>Number.isSafeInteger(saved?.[key])&&saved[key]>=0&&saved[key]<=max?saved[key]:start

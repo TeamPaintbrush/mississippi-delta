@@ -14,7 +14,8 @@ export function gable(){
 
 function facing(x,z,links){
   let nearest=Infinity,angle=0,toStreet
-  for(const r of links){
+  // Front doors and walks face the side lanes, not the through roads.
+  for(const r of links.filter(r=>r.name!=='Main Street'&&r.name!=='North Highway')){
     const t=Math.max(0,Math.min(1,((x-r.x)*r.u+(z-r.z)*r.v)/r.len))
     const dx=r.x+t*r.u-x,dz=r.z+t*r.v-z
     const distance=Math.hypot(dx,dz)-r.width/2

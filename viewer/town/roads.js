@@ -1,3 +1,4 @@
+import {fuelPaused} from './duty.js'
 // Positions are metres, x east and z south. All roads are two-way.
 export const columns=[-48,-16,16,48],rows=[-32,0,32]
 export const junctions=columns.flatMap(x=>rows.map(z=>({x,z})))
@@ -63,7 +64,7 @@ export function roads(duty){
     s.t+=dt;s.timer=Math.max(0,s.timer-dt);cooldown=Math.max(0,cooldown-dt)
     const engine=b['engine'+b.ride],tires=b['tires'+b.ride]
     const max=engine===100||tires===100||!b.fuel?0:16*(1-engine*.007)
-    const target=input.brake?0:input.throttle*max*(input.throttle<0?.4:1)
+    const target=input.brake?0:input.throttle*max*(input.throttle<0?.4:input.boost?1.5:1)
     const change=dt*(input.brake?19:target===0?6:8)*(1-tires*.005)
     car.speed+=Math.max(-change,Math.min(change,target-car.speed))
     const old={...car}
@@ -96,7 +97,7 @@ export function roads(duty){
       }
     }
     fuel+=distance(car,old)
-    if(fuel>=35){fuel-=35;duty.spend('drive')}
+    if(fuel>=35){fuel-=35;if(!fuelPaused)duty.spend('drive')}
     if(s.target&&!s.stop){
       s.remaining-=dt
       s.follow=s.lights&&distance(car,s.target)<11?s.follow+dt:0

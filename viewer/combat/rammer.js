@@ -13,7 +13,9 @@ function footprint(car){
 }
 
 export function rammer(state,solids,specs,bounds,spawn,luck=Math.random,limit=1){
-  const cars=specs.map(({x,z,heading,kind})=>({x,z,kind,dx:Math.cos(heading),dz:Math.sin(heading),
+  // A car with a wave number pulls in when that wave starts, drives straight
+  // through its gap and stops after "stop" metres to let its crew out.
+  const cars=specs.map(({x,z,heading,kind,wave,delay,stop})=>({x,z,kind,wave,delay,stop,again:!!wave,dx:Math.cos(heading),dz:Math.sin(heading),
     mode:'parked',speed:0,time:0,armed:true,lights:false}))
   for(const car of cars){car.box=footprint(car);solids.push(car.box)}
   state.cars=cars
@@ -45,7 +47,8 @@ export function rammer(state,solids,specs,bounds,spawn,luck=Math.random,limit=1)
   }
   function launch(car,player){
     const d=range(car,player)||1
-    Object.assign(car,{mode:'charge',dx:(player.x-car.x)/d,dz:(player.z-car.z)/d,struck:new Set(),skid:null,
+    if(!car.wave)Object.assign(car,{dx:(player.x-car.x)/d,dz:(player.z-car.z)/d})
+    Object.assign(car,{mode:'charge',struck:new Set(),skid:null,gone:0,
       since:0,shots:0,aim:{x:player.x,z:player.z}})
     unpark(car)
     state.events.push({type:'squeal'})
@@ -174,6 +177,8 @@ export function rammer(state,solids,specs,bounds,spawn,luck=Math.random,limit=1)
         return wreck(car)
       }
       car.x+=car.dx*move;car.z+=car.dz*move
+      car.gone+=move
+      if(car.stop&&car.skid===null&&car.gone>=car.stop)car.skid=.15
       strike(car,player)
     }
   }
@@ -206,9 +211,12 @@ export function rammer(state,solids,specs,bounds,spawn,luck=Math.random,limit=1)
     const {player}=state
     for(const car of cars){
       if(car.backdoor>0&&(car.backdoor-=dt)<=0)rear(car,player)
+      if(car.mode==='parked'&&car.wave&&!car.called&&state.wave>=car.wave){
+        car.called=true;car.follow=car.delay??.1
+      }
       if(car.mode==='parked'&&car.follow>0){
         if((car.follow-=dt)<=0)start(car,true)
-      }else if(car.mode==='parked'&&!used&&!state.police.clear)watch(car,player)
+      }else if(car.mode==='parked'&&!car.wave&&!used&&!state.police.clear)watch(car,player)
       else if(car.mode==='rev'){
         car.time-=dt
         if(car.time<=0)launch(car,player)

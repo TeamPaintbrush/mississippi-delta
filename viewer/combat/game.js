@@ -6,6 +6,7 @@ import {samples} from './samples.js'
 import {gunFor} from './arms.js'
 import {shift} from '../town/shift.js'
 import {alley,rush} from './alleys.js'
+import {inn,rushRules,waves as innWaves,ORIGIN,WALKWAY} from './inn.js'
 import {legs,routes,towCondition,total,chaseTotals,reviewLine} from '../town/pursuit.js'
 import {wrecker} from '../fleet/wrecker.js'
 import {district} from '../town/living.js'
@@ -37,10 +38,13 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   const chase=operation==='chase'&&Number.isInteger(leg)&&!!legs[leg]&&routes.includes(route)
   // Main Street remains in the parent during a pursuit. Build only the
   // requested arena here so five legs never instantiate five extra towns.
-  const world=chase?null:makeWorld(scene)
+  const motor=operation==='motel'
+  // Both the pursuit and the motor inn are large fights with waves and cars.
+  const big=chase||motor
+  const world=chase?null:makeWorld(scene,motor)
   const yard=operation==='yard'
-  const embedded=chase||garage||operation==='yard'||operation==='robbery'
-  const site=chase?(leg+1)+'/5 · '+legs[leg].title:garage?'Moss Motor':operation==='yard'?'Loading Yard':'Delta General'
+  const embedded=chase||motor||garage||operation==='yard'||operation==='robbery'
+  const site=chase?(leg+1)+'/5 · '+legs[leg].title:garage?'Moss Motor':motor?'Bayou Motor Inn':operation==='yard'?'Loading Yard':'Delta General'
   const kit={cool:params.get('lamp')==='cool',actor:params.get('actor')==='investigator'?'investigator':'deputy',vest:params.get('armor')==='vest',pouch:params.get('utility')==='pouch'}
   const gun=Object.hasOwn(pistols,params.get('sidearm'))?pistols[params.get('sidearm')]:pistols.delta
   // A file URL frame may not share storage with its parent. Only the parent
@@ -118,7 +122,12 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     {title:'Hard Angles',tip:'Glancing hits ricochet. Move away if the yellow-banded drum catches fire. Watch for MOVEMENT before a hidden suspect emerges.'}
   ]
   if(embedded){
-    if(world){
+    if(motor){
+      world.root.position.set(-ORIGIN.x,0,-ORIGIN.z)
+      for(const obstacle of world.obstacles){obstacle.x-=ORIGIN.x;obstacle.z-=ORIGIN.z}
+      world.patrol.visible=world.train.visible=false
+      for(const v of [world.pickup,world.wagon,world.courier])v.visible=false
+    }else if(world){
       const offset=garage?17:yard?33:-14
       world.root.position.x=-offset
       for(const obstacle of world.obstacles)obstacle.x-=offset
@@ -131,6 +140,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       missions[0].tip+=(entry%2?' Enter through the service gate.':' Approach from the street.')+(entry>=2?' Backup is en route.':'')
     }
     if(yard)missions[0].tip+=' Keep fire off the yellow wrecker. Three hits disable it.'
+    if(motor)missions[0].tip='Shots fired at the Bayou Motor Inn. The lot is locked down. Three waves come out of the rooms, and their cars will try to run you over. Use the parked cars, barriers and pool wall as cover. B calls backup.'
     $('locker').hidden=true
     $('introFight').style.gridTemplateColumns='1fr'
     const leave=$('fightMain').querySelector('a')
@@ -141,7 +151,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   let stage=embedded?0:save.resume,shake=0,deflections=0,started=false
   const issue=choice=>embedded?{guns:[gun],reserves:{[gun.name]:gun.mag},kits:kit.pouch?2:1}:save.loadout(stage,kit.pouch,choice)
   let issued=issue()
-  const arena=chase?alley(scene,leg,route):null
+  const arena=chase?alley(scene,leg,route):motor?inn(scene,world.obstacles):null
   const resetStreet=arena?arena.reset:street(scene,world)
   if(yard){
     const truck=wrecker()
@@ -171,7 +181,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   const other=kit.actor==='deputy'?'investigator':'deputy'
   const partner=fighter(scene,sources[Number(other==='investigator')],null,{actor:other,vest:true})
   // A chase needs a model for every gunman across its waves.
-  const roster=Array.from({length:chase?total(legs[leg])+10:crew.length},(_,i)=>chase?{...crew[i%crew.length],gun:gunFor(leg,i)}:crew[i%crew.length])
+  const roster=Array.from({length:chase?total(legs[leg])+10:motor?26:crew.length},(_,i)=>big?{...crew[i%crew.length],gun:gunFor(motor?2:leg,i)}:crew[i%crew.length])
   const drops=roster.map(c=>{
     const model=equipment(c.gun)
     model.rotation.x=Math.PI/2
@@ -184,7 +194,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   })
   // prepare replaces skin geometry on the templates, after cloning the lead.
   const create=residentFactory(sources)
-  const pedestrians=(chase?[]:locals).map(({cast})=>{
+  const pedestrians=(big?[]:locals).map(({cast})=>{
     const label=document.createElement('span')
     label.className='civilian'
     $('combatUI').append(label)
@@ -198,7 +208,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     $('combatUI').append(eli.label)
   }
   const disguise=create(crew[2],scene)
-  const helpers=(chase?[0,1]:[]).map(()=>fighter(scene,sources[Number(other==='investigator')],null,{actor:other,vest:true}))
+  const helpers=(big?[0,1]:[]).map(()=>fighter(scene,sources[Number(other==='investigator')],null,{actor:other,vest:true}))
   const opponents=roster.map(c=>fighter(scene,sources[c.base],c,kit))
   const models=[hero,...opponents]
   const markers=opponents.map(()=>{
@@ -213,18 +223,18 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   })
   const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-1.18)
   const cursor=new T.Vector2(),aim=new T.Vector3()
-  let selfHp=100,selfShown=0,padAim=null,firing=false,tap=false,paused=true,clock=0,hit=0,ending=0,last=0,redraw=true
+  let balconyView=0,selfHp=100,selfShown=0,padAim=null,firing=false,tap=false,paused=true,clock=0,hit=0,ending=0,last=0,redraw=true
   function startGame(){
     if(yard&&!solids.some(b=>b.wrecker))solids.push({x:5.9,z:-5.85,w:5.5,d:2,wrecker:true,material:'metal'})
-    const match=encounter(solids,issued.guns[0],kit.vest,stage,kit.pouch,issued,embedded&&!garage,chase?Array(legs[leg].waves[0]).fill([0,0]):null,chase?{...rush(leg),support:params.get('help')==='1'?2:0}:null)
-    if(chase){
+    const match=encounter(solids,issued.guns[0],kit.vest,stage,kit.pouch,issued,embedded&&!garage,chase?Array(legs[leg].waves[0]).fill([0,0]):motor?Array(innWaves[0]).fill([0,0]):null,chase?{...rush(leg),support:params.get('help')==='1'?2:0}:motor?rushRules():null)
+    if(big){
       arena.setup(match.state)
       // Supplies only come back outside the picture.
       match.state.seen=p=>{
         projected.set(p.x,.4,p.z).project(camera)
         return Math.abs(projected.x)<1.12&&Math.abs(projected.y)<1.12
       }
-      if(route==='contain'||params.get('support')==='1')match.state.police.eta=.7
+      if(chase&&(route==='contain'||params.get('support')==='1'))match.state.police.eta=.7
     }else if(embedded){
       const [lookout,leader,runner]=match.state.foes
       lookout.cool=4
@@ -391,7 +401,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     document.title=mission.title+' · Mississippi Delta'
     $('brief').textContent=mission.tip||firstBrief
     $('kitName').textContent=officer+' · '+game.state.player.gun.name+' · '+game.state.player.ammo+' rounds'
-    $('begin').textContent=chase?'Start leg':embedded?(garage?'Protect Eli':'Respond'):stage<save.cleared?'Replay encounter':stage?'Continue encounter':'Start encounter'
+    $('begin').textContent=chase?'Start leg':motor?'Lock it down':embedded?(garage?'Protect Eli':'Respond'):stage<save.cleared?'Replay encounter':stage?'Continue encounter':'Start encounter'
     redraw=true
     inventory()
   }
@@ -466,6 +476,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
           option('Flank via Depot Street','depot')
           option('Call containment · Pursue with backup','contain')
         }
+        if(motor)$('begin').textContent='Lift the lockdown · Return to town'
         if(chase)$('begin').textContent=leg===4?'Secure manifest · Return to patrol':'Continue · '+legs[leg+1].title
         if(yard){
           const condition=towCondition(s.towHits||0)
@@ -540,7 +551,12 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     redraw=false
     const {player,foes}=game.state
     // The alleys are bigger than the screen, so the camera follows the officer.
-    const center=chase?new T.Vector3(player.x*.7,0,player.z*.85-.5):new T.Vector3(player.x*.08,0,-1.6+player.z*.055)
+    const center=big?new T.Vector3(player.x*.7,0,player.z*.85-.5):new T.Vector3(player.x*.08,0,-1.6+player.z*.055)
+    // Upstairs gunmen need the view slid toward the building, at the same height.
+    if(motor){
+      balconyView+=((game.state.wave===3?5:0)-balconyView)*Math.min(1,dt*2)
+      center.z-=balconyView
+    }
     camera.position.copy(center).add(offset)
     camera.lookAt(center);camera.updateMatrixWorld()
     if(!paused){
@@ -556,6 +572,12 @@ export async function combat(scene,renderer,makeWorld,loadModels){
         cursor.set(projected.x,projected.y)
       }
       ray.setFromCamera(cursor,camera);ray.ray.intersectPlane(plane,aim)
+      // Pointing at someone upstairs aims at where they stand.
+      const high=foes.find(a=>a.perch&&a.hp&&!a.outcome&&(()=>{
+        const pt=screen(a,WALKWAY+1.1)
+        return Math.hypot(pt.x-(cursor.x+1)*innerWidth/2,pt.y-(1-cursor.y)*innerHeight/2)<46
+      })())
+      if(high)aim.set(high.x,1.18,high.z)
       if(!game.state.result){
         const casualty=game.state.eli
         const aiding=casualty?.injured&&Math.hypot(player.x-casualty.x,player.z-casualty.z)<=1.8&&keys.keys.has('KeyT')
@@ -588,6 +610,9 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       model.pivot.visible=!!units[i]&&!units[i].concealed&&units[i].outcome!=='Escaped'
       if(!model.pivot.visible)return
       model.pose(units[i],dt)
+      // The lot has no raised pavement.
+      if(motor&&Math.abs(units[i].z)>5.45)model.pivot.position.y-=.17
+      if(units[i].perch)model.pivot.position.y+=WALKWAY-.05
       if(units[i]===player){
         // Knocked flat and getting back up, or diving clear.
         const flat=player.knocked>0?Math.min(1,(1.3-player.knocked)/.18,player.knocked/.4):0
@@ -638,7 +663,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     helpers.forEach((model,i)=>{
       const officer=game.state.support[i]
       model.pivot.visible=!!officer
-      if(officer)model.pose(officer,dt)
+      if(officer){model.pose(officer,dt);if(motor&&Math.abs(officer.z)>5.45)model.pivot.position.y-=.17}
     })
     partner.pivot.visible=!!police.partner
     if(police.partner)partner.pose(police.partner,dt)
@@ -651,8 +676,8 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     supply.tick(dt,game.state.pickups)
     const fires=[...(game.state.cars??[]).filter(c=>c.mode==='burning'||c.mode==='burnt'),...solids.filter(b=>b.fuse>0)]
     effectsAudio.fire(paused||game.state.result?0:Math.max(0,...fires.map(f=>1/(1+.14*Math.hypot(f.x-player.x,f.z-player.z)))))
-    effects.tick(paused?0:dt,(stage===2||chase)&&solids.find(b=>b.fuse>0))
-    const allowShake=(stage>0||chase)&&!$('calm').checked
+    effects.tick(paused?0:dt,(stage===2||big)&&solids.find(b=>b.fuse>0))
+    const allowShake=(stage>0||big)&&!$('calm').checked
     shake=allowShake?shake*Math.exp(-16*dt):0
     for(const event of game.state.events){
       if(event.type==='blast'){
@@ -704,10 +729,10 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       camera.updateMatrixWorld()
     }
     foes.forEach((a,i)=>{
-      const {tag:marker,line}=markers[i],pt=screen(a,2.15)
+      const {tag:marker,line}=markers[i],lift=a.perch?WALKWAY:0,pt=screen(a,2.15+lift)
       line.hidden=!a.hp||!a.wind
       if(!line.hidden){
-        const start=screen(a,1.18)
+        const start=screen(a,1.18+lift)
         const dx=Math.sin(a.lock),dz=Math.cos(a.lock)
         const end=screen({x:a.x+dx,z:a.z+dz},1.18)
         line.style.left=start.x+'px';line.style.top=start.y+'px'
@@ -716,7 +741,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       }
       marker.hidden=!!(a.concealed&&!a.revealAt)||(!a.hp&&!police.clear)||a.outcome==='Escaped'
       if(!a.hp){
-        const low=screen(a,.67)
+        const low=screen(a,.67+lift)
         marker.style.left=low.x+'px';marker.style.top=low.y+'px'
         marker.classList.add('safe')
         marker.firstChild.textContent=a.stable?'STABLE':'INJURED'
@@ -742,9 +767,9 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       label.style.left=pt.x+'px';label.style.top=(pt.y+21)+'px'
     }
     const radio=$('radioUnit')
-    radio.hidden=!police.partner||chase
+    radio.hidden=!police.partner||big
     // Each officer in the alleys gets a tag with their state and the time left to reach them.
-    if(chase){
+    if(big){
       const squad=[police.partner,...game.state.support]
       while(officerTags.length<squad.length){
         const tag=document.createElement('div')
@@ -762,7 +787,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
           'OFFICER DOWN · '+Math.ceil(officer.left??30)+' s · HOLD T'
       })
     }
-    if(police.partner&&!chase){
+    if(police.partner&&!big){
       const pt=screen(police.partner,2.12)
       radio.style.left=pt.x+'px';radio.style.top=pt.y+'px'
       radio.textContent='BACKUP'
@@ -777,19 +802,19 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     const critical=player.hp<=30
     $('condition').textContent=!player.hp?'DOWN':(critical?'NO SPRINT':player.hp<100?'WOUNDED':'HEALTHY')+
       (med.bleeding&&!police.clear?' · BLEEDING':'')
-    $('kits').textContent='M · FIRST AID  × '+med.kits+(chase?'  ·  B BACKUP '+(game.state.backupWait>0?Math.ceil(game.state.backupWait)+' s':'READY'):'')
+    $('kits').textContent='M · FIRST AID  × '+med.kits+(big?'  ·  B BACKUP '+(game.state.backupWait>0?Math.ceil(game.state.backupWait)+' s':'READY'):'')
     $('healthFill').style.background=critical?'#ff755b':med.bleeding?'#ffab62':'#efca8f'
     $('dispatchText').textContent=med.time?med.notice:police.time?police.notice:police.eta?'Backup · '+police.eta.toFixed(1)+'s':''
     $('policeAction').textContent=game.state.aidProgress?'Aiding officer · '+Math.floor(game.state.aidProgress*100)+'%':med.prompt||[police.prompt,med.available].filter(Boolean).join(' · ')
     const rescue=game.state.eli
     $('handoff').textContent=rescue?.injured?'Hold T near Eli · '+Math.floor(rescue.aid/1.25*100)+'%':rescue?.escort?'Stay close to Eli · Escort west ←':police.clear?'Street clear · Enter to hand off and return to station':''
-    if(chase)$('handoff').textContent=game.state.chase.hint
+    if(big)$('handoff').textContent=game.state.chase.hint
     if(yard)$('handoff').textContent='Moss 41 · '+towCondition(game.state.towHits||0)+' · '+$('handoff').textContent
     if(!paused){
       const phase=rescue?.injured?'aid':rescue?.escort?'escort':police.clear?'clear':'engage'
       const gate=chase&&leg<4&&police.clear
       const target=gate?{x:0,y:.7,z:route==='depot'?17.5:-7}:rescue&&!rescue.safe?{x:rescue.x,y:2.5,z:rescue.z}:null
-      const goal=chase?game.state.chase.hint.split(' · ').slice(0,leg===4?2:1).join(' · '):
+      const goal=big?game.state.chase.hint.split(' · ').slice(0,leg===4?2:1).join(' · '):
         rescue?.injured?'Reach Eli and hold T to help him':rescue?.escort?'Escort Eli to the west exit':
         police.clear?'Press Enter to hand off the scene':garage?'Protect Eli and secure the garage':
         yard?'Secure the yellow wrecker':operation==='robbery'?'Protect the store and stop the robbery':'Protect civilians and secure the street'
@@ -810,7 +835,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
     self.firstChild.style.width=player.hp+'%'
     self.firstChild.style.background=player.hp<=30?'#ff755b':'#efca8f'
     $('healthFill').style.width=player.hp+'%'
-    $('remaining').textContent=foes.filter(a=>hostile(a)&&a.mode!=='Flee').length+' / '+foes.length+' HOSTILES'+(chase?' · WAVE '+game.state.wave+' / '+game.state.waves:'')
+    $('remaining').textContent=foes.filter(a=>hostile(a)&&a.mode!=='Flee').length+' / '+foes.length+' HOSTILES'+(big?' · WAVE '+game.state.wave+' / '+game.state.waves:'')
     $('rounds').textContent=player.ammo
     labels.forEach((label,i)=>{
       const p=game.state.pickups[i],pt=screen(p,.56)

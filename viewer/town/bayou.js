@@ -1,4 +1,4 @@
-import {parcels,buildWing,motel,parkingLot} from './parcels.js'
+import {parcels,buildWing,motel,parkingLot,MOTEL_LOT} from './parcels.js'
 import {house,isHome,gable} from './houses.js'
 import {frontage,weathered} from './finishing.js'
 import * as T from 'three'
@@ -72,7 +72,7 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
     }
   }
   root.add(banks)
-  for(const [x,z,w,d] of [[205,22,50,30],[230,115,46,32],[-150,-150,58,36],[40,-170,50,30],[-210,-70,40,28]]){
+  for(const [x,z,w,d] of [[230,115,46,32],[-150,-150,58,36],[40,-170,50,30],[-224,-70,40,28]]){
     for(let i=-w/2;i<w/2;i+=1.3){
       part(x+i,.01,z,.63,.16,d,0x7e8645)
       part(x+i+.5,0,z,.38,.14,d,0x745d3d)
@@ -107,6 +107,8 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
     }
   }
   for(const z of [-52.8,-51.2])part(0,.09,z,530,.12,.12,0x51483e)
+  // Level crossing where Drive-in Road joins Depot Street.
+  for(let i=-3;i<=3;i++)part(-195.3+i*.95,.1,-52,.9,.12,4.4,i%2?0x80644c:0x705543)
   for(let x=-264;x<265;x+=1.4)part(x,.02,-52,.28,.09,2.6,0x544334)
   for(const side of [-1,1]){
     for(const edge of [-1,1]){
@@ -127,7 +129,7 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
   }
   lots.slice(8).forEach((lot,i)=>{
     if(isHome(lot))house(part,obstacles,links,lot,i+8,sites)
-    else if(lot[5]==='Motel')motel(part,lit,label,obstacles,lot)
+    else if(lot[5]==='Motel')motel(part,lit,label,obstacles,car,lot)
     else frontage(part,lit,label,obstacles,sites,lot,i+8)
   })
   for(const [x,z,title] of [[-50,57,'CANAL ROAD'],[52,54,'GIN ROAD']]){
@@ -177,7 +179,8 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
   for(let i=0;i<2150;i++){
     const x=rand()*570-285,z=rand()*450-220
     if(Math.abs(x)<63&&z> -40&&z<45||nearRoad(x,z,3)||Math.abs(z+52)<4||
-      parking.some(p=>Math.abs(x-p.x)<8&&Math.abs(z-p.z)<16)||buildings.some(([,a,b,w,d])=>Math.abs(x-a)<w/2+3&&Math.abs(z-b)<d/2+3))continue
+      parking.some(p=>Math.abs(x-p.x)<8&&Math.abs(z-p.z)<16)||
+      Math.abs(x-MOTEL_LOT.x)<MOTEL_LOT.w/2+4&&z> -16&&z<44||Math.abs(x-MOTEL_LOT.x)<9&&z>0&&z<64||buildings.some(([,a,b,w,d])=>Math.abs(x-a)<w/2+3&&Math.abs(z-b)<d/2+3))continue
     if(Math.abs(x)<210&&Math.abs(z)<170&&rand()<.65)continue
     const h=5+rand()*9
     part(x,h*.4,z,.5,h*.82,.51,0x493e2f)
@@ -214,6 +217,7 @@ export function drawMap(canvas,player){
   path([[-265,-52],[265,-52]],1,'#252720')
   for(const [,width,line] of roads)path(line,width*.73,'#b8ab8a')
   c.fillStyle='#83857b'
+  c.fillRect(MOTEL_LOT.x-MOTEL_LOT.w/2,MOTEL_LOT.z-MOTEL_LOT.d/2,MOTEL_LOT.w,MOTEL_LOT.d)
   for(const {x,z,spaces,drive} of parking)c.fillRect(x-spaces*1.45,z-3,spaces*2.9,drive+3)
   for(const lot of lots.concat(wings)){
     const [,x,z,w,d]=lot
@@ -223,7 +227,7 @@ export function drawMap(canvas,player){
     c.fillStyle='#dfb075';c.fillRect(x-3.6,z-13,7.2,26)
   }
   c.textAlign='center';c.font='bold 9px Georgia'
-  for(const [s,x,z] of [['DELTA FEED',-82,-25],['POST OFFICE',78,-25],['MOTEL',176,-44],['WAREHOUSE ROW',0,-108],['MAIN STREET',0,4],['OLD NEIGHBORHOOD',0,185],['SWAMP TRAIL',-151,181],['FORGOTTEN STREETS',-184,-10],['OUTSKIRTS',198,20],['CANAL RD',-78,55],['GIN RD',76,55],['SHERIFF',-31,-31],['N ↑',241,-174]]){
+  for(const [s,x,z] of [['DELTA FEED',-82,-25],['POST OFFICE',78,-25],['MOTOR INN',210,-12],['WAREHOUSE ROW',0,-108],['MAIN STREET',0,4],['OLD NEIGHBORHOOD',0,185],['SWAMP TRAIL',-151,181],['FORGOTTEN STREETS',-184,-10],['OUTSKIRTS',198,20],['CANAL RD',-78,55],['GIN RD',76,55],['SHERIFF',-31,-31],['N ↑',241,-174]]){
     c.lineWidth=3;c.strokeStyle='#1b2621';c.strokeText(s,x,z)
     c.fillStyle='#ffebbc';c.fillText(s,x,z)
   }

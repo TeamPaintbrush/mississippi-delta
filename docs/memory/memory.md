@@ -14,6 +14,8 @@ The owner reopened Bayou Main Street expansion. The first walking pass uses 96 s
 
 The alley chase now has waves, vehicle ambushes, downable backup and six gunman weapons (2026-12-19). Downloaded sounds are local only until their licence is confirmed. It passes the logic tests but has had only partial on-screen play. The download zips do not include it yet. [Later ambush ideas](../mechanics/ambushes.md) are saved for other missions.
 
+The Bayou Motor Inn has a lockdown fight in viewer/combat/inn.js, started at the inn gate in the open town: parking lot, then the ground floor, then upstairs gunmen on the walkway (2026-12-19). It uses the alley camera. The player cannot climb the stairs yet, and difficulty has not been playtested. Fuel use is paused (`fuelPaused` in viewer/town/duty.js).
+
 Focus on Chapter One. Defer recorded music, arena continuity and additional gang scoring until the next audio pass. Keep [controls.html](../mechanics/controls.html) aligned with the standard browser gamepad map for Xbox and PlayStation.
 
 The [adaptive music system](../mechanics/adaptive-music.md) is shared by gameplay and [Music Studio](../../viewer/developer/music-studio.md). Keep the desk in the developer ZIP. Use the [cue sheet](../story/chapter-01-the-last-delivery/music.md) when extending scenes. The four gang motifs follow crew order. Keep radio and commands intelligible.

@@ -113,6 +113,7 @@ dialog button[hidden],#environment[hidden]{display:none}
 #caseSheet details button:before{content:'';position:absolute;left:-20px;top:40%;width:8px;height:8px;border-radius:50%;background:#912c16}
 #districtRoads aside,#districtRoads footer{position:fixed;padding:15px 19px;background:#101919ed;border-top:2px solid #da9f50;box-shadow:0 6px 25px #0005}
 #districtRoads aside{right:28px;top:78px;width:310px}
+#districtRoads aside[hidden],#districtRoads footer[hidden]{display:none}
 #districtRoads footer{left:28px;bottom:26px}
 #districtRoads p{font:12px/1.6 monospace;margin:5px 0;color:#e7dbbe}
 #districtRoads strong{font:18px Delta;display:block;margin:5px 0}

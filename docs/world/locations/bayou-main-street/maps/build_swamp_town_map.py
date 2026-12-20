@@ -53,14 +53,14 @@ ROADS = [
  ('West End Road','st',[(-105,-76),(-105,33)]), ('East Road','st',[(105,-42),(105,33)]),
  ('Canal Road','st',smooth([(-48,-76),(-48,33),(-50,70),(-44,106),(-48,130),(-44,160),(-50,190)])),
  ('Gin Road','st',smooth([(48,-76),(48,33),(52,70),(46,106),(54,130),(50,160),(46,190)])),
- ('Warehouse Row','st',smooth([(-170,-84),(-105,-76),(105,-76),(160,-86)],8)),
+ ('Warehouse Row','st',smooth([(-190,-74),(-170,-84),(-105,-76),(105,-76),(160,-86)],8)),
  ('Porch Lane','lane',smooth([(-120,96),(-60,106),(0,98),(60,108),(125,100)])),
  ('Chapel Lane','lane',smooth([(-110,122),(-40,130),(20,121),(80,132),(135,126)])),
  ('Ballfield Lane','lane',smooth([(-90,152),(0,158),(70,152),(125,160)])),
  ('Bottom Road','lane',smooth([(-160,6),(-176,28),(-186,52),(-178,84)])),
  ('First Bottom','lane',smooth([(-182,30),(-150,34),(-120,31),(-105,33)])),
  ('Second Bottom','lane',smooth([(-182,54),(-150,56),(-128,44)])),
- ('Drive-in Road','lane',smooth([(-176,-4),(-190,-24),(-196,-46)])),
+ ('Drive-in Road','lane',smooth([(-176,-4),(-190,-24),(-196,-46),(-194,-60),(-190,-74)])),
  ('Farm Road','lane',smooth([(160,40),(200,58),(240,52),(262,68)])),
  ('Back Alley','alley',[(-48,-25),(48,-25)]),
  ('Swamp trail','lane',smooth([(-80,160),(-140,165),(-200,150),(-230,128)])),
@@ -105,9 +105,9 @@ rl = {n: l for n, k, l in ROADS}
 along(rl['Porch Lane'], 9, 'Old neighborhood'); along(rl['Chapel Lane'], 9, 'Old neighborhood'); along(rl['Ballfield Lane'], 8, 'Old neighborhood')
 for n in ('Canal Road','Gin Road'): along(rl[n][-60:], 4, 'Old neighborhood', off=10)
 along(rl['Bottom Road'], 4, 'Forgotten streets'); along(rl['First Bottom'], 5, 'Forgotten streets'); along(rl['Second Bottom'], 5, 'Forgotten streets')
-for x, z, n in [(138,-22,'Gas station'),(176,-34,'Motel'),(214,-6,'House'),(236,-36,'House'),(196,40,'House'),(226,70,'Farmhouse'),
+for x, z, n in [(138,-22,'Gas station'),(210,-4,'Motel'),(214,-6,'House'),(236,-36,'House'),(196,40,'House'),(226,70,'Farmhouse'),
                 (246,48,'Barn'),(172,70,'Farm shed'),(250,84,'Equipment shed'),(205,92,'House'),(160,95,'House'),(262,22,'House')]:
-    building('Outskirts', x, z, 13 if n in ('Motel','Barn') else 10, 9, n, rot=R.uniform(-12,12))
+    building('Outskirts', x, z, 39 if n=='Motel' else 13 if n=='Barn' else 10, 9, n, rot=R.uniform(-12,12))
 assert counts == {'Downtown':20,'Industrial district':16,'Old neighborhood':34,'Forgotten streets':14,'Outskirts':12}, counts
 
 # Export the same map for the walkable town without rewriting the illustrations.
@@ -125,10 +125,19 @@ if '--game' in sys.argv:
     roads[0][2][:] = [(-265,48),(-215,24),(-160,6),(-105,0),(105,0),(165,-8),(215,-30),(265,-36)]
     spans = [(x,z,width/2) for _,width,line in roads for x,z in samples(line)]
     spans += [(x,z,width) for line,width in [(bayou,10),(oxbow,7),([(-265,-52),(265,-52)],2)] for x,z in samples(line)]
+    through = [(x,z,width/2) for name,width,line in roads if name in ('Main Street','North Highway') for x,z in samples(line)]
     out = []
     for district,x,z,w,d,name in lots:
         w,d = round(w),round(d)
+        if name=='Motel':
+            out.append([district,210,-4,39,8,name])
+            continue
+        # Homes sit well back from the two through roads.
+        home = district in ('Old neighborhood','Forgotten streets','Swamp trail') or name in ('House','Farmhouse')
         def clear(a,b):
+            # The motor inn and its lot.
+            if abs(a-210)<28+w/2 and -14-d/2<b<40+d/2: return False
+            if home and any(math.hypot(a-u,b-v)<r+max(w,d)/2+14 for u,v,r in through): return False
             if abs(a)<46 and 8<b<30: return False
             if abs(a)>256 or b>200 or b< -190: return False
             if any(abs(a-u)<(w+ww)/2+2 and abs(b-v)<(d+dd)/2+2 for _,u,v,ww,dd,*_ in out): return False
@@ -136,8 +145,12 @@ if '--game' in sys.argv:
         if len(out)>=8:
             x,z = next((round(x+i),round(z+j)) for i,j in offsets if clear(round(x+i),round(z+j)))
         else:
-            offsets = sorted(((i,j) for i in range(-45,46) for j in range(-45,46)),key=lambda q:q[0]**2+q[1]**2)
+            offsets = sorted(((i,j) for i in range(-90,91) for j in range(-90,91)),key=lambda q:q[0]**2+q[1]**2)
         out.append([district,x,z,w,d,name])
+    # The house that stood between the motor inn and the south road moves west.
+    for lot in out:
+        if lot[:3]==['Outskirts',205,45]:
+            lot[1],lot[2]=170,24
     def rounded(line):
         return [[round(x,2),round(z,2)] for x,z in line]
     # Game-only additions beyond the original 96-site illustration.
@@ -151,6 +164,7 @@ if '--game' in sys.argv:
         (-160,152,10,9,'The Pump House'),
         (-177,145,11,9,'Last House on the Trail')
     ]:
+        home = True
         x,z = next((x+i,z+j) for i,j in offsets if clear(x+i,z+j))
         out.append(['Swamp trail',x,z,w,d,name,'vacant'])
     data = dict(roads=[[name,width,rounded(line)] for name,width,line in roads],lots=out,bayou=rounded(bayou),oxbow=rounded(oxbow))

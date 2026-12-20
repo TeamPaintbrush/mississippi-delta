@@ -30,7 +30,7 @@ export class KeyboardInput {
   drive(){
     const key=(a,b)=>Number(this.keys.has(a)||this.keys.has(b))
     const steer=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')||this.steering||0
-    return {brake:this.keys.has('Space'),throttle:key('KeyW','ArrowUp')-key('KeyS','ArrowDown'),steer}
+    return {boost:this.keys.has('ShiftLeft')||this.keys.has('ShiftRight'),brake:this.keys.has('Space'),throttle:key('KeyW','ArrowUp')-key('KeyS','ArrowDown'),steer}
   }
   read(yaw){
     if(this.disabled)return {x:0,z:0,run:false}

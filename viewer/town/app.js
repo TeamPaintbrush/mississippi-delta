@@ -18,6 +18,7 @@ import {activities,activityNotes,repairNote} from './activities.js'
 import {locations} from './locations.js'
 import {handcart} from './spill.js'
 import {shift} from './shift.js'
+import {fuelPaused} from './duty.js'
 import {outcomes} from './delivery.js'
 import {makeStation} from './station.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
@@ -33,6 +34,7 @@ import {makeWeather} from './weather.js'
 import {legs} from './pursuit.js'
 import {KeyboardInput} from './input.js'
 import {makeShop} from './shops.js'
+import {MOTEL_GATE} from './parcels.js'
 import {conversation,closestSpeaker} from './dialogue.js'
 import {RUN,WALK,advance,surfaceAt,nearestPlace} from './simulation.js'
 import {TownAudio} from './audio.js'
@@ -256,6 +258,7 @@ $('runLink').onclick=()=>{
   location.search=params.toString()
 }
 const cases=shift(actor,story)
+if(fuelPaused)cases.bags.fuel=100
 function switchTow(active){
   driving=active;ride=null;signal=0
   unit.disabled=active
@@ -398,6 +401,19 @@ function activity(id){
   }]))
 }
 let fightSettings
+// The motor inn call starts at its gate. Walking away re-arms it.
+let innCleared=false,innAsked=false
+function motorInn(){
+  if(indoors||ride||innCleared||cases.call.stage>=6||cases.transporting)return
+  const away=Math.hypot(player.x-MOTEL_GATE.x,player.z-MOTEL_GATE.z)
+  if(away>16)innAsked=false
+  if(innAsked||away>7)return
+  innAsked=true
+  cruiser.speed=0
+  radioPanel('Bayou Motor Inn · Shots fired','Gunmen are holed up in the rooms. Going in locks the lot down until it is secured. Three waves.',[
+    ['Lock it down and go in',()=>garage('motel')]
+  ])
+}
 // Times the officer has gone down in this chase, and whether more backup was called.
 let chaseDowns=0,moreBackup=false
 // Short notices that sit above the fight and clear themselves.
@@ -451,6 +467,7 @@ function garage(operation='garage',id,approach=0){
     cancel.remove()
     if(advance&&cases.pursuing)return garage('chase')
     resume()
+    if(operation==='motel')return announce(won?'Lockdown lifted · The motor inn is secured':'The motor inn call is still open')
     if(cases.pursuing)return announce('Pursuit checkpoint · E at Moss Motor')
     if(cases.transporting){switchTow(true);return announce('Moss 41 · Reverse west with S · Stop beside the garage')}
     if(cases.pickups.length)return announce('Arrests awaiting pickup · R after active calls')
@@ -471,7 +488,9 @@ function garage(operation='garage',id,approach=0){
     if(event.data?.type==='garage-return'){
       const {report,sceneReport,choice,lost}=event.data
       let advance=false
-      if(pursuit){
+      if(operation==='motel'){
+        if(report)innCleared=true
+      }else if(pursuit){
         const action=lost||choice==='withdraw'?'withdraw':choice==='restart'||choice==='backup'?'restart':report?'clear':null
         if(action&&!cases.pursue(leg,action,report,sceneReport))return
         advance=!!action
@@ -786,7 +805,7 @@ function loop(now){
       fuelDistance+=drive(cruiser,controls,dt,world.obstacles,[car,wagon])
       if(fuelDistance>=10){
         fuelDistance-=10
-        if(cases.spend('drive')&&!cases.bags.fuel)announce('Out of fuel · I for emergency reserve')
+        if(!fuelPaused&&cases.spend('drive')&&!cases.bags.fuel)announce('Out of fuel · I for emergency reserve')
       }
       player.x=cruiser.x;player.z=cruiser.z
       world.patrol.rotation.y=-(cruiser.angle??0)
@@ -831,6 +850,8 @@ function loop(now){
       describe(nearest)
     }
     briefing()
+    motorInn()
+    if(paused)return
     const pedestrian=indoors?{x:0,z:100}:player
     const yielding=life.incident.travel>0||signal===2
     car.cruise=trafficSpeed(4.2,sky.period,wet,yielding)

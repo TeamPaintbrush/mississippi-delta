@@ -4,11 +4,11 @@ import {advanceVehicle,blocked,LIMITS} from './simulation.js'
 export function drive(box,controls,dt,obstacles,traffic){
   let distance=0
   const steer=controls.steer
-  const target=controls.brake?0:controls.throttle*(controls.throttle<0?4:8-2*Math.abs(steer))
+  const target=controls.brake?0:controls.throttle*(controls.throttle<0?4:8-2*Math.abs(steer))*(controls.boost&&controls.throttle>0?2.25:1)
   const steps=Math.max(1,Math.ceil(dt/.025))
   const step=dt/steps
   for(let i=0;i<steps;i++){
-    const limit=(controls.brake?24:target===0||target*box.speed<0?13:5)*step
+    const limit=(controls.brake?24:target===0||target*box.speed<0?13:controls.boost?10:5)*step
     box.speed+=Math.max(-limit,Math.min(limit,target-box.speed))
     const travel=box.speed*step
     if(!travel)continue

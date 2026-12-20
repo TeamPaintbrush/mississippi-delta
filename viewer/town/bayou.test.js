@@ -15,11 +15,11 @@ test('districts connect on foot and both bridges cross the channel',()=>{
     assert.ok(place.text)
     assert.ok(!blocked(place.x,place.z,obstacles),place.title)
   }
-  // Both sides of the T remain open. At the L, only the west wing
-  // and occupied parking spaces should block the path into the courtyard.
-  for(const [x,z] of [[-62,-104],[172,-24],[177.1,-26],[182.9,-26]])
+  // Both sides of the T remain open. The motor inn is a U: two solid wings
+  // round an open courtyard, with a way in from Main Street at each end.
+  for(const [x,z] of [[-62,-104],[210,-4],[194,6],[226,6]])
     assert.ok(blocked(x,z,obstacles),'expected solid at '+[x,z])
-  for(const [x,z] of [[-69,-104],[-55,-104],[175,-24],[180,-26]])
+  for(const [x,z] of [[-69,-104],[-55,-104],[210,4],[203,17],[186,-6],[234,-10]])
     assert.ok(!blocked(x,z,obstacles),'expected open at '+[x,z])
   for(const [,x,z] of layout.lots)assert.ok(blocked(x,z,obstacles))
   for(const [x,z] of [[-50,70],[52,67]]){
