@@ -10,7 +10,7 @@ import {investigation} from "./boards.js"
 import {playRun} from './play-run.js'
 import {combat} from '../combat/game.js'
 import {fleet} from '../fleet/vehicles.js'
-import {drive,exitPoint,clearLane} from './patrol.js'
+import {drive,exitPoint,clearLane,carPoint} from './patrol.js'
 import {dispatch} from './dispatch.js'
 import {visitors,roomLighting} from './visitors.js'
 import {optimizeActor} from './batch.js'
@@ -73,7 +73,7 @@ world.patrol.add(spill,beam,beam.target)
 function toggleCar(){
   if(indoors||ride)return
   if(cases.transporting){
-    if(!cases.deliver(cruiser.x,cruiser.speed))return announce('Stop beside Moss Motor · R for a tow')
+    if(!cases.deliver(cruiser.x,cruiser.speed,cruiser.z))return announce('Stop beside Moss Motor · R for a tow')
     switchTow(false)
     return announce('Wrecker delivered · E to file with the mechanic')
   }
@@ -92,7 +92,7 @@ function toggleCar(){
     torch.visible=false
     survey=false
     $('survey').textContent='Survey the block'
-    announce('W / S drive · A / D lanes · L lights and siren · V exit')
+    announce('W / S drive · A / D steer · Space brake · L lights and siren · V exit')
   }else announce('Cruiser · '+Math.ceil(Math.hypot(player.x-cruiser.x,player.z-cruiser.z))+' m away')
   input.clear()
 }
@@ -141,6 +141,7 @@ $('townMap').onclose=resume
 $('townMap').onkeydown=e=>{if(e.code==='KeyM'&&!e.repeat)$('townMap').close()}
 const camera=new T.PerspectiveCamera(42,1,.1,450)
 const input=new KeyboardInput('town'),audio=new TownAudio()
+Object.defineProperty(input,'inVehicle',{get:()=>driving})
 const player={x:-30,z:-7.7,heading:0}
 const car={x:-58,z:1.65,speed:4.2,direction:1}
 const wagon={x:62,z:-1.32,speed:5.1,cruise:5.1,direction:-1}
@@ -226,6 +227,7 @@ $('reset').onclick=()=>{
   if(indoors)changeArea(false)
   ride=null;driving=false;signal=0
   Object.assign(cruiser,{x:-30,z:4.3,speed:0})
+  world.patrol.rotation.y=cruiser.angle=0
   world.patrol.position.set(-30,.06,4.3)
   player.x=-30;player.z=-7.7;player.heading=0;faceAngle=0
   aim.set(player.x,0,player.z-2);survey=false;zoom=1
@@ -256,6 +258,7 @@ const cases=shift(actor,story)
 function switchTow(active){
   driving=active;ride=null;signal=0
   unit.disabled=active
+  world.patrol.rotation.y=cruiser.angle=0
   world.selectUnit(active?-1:unit.selectedIndex)
   Object.assign(cruiser,active?{x:35,z:-4,speed:0}:{x:-30,z:4.3,speed:0})
   world.patrol.position.set(cruiser.x,.06,cruiser.z)
@@ -282,11 +285,12 @@ window.addEventListener('pagehide',life.save)
 if([6,7].includes(cases.call.stage))Object.assign(player,cases.call.detail?.point||{x:35,z:-7.6})
 const road=handcart(scene,world,cases,announce,radioPanel)
 if([6,7,8].includes(cases.call.stage)){
-  const {x,z}=cases.parked||{}
-  const valid=clearLane(cruiser,x,z,world.obstacles,[car,wagon])
-  Object.assign(cruiser,valid?{x,z}:{x:35,z:-3.95})
+  const {x,z,angle=0}=cases.parked||{}
+  const valid=clearLane(cruiser,x,z,world.obstacles,[car,wagon],angle)
+  Object.assign(cruiser,valid?{x,z,angle}:{x:35,z:-3.95,angle:0})
   const spot=exitPoint(cruiser,world.obstacles,[car,wagon])
-  if(!spot)Object.assign(cruiser,{x:35,z:-3.95})
+  if(!spot)Object.assign(cruiser,{x:35,z:-3.95,angle:0})
+  world.patrol.rotation.y=-cruiser.angle
   world.patrol.position.set(cruiser.x,.06,cruiser.z)
   if(cases.call.stage===8)Object.assign(player,spot||{x:35,z:-5.55})
 }
@@ -326,7 +330,7 @@ function briefing(){
   const {tracked,job,porch}=cases
   if(cases.transporting){
     hudTitle.textContent='Moss 41 · '+cases.records.tow[3].details.condition
-    objective.textContent=Math.abs(cruiser.x-20)<=4?'Stop · V deliver · R handoff':(cruiser.x>20?'S reverse west':'W drive east')+' · '+Math.ceil(Math.abs(cruiser.x-20))+' m · R handoff'
+    objective.textContent=Math.abs(cruiser.x-20)<=4&&Math.abs(cruiser.z)<7?'Stop · V deliver · R handoff':'Return to Moss Motor · '+Math.ceil(Math.hypot(cruiser.x-20,cruiser.z))+' m · R handoff'
     waypoint.visible=false
     return
   }
@@ -335,7 +339,7 @@ function briefing(){
   if(call.stage>=6){
     const target=indoors&&building!==0?room.places.at(-1):call.stage===8&&!driving?cruiser:escort.target(indoors)
     const atCar=target===cruiser
-    const goal=indoors&&(building!==0||call.stage<9||call.stage>=12)?'Exit to Main Street':call.stage===8?(driving?(escort.nearOffice()?'Stop · V to exit':cruiser.x<world.places[0].x?'W east to station':'S reverse west to station'):escort.nearOffice()?'Remove passenger':'V · Drive cruiser to station'):
+    const goal=indoors&&(building!==0||call.stage<9||call.stage>=12)?'Exit to Main Street':call.stage===8?(driving?(escort.nearOffice()?'Stop · V to exit':'Drive to the sheriff’s office'):escort.nearOffice()?'Remove passenger':'V · Drive cruiser to station'):
       call.stage>=9&&call.stage<=11&&!indoors?'Enter sheriff’s office':call.goal
     const distance=Math.hypot(target.x-player.x,target.z-player.z)
     objective.textContent=!cases.bags.fuel&&driving?'I · Request fuel':goal+' · '+(target===nearest?'E':Math.ceil(distance)+' m')
@@ -784,6 +788,7 @@ function loop(now){
         if(cases.spend('drive')&&!cases.bags.fuel)announce('Out of fuel · I for emergency reserve')
       }
       player.x=cruiser.x;player.z=cruiser.z
+      world.patrol.rotation.y=-(cruiser.angle??0)
       world.patrol.position.set(player.x,.06,player.z)
     }
     const escorting=[7,9,10].includes(cases.call.stage)
@@ -828,7 +833,8 @@ function loop(now){
     const pedestrian=indoors?{x:0,z:100}:player
     const trafficTarget=v=>{
       const dx=(cruiser.x-v.x)*v.direction
-      return dx>0&&dx<10&&Math.abs(cruiser.z-v.z)<2.1?{x:cruiser.x-3*v.direction,z:v.z}:pedestrian
+      const extent=Math.abs(Math.sin(cruiser.angle??0))*cruiser.w/2+Math.abs(Math.cos(cruiser.angle??0))
+      return dx>0&&dx<10&&Math.abs(cruiser.z-v.z)<extent+1.1?{x:cruiser.x-3*v.direction,z:v.z}:pedestrian
     }
     const yielding=life.incident.travel>0||signal===2
     car.cruise=trafficSpeed(4.2,sky.period,wet,yielding)
@@ -877,9 +883,9 @@ function loop(now){
     model.rotation.y=faceAngle
     if(ride){
       const f=ride.enter?1-ride.left/.85:ride.left/.85
-      const side=ride.spot.z<cruiser.z?-1:1
-      model.position.lerp(new T.Vector3(cruiser.x+.48,.14,cruiser.z+side*.53),f)
-      model.rotation.y=side>0?Math.PI:0
+      const side=ride.spot.side??-1,seat=carPoint(cruiser,.48,side*.53)
+      model.position.lerp(new T.Vector3(seat.x,.14,seat.z),f)
+      model.rotation.y=(side>0?Math.PI:0)-(cruiser.angle??0)
     }
     marker.position.set(player.x,model.position.y+.015,player.z)
   }

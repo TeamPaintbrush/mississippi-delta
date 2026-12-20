@@ -4,6 +4,9 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed
+- Main Street vehicles can turn, make U-turns and steer in reverse. Space or the controller brake stops the vehicle. Doors, passengers and collisions follow the vehicle heading.
+
 ### Planning
 - Reordered the open task summary around Chapter One completion and retained the wider roadmap and deferred music work for later.
 

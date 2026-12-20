@@ -1,5 +1,7 @@
 # Memory
 
+Main Street vehicles use heading in radians clockwise from east. Keep collision, seats and door exits aligned through viewer/town/patrol.js. Test the station turn with `python3 viewer/town/tests/mission.py --patrol --uturn` and the round trip with `--patrol`. District drive and Swamp Run have separate driving rules.
+
 Future locations should reflect hard living in the swamps. Favor homes and include abandoned houses, specific signs of crime and flood damage. The walking map now has 100 buildings including 61 homes, 13 vacant. See the [art direction](../world/locations/bayou-main-street/look-and-feel.md).
 
 Across locations, use a mix of building shapes and heights. Give T and L footprints separate collision rectangles, and include parking where the use and available frontage justify it. See viewer/town/parcels.js.

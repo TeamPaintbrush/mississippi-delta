@@ -464,13 +464,42 @@ with sync_playwright() as pw:
             page.wait_for_function('townStudy.getState().signal===2')
             page.wait_for_function("townStudy.getState().nearby.some(p=>p.reason==='Siren')")
             page.evaluate('window.walking=true')
-            page.keyboard.down('KeyA')
-            page.keyboard.down('KeyW')
-            page.wait_for_function("townStudy.getState().cruiser.z < -3.75")
-            page.keyboard.up('KeyA')
-            page.wait_for_function("townStudy.getState().cruiser.x>32")
-            page.keyboard.up('KeyW')
-            page.wait_for_function("townStudy.getState().cruiser.speed===0")
+            # Wait for both lanes to clear, then steer out from the curb.
+            page.wait_for_function("""()=>{const {car,wagon}=townStudy.getState()
+              return (car.x<-44||car.x>-14)&&(wagon.x<-38||wagon.x>12)}""")
+            parkedCar=page.evaluate("""async uturn=>{
+              const key=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}))
+              const car=()=>townStudy.getState().cruiser
+              async function until(done){
+                for(let i=0;i<300;i++){
+                  if(done(car()))return
+                  await new Promise(requestAnimationFrame)
+                }
+                throw Error(JSON.stringify(car()))
+              }
+              key('KeyW',true)
+              key('KeyA',true)
+              await until(c=>Math.abs(c.angle)>=(uturn?3.09:1.53))
+              key('KeyA',false)
+              if(uturn){
+                await until(c=>c.x<-36)
+              }else{
+                await until(c=>c.z<-.35)
+                key('KeyD',true)
+                await until(c=>c.angle>=-.05)
+                key('KeyD',false)
+                await until(c=>c.x>32)
+              }
+              key('KeyW',false)
+              key('Space',true)
+              await until(c=>c.speed===0)
+              key('Space',false)
+              return car()
+            }""",'--uturn' in sys.argv)
+            if '--uturn' in sys.argv:
+                assert abs(parkedCar['angle'])>3.13 and parkedCar['z']<-2
+                print('Station U-turn and brake',parkedCar)
+                sys.exit(0)
             page.keyboard.press('KeyV')
             page.wait_for_function('!townStudy.getState().driving')
             print('Cruiser parked',page.evaluate('townStudy.getState().player'),flush=True)
@@ -502,7 +531,8 @@ with sync_playwright() as pw:
             page.reload()
             page.click('#enter')
             page.wait_for_function('townStudy.getState().call===8')
-            assert abs(page.evaluate('townStudy.getState().cruiser.x')-parked['x'])<.01
+            for field in ('x','z','angle'):
+                assert abs(page.evaluate('townStudy.getState().cruiser')[field]-parkedCar[field])<.01
             page.keyboard.press('KeyV')
             page.wait_for_function('townStudy.getState().driving')
             page.keyboard.down('KeyS')

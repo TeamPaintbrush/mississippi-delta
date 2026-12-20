@@ -93,7 +93,8 @@ function menuPress(screen,button){
 
 // keys is a KeyboardInput. Without it the controller only drives menus.
 export function gamepad(keys,mode){
-  const map=maps[mode]||{}
+  const base=maps[mode]||{}
+  const vehicle={...base,[B]:'Space',[LT]:'KeyS',[RT]:'KeyW'}
   const added=new Set()
   let before=new Set()
   // Buttons used in a menu stay ignored until released, so A does not also act in play.
@@ -130,6 +131,7 @@ export function gamepad(keys,mode){
     if(keys.disabled){release();return}
     const next=new Set()
     if(walking)for(const i of directions)next.add(maps.town[i])
+    const map=mode==="town"&&keys.inVehicle?vehicle:base
     for(const i of down)if(map[i]&&!latched.has(i))next.add(map[i])
     for(const code of added)if(!next.has(code))keys.keys.delete(code)
     for(const code of next){

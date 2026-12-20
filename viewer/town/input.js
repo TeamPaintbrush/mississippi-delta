@@ -29,7 +29,7 @@ export class KeyboardInput {
   consume(code){const value=this.once.has(code);this.once.delete(code);return value}
   drive(){
     const key=(a,b)=>Number(this.keys.has(a)||this.keys.has(b))
-    return {throttle:key('KeyW','ArrowUp')-key('KeyS','ArrowDown'),steer:key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')}
+    return {brake:this.keys.has("Space"),throttle:key('KeyW','ArrowUp')-key('KeyS','ArrowDown'),steer:key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')}
   }
   read(yaw){
     if(this.disabled)return {x:0,z:0,run:false}

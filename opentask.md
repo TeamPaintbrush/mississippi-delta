@@ -45,6 +45,7 @@ The current work is the Chapter One checklist above. The numbers below stay fixe
 
 ## Custody, economy and driving
 
+- [x] Give the Main Street cruiser and wrecker steering, U-turns, reverse steering and braking. Check door clearance and passenger positions as the vehicle turns.
 - [x] Offer combat arrests through dispatch in batches of two. Preserve search, rear seats, intake, Holding, individual disposition and filed arrest history per officer.
 - [x] Add routine and warrant traffic stops, refusal, de-escalation, a fleeing passenger, backup interception and delegated transport.
 - [x] Share five duty balances, first-clear evidence and Swamp Run proceeds. Keep physical cargo and weapon loadouts specific to each activity.

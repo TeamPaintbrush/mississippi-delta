@@ -212,7 +212,7 @@ test('the porch encounter respects visit order and locks each outcome',()=>{
 
 import {members,crews,suspects} from '../people/crews.js'
 import {equipment} from '../people/equipment.js'
-import {callout,drive,exitPoint} from './patrol.js'
+import {callout,drive,exitPoint,clearLane} from './patrol.js'
 
 test('crew identities, roles, gear and attributes stay distinct',()=>{
   assert.equal(new Set([...cast,...members].map(c=>c.id)).size,46)
@@ -229,6 +229,35 @@ test('crew identities, roles, gear and attributes stay distinct',()=>{
     assert.ok(equipment(c.gun).children.length>4)
   }
   assert.equal(types.size,6)
+})
+
+test('steer through a U-turn, straighten west and brake beyond the original block',()=>{
+  const car={x:-30,z:4.3,w:4.99,d:2,speed:0}
+  const tick=(steer,brake=false)=>drive(car,{throttle:1,steer,brake},.05,[car],[])
+  for(let i=0;i<60&&Math.abs(car.angle??0)<3.09;i++)tick(-1)
+  assert.ok(Math.abs(car.z+2.9)<.05&&car.speed>0)
+  for(let i=0;i<36;i++)tick(0)
+  assert.ok(car.x<-41&&Math.abs(car.angle)===Math.PI)
+  for(let i=0;i<8;i++)tick(0,true)
+  assert.equal(car.speed,0)
+})
+
+test('reverse curves the opposite way and stopped steering cannot pivot',()=>{
+  const car={x:0,z:0,w:5,d:2,speed:0}
+  drive(car,{throttle:0,steer:1},1,[],[])
+  assert.equal(car.angle??0,0)
+  drive(car,{throttle:-1,steer:1},1,[],[])
+  assert.ok(car.angle<0&&car.x<0&&car.z>0)
+})
+
+test('a quarter turn rotates the bumper, foot collision and usable doors',()=>{
+  const car={x:0,z:0,w:5,d:2,angle:Math.PI/2}
+  const wall={x:1.6,z:0,w:.5,d:4}
+  assert.ok(clearLane(car,0,0,[wall],[]))
+  assert.ok(!clearLane(car,0,0,[wall],[],0))
+  assert.ok(!clearLane(car,0,0,[],[{x:0,z:3}]))
+  assert.ok(blocked(0,2,[car])&&!blocked(2,0,[car]))
+  assert.ok(exitPoint(car,[car,wall],[]).x<0)
 })
 
 test('driver stops behind parked vehicles and exits on a clear side',()=>{

@@ -3,7 +3,12 @@ export const LIMITS={minX:-265,maxX:265,minZ:-200,maxZ:210}
 export const WALK=1.32, RUN=3
 export function blocked(x,z,obstacles,radius=.32){
   if(x<LIMITS.minX+radius||x>LIMITS.maxX-radius||z<LIMITS.minZ+radius||z>LIMITS.maxZ-radius)return true
-  return obstacles.some(b=>x>b.x-b.w/2-radius&&x<b.x+b.w/2+radius&&z>b.z-b.d/2-radius&&z<b.z+b.d/2+radius)
+  return obstacles.some(b=>{
+    const dx=x-b.x,dz=z-b.z
+    if(!b.angle)return Math.abs(dx)<b.w/2+radius&&Math.abs(dz)<b.d/2+radius
+    const c=Math.cos(b.angle),s=Math.sin(b.angle)
+    return Math.abs(dx*c+dz*s)<b.w/2+radius&&Math.abs(dz*c-dx*s)<b.d/2+radius
+  })
 }
 export function advance(player,input,dt,obstacles){
   let x=input.x,z=input.z

@@ -1,8 +1,9 @@
+import {carPoint} from './patrol.js'
 import {banking} from './banking.js'
 import {stopPoint} from './intake.js'
 export function custody(shift,player,world,station,open,announce,create,street){
   const {bags,call}=shift,car=world.cruiser
-  const nearOffice=()=>Math.abs(car.x-world.places[0].x)<6
+  const nearOffice=()=>Math.abs(car.x-world.places[0].x)<6&&Math.abs(car.z)<7
   const actors=new Map()
   let gesture='',remaining=0,trail=[]
   function animate(action){
@@ -131,7 +132,10 @@ export function custody(shift,player,world,station,open,announce,create,street){
       const subject=actor(person)
       if(subject.model.parent!==parent)parent.add(subject.model)
       if(cell)return subject.update(dt,9+i,-5.68,0,'Cuffed',.025)
-      if(seated)return subject.update(dt,car.x-.64,car.z+(i?-.35:.35),Math.PI/2,'Sit',.13)
+      if(seated){
+        const seat=carPoint(car,-.64,i?-.35:.35)
+        return subject.update(dt,seat.x,seat.z,Math.PI/2-(car.angle??0),'Sit',.13)
+      }
       if(stage===15&&i)return subject.update(dt,runner.x,runner.z,Math.PI/2,'Run')
       if(stage>=12||stage===6){
         const p=target(false)===runner?stopPoint:target(false)

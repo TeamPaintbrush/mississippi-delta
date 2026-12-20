@@ -1,28 +1,56 @@
-import {blocked} from './simulation.js'
+import {blocked,LIMITS} from './simulation.js'
 
-// Single-block driving. The cruiser stays parallel to the curbs.
+// Heading is measured clockwise from east. Reverse through the same arc.
 export function drive(box,controls,dt,obstacles,traffic){
-  const target=controls.throttle*(controls.throttle<0?4:8)
-  const limit=(target===0||target*box.speed<0?13:5)*dt
-  box.speed+=Math.max(-limit,Math.min(limit,target-box.speed))
-  const clear=(x,z)=>clearLane(box,x,z,obstacles,traffic)
-  const z=box.z+controls.steer*Math.min(2.8,Math.abs(box.speed)*.57)*dt
-  if(clear(box.x,z))box.z=z
-  const x=box.x+box.speed*dt
-  if(clear(x,box.z))box.x=x
-  else box.speed=0
+  const steer=controls.steer
+  const target=controls.brake?0:controls.throttle*(controls.throttle<0?4:8-2*Math.abs(steer))
+  const steps=Math.max(1,Math.ceil(dt/.025))
+  const step=dt/steps
+  for(let i=0;i<steps;i++){
+    const limit=(controls.brake?24:target===0||target*box.speed<0?13:5)*step
+    box.speed+=Math.max(-limit,Math.min(limit,target-box.speed))
+    const travel=box.speed*step
+    if(!travel)continue
+    const turn=steer*travel/Math.max(3.6,box.w*.7)
+    // Let a digital steering release settle onto a straight street.
+    const heading=box.angle??0
+    const cardinal=Math.round(heading/(Math.PI/2))*Math.PI/2
+    const mid=!steer&&Math.abs(heading-cardinal)<.055?cardinal:heading+turn/2
+    const x=box.x+Math.cos(mid)*travel,z=box.z+Math.sin(mid)*travel
+    const angle=mid+turn/2
+    if(!clearLane(box,x,z,obstacles,traffic,angle)){
+      box.speed=0
+      return
+    }
+    Object.assign(box,{x,z,angle:Math.atan2(Math.sin(angle),Math.cos(angle))})
+  }
 }
-export function clearLane(box,x,z,obstacles,traffic){
-  return Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<41.5&&Math.abs(z)<=4.32&&
-    !obstacles.some(b=>b!==box&&Math.abs(x-b.x)<(b.w+box.w)/2&&Math.abs(z-b.z)<(b.d+box.d)/2)&&
-    !traffic.some(b=>Math.abs(x-b.x)<4.75&&Math.abs(z-b.z)<2)
+
+// Separating axes for the rotated vehicle and an axis-aligned obstacle.
+export function clearLane(box,x,z,obstacles,traffic,angle=box.angle??0){
+  if(!Number.isFinite(x)||!Number.isFinite(z)||!Number.isFinite(angle))return false
+  const c=Math.cos(angle),s=Math.sin(angle),a=Math.abs(c),b=Math.abs(s)
+  const l=box.w/2,r=box.d/2,rx=l*a+r*b,rz=l*b+r*a
+  if(x-rx<LIMITS.minX||x+rx>LIMITS.maxX||z-rz<LIMITS.minZ||z+rz>LIMITS.maxZ)return false
+  function overlaps(o){
+    if(o===box)return false
+    const dx=o.x-x,dz=o.z-z,w=(o.w??4.7)/2,d=(o.d??2)/2
+    return Math.abs(dx)<rx+w&&Math.abs(dz)<rz+d&&
+      Math.abs(dx*c+dz*s)<l+w*a+d*b&&Math.abs(dz*c-dx*s)<r+w*b+d*a
+  }
+  return !obstacles.some(overlaps)&&!traffic.some(overlaps)
 }
+
+export function carPoint(box,forward,side){
+  const angle=box.angle??0,c=Math.cos(angle),s=Math.sin(angle)
+  return {x:box.x+forward*c-side*s,z:box.z+forward*s+side*c}
+}
+
 export function exitPoint(box,obstacles,traffic){
-  // The cruiser faces east, so the driver's door is on its north side.
-  for(const dz of [-1.6,1.6]){
-    const z=box.z+dz
-    if(!blocked(box.x,z,obstacles)&&!traffic.some(v=>Math.abs(v.x-box.x)<4&&Math.abs(v.z-z)<1.55))
-      return {x:box.x,z,heading:dz>0?0:Math.PI}
+  for(const side of [-1,1]){
+    const {x,z}=carPoint(box,.48,side*(box.d/2+.6))
+    if(!blocked(x,z,obstacles)&&!traffic.some(v=>Math.abs(v.x-x)<3&&Math.abs(v.z-z)<1.55))
+      return {x,z,heading:(side>0?0:Math.PI)-(box.angle??0),side}
   }
 }
 

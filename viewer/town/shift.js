@@ -134,7 +134,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       if(!detail||!call.start(null,detail))return false
       ticket=nextTicket
       if(pickup)queue.shift()
-      if(car)parked={x:car.x,z:car.z}
+      if(car)parked={x:car.x,z:car.z,angle:car.angle??0}
       tracked='alarm'
       save()
       return true
@@ -158,8 +158,8 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       return true
     },
     get transporting(){return towDrive()&&!delivered},
-    deliver(x,speed){
-      if(!this.transporting||!Number.isFinite(x)||Math.abs(x-20)>4||speed!==0)return false
+    deliver(x,speed,z=0){
+      if(!this.transporting||!Number.isFinite(x)||Math.abs(x-20)>4||!Number.isFinite(z)||Math.abs(z)>=7||speed!==0)return false
       delivered=true;save();return true
     },
     delegateTow(){
@@ -168,9 +168,9 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       save();return true
     },
     get parked(){return parked},
-    park({x,z}){
+    park({x,z,angle=0}){
       if(call.stage!==8)return
-      parked={x,z}
+      parked={x,z,angle}
       save()
     },
     transact(action,value){
@@ -293,7 +293,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       if(!call.allows(action))return false
       if(['seal','divert'].includes(action)&&!ledger.apply(action))return false
       call.act(action)
-      if(['secure','cuff','load'].includes(action)&&car)parked={x:car.x,z:car.z}
+      if(['secure','cuff','load'].includes(action)&&car)parked={x:car.x,z:car.z,angle:car.angle??0}
       if(action==='unload')parked=null
       if(action==='file'){
         if(!call.detail)alarmFiled=true

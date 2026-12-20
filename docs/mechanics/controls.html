@@ -79,12 +79,16 @@
 // Keep in step with viewer/town/gamepad.js.
 const modes={
   'Main Street':{mouse:'Mouse wheel zooms the camera.',rows:[
-    ['Move / drive',['W','A','S','D','↑','←','↓','→'],'WASD or arrows',['LS','DPAD'],'Move'],
+    ['Move on foot',['W','A','S','D','↑','←','↓','→'],'WASD or arrows',['LS','DPAD'],'Move'],
     ['Run',['Shift'],'Shift',['LT','L3'],'Run'],
     ['Interact, search or book',['E'],'E',['A'],'Interact'],
     ['Talk',['T'],'T',['X'],'Talk'],
     ['Flashlight',['F'],'F',['B'],'Light'],
     ['Enter or leave vehicle',['V'],'V',['Y'],'Vehicle'],
+    ['Accelerate',['W','↑'],'W or up',['RT'],'Drive'],
+    ['Reverse',['S','↓'],'S or down',['LT'],'Reverse'],
+    ['Steer while moving',['A','D','←','→'],'A / D or left / right',['LS','DPAD'],'Steer'],
+    ['Brake',['Space'],'Space',['B'],'Brake'],
     ['Emergency lights and siren',['L'],'L',['LB'],'Lights'],
     ['Dispatch radio',['R'],'R',['RB'],'Radio'],
     ['Town map',['M'],'M',[],'Map'],
@@ -184,7 +188,7 @@ const psNames={LT:'L2',RT:'R2',LB:'L1',RB:'R1',A:'× Cross',B:'○ Circle',X:'�
 const nameOf=(id,ps)=>ps&&psNames[id]||parts[id][4]
 const devices=['Xbox','PlayStation','Keyboard & mouse']
 const tips={
-  'Main Street':'At the station, interact to start the case. Use Talk for interviews and Radio for dispatch or reports.',
+  'Main Street':'For a U-turn, accelerate and hold left or right in a clear area. Release steering when facing back down the road. Stop before exiting.',
   'Combat':'At Moss Motor, aim before ordering surrender. Hold the cuff button near a surrendered suspect.',
   'District drive':'Use the triggers or push the left stick up and down. Stop near a vehicle to interact.',
   'Swamp Run':'Optional practice route. Pack the bag before entering the cruiser.'
