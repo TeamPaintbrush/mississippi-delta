@@ -61,7 +61,7 @@ else if(mission==='combat'){
 
 async function explore(){
 const world=makeWorld(scene,true)
-await world.town.inn.kit
+await world.town.ready
 const cruiser=world.cruiser
 let driving=false,radio,sites,signal=0,escort,fuelDistance=0
 cruiser.title='Cruiser · rear seat'

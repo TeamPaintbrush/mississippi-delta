@@ -1,5 +1,7 @@
 # The Build
 
+Run `blender -b --factory-startup -P art/delta_kit.py` from the repository root with Blender 4.3.2 to regenerate `art/delta_kit.blend` and `viewer/public/delta-kit.glb`. This overwrites both files. Keep changes in the generator. The nine named meshes carry vertex colors and local ambient occlusion from CPU ray tests. The game supplies directional lighting, instance tint and placement in 32 m blocks. Keep names synchronized with the town builders. Run `npm --prefix viewer run test:town` to verify the exported parts and site access before packaging.
+
 The Bayou Motor Inn uses Blender 4.3.2. Run `blender -b --factory-startup -P art/motor_inn.py` from the root to regenerate the Blender scene and the uncompressed GLB. The offline town packager embeds that GLB alongside the officers.
 
 All PC archives include the same offline `docs/mechanics/controls.html` at the archive root. After packaging, run `python3 viewer/town/tests/gamepad.py --package` for simulated standard controller input.

@@ -44,3 +44,27 @@ test('districts connect on foot and both bridges cross the channel',()=>{
   for(const [area,x,z,w,d] of layout.lots)
     assert.ok([1,-1].some(side=>open.has(Math.round(x)+','+Math.round(z+side*(d/2+1)))),area+' '+x+','+z)
 })
+
+test('Blender parts resolve without changing access to town sites',async()=>{
+  const {readFile}=await import('node:fs/promises')
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js')
+  const bytes=await readFile(new URL('../public/delta-kit.glb',import.meta.url))
+  const {scene}=await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer,'')
+  const used=new Set()
+  function build(kit){
+    const obstacles=[]
+    const {sites}=extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial(),[],undefined,kit)
+    return {obstacles,sites:sites.map(({title,x,z})=>[title,x,z])}
+  }
+  const detailed=build({
+    place(name,...values){
+      assert.ok(values.every(v=>v===undefined||Number.isFinite(v)),name)
+      const mesh=scene.getObjectByName(name)
+      assert.ok(mesh?.geometry.getAttribute('color'),name)
+      used.add(name)
+    },
+    load(){}
+  })
+  assert.deepEqual(detailed,build(null))
+  assert.equal(used.size,9)
+})

@@ -6,6 +6,7 @@ import {batchRigid} from './batch.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
+import {buildingKit} from './building-kit.js'
 import {extendTown} from './bayou.js'
 export function makeWorld(scene,expanded=false){
   let seed=581
@@ -14,6 +15,7 @@ export function makeWorld(scene,expanded=false){
   const buckets=new Map()
   const root=new T.Group()
   scene.add(root)
+  const kit=expanded?buildingKit(root):null
   const temp=new T.Object3D()
   function texture(type){
     const canvas=document.createElement('canvas')
@@ -171,6 +173,15 @@ export function makeWorld(scene,expanded=false){
     box(x,.3,z,w+.3,.5,d+.3,'concrete')
     box(x,h+.12,z,w+.35,.3,d+.35,'trim')
     box(x,h+.4,z-front*d*.45,w,.6,.35,type)
+    if(kit){
+      kit.place('Condenser',x+w*.21,h+.28,z+.85,1,1,1,rot)
+      if(porch){
+        kit.place('Tin',x,h-.58,face+front*1.6,(w+.8)/10,1,.94,rot,0,0xa96645)
+        for(const s of [-1,1])kit.place('Post',x+s*w*.43,.34,face+front*2.9,1,(h-1.1)/2.57,1,rot)
+      }else{
+        kit.place('Tin',x,h*.61+.17,face+front*.8,(w+.35)/10,1,.46,rot,.16,closed?0x8e593c:0x607371)
+      }
+    }
     // Parapet caps, pitched drain pipes and rooftop cooling units.
     for(const side of [-1,1]){
       box(x+side*w*.49,h+.32,z,.2,.36,d,'trim')
@@ -416,7 +427,7 @@ export function makeWorld(scene,expanded=false){
     batchRigid(group)
     root.add(group);return group
   }
-  const town=expanded?extendTown(root,obstacles,label,waterMat,windows,car):null
+  const town=expanded?extendTown(root,obstacles,label,waterMat,windows,car,kit):null
   const patrol=new T.Group(),motorPool=new Map()
   root.add(patrol);patrol.position.set(-30,.06,4.3)
   obstacle(-30,4.3,5,2)

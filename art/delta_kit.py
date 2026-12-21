@@ -1,0 +1,146 @@
+"""Build the shared town meshes. blender -b --factory-startup -P art/delta_kit.py"""
+from pathlib import Path
+import math, random
+import bpy
+from mathutils import Vector, Euler
+from mathutils.bvhtree import BVHTree
+base = Path(__file__).resolve().parent
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.context.preferences.filepaths.save_version=0
+rng=random.Random(601)
+verts,faces,colors=[],[],[]
+cream='efe0bb'
+iron='393832'
+wood='855333'
+dark='39291f'
+rust='994d30'
+green='285452'
+def surface(points, color):
+    faces.append(tuple(range(len(verts),len(verts)+len(points))))
+    verts.extend((x,-z,y) for x,y,z in points)
+    colors.append(tuple((int(color[j:j+2],16)/255)**2.2 for j in (0,2,4)))
+def box(x,y,z,w,h,d,color,rx=0,ry=0,rz=0):
+    rot=Euler((rx,ry,rz)).to_matrix()
+    v=[Vector((x,y,z))+rot@Vector((a*w/2,b*h/2,c*d/2))
+       for c in [-1,1] for a,b in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+    for f in [(3,2,1,0),(4,5,6,7),(0,1,5,4),(3,7,6,2),(1,2,6,5),(0,4,7,3)]:
+        surface([v[i] for i in f],color)
+def drum(x,y,z,r,h,col,n=12):
+    ring=[(x+r*math.sin(i*math.tau/n),y,z+r*math.cos(i*math.tau/n)) for i in range(n)]
+    top=[(a,b+h,c) for a,b,c in ring]
+    surface(top,col)
+    for i in range(n):surface([ring[i-1],ring[i],top[i],top[i-1]],col)
+def finish(name):
+    mesh=bpy.data.meshes.new(name)
+    mesh.from_pydata(verts,[],faces)
+    mesh.update()
+    # Short, local hemisphere rays shade crevices only. No baked sun direction.
+    tree=BVHTree.FromPolygons(verts,faces)
+    layer=mesh.color_attributes.new(name='Color',type='BYTE_COLOR',domain='CORNER')
+    mesh.color_attributes.active_color=layer
+    for poly,color in zip(mesh.polygons,colors):
+        n=poly.normal
+        u=n.orthogonal().normalized()
+        v=n.cross(u)
+        for li in poly.loop_indices:
+            pt=mesh.vertices[mesh.loops[li].vertex_index].co
+            p=pt.lerp(poly.center,.035)+n*.004
+            occlusion=0
+            for j in range(8):
+                theta=j*2.4
+                direction=(n*(.3+.1*j)+u*math.cos(theta)+v*math.sin(theta)).normalized()
+                dist=tree.ray_cast(p,direction,.55)[3]
+                if dist is not None:occlusion+=1-dist/.55
+            layer.data[li].color=(*[c*(1-occlusion*.089) for c in color],1)
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    verts.clear()
+    faces.clear()
+    colors.clear()
+# Ten by four metres with the seams down the slope.
+for i in range(18):
+    x=(i-8.5)*10/18
+    col=rng.choice(['ededeb','d2ccc1','bdbab0','dddaca','ecece5'])
+    box(x,0,0,10/18,.045,4,col)
+    box(x-.264,.04,0,.033,.063,4,'fcf6e8')
+    for j in range(3):
+        z=rng.choice([-1,1])*rng.uniform(1.4,1.94)
+        box(x+rng.uniform(-.2,.2),.0235,z,rng.uniform(.025,.12),.003,rng.uniform(.07,.48),'9b6040')
+box(0,-.036,1.98,10,.14,.08,'8a7766')
+finish('Tin')
+# Storm windows with sill, louvres and head flashing.
+for s in [-1,1]:
+    box(.79*s,0,0,.37,1.76,.13,green)
+    for j in range(8):box(.79*s,-.62+j*.176,.078,.29,.107,.066,'406963',.3)
+    for j in [-1,1]:box(.81*s,j*.59,.12,.32,.06,.036,iron)
+    box(.546*s,0,.083,.09,1.63,.12,cream)
+box(0,.86,.05,1.39,.14,.32,cream)
+box(0,-.855,.07,1.37,.13,.37,'ccb691')
+box(0,.96,.025,1.48,.065,.39,'675340')
+finish('Shutters')
+# Ornamental porch knees and turned column collars.
+for y,r,h in [(0,.145,.14),(.14,.113,.24),(.38,.12,.07),(2.16,.11,.09),(2.25,.14,.16),(2.41,.17,.16)]:
+    drum(0,y,0,r,h,cream,8)
+for s in [-1,1]:
+    box(.31*s,2.32,0,.76,.09,.115,cream,rz=.77*s)
+    for j in range(3):box(s*(.21+.13*j),2.39+.055*j,0,.058,.33-.11*j,.074,'d3b989')
+finish('Post')
+# Timber crease under the dormer, louvred opening and pitched cap.
+box(0,.53,0,2.12,1.06,1.52,'b99261')
+for z in [.766,-.766]:
+    surface([(-1.06,1,z),(1.06,1,z),(0,1.84,z)],'d3bb8c')
+for i in range(11):
+    y=.09+i*.145
+    box(0,y,.78,min(2.12,(1.85-y)*2.51),.123,.055,'d8c297')
+box(0,.76,.844,1.05,1.04,.12,green)
+for i in range(7):box(0,.37+i*.13,.927,.88,.074,.12,'668071',.3)
+for s in [-1,1]:
+    box(s*.56,.75,.87,.094,1.2,.14,cream)
+    box(s*.58,1.45,0,1.62,.12,2.06,'6f3924',rz=-s*.665)
+    box(s*.58,1.425,1.03,1.65,.15,.11,cream,rz=-s*.665)
+    for i in range(6):box(s*.58,1.53,-.93+i*.36,1.61,.055,.047,'a86742',rz=-s*.665)
+box(0,.195,.875,1.34,.12,.28,cream)
+finish('Dormer')
+# Roof condenser with twin fans, grille and conduit.
+box(0,.09,0,2.26,.18,1.45,iron)
+box(0,.59,0,2.1,.88,1.31,'8d8876')
+box(0,1.04,0,2.19,.09,1.41,'b9b095')
+for s in [-1,1]:
+    drum(.534*s,1.09,0,.472,.045,iron,16)
+    for i in range(4):box(.534*s,1.145,0,.82,.024,.13,'827b66',ry=i*.785)
+    drum(.534*s,1.17,0,.11,.05,'383933')
+    for j in range(7):box(0,.29+j*.098,.68*s,1.91,.051,.08,'363530')
+for i in range(2):box(1.48,.16,.29+i*.22,.93,.12,.1,'655444')
+finish('Condenser')
+# Pallet, framed shipping crate, diagonal planks and steel straps.
+for s in [-1,0,1]:box(s*.65,.07,0,.13,.14,1.36,wood)
+box(0,.19,0,1.68,.1,1.4,'a8784b')
+for j in range(8):box((j-3.5)*.195,.67,0,.187,.91,1.24,rng.choice(['9b673e','b48757','935231']))
+for s in [-1,1]:
+    for h in [.29,1.08]:box(0,h,s*.65,1.6,.11,.08,'deb37b')
+    box(0,.68,s*.65,1.57,.12,.074,'cda476',rz=s*.45)
+    box(.54*s,.67,0,.071,.99,1.4,iron)
+box(.31,.82,.711,.27,.18,.01,cream)
+finish('Freight')
+# Galvanized rain barrel and banding.
+drum(0,0,0,.35,1,'56635d',16)
+for y in [.04,.26,.74,.96]:drum(0,y,0,.367,.043,iron,16)
+drum(0,1.005,0,.31,.012,'655b44')
+drum(.19,1.017,0,.046,.04,iron)
+finish('Barrel')
+# Hand-cut porch decking.
+for i in range(11):box(0,0,(i-5)*.17,10,.072,.161,rng.choice(['986740','835337','a57348','906145']))
+finish('Deck')
+# Brick flue and terracotta pots.
+box(0,1.23,0,.69,2.46,.69,'a18467')
+for j in range(13):
+    for s in [-1,1]:
+        box(s*.19,.09+j*.19,0,.36,.171,.764,rng.choice(['854636','aa6347','904b32','723626']),ry=0)
+box(0,2.51,0,.93,.14,.93,'b39475')
+for s in [-1,1]:
+    drum(.205*s,2.57,0,.143,.34,'924629')
+    drum(.205*s,2.9,0,.167,.084,'b06445')
+    drum(.205*s,2.986,0,.121,.01,dark)
+finish('Flue')
+bpy.ops.wm.save_as_mainfile(filepath=str(base/'delta_kit.blend'),compress=True)
+bpy.ops.export_scene.gltf(filepath=str(base.parent/'viewer/public/delta-kit.glb'),export_format='GLB',export_attributes=True,export_vertex_color='ACTIVE')

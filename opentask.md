@@ -52,7 +52,8 @@ The current work is the Chapter One checklist above. The numbers below stay fixe
 - [ ] Review the inn screenshots and measure GPU performance on the target PC. Check both controller layouts and the three waves in live play.
 - [x] Isolate the alley spacing test from random ambushes and verify the motor inn waves and vehicle arrivals separately.
 - [x] Test the [new look](references/deadfall/art-direction.md) on the motor inn at dusk, with a new fight HUD and before and after screenshots.
-- [ ] Rework one road bend and junction in code, and build one house in Blender, for approval.
+- [x] Rework Porch Lane at Gin Road and assemble the raised home with shared Blender parts on its existing shell.
+- [ ] Review the [building comparisons](art/building-review/README.md) and check frame times on the target GPU before more bespoke replacements.
 - [ ] If approved, apply it across the game.
 
 ## Later missions

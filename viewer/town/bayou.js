@@ -33,7 +33,7 @@ export function locationName({x,z}){
   return z>41?'The bayou':'Bayou Main Street'
 }
 
-export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.Group()){
+export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.Group(),kit=null){
   // Batch repeated architecture by area so distant streets can be culled.
   const batches=new Map(),matrix=new T.Object3D()
   const solid=new T.MeshStandardMaterial({roughness:.84})
@@ -87,7 +87,36 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
       return [bridge[0]+blend*(x-bridge[0]),z]
     })
   }
+  // Join the dirt shoulder and wheel tracks at shared cross sections.
+  // The higher asphalt at Gin Road covers the tracks through the junction.
+  const [,laneWidth,points]=roads.find(([name])=>name==='Porch Lane')
+  const vertices=[],colors=[],indices=[]
+  const bands=[-laneWidth/2-.55,-laneWidth/2,-1.08,-.62,.62,1.08,laneWidth/2,laneWidth/2+.55]
+  const dirt=[0x847757,0xaa9771,0x907e5c,0xa7936c,0x907e5c,0xaa9771,0x847757]
+  points.forEach(([x,z],i)=>{
+    const [a,b]=points[Math.max(0,i-1)],[c,d]=points[Math.min(i+1,points.length-1)]
+    const length=Math.hypot(c-a,d-b)
+    dirt.forEach((tone,j)=>{
+      const base=vertices.length/3
+      const color=new T.Color(tone).multiplyScalar(.97+.05*Math.sin(i*13+j))
+      for(const offset of [bands[j],bands[j+1]]){
+        vertices.push(x-(d-b)*offset/length,Math.abs(offset)>laneWidth/2?.008:.014,z+(c-a)*offset/length)
+        colors.push(color.r,color.g,color.b)
+      }
+      const prev=base-dirt.length*2
+      if(i)indices.push(prev,prev+1,base,base,prev+1,base+1)
+    })
+  })
+  const laneGeometry=new T.BufferGeometry()
+  laneGeometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  laneGeometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  laneGeometry.setIndex(indices)
+  laneGeometry.computeVertexNormals()
+  const path=new T.Mesh(laneGeometry,new T.MeshLambertMaterial({vertexColors:true}))
+  path.receiveShadow=true
+  root.add(path)
   for(const [name,width,line] of roads)segments(approach(name,line),(x,z,len,angle)=>{
+    if(name==='Porch Lane')return
     if((name==='Canal Road'||name==='Gin Road')&&crossings.some(([a,b])=>Math.abs(x-a)<4&&Math.abs(z-b)<10))return
     const lane=width<5,level=width===10.8?.022:width===8?.018:lane?.008:.014
     part(x,level-.04,z,len+.55,.08,width+1.1,0x897d5d,angle)
@@ -129,9 +158,9 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
     for(let z=-4.7;z<5;z+=.9)part(side*99,.058,z,2,.01,.43,0xc0bfa6)
   }
   lots.slice(8).forEach((lot,i)=>{
-    if(isHome(lot))house(part,obstacles,links,lot,i+8,sites)
+    if(isHome(lot))house(part,obstacles,links,lot,i+8,sites,kit?.place)
     else if(lot[5]==='Motel')motel(part,lit,label,obstacles,car,lot)
-    else frontage(part,lit,label,obstacles,sites,lot,i+8)
+    else frontage(part,lit,label,obstacles,sites,lot,i+8,kit?.place)
   })
   for(const [x,z,title] of [[-50,57,'CANAL ROAD'],[52,54,'GIN ROAD']]){
     const u=x+3.8
@@ -203,7 +232,7 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
     mesh.receiveShadow=mesh.castShadow=true
     root.add(mesh)
   }
-  return {sites,update,inn}
+  return {sites,update,inn,kit,ready:Promise.all([inn?.kit,kit?.load()])}
 }
 
 export function drawMap(canvas,player){

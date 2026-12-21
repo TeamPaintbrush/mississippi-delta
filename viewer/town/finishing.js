@@ -42,7 +42,7 @@ export function weathered(solid,water){
   return t=>{time.value=t}
 }
 
-export function frontage(part,lit,label,obstacles,sites,lot,i){
+export function frontage(part,lit,label,obstacles,sites,lot,i,place){
   const [area,x,z,w,d,name]=lot
   const shed=area==='Industrial district',shop=area==='Downtown',old=area==='Forgotten streets'
   const front=shed?(z< -76?1:-1):z<0?1:-1
@@ -55,6 +55,7 @@ export function frontage(part,lit,label,obstacles,sites,lot,i){
   part(x,h/2,z,w,h,d,wall)
   part(x,.19,z,w+.2,.4,d+.2,0x554d44)
   if(shop){
+    place?.('Condenser',x+1.8,h+.16,z,1,1,1,front===1?0:Math.PI)
     part(x,h,z,w+.4,.3,d+.4,roof)
     at(0,h+.3,0,w,.85,.36,wall)
     at(0,h+.76,0,w+.32,.14,.52,trim)
@@ -65,6 +66,7 @@ export function frontage(part,lit,label,obstacles,sites,lot,i){
     const pitch=shed?.16:.29
     const rise=d/4*Math.tan(pitch)
     for(const side of [-1,1]){
+      place?.('Tin',x,h+rise+.16,z+side*d/4,(w+.7)/10,1,(d/2/Math.cos(pitch)+.55)/4,0,side*pitch,roof)
       part(x,h+rise,z+side*d/4,w+.7,.2,d/2/Math.cos(pitch)+.55,roof,0,side*pitch)
       for(let j=-w/2;j<=w/2;j+=.82)
         part(x+j,h+rise+.11,z+side*d/4,.042,.052,d/2/Math.cos(pitch)+.54,0x353731,0,side*pitch)
@@ -110,9 +112,10 @@ export function frontage(part,lit,label,obstacles,sites,lot,i){
     const u=i%2?5:-5
     for(let layer=0;layer<1+i%2;layer++){
       const y=.63+layer*1.19
-      at(u,y,1,1.68,1.16,1.43,0x9c7449)
-      for(const a of [-.65,.65])at(u+a,y,1.75,.12,1.14,.1,0x4e4235)
-      for(const a of [-.45,.45])at(u,y+a,1.75,1.7,.1,.1,0xc9a36b)
+      place?.('Freight',x+u,y-.58,face+front,1,1,1,rotation)
+      if(!place)at(u,y,1,1.68,1.16,1.43,0x9c7449)
+      if(!place)for(const a of [-.65,.65])at(u+a,y,1.75,.12,1.14,.1,0x4e4235)
+      if(!place)for(const a of [-.45,.45])at(u,y+a,1.75,1.7,.1,.1,0xc9a36b)
     }
     obstacles.push({x:x+u,z:face+front,w:1.7,d:1.6,height:1.2})
     if(n===11)inspect(u,2.25,'County Supply · torn manifest','Friday / flood relief. The carbon copy lists twenty crates. Someone tore the destination off the bottom.')
@@ -121,6 +124,7 @@ export function frontage(part,lit,label,obstacles,sites,lot,i){
   at(0,1.82,.14,.95,1,.08,0x526162)
   at(.47,1.05,.21,.09,.12,.11,0xcfab6b)
   const canvas=[0x743c33,0x29564c,0x273f50][i%3]
+  place?.('Tin',x,3.03,face+front*.86,w*.086,1,.5,rotation,.16,shop?canvas:roof)
   part(x,2.93,face+front*.86,w*.86,.14,2,shop?canvas:roof,0,front*.16)
   for(const s of [-1,1])at(s*w*.4,1.37,1.6,.14,2.75,.14,trim)
   if(shop){

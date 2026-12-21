@@ -46,7 +46,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
   const yard=operation==='yard'
   if(motor){
     document.body.classList.add('motor')
-    await world.town.inn.kit
+    await world.town.ready
   }
   const embedded=chase||motor||garage||operation==='yard'||operation==='robbery'
   const site=chase?(leg+1)+'/5 · '+legs[leg].title:garage?'Moss Motor':motor?'Bayou Motor Inn':operation==='yard'?'Loading Yard':'Delta General'

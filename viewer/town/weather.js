@@ -120,6 +120,7 @@ export function makeWeather(scene,renderer,world,audio,announce){
     fogs.visible=!low
     if(world){
       world.town?.update(reduced?0:t)
+      world.town?.kit?.update(player)
       world.town?.inn?.update(reduced?0:t,night,rain,low,player)
       const lockdown=world.town&&world.root.position.x===-210
       if(lockdown){

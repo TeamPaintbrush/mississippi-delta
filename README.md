@@ -8,6 +8,8 @@ The look follows the [art direction](references/deadfall/art-direction.md). Matt
 
 ## Status
 
+[Compare the Blender building updates](art/building-review/README.md) for Porch Lane, Delta General and the industrial district. The shared building parts ship with both Play and Explore Town.
+
 [PC roadmap](opentask.md#pc-roadmap) priorities 5–7 are in progress on Main Street.
 
 This repository is in pre-production. The first PC character study is available below. The PC prototype includes a walkable 100-building town study, a cutaway sheriff’s office and a first mission. The game engine, final world size, and core gameplay are still undecided. Older Unreal Engine and five-town road plans are proposals, not commitments.

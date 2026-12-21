@@ -1,5 +1,7 @@
 # Memory
 
+Review the [building comparisons](../../art/building-review/README.md) before replacing more building shells. The raised home at x 58, z 99 has a unique dormer. Houses, storefronts and sheds share Blender parts on top of their existing structures. Porch Lane follows layout.json. Keep building collision and interaction points independent of the visual kit.
+
 Keep the original character materials at the motor inn. The owner declined the colored character highlights shown in the first review screenshots.
 
 Main Street vehicles use heading in radians clockwise from east. Keep collision, seats and door exits aligned through viewer/town/patrol.js. Test the station turn with `python3 viewer/town/tests/mission.py --patrol --uturn` and the round trip with `--patrol`. Run `python3 viewer/town/tests/mission.py --padturn` for a simulated partial-stick turn, full lock and braking. District Drive has a separate simulation in roads.js and a packaged pursuit test in viewer/town/tests/roads.py. Swamp Run uses route choices.

@@ -28,13 +28,16 @@ function facing(x,z,links){
   return {angle,toStreet}
 }
 
-export function house(part,obstacles,links,lot,i,sites){
+export function house(part,obstacles,links,lot,i,sites,place){
   const [area,x,z,w,d,name]=lot
   const {angle,toStreet}=facing(x,z,links),sin=Math.round(Math.sin(angle)),cos=Math.round(Math.cos(angle))
   const across=sin?d:w,depth=sin?w:d
   // Work in local metres with the front door facing positive Z.
   function add(u,y,v,width,height,length,color,turn=0,pitch=0,shape=0){
     part(x+u*cos+v*sin,y,z+v*cos-u*sin,width,height,length,color,angle+turn,pitch,shape)
+  }
+  function detail(name,u,y,v,a=1,b=1,c=1,turn=0,pitch=0,tint){
+    place?.(name,x+u*cos+v*sin,y,z+v*cos-u*sin,a,b,c,angle+turn,pitch,tint)
   }
   const vacant=lot[6]==='vacant',worn=vacant||area==='Forgotten streets'
   const style=name==='Farmhouse'?3:i%4
@@ -57,6 +60,8 @@ export function house(part,obstacles,links,lot,i,sites){
       const shift=s*a/4
       const du=shift*Math.cos(turn),dv=-shift*Math.sin(turn)
       add(u+du,y+rise/2+.04,v+dv,b+.65,.21,Math.hypot(a/2,rise)+.53,trim,turn+half,slope*s)
+      const sheet=vacant?0x936048:[0xa56143,0x667474,0x668583,0x93674d][(i+Math.floor(i/12))%4]
+      detail('Tin',u+du,y+rise/2+(vacant?.327:.265),v+dv,(b+.72)/10,1,(Math.hypot(a/2,rise)+.58)/4,turn+half,slope*s,sheet)
       add(u+du,y+rise/2+.16,v+dv,b+.72,.12,Math.hypot(a/2,rise)+.58,roof,turn+half,slope*s)
     }
     if(vacant&&y===wallTop){
@@ -67,7 +72,7 @@ export function house(part,obstacles,links,lot,i,sites){
         const dz=-shift*Math.sin(turn)+along*Math.cos(turn)
         const patch=[0x794d34,0x473f36,0x6b3826,0x4c4537,0x554e43][(i+j*3+s+1)%5]
         add(u+dx,y+rise/2+.237,v+dz,b/8-.035,.04,Math.hypot(a/2,rise)+.35,patch,turn+half,slope*s)
-        if(j===3&&s===-1&&i%2) add(u+dx,y+rise/2+.31,v+dz,b*.44,.052,a*.46,0x354f58,turn+half,slope*s)
+        if(j===3&&s===-1&&i%2) add(u+dx,y+rise/2+.41,v+dz,b*.44,.052,a*.46,0x354f58,turn+half,slope*s)
       }
     }
     add(u,y+rise+.22,v,.22,.14,b+.77,roof,turn)
@@ -86,6 +91,7 @@ export function house(part,obstacles,links,lot,i,sites){
   }
   pitched(0,wallTop,-1,shotgun?width:length,shotgun?length:width,high-wallTop,shotgun?0:half)
   if(!shotgun){
+    detail('Flue',width*.31,wallTop+1.72,-1.8,1,.61,1)
     add(width*.31,wallTop+.83,-1.8,.75,3.8,.82,brick)
     add(width*.31,wallTop+2.77,-1.8,.9,.18,.97,0xc2b299)
   }
@@ -93,6 +99,7 @@ export function house(part,obstacles,links,lot,i,sites){
     function frame(dx,y,out,a,b,c,color,shape=0){
       add(u+dx*Math.cos(turn)+out*Math.sin(turn),floor+y,v+out*Math.cos(turn)-dx*Math.sin(turn),a,b,c,color,turn,0,shape)
     }
+    if(turn===0)detail('Shutters',u,floor+1.62,v+.16,1,1,1,turn,0,vacant?0xb0a080:0xffffff)
     frame(0,1.62,.07,1.22,1.75,.14,trim)
     frame(0,1.62,.16,1,1.53,.05,glow?0xffffff:0x384549,glow?2:0)
     frame(0,1.62,.21,.05,1.52,.05,trim)
@@ -111,12 +118,18 @@ export function house(part,obstacles,links,lot,i,sites){
   add(door,floor+1.1,front+.19,1.08,2.2,.1,accent)
   add(door,doorTop-.62,front+.26,.79,.79,.05,0x594d36,0,0,vacant?0:2)
   add(door+.4,floor+1,front+.28,.09,.09,.11,0xd8ac5d)
+  // Porch Lane's raised home has a vented dormer above its steps.
+  if(x===58&&z===99)detail('Dormer',door,wallTop+1.01,front-1.02,1.22,1.08,1.55)
+  detail('Deck',0,floor+.044,front+.87,span/10)
+  if(!shotgun&&span>6&&i%5!==1)detail('Barrel',span*.34,floor+.08,front+.67,.85,.88,.85)
+  if(style!==1&&style!==3)detail('Tin',0,floor+2.95,front+.85,(span+.53)/10,1,.61,0,.18,vacant?0x79402c:i%5===1?0x688180:0xa66140)
   // Deep front porch, open stairs, and a gate between the railings.
   add(0,floor-.1,front+.87,span,.21,1.88,0x88684d)
   for(let j=0;j<4;j++)add(door,floor*(j+1)/8,front+2.48-j*.23,1.76,floor*(j+1)/4,.25,0xa08366)
   for(const s of [-1,1]){
     const a=s*span*.47,b=door+s*.99
     for(const u of [a,b]){
+      detail('Post',u,floor,front+1.64,.84,1.02,.84,0,0,trim)
       add(u,floor/2,front+1.64,.29,floor,.31,brick)
       add(u,floor+1.31,front+1.64,.14,2.63,.14,trim)
     }
