@@ -42,3 +42,15 @@ Three vacant shotgun houses share a damaged porch screen, vines, exposed rafters
 | High Water Cottage (−113, 161) | [![Original cottage](before-cottage.jpg)](before-cottage.jpg) | [![Overgrown cottage](after-cottage.jpg)](after-cottage.jpg) |
 
 The kit totals 800,968 bytes. Each playable ZIP grew by 78,399 bytes. The screenshots use a fixed afternoon clock and the same zoom within each pair. The road and trail are still open to players.
+
+## Fourth pass · Bayou Quick Mart
+
+Follow Main Street east from the sheriff’s office. Bayou Quick Mart is on the left just before North Highway. Park on the west side or drive either side of the raised island to reach the highway exit. Prices are scenery. The station remains an exterior and fuel consumption is still paused.
+
+| Location | Before · f0f79fe | Updated |
+| --- | --- | --- |
+| Forecourt (143, −12) | [![Former station](before-fuel.jpg)](before-fuel.jpg) | [![Bayou Quick Mart and pump island](after-fuel.jpg)](after-fuel.jpg) |
+| Early evening (146, −14) | [![Original station at dusk](before-evening.jpg)](before-evening.jpg) | [![Lit shop and roadside price sign](after-evening.jpg)](after-evening.jpg) |
+| Delta General (−14, −5) | [![Original frontage](before-general.jpg)](before-general.jpg) | [![Ice freezer and soda cases](after-general.jpg)](after-general.jpg) |
+
+The captures use the same clock, weather and camera within each pair. A final adjustment removed a narrow overlap between pavement sections at the parking lot. The kit now weighs 1,007,228 bytes and each playable ZIP grew by 44,561 bytes.

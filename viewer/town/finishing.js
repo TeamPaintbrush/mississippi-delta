@@ -1,3 +1,4 @@
+import {fuelStop,storeStock} from './retail.js'
 import * as T from 'three'
 
 // Shared tiling grain in metres keeps long roofs and short planks at the same scale.
@@ -80,11 +81,11 @@ export function frontage(part,lit,label,obstacles,sites,lot,i,place){
   }
   for(const side of [-1,1]){
     for(const dx of [-w*.31,w*.31]){
-      const size=shop?2.76:shed?3.6:1.46
+      const size=name==='Gas station'?3.13:shop?2.76:shed?3.6:1.46
       const y=shed?4.55:1.77,wh=shed?1:1.52
       const pane=(v,a,b,c,color)=>part(x+dx,y,z+side*(d/2+v),a,b,c,color)
       pane(.04,size+.21,wh+.22,.16,trim)
-      const glow=!old&&(shop||i%3!==0)
+      const glow=!old&&(shop||name==='Gas station'||i%3!==0)
       if(glow)lit(x+dx,y,z+side*(d/2+.16),size,wh,.08)
       else pane(.16,size,wh,.08,0x293532)
       for(const u of shed?[-1,0,1]:[0])part(x+dx+u,y,z+side*(d/2+.23),.07,wh,.08,0x43392e)
@@ -127,10 +128,16 @@ export function frontage(part,lit,label,obstacles,sites,lot,i,place){
   place?.('Tin',x,3.03,face+front*.86,w*.086,1,.5,rotation,.16,shop?canvas:roof)
   part(x,2.93,face+front*.86,w*.86,.14,2,shop?canvas:roof,0,front*.16)
   for(const s of [-1,1])at(s*w*.4,1.37,1.6,.14,2.75,.14,trim)
-  if(shop){
+  if(name==='Gas station'){
+    fuelStop(part,lit,label,obstacles,place,x,z,face)
+  }else if(shop){
     const shops=['DELTA FEED','RIVER BANK','LARK PHARMACY','POST OFFICE','HARDWARE','LAUNDRY','BARBER','RECORDS','MARKET','BAKERY','CAFÉ','PRINT SHOP']
     for(let j=-9;j<=9;j++)at(j*w*.044,2.67,1.8,w*.044,.31,.08,j%2?canvas:trim)
     label(shops[i-8],x,3.95,face+front*.2,w*.84,1.16,{rotation})
+    if(shops[i-8]==='MARKET'){
+      storeStock(place,label,obstacles,x,face,front,.13,2.32)
+      return
+    }
     // Newspaper boxes, window displays and an assortment of curbside stock.
     const side=i%2?1:-1
     at(side*3.1,.59,1.24,.68,1.18,.58,i%2?0x275662:0x8e3329)
@@ -147,6 +154,6 @@ export function frontage(part,lit,label,obstacles,sites,lot,i,place){
       at(side*w*.26,.92,1.76,w*.28,.1,.12,trim)
       for(let j=0;j<6;j++)at(side*w*(.13+j*.05),.55,1.76,.07,.78,.07,trim)
     }
-    if(name==='Motel'||name==='Gas station')label(name.toUpperCase(),x,3.44,face+front*.16,w*.62,.75,{rotation})
+    if(name==='Motel')label(name.toUpperCase(),x,3.44,face+front*.16,w*.62,.75,{rotation})
   }
 }

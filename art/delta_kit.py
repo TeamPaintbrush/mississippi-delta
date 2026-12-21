@@ -264,5 +264,59 @@ for i in range(8):
 for x in [-1.06,.87]:box(x,.123,0,.094,.086,2.69,'876548',ry=.062)
 for z in [-1.05,1.02]:box(0,.181,z,2.6,.063,.105,'65513e',ry=-.035)
 finish('StormPatch')
+# Enamel fuel dispenser, meter faces on both sides and a sagging rubber hose.
+red='a33929'
+silver='b3aea0'
+rubber='262628'
+box(0,.084,0,1.12,.168,.69,iron)
+box(0,.65,0,.99,1.03,.57,red)
+box(0,1.59,0,1.08,.96,.66,'ebdab0')
+box(0,2.09,0,1.11,.13,.7,red)
+box(0,2.18,0,.94,.07,.59,'813525')
+for s in [-1,1]:
+    box(0,1.69,s*.338,.91,.52,.042,iron)
+    for y in [1.61,1.78]:
+        box(0,y,s*.369,.67,.12,.04,'b6c8a1')
+        for j in range(6):box((j-2.5)*.094,y,s*.396,.044,.082,.015,'423e32')
+    for j,c in enumerate(['c8973e','537455',red]):
+        box((j-1)*.24,1.264,s*.35,.186,.126,.062,c)
+    box(0,.92,s*.293,.94,.06,.031,cream)
+    for i in range(5):box(0,.31+i*.064,s*.291,.56,.026,.025,'663629')
+    for i in range(11):
+        box(rng.uniform(-.42,.42),rng.uniform(.19,.98),s*.292,.064,.032,.018,'724136')
+def hose(points):
+    for (x,y),(a,b) in zip(points,points[1:]):
+        box((x+a)/2,(y+b)/2,0,.062,math.hypot(a-x,b-y)+.03,.064,rubber,rz=math.atan2(x-a,b-y))
+hose([(.5,1.88),(.76,1.83),(.87,1.58),(.86,.52),(.78,.32),(.64,.29),(.583,.47),(.63,1.2)])
+box(.63,1.32,0,.13,.39,.148,iron,rz=-.27)
+box(.59,1.53,0,.22,.055,.08,silver,rz=-.43)
+finish('Dispenser')
+# A dented outdoor ice merchandiser with twin insulated doors.
+box(0,.79,0,1.96,1.53,.88,'ccc8b2')
+box(0,1.59,0,2.08,.14,.96,'618590')
+box(0,.09,0,2,.16,.92,'465352')
+for s in [-1,1]:
+    box(s*.465,.68,.455,.861,.965,.061,iron)
+    box(s*.465,.68,.495,.794,.885,.057,'f2e8d0')
+    box(s*.174,.702,.551,.073,.24,.09,silver)
+    for y in [.39,.96]:box(s*.86,y,.552,.134,.058,.07,iron)
+    for j in range(7):box(s*.986,.52+j*.084,0,.035,.036,.58,'646357')
+finish('IceBox')
+# Stacked glass soda bottles in returnable painted timber cases.
+for layer in range(3):
+    y=.04+layer*.37
+    col=['913d26','af8232','366056'][layer]
+    box(0,y,0,1.08,.08,.7,wood)
+    for s in [-1,1]:
+        box(0,y+.16,s*.325,1.08,.26,.054,col)
+        box(s*.51,y+.16,0,.06,.26,.6,col)
+        box(0,y+.16,s*.359,.63,.059,.016,'dcc791')
+    for j in range(5):
+        for k in [-1,1]:
+            x=(j-2)*.18
+            drum(x,y+.08,k*.14,.074,.22,'254e37',6)
+            drum(x,y+.3,k*.14,.045,.082,'5a773f',6)
+            drum(x,y+.38,k*.14,.051,.026,'dfbc63',6)
+finish('Returns')
 bpy.ops.wm.save_as_mainfile(filepath=str(base/'delta_kit.blend'),compress=True)
 bpy.ops.export_scene.gltf(filepath=str(base.parent/'viewer/public/delta-kit.glb'),export_format='GLB',export_attributes=True,export_vertex_color='ACTIVE')

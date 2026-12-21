@@ -1,3 +1,4 @@
+import {storeStock} from './retail.js'
 import {wrecker} from '../fleet/wrecker.js'
 import {fleet,vehicle} from '../fleet/vehicles.js'
 import {streetFinish} from './finishes.js'
@@ -174,6 +175,10 @@ export function makeWorld(scene,expanded=false){
     box(x,h+.12,z,w+.35,.3,d+.35,'trim')
     box(x,h+.4,z-front*d*.45,w,.6,.35,type)
     if(kit){
+      if(sign==='DELTA GENERAL STORE'){
+        for(const side of [-1,1])box(x+side*4.23,.095,face+.74,2.25,.22,1.42,'concrete')
+        storeStock(kit.place,label,obstacles,x,face,front,.22,4.23)
+      }
       kit.place('Condenser',x+w*.21,h+.28,z+.85,1,1,1,rot)
       if(porch){
         kit.place('Tin',x,h-.58,face+front*1.6,(w+.8)/10,1,.94,rot,0,0xa96645)

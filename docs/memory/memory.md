@@ -1,5 +1,7 @@
 # Memory
 
+Bayou Quick Mart uses the existing gas station at (138, −22). Its fuel prices are decorative. Keep both approach lanes clear and retain the existing fuel pause. Delta General and the downtown market share exterior stock from viewer/town/retail.js.
+
 The third exterior pass replaces three unnamed homes with single-wides and adds storm damage to three vacant shotgun houses. Keep the trailer stairs separate from the body in collision checks. See the [review gallery](../../art/building-review/README.md) for locations.
 
 The second exterior pass adds an upper gallery at (70, 97) and the stripped porch of The Pump House at (−160, 152). Both are exteriors. Keep the trail clue at the front steps accessible.

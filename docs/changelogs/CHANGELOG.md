@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added Bayou Quick Mart with two fuel dispensers, lit signage, a raised island, a marked crossing and a highway exit. Added ice freezers and bottle returns at the station, Delta General and the downtown market.
+
 - Reworked three vacant shotgun porches and added three single-wide trailers with separate body and stair collision. Kept all 100 town lots and four trail clues.
 
 - Added a two-story gallery house on Porch Lane and exposed rafters and a hand pump at the abandoned Pump House. Added route checks from the station to all four Swamp Trail clues.

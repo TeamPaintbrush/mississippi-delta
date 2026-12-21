@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {extendTown,buildingCount} from './bayou.js'
 import {advance,blocked} from './simulation.js'
+import {clearLane,drive,exitPoint} from './patrol.js'
 import layout from './layout.json' with {type:'json'}
 
 test('districts connect on foot and both bridges cross the channel',()=>{
@@ -92,4 +93,22 @@ test('Blender parts resolve without changing access to town sites',async()=>{
   assert.ok(gallery.height>8)
   assert.ok(!blocked(70,103,detailed.obstacles))
   assert.deepEqual(used,new Set(scene.children.map(mesh=>mesh.name)))
+})
+
+test('cruisers can pass and stop at both sides of Bayou Quick Mart',()=>{
+  const obstacles=[]
+  extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial())
+  for(const side of [-1,1]){
+    const car={x:149+side*2.85,z:-8,w:5,d:2,speed:0,angle:-Math.PI/2}
+    for(const z of [-19.13,-24.87]){
+      assert.ok(!clearLane(car,149,z,obstacles,[]),'island blocks vehicle')
+      assert.ok(exitPoint({...car,z},obstacles,[]),'driver can step out')
+      assert.ok(blocked(149,z,obstacles))
+    }
+    drive(car,{steer:0,throttle:1},3.5,obstacles,[])
+    assert.ok(car.z< -28,'clear from Main Street through the pump lane')
+  }
+  for(const x of [126.1,131.9])assert.ok(clearLane({w:5,d:2},x,-19,obstacles,[],Math.PI/2))
+  for(let z=-11;z>=-17;z-=.25)assert.ok(!blocked(138,z,obstacles),'clear path to shop')
+  for(const x of [135.12,140.88])assert.ok(blocked(x,-16.68,obstacles))
 })
