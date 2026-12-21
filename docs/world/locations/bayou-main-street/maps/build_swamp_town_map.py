@@ -154,10 +154,14 @@ if '--game' in sys.argv:
     def rounded(line):
         return [[round(x,2),round(z,2)] for x,z in line]
     # Game-only additions beyond the original 96-site illustration.
-    vacant = {(-195,44),(-140,64),(-130,18),(-143,25),(-119,42),(-191,31),(-57,94),(94,144),(230,-44)}
+    trailers = {(76,120),(-207,79),(-96,24)}
+    vacant = {(-96,24),(-195,44),(-140,64),(-130,18),(-143,25),(-119,42),(-191,31),(-57,94),(94,144),(230,-44)}
     for lot in out:
-        if tuple(lot[1:3]) in vacant:
-            lot.append('vacant')
+        position = tuple(lot[1:3])
+        if position in vacant or position in trailers:
+            lot.append('vacant' if position in vacant else '')
+        if position in trailers:
+            lot.append('single-wide')
     for x,z,w,d,name in [
         (-113,154,9,10,'High Water Cottage'),
         (-128,155,11,8,'Cottonwood House'),

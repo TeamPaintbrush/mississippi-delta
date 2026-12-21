@@ -30,3 +30,15 @@ The two-story house stands immediately east of the first Porch Lane home. The Pu
 | Swamp Trail (−160, 158) | [![Original Pump House](before-pump.jpg)](before-pump.jpg) | [![Damaged roof and exposed rafters](after-pump.jpg)](after-pump.jpg) |
 
 Both screenshots in each pair use the same camera and dry late-afternoon lighting at 1040 × 860 with 0.9 device scale. The kit now includes twelve meshes and weighs 427,976 bytes. The second pass added 31,246 bytes to each playable ZIP.
+
+## Third pass · shotgun houses and single-wides
+
+Three vacant shotgun houses share a damaged porch screen, vines, exposed rafters and a roof patch held down with battens. Three unnamed lots now have single-wide trailers. The boarded trailer near Church Street at (−96, 24) is vacant. The other two at (76, 120) and (−207, 79) have lit doors and rooftop cooling. All six are exteriors.
+
+| Camera position | Before · 5f0d29b | Updated |
+| --- | --- | --- |
+| Old neighborhood (94, 150) | [![Original shotgun](before-shotgun.jpg)](before-shotgun.jpg) | [![Weathered shotgun porch](after-shotgun.jpg)](after-shotgun.jpg) |
+| Old neighborhood (76, 126) | [![Original house](before-trailer.jpg)](before-trailer.jpg) | [![Single-wide with striped canopy](after-trailer.jpg)](after-trailer.jpg) |
+| High Water Cottage (−113, 161) | [![Original cottage](before-cottage.jpg)](before-cottage.jpg) | [![Overgrown cottage](after-cottage.jpg)](after-cottage.jpg) |
+
+The kit totals 800,968 bytes. Each playable ZIP grew by 78,399 bytes. The screenshots use a fixed afternoon clock and the same zoom within each pair. The road and trail are still open to players.

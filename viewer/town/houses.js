@@ -40,10 +40,36 @@ export function house(part,obstacles,links,lot,i,sites,place){
     place?.(name,x+u*cos+v*sin,y,z+v*cos-u*sin,a,b,c,angle+turn,pitch,tint)
   }
   const vacant=lot[6]==='vacant',worn=vacant||area==='Forgotten streets'
+  if(lot[7]==='single-wide'){
+    // The Blender body faces local +Z. Keep the long sides walkable past the stoop.
+    const scale=(across-.9)/10.4
+    detail('SingleWide',0,0,0,scale,1,1,0,0,vacant?0xb29b79:worn?0xe7c7a5:0xffffff)
+    function solid(u,v,w,d,height){
+      obstacles.push({x:x+u*scale*cos+v*sin,z:z+v*cos-u*scale*sin,
+        w:sin?d:w*scale,d:sin?w*scale:d,height,material:'metal'})
+    }
+    solid(0,-1,10.4,4.5,3.6)
+    solid(-.85,2,2.93,1.55,2.9)
+    solid(-.85,3.2,1.7,.86,.98)
+    if(vacant){
+      for(const u of [-3.23,-.85,1.57,3.86]){
+        for(const y of [1.9,2.43])add(u*scale,y,1.49,1.73*scale,.23,.09,0x875933)
+      }
+      for(let j=0;j<19;j++){
+        const u=1.03+j*.204
+        add(u*scale,.29,1.62+.37*Math.sin(j),.106,.8+.26*Math.sin(5*j),.13,0x666631,j,.45)
+      }
+    }else{
+      detail('Condenser',1.52*scale,3.59,-1,.82,.83,.82)
+      add(-.85*scale,2.23,1.42,.7*scale,1.04,.04,0xffffff,0,0,2)
+    }
+    return
+  }
   const style=name==='Farmhouse'?3:i%4
   const shotgun=style===0,raised=style===2
   const width=shotgun?5.4:across-.9,length=depth-2.5
   const front=length/2-1,back=front-length
+  const derelict=vacant&&shotgun
   const gallery=x===70&&z===97,pump=name==='The Pump House'
   const upper=gallery?2.84:0
   const floor=raised?1.02:.48,wallTop=floor+(style===3?3.7:3.05)+upper
@@ -64,6 +90,7 @@ export function house(part,obstacles,links,lot,i,sites,place){
       add(u+du,y+rise/2+.04,v+dv,b+.65,.21,Math.hypot(a/2,rise)+.53,trim,turn+half,slope*s)
       const sheet=vacant?0x936048:[0xa56143,0x667474,0x668583,0x93674d][(i+Math.floor(i/12))%4]
       detail('Tin',u+du,y+rise/2+(vacant?.327:.265),v+dv,(b+.72)/10,1,(Math.hypot(a/2,rise)+.58)/4,turn+half,slope*s,sheet)
+      if(derelict&&s===1)detail('StormPatch',u+du,y+rise/2+.41,v+dv+.63,1,1,1,turn+half,slope)
       add(u+du,y+rise/2+.16,v+dv,b+.72,.12,Math.hypot(a/2,rise)+.58,roof,turn+half,slope*s)
     }
     if(vacant&&y===wallTop){
@@ -140,7 +167,10 @@ export function house(part,obstacles,links,lot,i,sites,place){
   if(x===58&&z===99)detail('Dormer',door,wallTop+1.01,front-1.02,1.22,1.08,1.55)
   detail('Deck',0,floor+.044,front+.87,span/10)
   if(!pump&&!shotgun&&span>6&&i%5!==1)detail('Barrel',span*.34,floor+.08,front+.67,.85,.88,.85)
-  if(pump){
+  if(derelict){
+    detail('VineScreen',0,floor,front+1.69)
+    detail('Rafters',0,floor+2.67,front,(span+.5)/9.48)
+  }else if(pump){
     detail('Rafters',0,floor+2.67,front)
     detail('Pump',span*.34,floor+.09,front+.9)
   }else if(style!==1&&style!==3)detail('Tin',0,floor+upper+2.95,front+.85,(span+.53)/10,1,.61,0,.18,vacant?0x79402c:i%5===1?0x688180:0xa66140)
@@ -150,7 +180,7 @@ export function house(part,obstacles,links,lot,i,sites,place){
   for(const s of [-1,1]){
     const a=s*span*.47,b=door+s*.99
     for(const u of [a,b]){
-      if(!pump)detail('Post',u,floor,front+1.64,.84,1.02,.84,0,0,trim)
+      if(!pump&&!derelict)detail('Post',u,floor,front+1.64,.84,1.02,.84,0,0,trim)
       add(u,floor/2,front+1.64,.29,floor,.31,brick)
       add(u,floor+1.31,front+1.64,.14,2.63,.14,trim)
     }
@@ -159,7 +189,7 @@ export function house(part,obstacles,links,lot,i,sites,place){
     for(let j=.18;j<Math.abs(a-b);j+=.22)add(b+s*j,floor+.41,front+1.64,.06,.82,.06,trim)
   }
   if(style===1||style===3)pitched(0,floor+2.67,front+.55,span,2.54,1.18,0)
-  else if(!pump)add(0,floor+upper+2.82,front+.85,span+.53,.17,2.42,roof,0,.18)
+  else if(!pump&&!derelict)add(0,floor+upper+2.82,front+.85,span+.53,.17,2.42,roof,0,.18)
   if(vacant){
     // High-water stain, an eviction notice and boards over the door.
     for(const side of [-1,1]){

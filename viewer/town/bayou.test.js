@@ -54,6 +54,8 @@ test('Blender parts resolve without changing access to town sites',async()=>{
   const {scene}=await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer,'')
   const used=new Set()
   const uniqueParts=[]
+  const repairs={Rafters:[],VineScreen:[],StormPatch:[]}
+  const trailers=[]
   function build(kit){
     const obstacles=[]
     const {sites}=extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial(),[],undefined,kit)
@@ -65,12 +67,26 @@ test('Blender parts resolve without changing access to town sites',async()=>{
       const mesh=scene.getObjectByName(name)
       assert.ok(mesh?.geometry.getAttribute('color'),name)
       used.add(name)
-      if(['Gallery','Rafters','Pump'].includes(name))uniqueParts.push([name,values[0]])
+      if(name==='SingleWide')trailers.push(values)
+      if(Object.hasOwn(repairs,name))repairs[name].push(Math.round(values[0]))
+      if(['Gallery','Pump'].includes(name))uniqueParts.push([name,values[0]])
     },
     load(){}
   })
   assert.deepEqual(detailed,build(null))
-  assert.deepEqual(uniqueParts.map(([name])=>name).sort(),['Gallery','Pump','Rafters'])
+  assert.equal(trailers.length,3)
+  for(const [x,,z,scale,,,angle] of trailers){
+    const front=Math.round(Math.cos(angle))
+    const at=(u,v)=>blocked(x+front*scale*u,z+front*v,detailed.obstacles)
+    assert.ok(at(0,-1)&&at(-.85,3.4),'body and stairs are solid')
+    assert.ok(!at(-.85,4.15)&&!at(2.9,2.5)&&!at(-3.3,2.5),'approach and both sides of steps are open')
+  }
+  assert.deepEqual(uniqueParts.map(([name])=>name).sort(),['Gallery','Pump'])
+  const shotguns=[-119,-113,94]
+  const ordered=xs=>xs.sort((a,b)=>a-b)
+  assert.deepEqual(ordered(repairs.Rafters),[-160,...shotguns])
+  assert.deepEqual(ordered(repairs.VineScreen),shotguns)
+  assert.deepEqual(ordered(repairs.StormPatch),[-120,-112,95])
   for(const [name,x] of uniqueParts)assert.ok(Math.abs(x-(name==='Gallery'?70:-160))<4)
   const gallery=detailed.obstacles.find(o=>o.x===70&&o.z===97)
   assert.ok(gallery.height>8)

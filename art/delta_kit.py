@@ -189,5 +189,80 @@ box(-.46,1.24,0,.125,.21,.14,'623e27')
 box(.25,1.68,0,.86,.072,.084,iron,rz=-.31)
 box(.7,1.42,0,.36,.08,.105,'764124',rz=-.86)
 finish('Pump')
+# Single-wide trailer. Long axis along X, door facing +Z. All dimensions in metres.
+enamel='d3c7a8'
+stripe='39736b'
+glass='293b3d'
+box(0,1.98,-1,10,2.7,4.25,enamel)
+box(0,.58,-1,9.95,.19,4.18,iron)
+for s in [-1,1]:
+    z=-1+s*2.14
+    for j in range(15):
+        y=.71+j*.18
+        box(0,y,z,10.02,.04,.053,'b1a789')
+        box(s*5.01,y,-1,.054,.04,4.27,'b1a789')
+    for y,h in [(1.19,.27),(1.45,.075),(3.12,.16)]:
+        box(0,y,z+s*.038,10.13,h,.052,stripe)
+        box(s*5.048,y,-1,.058,h,4.35,stripe)
+    for x in [-4.98,4.98]:
+        box(x,1.96,z,.128,2.74,.15,'aa9d87')
+        box(x*.92,.25,z-s*.28,.37,.5,.48,'736655')
+    # Twin axles with polygonal tires and inset hubs.
+    for x in [1.65,2.55]:
+        for r,d,col in [(.405,.235,'272421'),(.223,.261,'a49c86'),(.111,.288,'513b30')]:
+            for k in range(12):box(x+r*.5*math.sin(k*math.pi/6),.406+r*.5*math.cos(k*math.pi/6),z-s*.22,.54*r,r,d,col,rz=-k*math.pi/6)
+    for x in [-3.23,1.57,3.86]:
+        box(x,2.24,z+s*.08,1.61,1.25,.126,cream)
+        box(x,2.24,z+s*.15,1.45,1.1,.045,glass)
+        for k in range(4):box(x,2.66-.22*k,z+s*.19,1.47,.078,.12,'908f82',rx=-s*.35)
+        box(x,2.24,z+s*.22,.058,1.13,.055,cream)
+    box(s*5.08,2.26,-1,.12,1.27,1.82,cream)
+    box(s*5.16,2.26,-1,.06,1.12,1.65,glass)
+    for j in range(5):box(s*5.2,1.82+j*.22,-1,.09,.057,1.66,'a99c88')
+# Shallow folded metal roof, patch seams and vent boots.
+for s in [-1,1]:
+    box(0,3.42,-1+s*1.14,10.38,.155,2.33,'908e81',rx=s*.084)
+    for j in range(15):box((j-7)*.72,3.5,-1+s*1.14,.05,.063,2.33,'b2b099',rx=s*.084)
+for x in [-3.7,3.1]:
+    drum(x,3.45,-1.45,.14,.44,'59493c')
+    drum(x,3.87,-1.45,.23,.08,'aba795')
+# Screen door, striped canvas and freestanding stoop.
+box(-.85,1.8,1.245,1.14,2.37,.154,iron)
+box(-.85,1.8,1.334,1.02,2.27,.055,cream)
+box(-.85,2.23,1.381,.87,1.22,.054,glass)
+box(-.44,1.68,1.445,.07,.21,.08,iron)
+for j in range(10):
+    col=stripe if j%2 else 'e1cd9f'
+    box(-.85+(j-4.5)*.32,2.99,2,.318,.068,1.91,col,rx=.21)
+    box(-.85+(j-4.5)*.32,2.7,2.92,.318,.22,.065,col)
+box(-.85,.611,1.97,2.89,.135,1.58,wood)
+for j in range(3):box(-.85,.49-.18*j,2.9+j*.278,1.53,.112,.29,'9d7852')
+for s in [-1,1]:
+    for z in [1.4,2.72]:box(-.85+s*1.34,1.42,z,.089,2.84,.089,'655846')
+    for y in [.91,1.55]:box(-.85+s*1.34,y,2.07,.09,.075,1.42,iron)
+    box(-.85+s*.8,.92,3.12,.08,.09,1.21,iron,rx=.575)
+    box(-.85+s*.8,.4,3.56,.077,.8,.077,iron)
+finish('SingleWide')
+# Collapsing porch screen, vines and buckled storm boards on the right bay.
+box(1.25,1.26,0,2.38,2.47,.055,'403e30')
+for j in range(12):
+    h=rng.uniform(.51,1.29)
+    box(.18+j*.194,h/2,.052,.184,h,.065,rng.choice(['71553b','63533f','927450']),rz=rng.uniform(-.055,.055))
+for x in [.06,1.2,2.46]:box(x,1.29,.112,.086,2.51,.088,'978467')
+for y in [.09,1.23,2.47]:box(1.24,y,.12,2.5,.1,.08,'948063')
+box(1.22,1,.21,2.68,.163,.069,'aa875b',rz=.41)
+box(1.74,1.82,.18,1.39,.134,.058,'65503c',rz=-.69)
+for j in range(8):
+    x=2.5-j*.222
+    for k in range(2+(j*7)%8):
+        box(x+.065*math.cos(k*2),2.6-k*.18,.26,.203,.224,.125,rng.choice(['344427','667539','505a32']),rz=k*1.74+j)
+finish('VineScreen')
+# Storm patch tied to the slope with battens. Local Z runs downhill.
+for i in range(8):
+    length=2.68+rng.uniform(-.36,.21)
+    box((i-3.5)*.31,.069,(length-2.7)*.5,.32,.036,length,rng.choice(['345360','3e6068','385052']),rz=.065*math.sin(i))
+for x in [-1.06,.87]:box(x,.123,0,.094,.086,2.69,'876548',ry=.062)
+for z in [-1.05,1.02]:box(0,.181,z,2.6,.063,.105,'65513e',ry=-.035)
+finish('StormPatch')
 bpy.ops.wm.save_as_mainfile(filepath=str(base/'delta_kit.blend'),compress=True)
 bpy.ops.export_scene.gltf(filepath=str(base.parent/'viewer/public/delta-kit.glb'),export_format='GLB',export_attributes=True,export_vertex_color='ACTIVE')

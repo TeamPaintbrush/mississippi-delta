@@ -26,7 +26,7 @@ export function buildingKit(root){
         mesh.setColorAt(i,color)
       })
       mesh.receiveShadow=true
-      mesh.castShadow=['Dormer','Condenser','Flue','Gallery','Rafters','Pump'].includes(name)
+      mesh.castShadow=['Dormer','Condenser','Flue','Gallery','Rafters','Pump','SingleWide','VineScreen'].includes(name)
       root.add(mesh)
       block.mesh=mesh
       block.items=null
@@ -35,7 +35,7 @@ export function buildingKit(root){
   function update(player){
     const x=player.x-root.position.x,z=player.z-root.position.z
     for(const block of blocks.values()){
-      if(block.mesh)block.mesh.visible=Math.abs(x-block.x)<64&&Math.abs(z-block.z)<64
+      if(block.mesh)block.mesh.visible=block.name==='SingleWide'||(Math.abs(x-block.x)<64&&Math.abs(z-block.z)<64)
     }
   }
   return {place,load,update}
