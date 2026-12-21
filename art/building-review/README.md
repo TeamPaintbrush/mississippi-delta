@@ -54,3 +54,21 @@ Follow Main Street east from the sheriff’s office. Bayou Quick Mart is on the 
 | Delta General (−14, −5) | [![Original frontage](before-general.jpg)](before-general.jpg) | [![Ice freezer and soda cases](after-general.jpg)](after-general.jpg) |
 
 The captures use the same clock, weather and camera within each pair. A final adjustment removed a narrow overlap between pavement sections at the parking lot. The kit now weighs 1,007,228 bytes and each playable ZIP grew by 44,561 bytes.
+
+## Fifth pass · Sheriff’s Office
+
+On Main Street at Canal Road, the **Patrol** stall sits west of the fenced **Secure Intake** bay. During a personal transport, pull straight into Secure Intake. Leave room on the right by the side door. Stop, exit with **V**, and use **E** at the cruiser to unload. Walk to the office wall inside the bay and press **E** at Secure Intake. Book at Reception, then escort the detainees to Holding. Curbside unloading and the front entrance remain available.
+
+| View | Before · 4722d11 | Updated |
+| --- | --- | --- |
+| Public entrance | [![Former office](before-sheriff.jpg)](before-sheriff.jpg) | [![Brick office with star pediment](after-sheriff.jpg)](after-sheriff.jpg) |
+| West approach | [![Visitor parking](before-intake.jpg)](before-intake.jpg) | [![Patrol stall and intake bay](after-intake.jpg)](after-intake.jpg) |
+| Evening | [![Former exterior at dusk](before-evening-office.jpg)](before-evening-office.jpg) | [![Lit entrance signs and lamps](after-evening-office.jpg)](after-evening-office.jpg) |
+
+This pass added 15,080 bytes to each playable archive. The shared Blender kit is 1,070,984 bytes.
+
+| Reception and booking | Evidence |
+| --- | --- |
+| [![Booking desk](after-booking.jpg)](after-booking.jpg) | [![Evidence lockers](after-evidence.jpg)](after-evidence.jpg) |
+
+The room views use inspection camera positions. Press **E** in Evidence to read the officer’s sealed-item and supply counts. The lockers and fingerprint reader are scenery. Booking continues through the Reception interaction.

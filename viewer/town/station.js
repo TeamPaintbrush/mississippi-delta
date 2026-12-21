@@ -70,6 +70,18 @@ export function makeStation(){
       box(x,.38,-6.48,3,.68,1.22,0x596660,true)
       box(x+1,.78,-6.48,.55,.18,.91,paper)
     }else if(i===2||i===7){
+      if(i===2){
+        // Locked evidence drop boxes with seal tags and recessed handles.
+        box(x,1.15,-7.21,2.82,2.3,.88,metal,true)
+        for(let row=0;row<3;row++)for(let col=-1;col<=1;col++){
+          const u=x+col*.91,y=.41+row*.73
+          box(u,y,-6.747,.87,.68,.06,0x688078)
+          box(u,y+.14,-6.7,.49,.09,.05,0x222c29)
+          box(u-.22,y-.095,-6.69,.23,.11,.046,paper)
+          box(u+.27,y-.08,-6.68,.058,.23,.057,0xcc983f)
+        }
+        label('Sealed intake',x,-5.78)
+      }
       for(const dx of [-2,2]){
         box(x+dx,.91,z,.86,1.82,3.45,metal,true)
         for(let n=0;n<3;n++)for(let j=0;j<4;j++){
@@ -79,6 +91,11 @@ export function makeStation(){
       }
     }else if(i===5){
       desk(x-1.55,5.3,true)
+      label('Booking',x-1.62,6.42)
+      // Fingerprint reader and tray on the public side of the booking desk.
+      box(x-1.43,.913,5.57,.43,.088,.38,metal)
+      box(x-1.43,.966,5.57,.34,.025,.29,0x87bda6)
+      for(let j=0;j<3;j++)box(x-.87,.98+j*.136,5.54,.51,.045,.41,metal)
       for(const dz of [4.3,5.3,6.3])chair(x+2.18,dz)
     }else{
       desk(x,s*5.68,i===0||i===6)

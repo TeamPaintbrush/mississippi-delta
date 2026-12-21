@@ -82,7 +82,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
   let chase=rescue?.[2]==='Escaped'?restorePursuit(data.chase):null
   if(job.step>4&&pending(chase))chase.lost=true
   let dispositionPaid=data.dispositionPaid===true||!!job.result
-  let parked=[6,7,8].includes(call.stage)?data.parked:null
+  let parked=call.stage>=6&&call.stage<=11?data.parked:null
   const ledger=duty(data.bags)
   const records=activitiesFor(data.records)
   if(rescue)records.tow??=[]
@@ -294,7 +294,8 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       if(['seal','divert'].includes(action)&&!ledger.apply(action))return false
       call.act(action)
       if(['secure','cuff','load'].includes(action)&&car)parked={x:car.x,z:car.z,angle:car.angle??0}
-      if(action==='unload')parked=null
+      if(action==='unload')parked=car?{x:car.x,z:car.z,angle:car.angle??0}:null
+      if(call.stage===5)parked=null
       if(action==='file'){
         if(!call.detail)alarmFiled=true
         if(call.arrested)call.people.forEach((person,i)=>history.push({

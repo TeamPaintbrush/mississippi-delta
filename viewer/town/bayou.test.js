@@ -1,3 +1,4 @@
+import {officeExterior,inTransportBay,intakeDoor,transportBay} from './office.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -60,6 +61,7 @@ test('Blender parts resolve without changing access to town sites',async()=>{
   function build(kit){
     const obstacles=[]
     const {sites}=extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial(),[],undefined,kit)
+    officeExterior(()=>{},()=>{},(x,z,w,d,height,material)=>obstacles.push({x,z,w,d,height,material}),kit?.place||(()=>{}))
     return {obstacles,sites:sites.map(({title,x,z})=>[title,x,z])}
   }
   const detailed=build({
@@ -111,4 +113,23 @@ test('cruisers can pass and stop at both sides of Bayou Quick Mart',()=>{
   for(const x of [126.1,131.9])assert.ok(clearLane({w:5,d:2},x,-19,obstacles,[],Math.PI/2))
   for(let z=-11;z>=-17;z-=.25)assert.ok(!blocked(138,z,obstacles),'clear path to shop')
   for(const x of [135.12,140.88])assert.ok(blocked(x,-16.68,obstacles))
+})
+
+test('west intake allows a straight cruiser approach, unloading and a walk to booking',()=>{
+  const obstacles=[{x:-30,z:-15,w:12,d:10},{x:-37,z:-7.9,w:.65,d:.65}]
+  officeExterior(()=>{},()=>{},(x,z,w,d)=>obstacles.push({x,z,w,d}),()=>{})
+  for(const x of [-42.54,transportBay.x]){
+    const car={x,z:-4,w:5,d:2,angle:-Math.PI/2,speed:0}
+    drive(car,{steer:0,throttle:1},2.2,obstacles,[])
+    assert.ok(car.z< -15&&car.z> -16)
+    assert.equal(inTransportBay(car),x===transportBay.x)
+    const exit=exitPoint(car,obstacles,[])
+    assert.ok(exit)
+    if(!inTransportBay(car))continue
+    for(let z=exit.z;z< -11.6;z+=.1)assert.ok(!blocked(exit.x,z,[car,...obstacles]))
+    for(let u=exit.x;u<intakeDoor.x;u+=.1)assert.ok(!blocked(u,-11.6,[car,...obstacles]))
+    for(let z=-11.6;z>=intakeDoor.z;z-=.1)assert.ok(!blocked(intakeDoor.x,z,[car,...obstacles]))
+    assert.ok(!inTransportBay({...car,x:-37.7}),'too close to intake door')
+    assert.ok(!inTransportBay({...car,angle:0}),'sideways parking')
+  }
 })

@@ -1,9 +1,10 @@
+import {inTransportBay,intakeDoor,transportBay} from './office.js'
 import {carPoint} from './patrol.js'
 import {banking} from './banking.js'
 import {stopPoint} from './intake.js'
 export function custody(shift,player,world,station,open,announce,create,street){
   const {bags,call}=shift,car=world.cruiser
-  const nearOffice=()=>Math.abs(car.x-world.places[0].x)<6&&Math.abs(car.z)<7
+  const nearOffice=()=>inTransportBay(car)||(Math.abs(car.x-world.places[0].x)<6&&Math.abs(car.z)<7)
   const actors=new Map()
   let gesture='',remaining=0,trail=[]
   function animate(action){
@@ -38,6 +39,8 @@ export function custody(shift,player,world,station,open,announce,create,street){
     if(call.stage===15)return runner
     if(call.stage===6||call.stage>=12)return call.detail?.point||world.places[4]
     if(call.stage===7||call.stage===8&&nearOffice())return car
+    if(call.stage===8)return transportBay
+    if(call.stage>=9&&call.stage<=11&&inTransportBay(car))return intakeDoor
     return world.places[0]
   }
   function interact(){
@@ -65,7 +68,7 @@ export function custody(shift,player,world,station,open,announce,create,street){
           option('Divert both · +25 suspicion','divert')]);break
       case 7:open('Rear seat · '+names,'Secure the passenger, then use V to drive toward the sheriff’s office.',[option('Secure in rear seat','load')]);break
       case 8:if(!nearOffice())return announce('Park at the station first')
-        open('Station arrival · '+names,'Escort the passenger inside to Reception.',[option('Remove from cruiser','unload')]);break
+        open('Station arrival · '+names,inTransportBay(car)?'Use the secure door on the east side of the bay to reach Reception.':'Escort the passenger inside to Reception.',[option('Remove from cruiser','unload')]);break
       case 9:open('Reception · '+names,call.report(),[option('Verify arrest and book','book')]);break
       case 10:open('Holding · '+names,'The desk officer has signed intake.',[option('Place in holding cell','hold')]);break
       case 11:open('Custody disposition · '+name,'Confirm the county handoff or process a court-authorized release. Both dispositions require a radio report.',[option('Transfer to county','transfer'),option('Process court release','discharge')]);break

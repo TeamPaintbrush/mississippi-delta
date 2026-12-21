@@ -1,3 +1,4 @@
+import {intakeDoor,inTransportBay} from './office.js'
 import {street as streetScore} from '../music/director.js'
 import {playerMusic} from '../music/player.js'
 import {guidance} from './guidance.js'
@@ -123,13 +124,13 @@ const interiors=[
 for(const area of interiors)area.light=roomLighting(area.scene)
 let updateVisitors,visit
 let indoors=false,building=0,room=interiors[0]
-function changeArea(inside,index=0){
+function changeArea(inside,index=0,entry){
   if(!reduced.checked)renderer.domElement.animate([{opacity:.14},{opacity:1}],{duration:420,easing:'ease-out'})
   indoors=inside
   if(inside){building=index;room=interiors[index]}
   nearby=[]
   ;(inside?room.scene:scene).add(model,marker)
-  Object.assign(player,inside?room.spawn:{x:world.places[building].x,z:-7.7,heading:0})
+  Object.assign(player,inside?(entry??room.spawn):{x:world.places[building].x,z:-7.7,heading:0})
   faceAngle=player.heading
   aim.set(player.x,0,player.z)
   survey=false;zoom=1
@@ -289,7 +290,7 @@ window.addEventListener('pagehide',life.save)
 // Resume open personal transports at predictable, unobstructed checkpoints.
 if([6,7].includes(cases.call.stage))Object.assign(player,cases.call.detail?.point||{x:35,z:-7.6})
 const road=handcart(scene,world,cases,announce,radioPanel)
-if([6,7,8].includes(cases.call.stage)){
+if([6,7,8].includes(cases.call.stage)||(cases.call.stage>=9&&cases.call.stage<=11&&inTransportBay(cases.parked||{}))){
   const {x,z,angle=0}=cases.parked||{}
   const valid=clearLane(cruiser,x,z,world.obstacles,[car,wagon],angle)
   Object.assign(cruiser,valid?{x,z,angle}:{x:35,z:-3.95,angle:0})
@@ -297,6 +298,7 @@ if([6,7,8].includes(cases.call.stage)){
   if(!spot)Object.assign(cruiser,{x:35,z:-3.95,angle:0})
   world.patrol.rotation.y=-cruiser.angle
   world.patrol.position.set(cruiser.x,.06,cruiser.z)
+  if(cases.call.stage>=9&&inTransportBay(cruiser))Object.assign(player,{x:intakeDoor.x,z:intakeDoor.z})
   if(cases.call.stage===8)Object.assign(player,spot||{x:35,z:-5.55})
 }
 const refreshBoards=investigation(popup,cases,()=>radio,actor,resume,()=>sites.places,()=>indoors?world.places[building]:player,life)
@@ -344,8 +346,8 @@ function briefing(){
   if(call.stage>=6){
     const target=indoors&&building!==0?room.places.at(-1):call.stage===8&&!driving?cruiser:escort.target(indoors)
     const atCar=target===cruiser
-    const goal=indoors&&(building!==0||call.stage<9||call.stage>=12)?'Exit to Main Street':call.stage===8?(driving?(escort.nearOffice()?'Stop · V to exit':'Drive to the sheriff’s office'):escort.nearOffice()?'Remove passenger':'V · Drive cruiser to station'):
-      call.stage>=9&&call.stage<=11&&!indoors?'Enter sheriff’s office':call.goal
+    const goal=indoors&&(building!==0||call.stage<9||call.stage>=12)?'Exit to Main Street':call.stage===8?(driving?(escort.nearOffice()?'Stop · V to exit':Math.hypot(cruiser.x-target.x,cruiser.z-target.z)<4?'Align in bay · leave door clear':'Drive to west intake or station curb'):escort.nearOffice()?'Remove passenger':'V · Drive cruiser to station'):
+      call.stage>=9&&call.stage<=11&&!indoors?(target===intakeDoor?'Enter secure intake':'Enter sheriff’s office'):call.goal
     const distance=Math.hypot(target.x-player.x,target.z-player.z)
     objective.textContent=!cases.bags.fuel&&driving?'I · Request fuel':goal+' · '+(target===nearest?'E':Math.ceil(distance)+' m')
     const label=call.title+' · '+call.people.length+(call.backup?' · Backup':'')
@@ -523,6 +525,8 @@ function garage(operation='garage',id,approach=0){
 function describe(place){
   if(place===road.place)return road.contact()
   if(cases.call.stage>=6){
+    if(!indoors&&place===intakeDoor&&escort.target(false)===intakeDoor)
+      return changeArea(true,0,{x:-3,z:3.36,heading:0})
     if(!indoors&&place===world.places[0]&&cases.call.stage>=9&&cases.call.stage<=11)return changeArea(true,0)
     if(indoors&&place===room.places.at(-1))return changeArea(false)
     if(place===escort.target(indoors))return escort.interact()
@@ -638,6 +642,7 @@ function describe(place){
       if(last)$('placeText').textContent+=' Previous case · '+last
     }catch{}
   }
+  if(station&&index===2)$('placeText').textContent+='\n\nOfficer inventory · '+cases.bags.evidence+' sealed items · '+cases.bags.gear+' seals available.'
   setPause(true)
   placePanel.showModal()
 }
@@ -843,6 +848,8 @@ function loop(now){
       if(indoors&&(building!==0||cases.call.stage<9||cases.call.stage>=12))nearest=nearestPlace(player,[room.places.at(-1)])
       else if(cases.call.stage===8&&!escort.nearOffice())nearest=cases.spill<3?nearestPlace(player,[road.place]):null
       else if(!indoors&&(target===cruiser||cases.call.stage===6||cases.call.stage>=12))nearest=nearestPlace(player,[target])
+      else if(!indoors&&target===intakeDoor)
+        nearest=Math.hypot(player.x-target.x,player.z-target.z)<1.38?target:null
       else if(nearest!==target&&nearest!==room.places.at(-1))nearest=null
     }
     $('interact').hidden=!nearest

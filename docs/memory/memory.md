@@ -1,5 +1,7 @@
 # Memory
 
+West intake is an additional custody route at the sheriff’s office. The stall beside Canal Road is for patrol and the fenced bay beside the building is for prisoner transport. Keep the public curb option, the existing Reception and Holding indices, and the case board entrance. The Evidence room reads live bag counts without changing inventory.
+
 Bayou Quick Mart uses the existing gas station at (138, −22). Its fuel prices are decorative. Keep both approach lanes clear and retain the existing fuel pause. Delta General and the downtown market share exterior stock from viewer/town/retail.js.
 
 The third exterior pass replaces three unnamed homes with single-wides and adds storm damage to three vacant shotgun houses. Keep the trailer stairs separate from the body in collision checks. See the [review gallery](../../art/building-review/README.md) for locations.

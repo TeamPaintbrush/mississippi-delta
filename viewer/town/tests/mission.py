@@ -9,7 +9,8 @@ from playwright.sync_api import sync_playwright
 lead='deputy' if '--deputy' in sys.argv else 'investigator'
 review="--review" in sys.argv
 living="--living" in sys.argv
-traffic="--traffic" in sys.argv
+intake='--intake' in sys.argv
+traffic="--traffic" in sys.argv or intake
 padturn='--padturn' in sys.argv
 patrol="--patrol" in sys.argv or traffic or padturn
 porch="--porch" in sys.argv
@@ -436,6 +437,13 @@ with sync_playwright() as pw:
             walk(-30,6.65)
             action()
             assert page.evaluate('townStudy.getState().call===8')
+            if intake:
+                # Resume the real wanted-stop checkpoint with the cruiser in the west bay.
+                page.evaluate('''()=>{
+                  const key='delta.shift.v1.deputy',data=JSON.parse(localStorage.getItem(key))
+                  data.parked={x:-38.45,z:-15.55,angle:-Math.PI/2}
+                  localStorage.setItem(key,JSON.stringify(data))
+                }''')
             page.reload()
             page.click('#enter')
             page.wait_for_function('townStudy.getState().nearest')
@@ -559,10 +567,19 @@ with sync_playwright() as pw:
             page.wait_for_function('!townStudy.getState().driving && townStudy.getState().nearest')
         action()
         assert page.evaluate('townStudy.getState().call===9')
-        pos=page.evaluate('townStudy.getState().player')
-        walk(-26,pos['z'])
-        walk(-26,-6.66)
-        walk(-30,-6.66)
+        if intake:
+            walk(-40,-11.6)
+            walk(-36.8,-11.6)
+            walk(-36.8,-15)
+            page.wait_for_function("townStudy.getState().nearest?.includes('Secure intake')")
+            page.reload()
+            page.click('#enter')
+            page.wait_for_function("townStudy.getState().nearest?.includes('Secure intake')")
+        else:
+            pos=page.evaluate('townStudy.getState().player')
+            walk(-26,pos['z'])
+            walk(-26,-6.66)
+            walk(-30,-6.66)
         page.keyboard.press('KeyE')
         page.wait_for_function('townStudy.getState().indoors')
         walk(-3,3.85)

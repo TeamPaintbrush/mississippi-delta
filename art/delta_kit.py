@@ -318,5 +318,51 @@ for layer in range(3):
             drum(x,y+.3,k*.14,.045,.082,'5a773f',6)
             drum(x,y+.38,k*.14,.051,.026,'dfbc63',6)
 finish('Returns')
+# Courthouse parapet, standing seam pediment and brass six-point star.
+stone='dfcda4'
+brass='dca54c'
+forest='25443d'
+box(0,.22,0,6.6,.44,.64,stone)
+for j in range(15):
+    box(0,.46+j*.147,0,6.1-j*.39,.15,.38,forest)
+for s in [-1,1]:
+    box(s*1.61,1.47,0,4.07,.25,.86,stone,rz=-s*.637)
+    box(s*1.65,1.64,0,4.23,.123,1,'53665b',rz=-s*.637)
+    for j in range(5):box(s*(.63+j*.52),.099,.37,.26,.29,.16,'aa9471')
+# Raised star with a round enamel centre.
+for k in range(6):
+    a=k*math.pi/3
+    def radial(r,t,depth):
+        return (r*math.sin(t),1.27+r*math.cos(t),depth)
+    p=radial(.84,a,.33)
+    m=radial(.41,a,.49)
+    l=radial(.43,a-math.pi/6,.33)
+    r=radial(.43,a+math.pi/6,.33)
+    c=radial(0,0,.44)
+    for triangle,col in [([c,m,l],brass),([l,m,p],'f8cf76'),([p,m,r],'b77b2d'),([r,m,c],brass)]:
+        surface(triangle,col)
+    box(*p,.112,.112,.11,brass,rz=a)
+for radius,depth,col in [(.335,.51,brass),(.265,.52,forest),(.142,.53,'efbc61')]:
+    surface([(radius*math.cos(j*math.pi/8),1.27+radius*math.sin(j*math.pi/8),depth) for j in range(16)],col)
+finish('CountyCrest')
+# Rusticated limestone entrance pier and bronze hurricane lamp.
+box(0,1.97,0,.435,3.94,.435,'aa9576')
+for j in range(10):box(0,.64+j*.31,0,.489,.297,.49,stone)
+for y,w,h in [(.21,.71,.42),(.461,.63,.099),(3.73,.61,.2),(3.92,.74,.18)]:
+    box(0,y,0,w,h,w,stone)
+box(0,2.68,.31,.346,.78,.225,iron)
+box(0,2.7,.436,.245,.51,.068,'ffdb81')
+for y in [2.39,3.01]:box(0,y,.36,.434,.092,.4,'51402e')
+finish('EntryPier')
+# Steel intake door and observation grille, faces +Z.
+box(0,1.55,0,2.13,3.1,.23,iron)
+box(0,1.47,.135,1.85,2.92,.106,'45635c')
+box(0,.24,.219,1.75,.41,.06,'969584')
+box(0,1.96,.22,1.1,.63,.095,'202827')
+for j in range(6):box((j-2.5)*.177,1.96,.281,.043,.67,.05,'887a64')
+box(.71,1.19,.248,.08,.51,.123,iron)
+box(1.24,1.36,.037,.27,.49,.15,'292e30')
+box(1.24,1.47,.132,.19,.11,.064,'86b98f')
+finish('IntakeDoor')
 bpy.ops.wm.save_as_mainfile(filepath=str(base/'delta_kit.blend'),compress=True)
 bpy.ops.export_scene.gltf(filepath=str(base.parent/'viewer/public/delta-kit.glb'),export_format='GLB',export_attributes=True,export_vertex_color='ACTIVE')

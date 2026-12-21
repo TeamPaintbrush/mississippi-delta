@@ -1,3 +1,4 @@
+import {officeExterior} from './office.js'
 import {storeStock} from './retail.js'
 import {wrecker} from '../fleet/wrecker.js'
 import {fleet,vehicle} from '../fleet/vehicles.js'
@@ -257,7 +258,7 @@ export function makeWorld(scene,expanded=false){
     box(x+w*.3,h+.65,z,.8,1.2,.8,type)
     box(x-w*.3,h+.25,z-.5,1.4,.3,1.6,'iron')
   }
-  building({x:-30,z:-15,w:12,d:10,h:6.7,sign:"SHERIFF'S OFFICE",sub:'COUNTY · PUBLIC ENTRANCE' ,type:'cream'})
+  building({x:-30,z:-15,w:12,d:10,h:6.7,sign:"SHERIFF'S OFFICE",sub:expanded?'MISSISSIPPI':'COUNTY · PUBLIC ENTRANCE',type:expanded?'brick':'cream'})
   building({x:-14,z:-15.8,w:14,d:11.6,h:7.4,sign:'DELTA GENERAL STORE',sub:'HARDWARE · GROCERIES · SUPPLIES'})
   building({x:3,z:-15,w:12,d:10,h:5.2,sign:'MAGNOLIA DINER',sub:'BREAKFAST · COFFEE · SUPPER',type:'brickDark'})
   building({x:20,z:-16,w:13,d:12,h:5.9,sign:'MOSS MOTOR CO.',sub:'SERVICE · REPAIRS',type:'brick'})
@@ -455,10 +456,13 @@ export function makeWorld(scene,expanded=false){
     box(x,.051,-12.42,.076,.009,6.25,'cream')
   }
   for(const x of [42,45.25])box(x,.13,-15.46,1.58,.17,.21,'concrete')
-  // Small visitor lot beside the office.
-  box(-40,.04,-15,7.8,.08,11,'road')
-  for(const z of [-10.6,-13.45,-16.3,-19.15])box(-40,.09,z,5.7,.025,.09,'cream')
-  car('#5a4740').position.set(-40,.09,-14.8)
+  if(kit)officeExterior(box,label,obstacle,kit.place,glassWarm)
+  else{
+    // Small visitor lot beside the office.
+    box(-40,.04,-15,7.8,.08,11,'road')
+    for(const z of [-10.6,-13.45,-16.3,-19.15])box(-40,.09,z,5.7,.025,.09,'cream')
+    car('#5a4740').position.set(-40,.09,-14.8)
+  }
   const pickup=car('#8b6a43','pickup')
   const courier=car('#417672','courier')
   courier.rotation.y=Math.PI

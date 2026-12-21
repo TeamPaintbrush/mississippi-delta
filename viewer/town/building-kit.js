@@ -26,7 +26,7 @@ export function buildingKit(root){
         mesh.setColorAt(i,color)
       })
       mesh.receiveShadow=true
-      mesh.castShadow=['Dormer','Condenser','Flue','Gallery','Rafters','Pump','SingleWide','VineScreen','Dispenser','IceBox','Returns'].includes(name)
+      mesh.castShadow=['Dormer','Condenser','Flue','Gallery','Rafters','Pump','SingleWide','VineScreen','Dispenser','IceBox','Returns','CountyCrest','EntryPier','IntakeDoor'].includes(name)
       root.add(mesh)
       block.mesh=mesh
       block.items=null

@@ -57,7 +57,8 @@ The current work is the Chapter One checklist above. The numbers below stay fixe
 - [x] Vary the next two homes with a two-story Porch Lane gallery and a storm-damaged Pump House on Swamp Trail.
 - [x] Add abandoned shotgun details and three single-wides, with collision checks for both trailer orientations.
 - [x] Rework the gas station and store exteriors. Check cruiser clearance at both pumps and in the west parking bays.
-- [ ] Review the sheriff’s office and surrounding parking next.
+- [x] Rework the sheriff’s office, west parking, secure custody arrival, booking desk and evidence lockers.
+- [ ] Review swamp vegetation, Spanish moss and drainage ditches at gameplay distance.
 - [ ] Check the new silhouettes in the rain and at night on the target PC before a broader rollout.
 
 ## Later missions
