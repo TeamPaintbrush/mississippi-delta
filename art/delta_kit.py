@@ -364,5 +364,92 @@ box(.71,1.19,.248,.08,.51,.123,iron)
 box(1.24,1.36,.037,.27,.49,.15,'292e30')
 box(1.24,1.47,.132,.19,.11,.064,'86b98f')
 finish('IntakeDoor')
+# Bald cypress. Irregular tapered sections, fluted knees and flattened crowns.
+def limb(start,end,r1,r2,palette,n=6):
+    a,b=Vector(start),Vector(end)
+    axis=(b-a).normalized()
+    u=axis.orthogonal().normalized()
+    v=axis.cross(u)
+    ring=[u*math.cos(i*math.tau/n)+v*math.sin(i*math.tau/n) for i in range(n)]
+    for i,p in enumerate(ring):
+        q=ring[i-1]
+        surface([a+q*r1,a+p*r1,b+p*r2,b+q*r2],rng.choice(palette))
+    surface([b+p*r2 for p in ring],palette[0])
+def crown(x,y,z,r):
+    offset=rng.random()
+    rim=[]
+    for i in range(8):
+        a=i*math.pi/4+offset
+        length=r*rng.uniform(.74,1.24)
+        rim.append((x+math.cos(a)*length,y+rng.uniform(-.14,.15),z+.79*math.sin(a)*length))
+    for i,p in enumerate(rim):
+        surface([rim[i-1],(x+.27,y+r*.54,z),p],rng.choice(['657135','52652e','737a3e','4c5b2e','53682f']))
+        surface([rim[i-1],p,(x,y-r*.33,z)],rng.choice(['324122','3f4f26','384323']))
+bark=['594434','654c3b','493c30','785f44']
+limb((0,-.25,0),(0,1.8,0),.88,.36,bark,10)
+limb((0,1.79,0),(-.19,6,0),.37,.235,bark,9)
+limb((-.19,5.94,0),(.16,8.86,.22),.24,.087,bark)
+for j in range(9):
+    a=j*math.tau/9
+    u,v=math.cos(a),math.sin(a)
+    limb((1.16*u,-.1,1.16*v),(.26*u,rng.uniform(1.5,2.55),.26*v),.285,.095,bark,5)
+    r=rng.uniform(1.48,2.12)
+    limb((u*r,-.2,v*r),(u*(r+.08),rng.uniform(.28,.73),v*r),.177,.042,bark,5)
+# Lower forks carry the three moss curtains placed by wetlands.js.
+for j in range(7):
+    a=j*math.tau/3+(0 if j<3 else .95)
+    u,v=math.cos(a),math.sin(a)
+    y=5.65+j*.42
+    r=2.36 if j<3 else 1.68
+    fork=(r*u,y,r*v)
+    limb((-.13,y-1.27,0),fork,.183,.088,bark)
+    for s in [-1,1]:
+        tip=(u*(r+.33)-v*s*.68,y+.83+.24*s,v*(r+.33)+u*s*.68)
+        limb(fork,tip,.09,.043,bark,4)
+        crown(*tip,rng.uniform(1.16,1.84))
+crown(.24,9.31,.18,1.86)
+finish('Cypress')
+# Double-sided ribbons start at the branch. Their depth below it controls wind.
+for j in range(14):
+    x=(j-6.5)*.082
+    z=rng.uniform(-.14,.14)
+    length=rng.uniform(.93,3.48)*(1-abs(x)*.74)
+    width=rng.uniform(.049,.11)
+    tone=rng.choice(['a7ab82','888e69','6d7759','959d7d'])
+    last=None
+    for i in range(5):
+        t=i/4
+        dx=x+math.sin(j+i*1.56)*.065
+        dz=z+.11*math.sin(j-i)
+        w=width*(1-.9*t)
+        pair=[(dx+s*w,-t*length,dz+s*w*math.cos(j)) for s in [-1,1]]
+        if last:surface([*last,*reversed(pair)],tone)
+        last=pair
+finish('SpanishMoss')
+# Sedge blades and three tall cattails, kept as one instanced clump.
+for i in range(34):
+    a=i*2.4
+    u,v=math.cos(a),math.sin(a)
+    r=rng.uniform(.025,.56)
+    h=rng.uniform(.35,1.18)
+    surface([(u*r-v*.057,0,v*r+u*.057),(u*r+v*.057,0,v*r-u*.057),
+             (u*(r+.24)+v*.044,h*.73,v*(r+.24)-u*.044),(u*(r+.56),h,v*(r+.56))],
+             rng.choice(['55602c','667330','979343','7e813c']))
+for j in [-1,0,1]:
+    h=1.38+j*.17
+    drum(j*.22,0,j*.16,.022,h,'757838',5)
+    drum(j*.22,h-.21,j*.16,.059,.31,'6c3d1d',6)
+finish('Cattails')
+# A discarded tire with an open centre and a pair of worn tread bands.
+profile=[(.236,0),(.354,0),(.428,.044),(.428,.182),(.352,.232),(.236,.232)]
+def tirepoint(a,p):
+    r,h=p
+    return (math.sin(a)*r,h,math.cos(a)*r)
+for i in range(14):
+    a,b=i*math.tau/14,(i+1)*math.tau/14
+    for j,p in enumerate(profile):
+        q=profile[j-1]
+        surface([tirepoint(a,q),tirepoint(b,q),tirepoint(b,p),tirepoint(a,p)],'343131' if j%2 else '242324')
+finish('Tire')
 bpy.ops.wm.save_as_mainfile(filepath=str(base/'delta_kit.blend'),compress=True)
 bpy.ops.export_scene.gltf(filepath=str(base.parent/'viewer/public/delta-kit.glb'),export_format='GLB',export_attributes=True,export_vertex_color='ACTIVE')

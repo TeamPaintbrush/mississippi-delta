@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added bald cypress, wind-driven Spanish moss, cattails, eight drainage cuts, broken rail fences and roadside debris. Rain darkens the Swamp Trail ruts and adds ripples to the water.
+
 - Added a brick sheriff’s office facade, patrol stall and fenced west intake. The new custody route resumes through booking and holding. Added booking equipment and evidence lockers with an inventory readout in the Evidence room.
 
 - Added Bayou Quick Mart with two fuel dispensers, lit signage, a raised island, a marked crossing and a highway exit. Added ice freezers and bottle returns at the station, Delta General and the downtown market.

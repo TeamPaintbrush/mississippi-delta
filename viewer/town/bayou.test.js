@@ -133,3 +133,26 @@ test('west intake allows a straight cruiser approach, unloading and a walk to bo
     assert.ok(!inTransportBay({...car,angle:0}),'sideways parking')
   }
 })
+
+test('wetland planting leaves both bridge decks and the full Swamp Trail clear',()=>{
+  const obstacles=[]
+  extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial())
+  for(const [x,z] of [[-50,70],[52,67]]){
+    for(const sign of [-1,1]){
+      const car={x,z:z-16*sign,angle:sign*Math.PI/2,w:5,d:2,speed:0}
+      drive(car,{steer:0,throttle:1},5,obstacles,[])
+      assert.ok(sign*(car.z-z)>15,'crossing at '+x)
+    }
+  }
+  const points=layout.roads.find(([name])=>name==='Swamp trail')[2]
+  const walker={x:points[0][0],z:points[0][1]}
+  for(let i=1;i<points.length;i++){
+    const [x,z]=points[i-1],[a,b]=points[i]
+    const length=Math.hypot(a-x,b-z)
+    advance(walker,{x:a-x,z:b-z,run:true},length/3,obstacles)
+    assert.ok(Math.hypot(walker.x-a,walker.z-b)<.01,'walk to '+[a,b])
+    for(let j=0;j<=10;j++){
+      assert.ok(clearLane({w:5,d:2},x+(a-x)*j/10,z+(b-z)*j/10,obstacles,[],Math.atan2(b-z,a-x)), 'cruiser segment '+i)
+    }
+  }
+})

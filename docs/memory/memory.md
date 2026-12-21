@@ -1,5 +1,7 @@
 # Memory
 
+Swamp Trail and the bayou crossings share the Blender cypress, Spanish moss and cattail meshes. Keep approach paths to the four trail clues and the Canal Road and Gin Road decks clear. Rain changes trail shading and water ripples. The drainage cuts are shallow scenery and do not change vehicle handling.
+
 West intake is an additional custody route at the sheriff’s office. The stall beside Canal Road is for patrol and the fenced bay beside the building is for prisoner transport. Keep the public curb option, the existing Reception and Holding indices, and the case board entrance. The Evidence room reads live bag counts without changing inventory.
 
 Bayou Quick Mart uses the existing gas station at (138, −22). Its fuel prices are decorative. Keep both approach lanes clear and retain the existing fuel pause. Delta General and the downtown market share exterior stock from viewer/town/retail.js.

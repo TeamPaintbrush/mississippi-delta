@@ -2,7 +2,7 @@ import {fuelStop,storeStock} from './retail.js'
 import * as T from 'three'
 
 // Shared tiling grain in metres keeps long roofs and short planks at the same scale.
-export function weathered(solid,water){
+export function weathered(solid,water,mud){
   let seed=342
   const pixels=new Uint8Array(256*256)
   for(let i=0;i<pixels.length;i++)pixels[i]=(seed=seed*16807%2147483647)%256
@@ -11,16 +11,17 @@ export function weathered(solid,water){
   grain.magFilter=T.LinearFilter
   grain.minFilter=T.LinearMipmapLinearFilter
   grain.generateMipmaps=grain.needsUpdate=true
-  const time={value:0}
+  const time={value:0},wet={value:0}
   function finish(material,code){
     material.customProgramCacheKey=()=>code
     material.onBeforeCompile=shader=>{
       shader.uniforms.deltaGrain={value:grain}
       shader.uniforms.deltaTime=time
+      shader.uniforms.rainAmount=wet
       shader.vertexShader='varying vec3 vTown;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
         #include <begin_vertex>
         vTown=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;`)
-      shader.fragmentShader='varying vec3 vTown; uniform sampler2D deltaGrain; uniform float deltaTime;\n'+
+      shader.fragmentShader='varying vec3 vTown; uniform sampler2D deltaGrain; uniform float deltaTime; uniform float rainAmount;\n'+
         shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+code)
     }
   }
@@ -38,9 +39,44 @@ export function weathered(solid,water){
     float flow=texture2D(deltaGrain,ripple+deltaTime*vec2(.008,.015)).r;
     float light=texture2D(deltaGrain,ripple*.43-deltaTime*vec2(.006,.021)).r;
     diffuseColor.rgb=mix(vec3(.024,.061,.05),vec3(.129,.236,.23),flow*light);
+    if(rainAmount>.01){
+      vec2 cell=vTown.xz*1.27;
+      float seed=texture2D(deltaGrain,(floor(cell)+.5)/256.).r;
+      float phase=fract(seed*12.+deltaTime*(1.+seed));
+      float d=length(fract(cell)-.5-.28*vec2(seed-.5,fract(seed*7.)-.5));
+      float ring=1.-smoothstep(.008,.044,abs(d-phase*.35));
+      diffuseColor.rgb+=vec3(.23,.25,.21)*rainAmount*ring*(1.-phase);
+    }
     diffuseColor.rgb+=vec3(.62,.51,.32)*smoothstep(.67,.94,flow*light);
   `)
-  return t=>{time.value=t}
+  // Vary rut width and depth along the road using the same grain as the banks.
+  mud.onBeforeCompile=shader=>{
+    shader.uniforms.grainMap={value:grain}
+    shader.uniforms.rainAmount=wet
+    shader.vertexShader='attribute float trackOffset; varying vec3 soil;\n'+
+      shader.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        soil=vec3(position.xz,trackOffset);`)
+    shader.fragmentShader='varying vec3 soil; uniform sampler2D grainMap; uniform float rainAmount;\n'+
+      shader.fragmentShader.replace('#include <color_fragment>',`
+        #include <color_fragment>
+        float gravel=texture2D(grainMap,soil.xy*.051).r;
+        float clay=texture2D(grainMap,soil.xy*.006).r;
+        float wear=texture2D(grainMap,soil.xy*.0019).r;
+        float lateral=abs(soil.z+.21*(clay-.5)+.11*(gravel-.5));
+        float rut=1.-smoothstep(.06,.18+.33*clay,abs(lateral-.86));
+        float edge=smoothstep(1.47,2.62,lateral+.56*(wear-.5));
+        vec3 dirt=mix(vec3(.127,.076,.041),vec3(.37,.255,.137),clay);
+        dirt=mix(dirt,vec3(.122,.128,.042),edge);
+        dirt*=.56+.44*gravel+.38*wear;
+        dirt*=1.-rut*smoothstep(.18,.74,wear)*.58;
+        float puddle=smoothstep(.69,.79,wear+.31*clay+.16*rainAmount)*rut;
+        diffuseColor.rgb=mix(dirt*(1.-rainAmount*(.22+.18*rut)),vec3(.063,.06,.042),puddle);`)
+      .replace('#include <roughnessmap_fragment>',`
+        #include <roughnessmap_fragment>
+        roughnessFactor=mix(roughnessFactor-rainAmount*(.24+.43*rut),.13,puddle);`)
+  }
+  return (t,rain=0)=>{time.value=t;wet.value=rain}
 }
 
 export function frontage(part,lit,label,obstacles,sites,lot,i,place){

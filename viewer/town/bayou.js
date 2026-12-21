@@ -1,3 +1,4 @@
+import {cypress,wetlands} from './wetlands.js'
 import {innArt} from './inn-art.js'
 import {parcels,buildWing,motel,parkingLot,MOTEL_LOT} from './parcels.js'
 import {house,isHome,gable} from './houses.js'
@@ -38,7 +39,8 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
   const batches=new Map(),matrix=new T.Object3D()
   const solid=new T.MeshStandardMaterial({roughness:.84})
   const sites=[]
-  const update=weathered(solid,water)
+  const mud=new T.MeshStandardMaterial({roughness:.93})
+  const update=weathered(solid,water,mud)
   const glow=new T.MeshStandardMaterial({color:0x64553f,emissive:0xffae54})
   windows.push(glow)
   const lit=(x,y,z,w,h,d)=>part(x,y,z,w,h,d,0xffffff,0,0,2)
@@ -89,34 +91,41 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
   }
   // Join the dirt shoulder and wheel tracks at shared cross sections.
   // The higher asphalt at Gin Road covers the tracks through the junction.
-  const [,laneWidth,points]=roads.find(([name])=>name==='Porch Lane')
-  const vertices=[],colors=[],indices=[]
-  const bands=[-laneWidth/2-.55,-laneWidth/2,-1.08,-.62,.62,1.08,laneWidth/2,laneWidth/2+.55]
-  const dirt=[0x847757,0xaa9771,0x907e5c,0xa7936c,0x907e5c,0xaa9771,0x847757]
-  points.forEach(([x,z],i)=>{
-    const [a,b]=points[Math.max(0,i-1)],[c,d]=points[Math.min(i+1,points.length-1)]
-    const length=Math.hypot(c-a,d-b)
-    dirt.forEach((tone,j)=>{
-      const base=vertices.length/3
-      const color=new T.Color(tone).multiplyScalar(.97+.05*Math.sin(i*13+j))
-      for(const offset of [bands[j],bands[j+1]]){
-        vertices.push(x-(d-b)*offset/length,Math.abs(offset)>laneWidth/2?.008:.014,z+(c-a)*offset/length)
-        colors.push(color.r,color.g,color.b)
-      }
-      const prev=base-dirt.length*2
-      if(i)indices.push(prev,prev+1,base,base,prev+1,base+1)
+  const trail=roads.find(([name])=>name==='Swamp trail')[2]
+  for(const [name,laneWidth,points] of roads){
+    const muddy=name==='Swamp trail'
+    if(!muddy&&name!=='Porch Lane')continue
+    const vertices=[],colors=[],indices=[],offsets=[]
+    const bands=[-laneWidth/2-.55,-laneWidth/2,-1.08,-.62,.62,1.08,laneWidth/2,laneWidth/2+.55]
+    const dirt=[0x847757,0xaa9771,0x907e5c,0xa7936c,0x907e5c,0xaa9771,0x847757]
+    points.forEach(([x,z],i)=>{
+      const [a,b]=points[Math.max(0,i-1)],[c,d]=points[Math.min(i+1,points.length-1)]
+      const length=Math.hypot(c-a,d-b)
+      dirt.forEach((tone,j)=>{
+        const base=vertices.length/3
+        const color=new T.Color(tone).multiplyScalar(.97+.05*Math.sin(i*13+j))
+        for(const k of [j,j+1]){
+          const offset=bands[k]+(muddy?.093*Math.sin(i*3+k*7):0)
+          vertices.push(x-(d-b)*offset/length,Math.abs(offset)>laneWidth/2?.008:.014,z+(c-a)*offset/length)
+          if(muddy)offsets.push(bands[k])
+          else colors.push(color.r,color.g,color.b)
+        }
+        const prev=base-dirt.length*2
+        if(i)indices.push(prev,prev+1,base,base,prev+1,base+1)
+      })
     })
-  })
-  const laneGeometry=new T.BufferGeometry()
-  laneGeometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
-  laneGeometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  laneGeometry.setIndex(indices)
-  laneGeometry.computeVertexNormals()
-  const path=new T.Mesh(laneGeometry,new T.MeshLambertMaterial({vertexColors:true}))
-  path.receiveShadow=true
-  root.add(path)
+    const laneGeometry=new T.BufferGeometry()
+    laneGeometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+    if(muddy)laneGeometry.setAttribute('trackOffset',new T.Float32BufferAttribute(offsets,1))
+    else laneGeometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    laneGeometry.setIndex(indices)
+    laneGeometry.computeVertexNormals()
+    const path=new T.Mesh(laneGeometry,muddy?mud:new T.MeshLambertMaterial({vertexColors:true}))
+    path.receiveShadow=true
+    root.add(path)
+  }
   for(const [name,width,line] of roads)segments(approach(name,line),(x,z,len,angle)=>{
-    if(name==='Porch Lane')return
+    if(name==='Porch Lane'||name==='Swamp trail')return
     if((name==='Canal Road'||name==='Gin Road')&&crossings.some(([a,b])=>Math.abs(x-a)<4&&Math.abs(z-b)<10))return
     const lane=width<5,level=width===10.8?.022:width===8?.018:lane?.008:.014
     part(x,level-.04,z,len+.55,.08,width+1.1,0x897d5d,angle)
@@ -188,7 +197,9 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
         const u=n-len/2,v=side*((line===bayou?9:6.5)+rand()*1.6-.9)
         const a=x+u*Math.cos(angle)+v*Math.sin(angle),b=z-u*Math.sin(angle)+v*Math.cos(angle)
         if(nearRoad(a,b,2))continue
-        part(a,.02,b,.96,.17+rand()*.25,.79,0x585533,angle,0,1)
+        const height=rand()
+        part(a,-.035,b,.96,.1+height*.17,.79,0x585533,angle,0,1)
+        if(height>.81)kit?.place('Cattails',a,0,b,.79,height,.85,angle+a)
         for(let j=0;j<4;j++){
           const h=.38+rand()*.82
           part(a+rand()-.5,h/2,b+rand()-.5,.065,h,.064,j%2?0x948747:0x596032,rand()*5,rand()-.5)
@@ -197,15 +208,9 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
       }
     }
   })
-  // Low swales among the abandoned lots. Keep the old trail clear.
-  for(const [x,z] of [[-112,143],[-138,149],[-151,145],[-174,132],[-165,170],[-192,159]]){
-    part(x,-.022,z,6.6,.03,3.2,0x424e37,0,0,1)
-    for(let j=0;j<38;j++){
-      const angle=j*2.4,u=x+Math.cos(angle)*5.5,v=z+Math.sin(angle)*2.55
-      part(u,.35,v,.1,.6+rand()*.75,.08,0x7d733c,angle,.28)
-      part(u,.06,v,.63,.21,.48,0x505734,angle,0,1)
-    }
-  }
+  wetlands(root,part,kit?.place,water,obstacles,trail)
+  // Retain the original woodland seed independently of the new ditch layout.
+  for(let i=0;i<6*38*2;i++)rand()
   for(let i=0;i<2150;i++){
     const x=rand()*570-285,z=rand()*450-220
     if(Math.abs(x)<63&&z> -40&&z<45||nearRoad(x,z,3)||Math.abs(z+52)<4||
@@ -213,16 +218,15 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
       Math.abs(x-MOTEL_LOT.x)<MOTEL_LOT.w/2+4&&z> -16&&z<44||Math.abs(x-MOTEL_LOT.x)<9&&z>0&&z<64||buildings.some(([,a,b,w,d])=>Math.abs(x-a)<w/2+3&&Math.abs(z-b)<d/2+3))continue
     if(Math.abs(x)<210&&Math.abs(z)<170&&rand()<.65)continue
     const h=5+rand()*9
-    part(x,h*.4,z,.5,h*.82,.51,0x493e2f)
+    const wet=z>43&&z<94||x< -90&&z>120
     obstacles.push({x,z,w:.48,d:.48,height:1})
-    if(z>43&&z<94||x< -90&&z>120){
-      for(let j=0;j<6;j++){
-        const u=Math.cos(j*1.05),v=Math.sin(j*1.05)
-        part(x+u*.31,.53,z+v*.31,.26,1.5,.31,0x504431,j*1.05,.32)
-        part(x+u*1.43,h*.67,z+v*1.43,1.9,1.45,1.86,0x455938,j*.57,0,1)
-        for(let k=0;k<3;k++)part(x+u*2+k*.16,h*.53+k*.2,z+v*2,.085,1.9-k*.34,.125,0x787c5c)
-      }
+    if(wet){
+      cypress(kit?.place,x,z,h/10,x+z)
+      // Each old crown consumed three offsets for each of its three lobes.
+      for(let j=0;j<9;j++)rand()
+      continue
     }
+    part(x,h*.4,z,.5,h*.82,.51,0x493e2f)
     for(let j=0;j<3;j++)part(x+rand()*4-2,h*.74+rand()*2,z+rand()*4-2,3,2.7,3,[0x455c36,0x344d33,0x637144][j],0,0,1)
   }
   const inn=typeof document==='undefined'?null:innArt(root,part,lit,label)

@@ -72,3 +72,23 @@ This pass added 15,080 bytes to each playable archive. The shared Blender kit is
 | [![Booking desk](after-booking.jpg)](after-booking.jpg) | [![Evidence lockers](after-evidence.jpg)](after-evidence.jpg) |
 
 The room views use inspection camera positions. Press **E** in Evidence to read the officer’s sealed-item and supply counts. The lockers and fingerprint reader are scenery. Booking continues through the Reception interaction.
+
+## Sixth pass · Swamp Trail and the bayou
+
+From Main Street, take Canal Road or Gin Road south to either wooden bridge. Swamp Trail runs west past the four abandoned properties. Look for the gap in the fence near the drainage cut between Cottonwood House and the Pump House.
+
+| View | Before · dfe470a | Updated |
+| --- | --- | --- |
+| Canal Road (−50, 75) | [![Original crossing](before-bayou.jpg)](before-bayou.jpg) | [![Bald cypress and Spanish moss](after-bayou.jpg)](after-bayou.jpg) |
+| Gin Road (52, 70) | [![Original bridge](before-gin.jpg)](before-gin.jpg) | [![Trees along the channel](after-gin.jpg)](after-gin.jpg) |
+| Swamp Trail (−145, 165) | [![Original dirt lane](before-trail.jpg)](before-trail.jpg) | [![Ruts and drainage cuts](after-trail.jpg)](after-trail.jpg) |
+
+The dry comparisons use the same clock, weather and inspection position in each pair. The new kit weighs 1,166,248 bytes. The two playable ZIPs each grew by 38,918 bytes.
+
+The route test drives the cruiser across both bridges in both directions, walks the trail from end to end and checks vehicle clearance at eleven positions along each segment. The station reachability test checks all four clue locations.
+
+| Swamp Trail in rain | Gin Road in rain |
+| --- | --- |
+| [![Rain over the ruts](after-rain.jpg)](after-rain.jpg) | [![Rain on the bayou](after-storm.jpg)](after-storm.jpg) |
+
+The rain views use 87% rain with motion enabled. Water and mud are visual effects. Traction and walking speeds are unchanged.
