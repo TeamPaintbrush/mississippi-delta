@@ -1,5 +1,7 @@
 # Memory
 
+The second exterior pass adds an upper gallery at (70, 97) and the stripped porch of The Pump House at (−160, 152). Both are exteriors. Keep the trail clue at the front steps accessible.
+
 Review the [building comparisons](../../art/building-review/README.md) before replacing more building shells. The raised home at x 58, z 99 has a unique dormer. Houses, storefronts and sheds share Blender parts on top of their existing structures. Porch Lane follows layout.json. Keep building collision and interaction points independent of the visual kit.
 
 Keep the original character materials at the motor inn. The owner declined the colored character highlights shown in the first review screenshots.

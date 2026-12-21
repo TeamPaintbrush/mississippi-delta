@@ -142,5 +142,52 @@ for s in [-1,1]:
     drum(.205*s,2.9,0,.167,.084,'b06445')
     drum(.205*s,2.986,0,.121,.01,dark)
 finish('Flue')
+# Porch Lane gallery, local origin at the upper landing's back edge.
+box(0,-.11,.91,8.3,.22,1.89,'6c4632')
+box(0,-.14,1.87,8.35,.2,.13,cream)
+for j in range(12):
+    box(0,.018,.079+j*.153,8.26,.044,.146,rng.choice(['996443','ac734e','845438']))
+for x in [-3.81,-.99,.99,3.81]:
+    box(x,1.29,1.64,.16,2.58,.16,cream)
+    for y in [.15,2.39]:box(x,y,1.64,.25,.26,.25,'d0b385')
+    for s in [-1,1]:
+        if abs(x+s*.47)<4:box(x+s*.28,2.23,1.64,.84,.085,.095,cream,rz=.77*s)
+for y in [.16,.99]:
+    box(0,y,1.66,7.72,.09,.14,'2d4c47')
+    for s in [-1,1]:box(s*3.81,y,.82,.14,.09,1.64,'2d4c47')
+for i in range(37):box((i-18)*.201,.56,1.66,.068,.8,.069,cream)
+for s in [-1,1]:
+    for i in range(8):box(s*3.81,.56,.15+i*.19,.068,.8,.069,cream)
+    # Clay boxes and trailing foliage.
+    x=s*2.4
+    box(x,.84,1.83,1.46,.29,.29,'8f442a')
+    box(x,.96,1.83,1.52,.075,.34,'be744f')
+    for i in range(9):
+        box(x+(i-4)*.164,1.052,1.87,.18,rng.uniform(.14,.3),.25,rng.choice(['516536','748344','455630']),rz=i*.36)
+        if i%3==0:box(x+(i-4)*.164,.91,2,.125,.39,.1,'536b37',rz=.3)
+finish('Gallery')
+# Stripped porch. Only the sheets still nailed down remain over the rafters.
+for z in [.08,1.64]:
+    box(0,0,z,9.48,.18,.21,'62412b')
+for j in range(17):
+    x=(j-8)*.57
+    length=1.38 if j==12 else 2.31
+    box(x,.26-.09*length,length/2-.11,.125,.16,length,'7c5b44',rx=.18)
+    if j in [10,11,12,15]:continue
+    tilt=.38 if j==13 else .18
+    box(x,.42-tilt*1.18,1,.569,.056,2.44,rng.choice(['924c31','804932','694233','75412b','936344']),rx=tilt)
+    box(x-.255,.47-tilt*1.18,1,.035,.069,2.44,'562e21',rx=tilt)
+for j in [1,2,3,5,7]:
+    box((j-8)*.57,.35,.94,.45,.055,1.47,'455859',rx=.18)
+finish('Rafters')
+# Rusted pump stand on its concrete footing with a bent handle and spout.
+box(0,.075,0,.88,.15,.72,'837766')
+for y,r,h,c in [(.15,.29,.09,iron),(.24,.145,.85,'396157'),(1.09,.22,.1,'73432e'),(1.19,.19,.38,'34574d'),(1.57,.225,.09,iron)]:
+    drum(0,y,0,r,h,c)
+box(-.29,1.33,0,.4,.13,.14,'3a544e',rz=.17)
+box(-.46,1.24,0,.125,.21,.14,'623e27')
+box(.25,1.68,0,.86,.072,.084,iron,rz=-.31)
+box(.7,1.42,0,.36,.08,.105,'764124',rz=-.86)
+finish('Pump')
 bpy.ops.wm.save_as_mainfile(filepath=str(base/'delta_kit.blend'),compress=True)
 bpy.ops.export_scene.gltf(filepath=str(base.parent/'viewer/public/delta-kit.glb'),export_format='GLB',export_attributes=True,export_vertex_color='ACTIVE')

@@ -8,7 +8,7 @@ The look follows the [art direction](references/deadfall/art-direction.md). Matt
 
 ## Status
 
-[Compare the Blender building updates](art/building-review/README.md) for Porch Lane, Delta General and the industrial district. The shared building parts ship with both Play and Explore Town.
+[Compare the Blender building updates](art/building-review/README.md) for Porch Lane, the Pump House, Delta General and the industrial district. The shared building parts ship with both Play and Explore Town.
 
 [PC roadmap](opentask.md#pc-roadmap) priorities 5–7 are in progress on Main Street.
 

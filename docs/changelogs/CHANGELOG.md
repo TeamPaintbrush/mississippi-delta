@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added a two-story gallery house on Porch Lane and exposed rafters and a hand pump at the abandoned Pump House. Added route checks from the station to all four Swamp Trail clues.
+
 - Added nine reusable Blender parts to town buildings and freight stacks. Reworked Porch Lane with continuous shoulders and wheel tracks across the bend to Gin Road. Updated the Explore Town description and rebuilt the PC archives.
 
 - Restored the usual officer, backup and suspect appearance at the motor inn.

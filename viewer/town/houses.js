@@ -44,7 +44,9 @@ export function house(part,obstacles,links,lot,i,sites,place){
   const shotgun=style===0,raised=style===2
   const width=shotgun?5.4:across-.9,length=depth-2.5
   const front=length/2-1,back=front-length
-  const floor=raised?1.02:.48,wallTop=floor+(style===3?3.7:3.05)
+  const gallery=x===70&&z===97,pump=name==='The Pump House'
+  const upper=gallery?2.84:0
+  const floor=raised?1.02:.48,wallTop=floor+(style===3?3.7:3.05)+upper
   const paint=worn?[0x978973,0x817f70,0x8c9586][i%3]:[0x90aea4,0xd4b478,0xb3c5ce,0xe4d3b4,0xb57b69,0xabb182,0xd4c5ae][i%7]
   const trim=worn?0xb6a486:0xf3e5c7,accent=[0x415944,0x663e33,0x264956,0x535d53][i%4]
   const roof=vacant?[0x643926,0x433d36,0x714634][i%3]:[0x684239,0x3d474a,0x52635f,0x68564b][i%4]
@@ -95,11 +97,11 @@ export function house(part,obstacles,links,lot,i,sites,place){
     add(width*.31,wallTop+.83,-1.8,.75,3.8,.82,brick)
     add(width*.31,wallTop+2.77,-1.8,.9,.18,.97,0xc2b299)
   }
-  function windowAt(u,v,turn,glow){
+  function windowAt(u,v,turn,glow,level=0){
     function frame(dx,y,out,a,b,c,color,shape=0){
-      add(u+dx*Math.cos(turn)+out*Math.sin(turn),floor+y,v+out*Math.cos(turn)-dx*Math.sin(turn),a,b,c,color,turn,0,shape)
+      add(u+dx*Math.cos(turn)+out*Math.sin(turn),floor+level+y,v+out*Math.cos(turn)-dx*Math.sin(turn),a,b,c,color,turn,0,shape)
     }
-    if(turn===0)detail('Shutters',u,floor+1.62,v+.16,1,1,1,turn,0,vacant?0xb0a080:0xffffff)
+    if(turn===0)detail('Shutters',u,floor+level+1.62,v+.16,1,1,1,turn,0,vacant?0xb0a080:0xffffff)
     frame(0,1.62,.07,1.22,1.75,.14,trim)
     frame(0,1.62,.16,1,1.53,.05,glow?0xffffff:0x384549,glow?2:0)
     frame(0,1.62,.21,.05,1.52,.05,trim)
@@ -114,6 +116,22 @@ export function house(part,obstacles,links,lot,i,sites,place){
     windowAt(s*width*.26,back,Math.PI,!vacant&&s===1)
     for(const v of [-1-length*.25,-1+length*.25])windowAt(s*width/2,v,s*half,!vacant&&v< -1)
   }
+  if(gallery){
+    const landing=floor+upper
+    detail('Gallery',0,landing,front)
+    add(0,landing-.12,-1,width+.18,.2,length+.18,trim)
+    for(const s of [-1,1]){
+      windowAt(s*width*.29,front,0,true,upper)
+      windowAt(s*width*.29,back,Math.PI,false,upper)
+      windowAt(s*width/2,-1,s*half,true,upper)
+    }
+    add(0,landing+1.19,front+.09,1.55,2.38,.18,trim)
+    for(const s of [-1,1]){
+      add(s*.34,landing+1.16,front+.2,.655,2.25,.09,accent)
+      add(s*.34,landing+1.46,front+.26,.48,1.39,.045,0xf8db97,0,0,2)
+      for(const h of [1.22,1.72])add(s*.34,landing+h,front+.29,.5,.05,.04,trim)
+    }
+  }
   add(door,floor+1.14,front+.08,1.29,2.35,.16,trim)
   add(door,floor+1.1,front+.19,1.08,2.2,.1,accent)
   add(door,doorTop-.62,front+.26,.79,.79,.05,0x594d36,0,0,vacant?0:2)
@@ -121,15 +139,18 @@ export function house(part,obstacles,links,lot,i,sites,place){
   // Porch Lane's raised home has a vented dormer above its steps.
   if(x===58&&z===99)detail('Dormer',door,wallTop+1.01,front-1.02,1.22,1.08,1.55)
   detail('Deck',0,floor+.044,front+.87,span/10)
-  if(!shotgun&&span>6&&i%5!==1)detail('Barrel',span*.34,floor+.08,front+.67,.85,.88,.85)
-  if(style!==1&&style!==3)detail('Tin',0,floor+2.95,front+.85,(span+.53)/10,1,.61,0,.18,vacant?0x79402c:i%5===1?0x688180:0xa66140)
+  if(!pump&&!shotgun&&span>6&&i%5!==1)detail('Barrel',span*.34,floor+.08,front+.67,.85,.88,.85)
+  if(pump){
+    detail('Rafters',0,floor+2.67,front)
+    detail('Pump',span*.34,floor+.09,front+.9)
+  }else if(style!==1&&style!==3)detail('Tin',0,floor+upper+2.95,front+.85,(span+.53)/10,1,.61,0,.18,vacant?0x79402c:i%5===1?0x688180:0xa66140)
   // Deep front porch, open stairs, and a gate between the railings.
   add(0,floor-.1,front+.87,span,.21,1.88,0x88684d)
   for(let j=0;j<4;j++)add(door,floor*(j+1)/8,front+2.48-j*.23,1.76,floor*(j+1)/4,.25,0xa08366)
   for(const s of [-1,1]){
     const a=s*span*.47,b=door+s*.99
     for(const u of [a,b]){
-      detail('Post',u,floor,front+1.64,.84,1.02,.84,0,0,trim)
+      if(!pump)detail('Post',u,floor,front+1.64,.84,1.02,.84,0,0,trim)
       add(u,floor/2,front+1.64,.29,floor,.31,brick)
       add(u,floor+1.31,front+1.64,.14,2.63,.14,trim)
     }
@@ -138,7 +159,7 @@ export function house(part,obstacles,links,lot,i,sites,place){
     for(let j=.18;j<Math.abs(a-b);j+=.22)add(b+s*j,floor+.41,front+1.64,.06,.82,.06,trim)
   }
   if(style===1||style===3)pitched(0,floor+2.67,front+.55,span,2.54,1.18,0)
-  else add(0,floor+2.82,front+.85,span+.53,.17,2.42,roof,0,.18)
+  else if(!pump)add(0,floor+upper+2.82,front+.85,span+.53,.17,2.42,roof,0,.18)
   if(vacant){
     // High-water stain, an eviction notice and boards over the door.
     for(const side of [-1,1]){

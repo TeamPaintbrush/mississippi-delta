@@ -54,7 +54,8 @@ The current work is the Chapter One checklist above. The numbers below stay fixe
 - [x] Test the [new look](references/deadfall/art-direction.md) on the motor inn at dusk, with a new fight HUD and before and after screenshots.
 - [x] Rework Porch Lane at Gin Road and assemble the raised home with shared Blender parts on its existing shell.
 - [ ] Review the [building comparisons](art/building-review/README.md) and check frame times on the target GPU before more bespoke replacements.
-- [ ] If approved, apply it across the game.
+- [x] Vary the next two homes with a two-story Porch Lane gallery and a storm-damaged Pump House on Swamp Trail.
+- [ ] Check the new silhouettes in the rain and at night on the target PC before a broader rollout.
 
 ## Later missions
 

@@ -8,9 +8,9 @@ In **Play** or **Explore Town**, cross the bayou on Gin Road going south, then t
 | Main Street · storefront awnings | [![Original shops](before-shops.jpg)](before-shops.jpg) | [![Updated shops](after-shops.jpg)](after-shops.jpg) |
 | Industrial district · warehouse roof and freight | [![Original warehouse](before-mill.jpg)](before-mill.jpg) | [![Updated warehouse](after-mill.jpg)](after-mill.jpg) |
 
-## Cost of the update
+## Cost of the first update
 
-The shared GLB is 268,772 bytes. Town.zip grew by 60,062 bytes and Deputy.zip by 60,065 bytes.
+The first shared GLB was 268,772 bytes. Town.zip grew by 60,062 bytes and Deputy.zip by 60,065 bytes.
 
 These are short software-renderer samples in headless Chromium with SwiftShader. Each uses ten animation frames after loading, a 1280 × 800 viewport at 0.9 device scale, reduced motion, the same zoom and dry weather at 16:50. The HUD was hidden and the starting coordinates overridden for the captures. Frame rates vary with shared CPU load. Check the target PC GPU before expanding the model budget.
 
@@ -19,3 +19,14 @@ These are short software-renderer samples in headless Chromium with SwiftShader.
 | Porch Lane (58, 105) | 1.80 → 1.30 | 65 → 81 | 215,740 → 242,624 |
 | Shops (−21, −8) | 1.23 → 1.21 | 128 → 132 | 182,340 → 187,260 |
 | Industrial (−14, −72) | 1.42 → 1.22 | 38 → 46 | 85,184 → 103,388 |
+
+## Second pass · two homes
+
+The two-story house stands immediately east of the first Porch Lane home. The Pump House stands between Cottonwood House and Last House on the Trail. Both are exteriors. Inspect the Pump House clue at the foot of the stairs.
+
+| Location | Before · 38e04b3 | Updated |
+| --- | --- | --- |
+| Porch Lane (70, 103) | [![Raised house](before-gallery.jpg)](before-gallery.jpg) | [![Two-story gallery, planters and French doors](after-gallery.jpg)](after-gallery.jpg) |
+| Swamp Trail (−160, 158) | [![Original Pump House](before-pump.jpg)](before-pump.jpg) | [![Damaged roof and exposed rafters](after-pump.jpg)](after-pump.jpg) |
+
+Both screenshots in each pair use the same camera and dry late-afternoon lighting at 1040 × 860 with 0.9 device scale. The kit now includes twelve meshes and weighs 427,976 bytes. The second pass added 31,246 bytes to each playable ZIP.
