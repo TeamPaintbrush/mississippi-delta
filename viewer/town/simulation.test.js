@@ -271,6 +271,27 @@ test('both chassis lengths can turn either way at different frame rates',()=>{
   }
 })
 
+test('road lighting follows turns, rain, braking and reduced motion',async()=>{
+  const {Group,Vector3}=await import('three')
+  const {roadLight}=await import('../fleet/road-light.js')
+  const car=new Group(),update=roadLight(car,true)
+  const group=car.children[0]
+  const [head,tail,red,,,blue]=group.children
+  update(0,1,0,true,false,false)
+  const dry=head.material.opacity
+  assert.ok(red.material.opacity>blue.material.opacity)
+  update(.25,1,1,true,false,true)
+  assert.ok(head.material.opacity>dry&&blue.material.opacity>red.material.opacity)
+  assert.ok(tail.material.opacity>.5)
+  car.rotation.y=-Math.PI/2
+  assert.ok(head.getWorldPosition(new Vector3()).z>8)
+  update(.25,1,1,true,true,false)
+  assert.equal(red.material.opacity,blue.material.opacity)
+  update(0,0,0,false,false,false)
+  assert.equal(group.visible,false)
+  assert.ok(group.children.every(m=>m.material.opacity===0))
+})
+
 test('front wheels steer independently of wheel roll and brake lamps release',async()=>{
   const {vehicle,fleet}=await import('../fleet/vehicles.js')
   const model=vehicle(fleet.find(([name])=>name==='Unmarked sedan'))
@@ -366,8 +387,10 @@ test('reports require evidence and a statement, arrest requires confirmation',()
 import {response} from './reactions.js'
 import {fleet,crewCars} from '../fleet/vehicles.js'
 
-test('the motor pool offers six units and one distinct ride per crew',()=>{
-  assert.equal(fleet.length,6)
+test('the motor pool offers eight units and one distinct ride per crew',()=>{
+  assert.equal(fleet.length,8)
+  assert.deepEqual(fleet.slice(6).map(v=>v[1]),['fastback','rescue'])
+  assert.equal(new Set(fleet.filter(v=>v[5]).map(v=>v[5])).size,7)
   assert.equal(new Set(crewCars.map(v=>v[1])).size,4)
   crews.forEach((crew,i)=>assert.ok(crewCars[i][0].startsWith(crew.name)))
 })

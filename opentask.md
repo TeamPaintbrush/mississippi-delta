@@ -1,5 +1,8 @@
 # Open tasks
 
+- [x] Add two selectable patrol vehicles, a civilian coupe, overhead markings and rain-sensitive road lighting.
+- [ ] Review moving headlights and emergency lights on town streets at night on the target PC.
+
 - [x] Extend Main Street east to one Cypress Landing block with automatic local map selection.
 - [ ] Review the crossing, night lighting, parking and turning clearance on the target PC before extending the town.
 

@@ -1,7 +1,8 @@
 import {officeExterior} from './office.js'
 import {storeStock} from './retail.js'
 import {wrecker} from '../fleet/wrecker.js'
-import {fleet,vehicle} from '../fleet/vehicles.js'
+import {fleet,vehicle,coupe} from '../fleet/vehicles.js'
+import {roadLight} from '../fleet/road-light.js'
 import {streetFinish} from './finishes.js'
 import {swampTrees} from './trees.js'
 import {batchRigid} from './batch.js'
@@ -434,7 +435,15 @@ export function makeWorld(scene,expanded=false){
     root.add(group);return group
   }
   const town=expanded?extendTown(root,obstacles,label,waterMat,windows,car,kit):null
+  if(expanded){
+    const parked=vehicle(coupe).root
+    parked.position.set(467.5,.04,-58)
+    parked.rotation.y=-Math.PI/2
+    root.add(parked)
+    obstacle(467.5,-58,2,4.8,1,'metal')
+  }
   const patrol=new T.Group(),motorPool=new Map()
+  const patrolLight=roadLight(patrol,true)
   root.add(patrol);patrol.position.set(-30,.06,4.3)
   obstacle(-30,4.3,5,2)
   const cruiser=obstacles.at(-1);cruiser.speed=0
@@ -447,8 +456,11 @@ export function makeWorld(scene,expanded=false){
     cruiser.w=unit.width
   }
   selectUnit(0)
-  function unitLights(t,dt,night,on,reduced,controls){
+  function unitLights(t,dt,night,on,reduced,controls,wet=0,driving=false){
     unit.update(t,cruiser.speed,dt,night,on,reduced,controls)
+    patrolLight(t,driving?night:0,wet,on,reduced,controls&&(controls.brake||controls.throttle*cruiser.speed<0))
+    pickupLight(t,night,wet)
+    wagonLight(t,night,wet)
   }
   // Public parking bays beside the theater.
   box(43.8,-.015,-12.74,7.24,.12,7.54,'road')
@@ -463,11 +475,13 @@ export function makeWorld(scene,expanded=false){
     for(const z of [-10.6,-13.45,-16.3,-19.15])box(-40,.09,z,5.7,.025,.09,'cream')
     car('#5a4740').position.set(-40,.09,-14.8)
   }
-  const pickup=car('#8b6a43','pickup')
+  const pickup=car('#b47037','pickup')
+  const pickupLight=roadLight(pickup)
   const courier=car('#417672','courier')
   courier.rotation.y=Math.PI
   courier.position.set(90,.04,-4)
-  const wagon=car('#934a3b','wagon')
+  const wagon=car('#af4532','wagon')
+  const wagonLight=roadLight(wagon)
   wagon.rotation.y=Math.PI
   wagon.position.set(62,.04,-1.9)
   for(const [x,color] of [[-21,'#826044'],[-10,'#385363'],[9,'#813f36'],[24,'#666452']]){

@@ -18,10 +18,10 @@ export function round(p,c,x,y,z,r,h,axis='y',top=r){
 }
 export function mark(p,text,ink,x,y,z,w,h,angle=0,roof=false){
   const canvas=document.createElement('canvas')
-  canvas.width=512;canvas.height=128
+  canvas.width=roof?160:512;canvas.height=128
   const ctx=canvas.getContext('2d')
   ctx.fillStyle=ink;ctx.font='bold 108px sans-serif';ctx.textAlign='center'
-  ctx.fillText(text,256,102,499)
+  ctx.fillText(text,canvas.width/2,102,canvas.width-13)
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
   const m=part(p,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}),x,y,z)

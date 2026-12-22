@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added Highway interceptor 53, County rescue pickup 26 and a parked Delta coupe. Town vehicles cast twin beams and patrol lighting responds to rain and reduced motion.
+
 - Extended Main Street across Levee Road to Cypress Landing with ten exteriors, a street loop, wet asphalt, amber and blue light pools and local M maps.
 
 - Added bald cypress, wind-driven Spanish moss, cattails, eight drainage cuts, broken rail fences and roadside debris. Rain darkens the Swamp Trail ruts and adds ripples to the water.

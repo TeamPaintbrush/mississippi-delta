@@ -879,7 +879,7 @@ function loop(now){
     if(!indoors)life.observe(player,signal===2)
     incidentScene(dt,time,life,sky,nearby,indoors,reduced.checked)
     for(const person of nearby)if(person.memory)life.remember(person.id,person.memory)
-    world.unitLights(time,dt,night,signal>0,reduced.checked,controls)
+    world.unitLights(time,dt,night,signal>0,reduced.checked,controls,wet,driving)
     spill.intensity=signal?9:0
     spill.color.setHex(reduced.checked?0x9b96ff:Math.floor(time*4)%2?0xff2822:0x254aff)
     beam.intensity=driving?night*54:0
