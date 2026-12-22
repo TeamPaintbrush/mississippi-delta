@@ -269,30 +269,22 @@ export function buildCrossing(root,part,lit,label,obstacles,water,place){
   return streetLights(root,part,lit,obstacles,lamps)
 }
 
-export function drawCrossing(c,player){
-  const scale=player.z<400?1.24:1.86
-  c.setTransform(scale,0,0,scale,530+scale*194,410-scale*(player.z<400?515:610))
-  c.fillStyle='#203847';c.fillRect(-650,125,940,820)
-  c.fillStyle='#354638';c.fillRect(-460,400,532,380)
-  c.fillStyle='#b49462'
-  c.fillRect(41,192,10,235)
+export function drawCrossing(c,lot,labels){
+  c.fillStyle='#568592'
+  c.fillRect(-194,260,480,140)
+  c.fillRect(-590,780,790,190)
+  for(const x of lanes.slice(0,-1))c.fillRect(x+9,621,78,18)
+  c.fillRect(-137,701,78,18)
+  c.fillStyle='#b8ab8a'
+  c.fillRect(42,190,8,240)
+  for(const x of lanes)c.fillRect(x-3,426,6,328)
+  for(const z of avenues)c.fillRect(-438,z-3.65,488,7.3)
+  c.fillStyle='#dfb075'
+  c.fillRect(42,190,8,116)
   for(const x of piers)c.fillRect(x-3,755,6,67)
-  for(const x of lanes)c.fillRect(x-4,425,8,330)
-  for(const z of avenues){
-    c.fillStyle=z===590||z===750?'#e8d8ae':'#b49462'
-    c.fillRect(-439,z-5,490,10)
-  }
-  for(const {x,z,w,d,vacant,type} of crossingLots){
-    c.fillStyle=vacant?'#c6b5da':['gallery','cabin'].includes(type)?'#a8d8bf':'#d28c5f'
-    c.fillRect(x-w/2,z-d/2,w,d)
-  }
-  c.textAlign='center';c.font='bold 10px Georgia'
-  for(const [name,x,z] of [['SWAMP CROSSING',-194,414],['BAYOU ↑',46,407],['GHOST HAMLET',-340,474],
+  for(const {x,z,w,d,vacant,type} of crossingLots)
+    lot(x,z,w,d,vacant,type==='gallery'||type==='cabin')
+  labels([['SWAMP CROSSING',-194,414],['BAYOU ↑',42,414],['GHOST HAMLET',-340,474],
     ['LAST GAS',7,474],['HUNTING LODGE',-386,552],['OLD MAIN ST',-194,552],['TIRE ROW',-64,552],
-    ['SUNKEN QUARTER',-290,630],['BAYOU POINT',-290,713],['WATER TOWER',-291,770],['N ↑',-442,415]]){
-    c.lineWidth=3;c.strokeStyle='#142429';c.strokeText(name,x,z)
-    c.fillStyle='#fff0cb';c.fillText(name,x,z)
-  }
-  c.beginPath();c.arc(player.x,player.z,9/scale,0,Math.PI*2)
-  c.fillStyle='#ffbc32';c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()
+    ['SUNKEN QUARTER',-290,630],['BAYOU POINT',-290,713],['WATER TOWER',-291,770],['N ↑',-442,415]])
 }

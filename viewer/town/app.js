@@ -779,8 +779,14 @@ function loop(now){
     if(input.consume('KeyM')||input.consume('map')){
       setPause(true)
       const position=indoors?world.places[building]:player
-      $('townMap').setAttribute('aria-label',region(position.x,position.z)+' map')
-      drawMap($('atlas'),position)
+      let overview=false
+      function showAtlas(){
+        $('townMap').setAttribute('aria-label',overview?'Regional map':region(position.x,position.z)+' map')
+        $('mapScope').textContent=overview?'Local map':'Regional map'
+        drawMap($('atlas'),position,overview)
+      }
+      $('mapScope').onclick=()=>{overview=!overview;showAtlas()}
+      showAtlas()
       $('townMap').showModal()
       return
     }

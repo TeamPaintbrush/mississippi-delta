@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Unified local map styling with Bayou Main Street and added a regional view showing the eastern loop and southern causeway. Recorded deferred eastern growth and pursuit reference tasks.
+
 - Added Swamp Crossing and Bayou Point south of Gin Road with 160 exterior lots, two piers, town-specific architecture, rain-reactive avenues and a local M map.
 
 - Upgraded moving Main Street traffic with detailed wheels, glass and roof trim. Added contact shadows, rain-sensitive lamp glow, synchronized emergency lights and a fading lightning return stroke.

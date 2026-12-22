@@ -78,6 +78,25 @@ test('south causeway, every crossing lane, pier and lot are connected',()=>{
   }
 })
 
+test('local and regional maps share Bayou styling and keep the player visible',()=>{
+  for(const p of [{x:0,z:0},{x:325,z:-36},{x:446,z:8},{x:46,z:288},{x:-194,z:821}]){
+    for(const overview of [false,true]){
+      const colors=new Set(),names=new Set()
+      let marker
+      const ctx=new Proxy({
+        setTransform(a,b,c,d,e,f){this.project=(x,z)=>[a*x+e,d*z+f]},
+        fillRect(){colors.add(this.fillStyle)},stroke(){colors.add(this.strokeStyle)},fillText(s){names.add(s)},
+        arc(x,z){marker=this.project(x,z)}
+      },{get:(obj,key)=>obj[key]??(()=>{})})
+      drawMap({getContext:()=>ctx},p,overview)
+      assert.ok(colors.has('#34433b')&&colors.has('#568592'))
+      assert.equal(ctx.fillStyle,'#ffbc32')
+      assert.ok(marker[0]>9&&marker[0]<1051&&marker[1]>9&&marker[1]<811)
+      if(overview)for(const s of ['BAYOU MAIN STREET','CYPRESS LANDING','SWAMP CROSSING'])assert.ok(names.has(s))
+    }
+  }
+})
+
 test('Levee Road connects both towns and the Landing loop in both directions',()=>{
   const obstacles=[]
   extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial())

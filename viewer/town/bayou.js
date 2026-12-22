@@ -257,47 +257,57 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
   return {sites,update,inn,kit,ready:Promise.all([inn?.kit,kit?.load()])}
 }
 
-export function drawMap(canvas,player){
+export function drawMap(canvas,player,overview=false){
   const c=canvas.getContext('2d')
-  if(player.z>210)return drawCrossing(c,player)
-  const east=player.x>265
-  const town=player.x>=limit
-  const scale=town?5.8:east?3.6:1.94
-  c.setTransform(scale,0,0,scale,530-scale*(town?435:east?374:0),410-scale*(town?-17:east?-24:5))
-  c.fillStyle=east?'#202f43':'#34433b';c.fillRect(-300,-230,900,480)
+  const south=player.z>210,east=player.x>265,town=player.x>=limit
+  const [scale,cx,cz]=overview?[.75,24,311]:south?(player.z<400?[1.24,-194,515]:[1.86,-194,610]):
+    town?[5.8,435,-17]:east?[3.6,374,-24]:[1.94,0,5]
+  c.setTransform(scale,0,0,scale,530-scale*cx,410-scale*cz)
+  c.fillStyle='#34433b'
+  c.fillRect(cx-531/scale,cz-411/scale,1062/scale,822/scale)
+  c.lineJoin='round'
+  c.lineCap='round'
   function path(line,w,color){
     c.beginPath()
     for(const [x,z] of line)c.lineTo(x,z)
     c.strokeStyle=color;c.lineWidth=w;c.stroke()
   }
-  path(bayou,18,'#568592');path(oxbow,13,'#568592')
-  path([[326,-101],[326,29]],38,'#568592')
-  path([[-265,-52],[265,-52]],1,'#252720')
-  for(const [,width,line] of roads)path(line,width*.73,'#b8ab8a')
-  c.fillStyle='#83857b'
-  c.fillRect(MOTEL_LOT.x-MOTEL_LOT.w/2,MOTEL_LOT.z-MOTEL_LOT.d/2,MOTEL_LOT.w,MOTEL_LOT.d)
-  for(const {x,z,spaces,drive} of parking)c.fillRect(x-spaces*1.45,z-3,spaces*2.9,drive+3)
-  c.fillRect(461,-62,16,18)
-  for(const lot of lots.concat(wings,blocks)){
-    const [,x,z,w,d]=lot
-    c.fillStyle=lot[6]==='vacant'?'#c6b5da':isHome(lot)?'#a8d8bf':'#d28c5f' ;c.fillRect(x-w/2,z-d/2,w,d)
+  function lot(x,z,w,d,vacant,home){
+    c.fillStyle=vacant?'#c6b5da':home?'#a8d8bf':'#d28c5f'
+    c.fillRect(x-w/2,z-d/2,w,d)
   }
-  for(const [x,z] of [[-50,70],[52,67]]){
-    c.fillStyle='#dfb075';c.fillRect(x-3.6,z-13,7.2,26)
+  function labels(list){
+    c.textAlign='center';c.font='bold '+(overview?19:18)/scale+'px Georgia'
+    for(const [s,x,z] of list){
+      c.lineWidth=5/scale;c.strokeStyle='#1b2621';c.strokeText(s,x,z)
+      c.fillStyle='#ffebbc';c.fillText(s,x,z)
+    }
   }
-  c.textAlign='center';c.font='bold 9px Georgia'
-  for(const [s,x,z] of [['DELTA FEED',-82,-25],['POST OFFICE',78,-25],['MOTOR INN',210,-12],['WAREHOUSE ROW',0,-108],['MAIN STREET',0,4],['OLD NEIGHBORHOOD',0,185],['SWAMP TRAIL',-151,181],['FORGOTTEN STREETS',-184,-10],['OUTSKIRTS',198,20],['CANAL RD',-78,55],['GIN RD',76,55],['SHERIFF',-31,-31],['N ↑',241,-174]]){
-    c.lineWidth=3;c.strokeStyle='#1b2621';c.strokeText(s,x,z)
-    c.fillStyle='#ffebbc';c.fillText(s,x,z)
+  if(!south||overview){
+    path(bayou,18,'#568592');path(oxbow,13,'#568592')
+    path([[326,-101],[326,29]],38,'#568592')
+    path([[-265,-52],[265,-52]],1,'#252720')
+    for(const [,width,line] of roads)path(line,width*.73,'#b8ab8a')
+    c.fillStyle='#83857b'
+    c.fillRect(MOTEL_LOT.x-MOTEL_LOT.w/2,MOTEL_LOT.z-MOTEL_LOT.d/2,MOTEL_LOT.w,MOTEL_LOT.d)
+    for(const {x,z,spaces,drive} of parking)c.fillRect(x-spaces*1.45,z-3,spaces*2.9,drive+3)
+    c.fillRect(461,-62,16,18)
+    for(const l of lots.concat(wings,blocks))lot(l[1],l[2],l[3],l[4],l[6]==='vacant',isHome(l))
+    c.fillStyle='#dfb075'
+    for(const [x,z] of [[-50,70],[52,67]])c.fillRect(x-3.6,z-13,7.2,26)
+    c.fillRect(307,-39.65,38,7.3)
   }
-  c.font='bold '+(east?5:9)+'px Georgia'
-  for(const [s,x,z] of (east?[
-    ['← BAYOU',town?363:263,-44],['LEVEE RD',325,-46],['CYPRESS LANDING',442,-72],
-    ['LANDING AVE',446,-34],['WILLOW LN',446,10],['N ↑',510,-72]
-  ]:[['CYPRESS LANDING →',214,-51],['SWAMP CROSSING ↓',94,201]])){
-    c.strokeText(s,x,z)
-    c.fillText(s,x,z)
-  }
+  if(south||overview)drawCrossing(c,lot,overview?()=>{}:labels)
+  if(overview)labels([['BAYOU MAIN STREET',-34,-153],['CYPRESS LANDING',440,-102],
+    ['LEVEE RD',320,30],['GIN RD',111,158],['CAUSEWAY',142,333],
+    ['SWAMP CROSSING',-222,397],['BAYOU POINT',-285,794],['N ↑',650,-172]])
+  else if(east)labels([['← BAYOU',town?370:253,-44],['CYPRESS LANDING',442,-72],
+    ['LANDING AVE',446,-35],['WILLOW LN',446,9],['MILL ST',400,-3],['FERRY ST',491,-3],
+    ['N ↑',town?516:506,-72],...(town?[]:[['LEVEE RD',325,-46]])])
+  else if(!south)labels([['DELTA FEED',-82,-25],['POST OFFICE',78,-25],['MOTOR INN',210,-12],
+    ['WAREHOUSE ROW',0,-108],['MAIN STREET',0,4],['OLD NEIGHBORHOOD',0,185],['SWAMP TRAIL',-151,181],
+    ['FORGOTTEN STREETS',-184,-10],['OUTSKIRTS',198,20],['CANAL RD',-78,55],['GIN RD',76,55],
+    ['SHERIFF',-31,-31],['N ↑',241,-174],['CYPRESS LANDING →',210,-51],['SWAMP CROSSING ↓',94,201]])
   c.beginPath();c.arc(player.x,player.z,9/scale,0,Math.PI*2)
-  c.fillStyle='#ffbc32';c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()
+  c.fillStyle='#ffbc32';c.fill();c.strokeStyle='#fff';c.lineWidth=3/scale;c.stroke()
 }

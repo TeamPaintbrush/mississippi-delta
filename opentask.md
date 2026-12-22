@@ -1,5 +1,45 @@
 # Open tasks
 
+## Map and pursuit reference checklist
+
+Keep Chapter One as the current milestone. These follow-ups apply to Play and Explore Town. Check marks cover the existing prototype only.
+
+### Maps and navigation
+
+- [x] Use the original Bayou local map palette, Georgia labels, building key, north indicator and gold marker across all current town maps. Switch local views at boundaries.
+- [x] Show the connected playable routes on a regional view accessible from M, including the eastern loop and southern causeway.
+- [ ] Add zoom, pan, recenter, heading and a regional route back to the player. Check keyboard, mouse and both controller layouts.
+- [ ] Add selectable GPS destinations, road-following routes, distance, rerouting and a toggleable driving minimap. Keep guidance legible at night and in rain.
+- [ ] Draw accurate complex building footprints, yards, vegetation, parking, waterways and bridge decks. Label remaining streets, businesses, police facilities and road exits without overlapping markers.
+- [ ] Filter discovered places, active cases, calls and objective markers by town. Keep off-map destinations visible as directions to connecting roads.
+
+### East of Bayou — deferred
+
+- [ ] Keep the road past Motor Inn, crossing, Landing Avenue, Mill Street, Ferry Street and Willow Lane. Extend that existing loop later. Preserve the red coupe, two-way access and town boundary.
+- [ ] Reconcile the eastern connector with the [Delta Loop](docs/world/maps/README.md) and the northern [Levee Road](docs/world/locations/levee-road/levee-road.md) concept. Confirm the eastern district's final name and architecture before adding blocks.
+- [ ] Replace the ten study exteriors with locally distinct designs before expanding. Use varied rooflines, L and T footprints, second stories, lived-in and abandoned houses, working businesses, setbacks, yards and parking where appropriate.
+
+### Streets, vehicles and nighttime presentation
+
+- [x] Prototype wet blue-gray avenues, amber lamps, rain haze, contrasting roof numbers, twin beams, brake lights and red/blue spill. Preserve steady emergency lighting under reduced motion.
+- [ ] Carry the lighting through junctions, storefronts, windows, puddles and bayou edges. Check moving reflections, headlights passing walls, shadow contact, glare and visibility during lightning.
+- [ ] Detail turn lanes, worn lane paint, stop bars, crosswalks, drains, sidewalks, signals, utility poles, gravel shoulders and parking entrances. Keep rural roads and plank crossings appropriate to each location.
+- [ ] Add speed-sensitive overhead camera framing with turn look-ahead, safe margins for nearby units, building occlusion handling and smooth recovery after reversing or a U-turn.
+- [ ] Expand distinct sheriff, municipal, state and unmarked units. Add older sedans, work vans, pickups, tow and farm vehicles, motorcycles, buses and emergency traffic where appropriate. Review police motorcycle, bicycle, armored van and helicopter roles in the developer gallery before road integration.
+- [ ] Finish vehicle interiors, driver visibility, damage states, abandoned wrecks, tire and engine effects, recovery and repair visuals. Check each vehicle's turning clearance and collision footprint.
+
+### Traffic, dispatch and pursuit gameplay
+
+- [ ] Bring district traffic, working junction signals and stops into the connected world. Test lane changes, queues, traffic density by time and weather, yielding to sirens, pedestrians with umbrellas and safe intersection clearance.
+- [ ] Stage physical backup arrivals, from local deputies to county and state units. Coordinate following, interception, roadblocks, lost sight, search and stand-down across town boundaries. Avoid convoy pileups and spawning in view.
+- [ ] Support pursuit exits through alleys, lots, yards, levees, muddy shoulders, service roads and boat ramps. Test bridges, dead ends, crashes, suspect bailouts, surrender, arrests and return to patrol.
+- [ ] Connect escalation to witnesses, officer visibility, gunfire, reported violations and corruption history. Distinguish a suspect pursuit from the player's law and street suspicion.
+- [ ] Design a sheriff dispatch HUD with street, district, time, weather, unit status, MPH, vehicle condition, player health, relevant cash, escalation and incident notices. Show contextual controls for exit, handbrake, horn and map. Keep the view clear during combat.
+- [ ] Review pursuit radio, siren distance, tire noise, engine load, rain and adaptive score transitions. Keep the larger Music Studio work deferred.
+- [ ] Test day, dusk, wet night and storm scenes with multiple units on the target PC. Measure frame time, check reduced motion, and verify saves and mission tracking survive cross-town pursuits.
+
+## Recent map and vehicle work
+
 - [x] Connect Gin Road to a larger Swamp Crossing and Bayou Point exterior study with a local map.
 - [ ] Drive through Swamp Crossing on target hardware and review performance, storefront readability and transitions at both ends of the causeway.
 
