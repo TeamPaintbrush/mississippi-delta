@@ -23,6 +23,8 @@ The red dashed line is the route north, 1 to 6.
 
 **Links:** click Bayou Main Street on the map to open its [town map](../locations/bayou-main-street/maps/town-map.html), or the small red box to open the [Chapter One block](../locations/bayou-main-street/maps/chapter-one-map.html). Every Bayou Main Street map page links back to this map. The other five locations will get the same links when they have maps of their own.
 
+**Swamp Crossing:** has its own [planning map](../locations/swamp-crossing/maps/swamp-crossing-map.html) with a grid and room for mission bases.
+
 **Status:** a proposed, compressed layout of about 2.6 km by 1.7 km. Boundaries, roads and distances are first guesses, and nothing here is built. Building counts match the location docs (96, 51, 40, 24, 16). The layout idea comes from the Delta Loop concept image in `references/concepts/`, used for inspiration only.
 
 **How the roads were drawn:** from the Delta Loop concept image (`references/concepts/Mississippi Delta_ Delta Loop Map-1.png`), traced over and over until they matched. The highway loop is hand-traced. The county and dirt roads come from the image's beige roads (found by [trace_reference_roads.py](trace_reference_roads.py), saved in [delta-loop-roads.json](delta-loop-roads.json), then joined by hand). [delta-loop-road-check.jpg](delta-loop-road-check.jpg) draws our roads over the image: red is the highway, yellow is county roads, cyan is dirt roads, white outlines are the location boundaries. The rivers, lakes and bay are traced from the image's blue-green water too ([delta-loop-water.json](delta-loop-water.json)), with gaps hidden by trees joined up. Bridges sit where the image shows them.

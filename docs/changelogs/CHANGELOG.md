@@ -4,6 +4,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added a Swamp Crossing planning map on a Delta Loop style grid (A–M by 1–10), generated from the game's own plan. It marks eight mission bases, reserved room to grow, the four buildings still missing and the open placement questions. Notes in mission-bases.md.
 - Added a research note on the Hometown Heat reference game: its systems, a reading of the six screenshots, and which ideas to consider or leave.
 
 - District roads now stage physical backup. A municipal unit and a motor unit join a pursuit on their own and trail the suspect from behind. B calls a county SUV and a state trooper, who arrive later from road ends out of view and close the road ahead of the suspect. Civilians pull over for sirens, and every unit stands down and leaves after the stop.

@@ -48,6 +48,8 @@ A top-down plan of [The Last Delivery](../../../../story/chapter-01-the-last-del
 - **Dashed shapes** are proposals, with rough positions to adjust in play.
 - The **alley chase** is part of [Chapter One](../../../../story/chapter-01-the-last-delivery/plan.md#the-alley-chase) and runs as five separate encounters.
 
+Swamp Crossing, the next town south, has its own [planning map](../../swamp-crossing/maps/swamp-crossing-map.html).
+
 ## Suggested order
 
 1. Back alley and the gaps between buildings.

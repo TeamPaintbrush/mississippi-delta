@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swamp Crossing · planning map</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#1b211d;color:#f1e8d0;font:14px/1.4 "Segoe UI",Arial,sans-serif}
+a{color:#e8b84b}
+h1{margin:6px 0 4px;font-size:26px}
+p{margin:4px 0}
+.top a{margin-right:14px}
+.toggles label{margin-right:14px;white-space:nowrap}
+.wrap{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start;margin-top:10px}
+.side{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:4px}
+.side b{display:block;margin:10px 0 4px}
+.btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#262e29;color:#f1e8d0;border:1px solid #3a463f;border-left-width:6px;padding:6px 8px;margin:0 0 4px;cursor:pointer;font:inherit}
+.btn:hover,.btn.on{background:#34403a}
+.btn small{display:block;color:#b8b49c}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;color:#fff;font-weight:bold;font-size:13px}
+.card{background:#232b26;border:1px solid #3a463f;padding:10px;margin-top:8px}
+.card b{display:inline;margin:0}
+.card h3{margin:0 0 4px;font-size:17px}
+.card h4{margin:10px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#e8b84b}
+.card ul{margin:2px 0;padding-left:18px}
+.chip{display:inline-block;padding:0 6px;border-radius:9px;font-size:11px;margin-left:4px;color:#1b211d}
+.built,.existing{background:#c0562f;color:#fff}.proposed,.to{background:#e8a33a}.prop{background:#c59237}
+.svgbox{border:2px solid #4b2a1d;background:#d3d99f;overflow:hidden}
+svg{display:block;width:100%;height:auto;cursor:crosshair}
+.dim .base:not(.on){opacity:.18}
+.dim .reserve{opacity:.35}
+.lotname{pointer-events:none}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid #3a463f;padding:2px 4px;text-align:left}td.n,th.n{text-align:right}
+.note{color:#b8b49c;font-size:12px}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}.side{position:static;max-height:none}}
+</style></head><body>
+<p class="top"><a href="../../../maps/delta-loop-map.html">◀ Delta Loop: all six locations</a><a href="../swamp-crossing.md">Swamp Crossing notes</a><a href="../mission-bases.md">Mission bases</a><a href="../../bayou-main-street/maps/swamp-town-map.html">Bayou Main Street, spread out</a></p>
+<h1>Swamp Crossing · planning map</h1>
+<p>The playable town on a planning grid (columns A–M, rows 1–10, one block per cell). Solid shapes are built today. Amber dashed shapes are structures the plan needs but the town does not have yet. Hatched boxes are room kept for bases to grow. <b>Click a base, a reserve or any cell.</b> Hover lots for names.</p>
+<p class="toggles"><label><input type="checkbox" checked data-g="trees"> Trees</label><label><input type="checkbox" checked data-g="grid"> Grid</label><label><input type="checkbox" checked data-g="cells"> Districts</label><label><input type="checkbox" checked data-g="bases"> Mission bases</label><label><input type="checkbox" checked data-g="reserve"> Reserved room</label><label><input type="checkbox" checked data-g="labels"> Labels</label></p>
+<div class="wrap"><div class="side" id="side"></div><div class="svgbox" id="box">__SVG__</div></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),svg=document.getElementById('map'),side=document.getElementById('side'),box=document.getElementById('box')
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
+document.querySelectorAll('[data-g]').forEach(c=>c.onchange=()=>document.getElementById(c.dataset.g).style.display=c.checked?'':'none')
+let html='<b>Mission bases</b>'
+for(const b of D.bases)html+=`<button class="btn" style="border-left-color:${b.color}" data-base="${b.id}"><span class="badge" style="background:${b.color}">${b.id}</span><span>${esc(b.name)}<small>${esc(b.stage)} · ${esc(b.cells)}</small></span></button>`
+html+='<b>Room kept to grow</b>'
+for(const r of D.reserves)html+=`<button class="btn" style="border-left-color:${r.color}" data-reserve="${r.id}"><span>${esc(r.name)}<small>${r.cells[0]}–${r.cells[1]} · ${r.kind==='build'?'buildings allowed':r.kind==='water'?'boats only':'highway corridor'}</small></span></button>`
+const s=D.summary
+html+=`<b>Room check</b><div class="card"><p>${s.lots} lots are built. ${s.doc_on_lots} of the 40 planned structures already have a lot. <b style="display:inline">${s.free}</b> lots are free for new missions.</p><table><tr><th>District</th><th class="n">Lots</th><th class="n">Used</th><th class="n">Free</th></tr>${Object.entries(s.districts).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.lots}</td><td class="n">${v.doc}</td><td class="n">${v.lots-v.doc}</td></tr>`).join('')}</table>`
+html+=`<h4 style="margin:8px 0 2px;color:#e8b84b;font-size:12px">STILL NEEDS A BUILDING</h4><ul style="margin:0;padding-left:18px">${D.needs.map(n=>`<li>${esc(n.struct)} · ${esc(n.area)} · ${n.cell} <span class="chip ${n.status==='to add'?'to':'proposed'}">${n.status}</span></li>`).join('')}</ul></div><div id="info"></div>`
+side.innerHTML=html
+const info=document.getElementById('info')
+function clear(){svg.parentElement.classList.remove('dim');svg.querySelectorAll('.base.on').forEach(e=>e.classList.remove('on'));side.querySelectorAll('.btn.on').forEach(e=>e.classList.remove('on'));document.getElementById('pick').setAttribute('display','none')}
+function showBase(id){
+  clear();const b=D.bases.find(x=>x.id===id),g=svg.querySelector(`[data-base="${id}"]`)
+  g.classList.add('on');box.classList.add('dim');side.querySelector(`[data-base="${id}"]`).classList.add('on')
+  const rows=b.structures.map(t=>`<li>${esc(t.name||t.struct)} <span class="chip ${t.status}">${t.status}</span> <span class="note">${t.cell}</span><br><span class="note">${esc(t.role)}</span></li>`).join('')
+  info.innerHTML=`<div class="card"><h3 style="color:${b.color}">${b.id} · ${esc(b.name)}</h3><p class="note">${esc(b.stage)} · cells ${esc(b.cells)} · ${Math.round(b.area_m2).toLocaleString()} m² reserved · ${b.lots} lots, ${b.used} used, ${b.free} free</p>
+  <h4>Structures planned</h4>${rows?`<ul>${rows}</ul>`:`<p>${esc(b.struct)}</p>`}
+  <h4>The obstacle</h4><p>${esc(b.obstacle)}</p><h4>Ways past</h4><p>${esc(b.ways)}</p><h4>Room</h4><p>${esc(b.room)}</p><h4>To grow</h4><p>${esc(b.grow)}</p></div>`
+  g.scrollIntoView({block:'center',behavior:'smooth'})
+}
+function showReserve(id){
+  clear();const r=D.reserves.find(x=>x.id===id);side.querySelector(`[data-reserve="${id}"]`).classList.add('on')
+  info.innerHTML=`<div class="card"><h3 style="color:${r.color}">Reserved · ${esc(r.name)}</h3><p class="note">${r.cells[0]}–${r.cells[1]} · ${r.kind==='build'?'buildings allowed':r.kind==='water'?'boats only, no buildings':'highway corridor'}</p><p>${esc(r.text)}</p></div>`
+  svg.querySelector(`[data-reserve="${id}"]`).scrollIntoView({block:'center',behavior:'smooth'})
+}
+side.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b)return;b.dataset.base?showBase(b.dataset.base):showReserve(b.dataset.reserve)})
+svg.addEventListener('click',e=>{
+  const r=svg.getBoundingClientRect(),k=svg.viewBox.baseVal.width/r.width,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k
+  const c=Math.floor(px/(D.grid.cw*D.grid.s)),w=Math.floor(py/(D.grid.ch*D.grid.s)),a=String.fromCharCode(65+c)+(w+1),cell=D.cells[a]
+  if(!cell)return;clear()
+  const p=document.getElementById('pick');p.setAttribute('x',c*D.grid.cw*D.grid.s);p.setAttribute('y',w*D.grid.ch*D.grid.s);p.setAttribute('width',D.grid.cw*D.grid.s);p.setAttribute('height',D.grid.ch*D.grid.s);p.removeAttribute('display')
+  const x0=cell.x0,z0=cell.z0,bases=D.bases.filter(b=>b.rects.some(q=>q[0]<x0+96&&q[2]>x0&&q[1]<z0+80&&q[3]>z0))
+  info.innerHTML=`<div class="card"><h3>Cell ${a}</h3><p class="note">x ${x0} to ${x0+96} m, z ${z0} to ${z0+80} m</p><p><b style="display:inline">${esc(cell.label)}</b>${cell.kind==='built'?' · built':''}</p>
+  ${cell.lots!==undefined?`<p>${cell.lots} lots · ${cell.doc} planned structures · ${cell.lots-cell.doc} free</p>`:''}
+  ${cell.named&&cell.named.length?`<p class="note">${cell.named.map(esc).join(', ')}</p>`:''}
+  ${bases.length?`<p>Inside base: ${bases.map(b=>`<b style="display:inline;color:${b.color}">${b.id} ${esc(b.name)}</b>`).join(', ')}</p>`:''}
+  ${cell.reserve_name?`<p><b style="display:inline">Reserved · ${esc(cell.reserve_name)}</b><br>${esc(cell.reserve_text)}</p>`:''}</div>`
+})
+</script></body></html>

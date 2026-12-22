@@ -112,6 +112,10 @@ From the older [road network plan](../../road-network/README.md). They are layou
 - [Map 07, Ghost Hamlet](../../road-network/images/07-ghost-hamlet.png): abandoned houses, a broken road and a deliberate closure. Use for the sunken quarter (proposed, not decided).
 - Map 08, Bayou Ferry (not yet illustrated): ferry ramps, a bait shop and a half-sunk barge. A candidate for the boat route to the hunting lodge.
 
+## Map and mission base space
+
+A [planning map](maps/swamp-crossing-map.html) puts the town on a grid like the Delta Loop concept and keeps room for each stage's base to grow. See [mission bases](mission-bases.md) for the room check and open questions.
+
 ## Play
 
 - **Who can catch you:** mostly the Gator Boys.

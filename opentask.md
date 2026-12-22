@@ -3,6 +3,7 @@
 ## Recent map and vehicle work
 
 - [x] Connect Gin Road to a larger Swamp Crossing and Bayou Point exterior study with a local map.
+- [ ] Decide Swamp Crossing mission base placement from the [planning map](docs/world/locations/swamp-crossing/mission-bases.md): school bus spot, ghost hamlet side, lodge size, and the four missing buildings.
 - [ ] Drive through Swamp Crossing on target hardware and review performance, storefront readability and transitions at both ends of the causeway.
 
 - [x] Review the interceptor and passing traffic in a staged rainy street render and polish lighting, glass and storm flashes.
