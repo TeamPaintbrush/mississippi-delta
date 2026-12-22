@@ -1,12 +1,10 @@
 import {fuelPaused} from './duty.js'
-import {columns,rows,junctions,distance,move,along,inExit,exits,kinds,reaches} from './grid.js'
+import {columns,rows,junctions,distance,move,along,street,clearRoad,exits,kinds,reaches} from './grid.js'
 import {dispatchBackup} from './backup.js'
 // Positions are metres, x east and z south. All roads are two-way.
 export {columns,rows,junctions,distance,kinds}
 export const green=(p,t)=>Math.floor((t+Math.abs(p.x+p.z)/16)/6)%2===0
 export const lots=[1,2,3,4].map((id,i)=>({id,x:-31+i*20,z:-4,angle:0,speed:0}))
-const street=(x,z)=>(Math.abs(x)<52.8&&Math.abs(z)<36.8&&
-  (columns.some(c=>Math.abs(c-x)<4.8)||rows.some(r=>Math.abs(r-z)<4.8)))||inExit(x,z)
 // Cars have a bumper at each end. Long vehicles add spots along the body.
 const bumpers=a=>{
   const half=a.reach??1.34,marks=half>2?[-1,-.5,0,.5,1]:[-1,1]
@@ -43,7 +41,9 @@ export function roads(duty){
     motorist([[-50,-34],[50,-34],[50,34],[-50,34]],12,8,kinds.bike),
     motorist([[-14,30],[-14,-2],[-50,-2],[-50,30]],52,4,kinds.farmPickup),
     motorist([[18,30],[18,-2],[-18,-2],[-18,30]],70,5,kinds.olderSedan),
-    motorist([[46,-2],[46,30],[14,30],[14,-2]],10,4.5,kinds.bus)
+    motorist([[46,-2],[46,30],[14,30],[14,-2]],10,4.5,kinds.bus),
+    motorist([[-50,-34],[50,-34],[50,34],[-50,34]],226,5,kinds.tow),
+    motorist([[18,30],[18,-2],[-18,-2],[-18,30]],112,5.5,kinds.ambulance)
   ]
   const state={car,traffic,lights:false,t:0,notice:'',timer:0,follow:0,remaining:0,stop:null,backup:[]}
   const backup=dispatchBackup(state,{car,traffic,tell:text=>tell(text)})
@@ -53,6 +53,9 @@ export function roads(duty){
   function pursuit(){
     if(b.ride||state.target||state.stop||distance(car,{x:-34,z:2})>8)return false
     state.target=motorist(circuit,26,8,5)
+    state.lastSeen={x:state.target.x,z:state.target.z}
+    state.searching=false
+    state.unseen=0
     state.remaining=55
     state.lights=true
     traffic.push(state.target)
@@ -85,7 +88,8 @@ export function roads(duty){
       if(near>30)a.seen[e.id]=false
       if(a.seen[e.id]||a.points!==a.loop||distance(a.points[a.next],e.at)>.01||near>24)continue
       a.seen[e.id]=true
-      const leave=e.id==='ramp'?backup.blockers().length>0||state.backup.length>=3:distance(car,a)<16
+      const leave=e.id==='ramp'?backup.blockers().length>0||state.backup.length>=3:
+        e.id==='yard'?distance(car,a)<16&&!state.lights:distance(car,a)<16
       if(!leave)continue
       a.points=e.points.map(q=>({...q}));a.next=0;a.once=true;a.done=false;a.exit=e
       tell('Suspect is cutting through '+e.name)
@@ -157,14 +161,23 @@ export function roads(duty){
     if(fuel>=35){fuel-=35;if(!fuelPaused)duty.spend('drive')}
     if(s.target&&!s.stop){
       s.remaining-=dt
-      s.follow=s.lights&&distance(car,s.target)<11?s.follow+dt:0
+      const sight=distance(car,s.target)<34&&clearRoad(car,s.target)
+      if(sight||s.backup.some(u=>distance(u,s.target)<26&&clearRoad(u,s.target))){
+        if(s.searching)tell('Dispatch · Visual contact restored')
+        s.lastSeen={x:s.target.x,z:s.target.z}
+        s.unseen=0;s.searching=false
+      }else if((s.unseen+=dt)>3&&!s.searching){
+        s.searching=true
+        tell('Lost sight · Check the last reported position')
+      }
+      s.follow=s.lights&&sight&&distance(car,s.target)<11?s.follow+dt:0
       if(s.follow>=2)s.stop=s.target
       else if(s.remaining<=0){
         traffic.splice(traffic.indexOf(s.target),1)
         s.target=null;s.follow=0;tell('Lost sight · Return to the station to retry')
       }
     }
-    if(hunting&&!(s.target&&!s.stop)){hunting=false;backup.standDown()}
+    if(hunting&&!(s.target&&!s.stop)){hunting=false;s.searching=false;backup.standDown()}
   }
   function interact(){
     if(!state.stop&&!state.target&&state.lights){

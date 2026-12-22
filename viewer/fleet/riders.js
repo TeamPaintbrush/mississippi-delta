@@ -3,6 +3,7 @@ import {box,round,mark} from './parts.js'
 import {batchRigid} from '../town/batch.js'
 import {bloom,beacon,contactShadow} from './road-light.js'
 import {vehicle} from './vehicles.js'
+import {wrecker} from './wrecker.js'
 
 // Road models for the district grid. Both match vehicle(): tail at -x, nose at +x,
 // and update(time,speed,dt,night,lights,reduced,controls,wet).
@@ -115,5 +116,23 @@ export function bus(spec){
 
 // One entry point for every road model, picked by the spec's kind.
 export function roadVehicle(spec){
+  if(spec[1]==='tow')return wrecker()
+  if(spec[1]==='ambulance'){
+    const model=vehicle([spec[0],'van',...spec.slice(2)])
+    const boxBody=new T.Group()
+    model.root.add(boxBody)
+    box(boxBody,0xe6e6da,-.91,1.69,0,2.83,1.77,1.98,.06)
+    for(const s of [-1,1]){
+      box(boxBody,0xb4292f,-.91,1.17,s*.995,2.82,.2,.03)
+      box(boxBody,0x86242b,-.91,2.48,s*.996,2.73,.11,.03)
+      box(boxBody,0x8d928e,-2.34,1.55,s*.45,.04,1.37,.84)
+      box(boxBody,0x192839,-2.37,1.81,s*.45,.04,.54,.65)
+      mark(boxBody,'COUNTY EMS','#193562',-.89,1.86,s*1.012,2.37,.48,s<0?Math.PI:0)
+    }
+    for(const angle of [0,Math.PI/3,-Math.PI/3])
+      box(boxBody,0x195098,-.91,2.59,0,1.56,.025,.36).rotation.y=angle
+    batchRigid(boxBody)
+    return model
+  }
   return spec[1]==='bike'?motorcycle(spec):spec[1]==='bus'?bus(spec):vehicle(spec)
 }

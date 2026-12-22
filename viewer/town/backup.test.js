@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {roads,crash} from './roads.js'
 import {shift} from './shift.js'
-import {kinds,distance,exits} from './grid.js'
-import {roster} from './backup.js'
+import {kinds,distance,exits,clearRoad} from './grid.js'
+import {roster,approach} from './backup.js'
 
 function precinct(){
   const db=new Map()
@@ -28,7 +28,7 @@ function run(sim,seconds,{each,call,gap}={}){
 
 test('everyday traffic includes a bus, a motorcycle and work vehicles',()=>{
   const sim=roads(precinct()),kindsSeen=new Set(sim.state.traffic.map(a=>a.kind))
-  for(const k of [kinds.bus,kinds.bike,kinds.workVan,kinds.farmPickup,kinds.olderSedan])assert.ok(kindsSeen.has(k),'kind '+k)
+  for(const k of [kinds.bus,kinds.bike,kinds.workVan,kinds.farmPickup,kinds.olderSedan,kinds.tow,kinds.ambulance])assert.ok(kindsSeen.has(k),'kind '+k)
   assert.ok(sim.state.traffic.find(a=>a.kind===kinds.bus).reach>2)
 })
 test('a bus is hit along its whole body, not just at the ends',()=>{
@@ -117,5 +117,39 @@ test('the officer can drive the levee road and the service road',()=>{
     for(let i=0;i<60;i++)sim.tick(.05,{throttle:1,steer:0,brake:false})
     assert.ok((car.x-x)*dx+(car.z-z)*dz>6,'blocked at '+x+','+z)
   }
-  assert.equal(exits.length,2)
+  assert.equal(exits.length,3)
+})
+
+test('a close cruiser with lights off prompts a freight yard detour and westbound rejoin',()=>{
+  const sim=roads(precinct()),s=sim.state
+  sim.pursuit()
+  s.lights=false
+  let yard=false,rejoined=false
+  run(sim,19,{gap:13,each:()=>{
+    if(s.target.x>60&&s.target.exit?.id==='yard')yard=true
+    if(yard&&!s.target.exit&&s.target.angle===Math.PI)rejoined=true
+  }})
+  assert.ok(yard&&rejoined)
+})
+test('dispatch freezes the last reported position until visual contact returns',()=>{
+  const sim=roads(precinct()),s=sim.state
+  sim.pursuit()
+  Object.assign(s.car,{x:-50,z:30})
+  run(sim,3.2)
+  assert.ok(s.searching)
+  const last={...s.lastSeen}
+  run(sim,.6)
+  assert.deepEqual(s.lastSeen,last)
+  run(sim,.1,{gap:14})
+  assert.ok(!s.searching)
+  assert.equal(s.lastSeen.x,s.target.x)
+})
+test('all exits and backup approaches stay on drivable ground',()=>{
+  for(const e of exits){
+    assert.deepEqual(e.at,e.points[0])
+    for(const pts of [e.points,approach({x:16,z:32},e.points[2])]){
+      if(pts!==e.points)assert.deepEqual(pts.at(-1),e.points[2])
+      for(let i=1;i<pts.length;i++)assert.ok(clearRoad(pts[i-1],pts[i]))
+    }
+  }
 })

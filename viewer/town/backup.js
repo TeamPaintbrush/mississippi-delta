@@ -1,4 +1,23 @@
-import {distance,along,move,nodeOf,route,lanePath,entries,upcoming,junctions,exits,kinds,reaches} from './grid.js'
+import {distance,along,move,nodeOf,route,lanePath,entries,upcoming,junctions,exits,kinds,reaches,clearRoad,street} from './grid.js'
+
+// Keep a unit on the pavement even when a route starts between junctions.
+const corners=[...junctions,...exits.flatMap(e=>e.points)]
+const links=new Map(corners.map(a=>[a,corners.filter(b=>a!==b&&clearRoad(a,b))]))
+export function approach(from,to){
+  const start={x:from.x,z:from.z},end={x:to.x,z:to.z}
+  if(clearRoad(start,end))return [start,end]
+  const via=new Map(),queue=[]
+  for(const p of corners)if(clearRoad(start,p)){via.set(p,start);queue.push(p)}
+  for(const p of queue){
+    if(clearRoad(p,end)){
+      const path=[end]
+      for(let q=p;q;q=via.get(q))path.unshift(q)
+      return path
+    }
+    for(const q of links.get(p))if(!via.has(q)){via.set(q,p);queue.push(q)}
+  }
+  return [start,start]
+}
 
 // Physical backup for a district pursuit. Local units join on their own. County and
 // state units come only after the officer calls for them with B, and arrive in stages.
@@ -19,9 +38,11 @@ export function dispatchBackup(s,{car,traffic,tell}){
   function entryFor(goal){
     let best=null,score=Infinity
     for(const e of entries){
-      if(distance(e,car)<MIN_VIEW||(s.target&&distance(e,s.target)<24))continue
+      if(distance(e,car)<MIN_VIEW+2||(s.target&&distance(e,s.target)<24))continue
       if([...traffic,...units].some(o=>distance(o,e)<9))continue
-      const gap=Math.abs(e.x-goal.x)+Math.abs(e.z-goal.z)
+      const lane=along(car,e)
+      const conflict=lane.side<5&&lane.ahead>0&&car.speed>2
+      const gap=Math.abs(e.x-goal.x)+Math.abs(e.z-goal.z)+(conflict?35:0)
       if(gap<score){score=gap;best=e}
     }
     return best
@@ -57,7 +78,7 @@ export function dispatchBackup(s,{car,traffic,tell}){
   function spawn(item){
     if(item.role==='block'){
       const q=blockPoint()
-      if(!q)return spawn({...item,role:'follow'})
+      if(!q)return spawn({...item,role:'follow',call:item.kind===kinds.county?'County 08 joining the pursuit':'State 71 joining the pursuit'})
       const entry=entryFor(q)
       if(!entry)return false
       const goal=nodeOf(q),spot=slot(q,item.slot)
@@ -65,9 +86,10 @@ export function dispatchBackup(s,{car,traffic,tell}){
       u.blockAngle=q.angle+Math.PI/2
       units.push(u)
     }else{
-      const entry=entryFor(s.target||car)
+      const target=s.searching?s.lastSeen:s.target
+      const entry=entryFor(target)
       if(!entry)return false
-      units.push(build(entry,route([entry.i,entry.j],nodeOf(s.target)),item.kind,'follow'))
+      units.push(build(entry,route([entry.i,entry.j],nodeOf(target)),item.kind,'follow'))
     }
     tell(item.call)
     return true
@@ -76,8 +98,18 @@ export function dispatchBackup(s,{car,traffic,tell}){
   function follow(u){
     const t=s.target
     if(!t)return
+    if(s.searching||t.once){
+      if(s.t<(u.replan??0))return
+      u.replan=s.t+1
+      // Approaching head-on, keep to the opposite lane until the target passes.
+      const lead=along(t,u).ahead>0
+      const aim=lead?{x:t.x-4*Math.sin(t.angle),z:t.z+4*Math.cos(t.angle)}:t
+      u.points=approach(u,s.searching?s.lastSeen:street(aim.x,aim.z)?aim:t)
+      u.next=1;u.done=false;u.trailing=true
+      return
+    }
     // Only tail the suspect once behind it. Until then, head for the junction it just passed.
-    if(distance(u,t)<30&&along(t,u).ahead<-3){
+    if(distance(u,t)<30&&along(t,u).ahead<-3&&clearRoad(u,t.points[t.next])){
       if(!u.done&&s.t<(u.replan??0))return
       u.replan=s.t+1
       const pts=[{x:u.x,z:u.z}]
@@ -85,8 +117,7 @@ export function dispatchBackup(s,{car,traffic,tell}){
       u.points=pts;u.next=1;u.once=true;u.done=false;u.trailing=true
     }else if(u.done||u.trailing){
       const behind=junctions.filter(p=>along(t,p).ahead<-4).sort((a,b)=>distance(a,t)-distance(b,t))[0]
-      const goal=nodeOf(behind??t),nodes=route(nodeOf(u),goal)
-      u.points=nodes.length>1?lanePath(nodes):[{x:u.x,z:u.z},{x:t.x,z:t.z}]
+      u.points=approach(u,behind&&distance(u,behind)>3?behind:t)
       u.next=1;u.once=true;u.done=false;u.trailing=false
     }
   }
@@ -106,8 +137,7 @@ export function dispatchBackup(s,{car,traffic,tell}){
   function leave(u){
     let best=null,score=Infinity
     for(const e of entries){const g=Math.abs(e.x-u.x)+Math.abs(e.z-u.z);if(g<score){score=g;best=e}}
-    const nodes=route(nodeOf(u),[best.i,best.j])
-    u.points=lanePath([{x:u.x,z:u.z},...nodes,{x:best.x,z:best.z}])
+    u.points=approach(u,best)
     u.next=1;u.once=true;u.done=false;u.left=true
     u.angle=Math.atan2(u.points[1].z-u.z,u.points[1].x-u.x)
   }
@@ -124,12 +154,20 @@ export function dispatchBackup(s,{car,traffic,tell}){
     const t=s.target
     let want=u.cruise
     if(u.mode==='follow'&&t){
-      const gap=distance(u,t)
+      const gap=distance(u,s.searching?s.lastSeen:t)
       want=gap>20?u.cruise+2:gap>9?t.speed+1.5:t.speed*.9
     }
     if(blocked(u))want=0
     u.speed+=Math.max(-dt*14,Math.min(dt*6,want-u.speed))
-    move(u,u.speed*dt)
+    // At converging junctions a unit can cross another unit's side without
+    // entering its forward braking cone. Reserve the next position first.
+    const next={...u}
+    move(next,u.speed*dt)
+    if(units.some(o=>o!==u&&distance(o,next)<2.8&&distance(o,next)<distance(o,u))){
+      u.speed=0
+      return
+    }
+    Object.assign(u,next)
     if(!u.done)return
     if(u.mode==='block'){
       u.mode='holding';u.angle=u.blockAngle;u.speed=0
@@ -159,7 +197,7 @@ export function dispatchBackup(s,{car,traffic,tell}){
       for(const u of units){
         if(u.mode==='release')continue
         u.leaveAt=s.t+(u.mode==='holding'?7:3)
-        u.mode='release';u.left=false
+        u.mode='release';u.left=false;u.siren=false
       }
       began=null
     },

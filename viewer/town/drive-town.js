@@ -1,8 +1,9 @@
 import {playerMusic} from '../music/player.js'
 import {guidance} from './guidance.js'
 import * as T from 'three'
-import {fleet,crewCars,stateTrooper,olderSedan,workVan,farmPickup,countyBus,delivery,patrolBike} from '../fleet/vehicles.js'
+import {fleet,crewCars,stateTrooper,olderSedan,workVan,farmPickup,countyBus,delivery,patrolBike,towTruck,ambulance} from '../fleet/vehicles.js'
 import {roadVehicle} from '../fleet/riders.js'
+import {roadLight} from '../fleet/road-light.js'
 import {exits,inExit} from './grid.js'
 import {box,mark} from '../fleet/parts.js'
 import {batchRigid} from './batch.js'
@@ -104,20 +105,30 @@ export function driveTown(scene,renderer){
   piece(0x77716a,48,-.04,-60.8,6,.1,3.2)
   piece(0x2f4a52,48,-.16,-69,18,.1,13)
   mark(lot,'BOAT RAMP','#e2d3b2',48,.1,-42,6.4,1.1,0,true)
+  mark(lot,'MILL RD','#e2d3b2',-60,.1,-16,5.2,1.2,0,true)
+  mark(lot,'FREIGHT','#e2d3b2',64,.1,-14,7,1.4,0,true)
+  for(const z of [-20,-8]){
+    piece(0x844433,55.5,1.2,z,4,2.4,9)
+    for(let i=-4;i<=4;i++)piece(0x64372a,55.5,2.44,z+i,4,.1,.16)
+  }
   batchRigid(lot)
   const specs=[fleet[0],...['sedan','suv','truck','van'].map((type,i)=>[garages[i+1],type,[0x826044,0xc1ad83,0x375865,0x596451][i],0x49413b,'','',-1]),[crewCars[3][0],'sedan',0x826044,0x383738,'','',3]]
   specs[kinds.olderSedan]=olderSedan;specs[kinds.workVan]=workVan;specs[kinds.farmPickup]=farmPickup
   specs[kinds.bike]=delivery;specs[kinds.bus]=countyBus
+  specs[kinds.tow]=towTruck;specs[kinds.ambulance]=ambulance
   specs[kinds.municipal]=fleet[1];specs[kinds.county]=fleet[2];specs[kinds.state]=stateTrooper;specs[kinds.patrolBike]=patrolBike
   const models=new Map()
   function draw(a,id,dt,night,controls){
     if(!models.has(a)){
       const m=roadVehicle(specs[id])
+      if(a===car||a.siren)m.spill=roadLight(m.root,true)
       models.set(a,m);scene.add(m.root)
     }
     const m=models.get(a)
     m.root.position.set(a.x,.08,a.z);m.root.rotation.y=-a.angle
-    m.update(s.t,a.speed,dt,night,a===car?s.lights:!!a.siren,reduce,controls)
+    const lights=a===car?s.lights:!!a.siren
+    m.update(s.t,a.speed,dt,night,lights,reduce,controls,life.rain)
+    m.spill?.(s.t,night,life.rain,lights,reduce,controls?.brake)
   }
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
   const ctx=el('canvas').getContext('2d')
@@ -133,6 +144,11 @@ export function driveTown(scene,renderer){
     for(const e of exits){ctx.moveTo(112+e.at.x*k,76+e.at.z*k);for(const p of e.points)ctx.lineTo(112+p.x*k,76+p.z*k)}
     ctx.stroke()
     for(const a of [...lots,...s.traffic,...s.backup,car]){
+      if(a===s.target&&s.searching){
+        ctx.strokeStyle='#ffb452';ctx.beginPath()
+        ctx.arc(112+s.lastSeen.x*k,76+s.lastSeen.z*k,9,0,7);ctx.stroke()
+        continue
+      }
       ctx.fillStyle=a===car?'#ffcb61':a===s.target||a===s.stop?'#ff6551':s.backup.includes(a)?'#6aa8ff':s.lights&&a===s.traffic[0]?'#f09d68':lots.includes(a)?'#72bba5':'#bbb5a7'
       ctx.beginPath();ctx.arc(112+a.x*k,76+a.z*k,a===car||a===s.target?4:2,0,7);ctx.fill()
     }
@@ -200,11 +216,12 @@ export function driveTown(scene,renderer){
     const next=junctions.find(p=>distance(car,p)<12&&((p.x-car.x)*Math.cos(car.angle)+(p.z-car.z)*Math.sin(car.angle))>0)
     const signal=next?(green(next,s.t)===(Math.abs(Math.cos(car.angle))>.7)?'GREEN':'RED'):''
     el('footer .eyebrow').textContent=(s.lights?'EMERGENCY LIGHTS   /   ':'')+(signal||'DISTRICT ROUTE')
-    el('footer strong').textContent=s.timer?s.notice:s.stop?'Brake near the sedan · E for curbside handoff':s.target?
+    el('footer strong').textContent=s.timer?s.notice:s.stop?'Brake near the sedan · E for curbside handoff':s.searching?
+      'Search last sighting · '+Math.ceil(s.remaining)+' s · '+s.backup.length+' backup':s.target?
       'Pursuit · '+Math.ceil(distance(car,s.target))+' m · Hold within 11 m for 2 s · '+Math.ceil(s.remaining)+' s · '+s.backup.length+' backup'+(sim.backupCalled()?'':' · B county and state'):
       b.ride?'Personal vehicle · Esc to return':s.lights?'E behind brown sedan · Traffic stop':'P pursuit at station · Green dots are parked cars'
-    const dest=s.stop||s.target||(!b.ride?{x:-34,z:2}:null)
-    const goal=s.stop?'Approach the stopped vehicle':s.target?'Follow the suspect with lights on':b.ride?'Explore the district':'Sheriff’s office · P to start a pursuit'
+    const dest=s.stop||(s.searching?s.lastSeen:s.target)||(!b.ride?{x:-34,z:2}:null)
+    const goal=s.stop?'Approach the stopped vehicle':s.searching?'Search last sighting':s.target?'Follow the suspect with lights on':b.ride?'Explore the district':'Sheriff’s office · P to start a pursuit'
     el('#roadGuide').textContent=goal+(dest?' · '+Math.ceil(distance(car,dest))+' m':'')
     const called=input.consume('objective')
     if(called)el('aside').hidden=el('footer').hidden=!el('aside').hidden
