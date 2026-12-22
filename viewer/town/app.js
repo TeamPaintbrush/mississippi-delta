@@ -11,6 +11,7 @@ import {investigation} from "./boards.js"
 import {playRun} from './play-run.js'
 import {combat} from '../combat/game.js'
 import {fleet} from '../fleet/vehicles.js'
+import {beacon} from '../fleet/road-light.js'
 import {advanceTraffic,drive,exitPoint,clearLane,carPoint} from './patrol.js'
 import {dispatch} from './dispatch.js'
 import {visitors,roomLighting} from './visitors.js'
@@ -879,8 +880,8 @@ function loop(now){
     if(!indoors)life.observe(player,signal===2)
     incidentScene(dt,time,life,sky,nearby,indoors,reduced.checked)
     for(const person of nearby)if(person.memory)life.remember(person.id,person.memory)
-    world.unitLights(time,dt,night,signal>0,reduced.checked,controls,wet,driving)
-    spill.intensity=signal?9:0
+    world.unitLights(time,dt,night,signal>0,reduced.checked,controls,wet,driving,car.speed,wagon.speed)
+    spill.intensity=signal?8*beacon(time,Math.floor(time*4)%2,reduced.checked):0
     spill.color.setHex(reduced.checked?0x9b96ff:Math.floor(time*4)%2?0xff2822:0x254aff)
     beam.intensity=driving?night*54:0
     audio.engine(time,Math.abs(cruiser.speed),driving,signal===2)

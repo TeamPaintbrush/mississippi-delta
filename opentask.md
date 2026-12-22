@@ -1,5 +1,7 @@
 # Open tasks
 
+- [x] Review the interceptor and passing traffic in a staged rainy street render and polish lighting, glass and storm flashes.
+
 - [x] Add two selectable patrol vehicles, a civilian coupe, overhead markings and rain-sensitive road lighting.
 - [ ] Review moving headlights and emergency lights on town streets at night on the target PC.
 

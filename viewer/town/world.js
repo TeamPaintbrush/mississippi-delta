@@ -456,8 +456,10 @@ export function makeWorld(scene,expanded=false){
     cruiser.w=unit.width
   }
   selectUnit(0)
-  function unitLights(t,dt,night,on,reduced,controls,wet=0,driving=false){
-    unit.update(t,cruiser.speed,dt,night,on,reduced,controls)
+  function unitLights(t,dt,night,on,reduced,controls,wet=0,driving=false,pickupSpeed=0,wagonSpeed=0){
+    unit.update(t,cruiser.speed,dt,driving?night:0,on,reduced,controls,wet)
+    truckModel.update(t,pickupSpeed,dt,night,false,reduced,null,wet)
+    wagonModel.update(t,wagonSpeed,dt,night,false,reduced,null,wet)
     patrolLight(t,driving?night:0,wet,on,reduced,controls&&(controls.brake||controls.throttle*cruiser.speed<0))
     pickupLight(t,night,wet)
     wagonLight(t,night,wet)
@@ -475,12 +477,17 @@ export function makeWorld(scene,expanded=false){
     for(const z of [-10.6,-13.45,-16.3,-19.15])box(-40,.09,z,5.7,.025,.09,'cream')
     car('#5a4740').position.set(-40,.09,-14.8)
   }
-  const pickup=car('#b47037','pickup')
+  const truckModel=vehicle(['Farm pickup','truck',0xb47037,0xd8ba89,'','',-1])
+  const pickup=truckModel.root
+  pickup.scale.x=1
+  root.add(pickup)
   const pickupLight=roadLight(pickup)
   const courier=car('#417672','courier')
   courier.rotation.y=Math.PI
   courier.position.set(90,.04,-4)
-  const wagon=car('#af4532','wagon')
+  const wagonModel=vehicle(['Station wagon','wagon',0xaf4532,0x855038,'','',-1])
+  const wagon=wagonModel.root
+  root.add(wagon)
   const wagonLight=roadLight(wagon)
   wagon.rotation.y=Math.PI
   wagon.position.set(62,.04,-1.9)

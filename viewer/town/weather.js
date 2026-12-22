@@ -1,5 +1,10 @@
 import * as T from 'three'
 const V=new T.Vector3()
+export function stormFlash(age,reduced){
+  if(reduced||age<0||age>1)return 0
+  const echo=age-.19
+  return 2.35*Math.exp(-age*14)+(echo<0?0:1.34*Math.exp(-echo*7))
+}
 export function makeWeather(scene,renderer,world,audio,announce){
   let seed=714
   const random=()=>((seed=seed*16807%2147483647)-1)/2147483646
@@ -91,19 +96,24 @@ export function makeWeather(scene,renderer,world,audio,announce){
   let thunderCount=0
   let nextStorm=14,flashAt=-100,thunderAt=Infinity,horn=false
   let frame=0
-  const warm=new T.Color('#a99e7f'),cool=new T.Color('#253c51')
+  const warm=new T.Color('#a99e7f'),cool=new T.Color('#253c51'),stormTint=new T.Color('#accbff')
   function update(t,dt,player,night,rain,reduced,low,request=false,elevation=0){
     const stormAllowed=rain>.12
     if(stormAllowed&&(t>=nextStorm||request)){
-      if(!reduced){flashAt=t;announce('Lightning over the bayou')}
+      if(!reduced){
+        flashAt=t
+        bolt.position.set(player.x,0,player.z)
+        announce('Lightning over the bayou')
+      }
       thunderAt=t+2.9
       nextStorm=t+24+random()*15
     }
     if(t>=thunderAt){audio.thunder();thunderCount++;announce('Distant thunder');thunderAt=Infinity}
     const since=t-flashAt
-    const flash=since<.1?2.8:since>.19&&since<.29?1.6:0
-    lightning.intensity=reduced?0:flash
-    bolt.visible=!reduced&&since<.3
+    const flash=stormFlash(since,reduced)
+    lightning.intensity=flash
+    bolt.visible=flash>.18
+    bolt.material.opacity=Math.min(.9,flash)
     sun.intensity=3.0*(1-night)+.32
     sun.color.set('#ffd0a0').lerp(new T.Color('#8bb8eb'),night)
     sun.color.lerp(new T.Color('#fff8e7'),elevation)
@@ -112,6 +122,7 @@ export function makeWeather(scene,renderer,world,audio,announce){
     hemi.color.set('#c6cfbf').lerp(new T.Color('#94b6dd'),night)
     fog.color.copy(warm).lerp(cool,night)
     fog.color.lerp(new T.Color(0xb0c8d4),elevation)
+    fog.color.lerp(stormTint,flash*.18)
     fog.density=.008+rain*.004+.002*Math.sin(t*.045)
     scene.background.copy(fog.color)
     sky.position.set(player.x,0,player.z)

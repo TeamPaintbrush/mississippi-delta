@@ -271,6 +271,15 @@ test('both chassis lengths can turn either way at different frame rates',()=>{
   }
 })
 
+test('lightning fades after the return stroke and respects reduced motion',async()=>{
+  const {stormFlash}=await import('./weather.js')
+  assert.ok(stormFlash(0)>stormFlash(.1))
+  assert.ok(stormFlash(.19)>stormFlash(.18))
+  assert.ok(stormFlash(.45)>stormFlash(.7))
+  assert.equal(stormFlash(1.2),0)
+  assert.equal(stormFlash(.19,true),0)
+})
+
 test('road lighting follows turns, rain, braking and reduced motion',async()=>{
   const {Group,Vector3}=await import('three')
   const {roadLight}=await import('../fleet/road-light.js')

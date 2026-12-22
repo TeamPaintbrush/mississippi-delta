@@ -1,5 +1,7 @@
 # Memory
 
+Moving traffic uses fleet geometry. Preserve the separate courier cabin for visitor occupancy. Emergency light timing is shared in viewer/fleet/road-light.js. Reduced motion keeps the beacons steady and suppresses lightning.
+
 The patrol selector has eight units. Highway interceptor 53 and County rescue pickup 26 follow the original six. The Delta coupe is a parked civilian vehicle by the Landing shops. See the [fleet render](../../art/building-review/delta-fleet.png).
 
 East of Bayou, Levee Road starts at x=265 and Cypress Landing starts at x=380. Keep the M map aligned with the street loop in landing.js. The second town is an exterior study with a provisional name.
