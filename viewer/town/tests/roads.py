@@ -1,5 +1,6 @@
 """Exercise the district drive from the packaged duty menu."""
 from pathlib import Path
+from sys import argv
 from shutil import which
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
@@ -32,18 +33,34 @@ with sync_playwright() as pw:
     page.wait_for_function('!!window.roadStudy',polling=100)
     page.keyboard.press('p')
     page.keyboard.press('Tab')
-    page.keyboard.down('w')
-    page.evaluate('tick(37)')
-    assert not errors,errors
-    pointer=page.locator('#guidePointer').bounding_box()
-    assert pointer and pointer['x']+pointer['width']<page.locator('#districtRoads aside').bounding_box()['x'],pointer
-    page.screenshot(path=root/'viewer/town-dist/roads.jpg')
-    page.keyboard.up('w')
-    page.evaluate('tick(41)')
-    page.keyboard.down('Space')
-    page.evaluate('tick(35)')
-    assert page.evaluate('!!roadStudy.state.stop')
-    page.keyboard.up('Space')
+    if '--pit' in argv:
+        page.evaluate('tick()')
+        page.evaluate('''() => {
+          const {car,target}=roadStudy.state
+          Object.assign(target,{speed:8,x:-22,z:2})
+          Object.assign(car,{speed:11,x:-25.4,z:3.7,angle:-.1})
+          tick()
+        }''')
+        assert page.evaluate('roadStudy.state.notice.includes("PIT")')
+        page.evaluate('roadStudy.driverReady.then(()=>true)')
+        page.keyboard.down('Space')
+        page.evaluate('tick(60)')
+        assert page.evaluate('roadStudy.driverReady.then(a=>a.model.visible && roadStudy.state.target.bailed)')
+        page.screenshot(path=root/'viewer/town-dist/pit.jpg')
+        page.keyboard.up('Space')
+    else:
+        page.keyboard.down('w')
+        page.evaluate('tick(37)')
+        assert not errors,errors
+        pointer=page.locator('#guidePointer').bounding_box()
+        assert pointer and pointer['x']+pointer['width']<page.locator('#districtRoads aside').bounding_box()['x'],pointer
+        page.screenshot(path=root/'viewer/town-dist/roads.jpg')
+        page.keyboard.up('w')
+        page.evaluate('tick(41)')
+        page.keyboard.down('Space')
+        page.evaluate('tick(35)')
+        assert page.evaluate('!!roadStudy.state.stop')
+        page.keyboard.up('Space')
     page.keyboard.press('e')
     page.evaluate('tick()')
     page.wait_for_function('window.townStudy?.getState().call===12',polling=100)

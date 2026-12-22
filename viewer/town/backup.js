@@ -1,3 +1,4 @@
+import {slide} from './impacts.js'
 import {distance,along,move,nodeOf,route,lanePath,entries,upcoming,junctions,exits,kinds,reaches,clearRoad,street} from './grid.js'
 
 // Keep a unit on the pavement even when a route starts between junctions.
@@ -191,7 +192,10 @@ export function dispatchBackup(s,{car,traffic,tell}){
           if(!spawned[i]&&clock!==null&&s.t-clock>=item.at&&spawn(item))spawned[i]=true
         })
       }
-      for(const u of units.slice())stepUnit(u,dt)
+      for(const u of units.slice()){
+        if(slide(u,dt))continue
+        if(!u.disabled||u.mode==='release')stepUnit(u,dt)
+      }
     },
     standDown(){
       for(const u of units){

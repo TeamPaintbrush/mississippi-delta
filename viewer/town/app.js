@@ -56,7 +56,7 @@ function loadModels(){
   const loader=new GLTFLoader()
   return Promise.all(['./officer.glb','./investigator.glb'].map(path=>loader.loadAsync(path)))
 }
-if(mission==='roads')driveTown(scene,renderer)
+if(mission==='roads')driveTown(scene,renderer,loadModels)
 else if(mission==='run')await playRun(scene,renderer,loadModels)
 else if(mission==='combat'){
   await combat(scene,renderer,makeWorld,loadModels)

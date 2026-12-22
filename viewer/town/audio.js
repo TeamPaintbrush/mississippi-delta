@@ -56,6 +56,23 @@ export class TownAudio{
     s.buffer=n;f.type='lowpass';f.frequency.value=cutoff;g.gain.value=volume
     s.connect(f).connect(g).connect(this.out);s.start()
   }
+  roadEffects(impact,skid){
+    if(!this.ctx)return
+    const now=this.ctx.currentTime
+    if(impact>1&&(now>=(this.nextCrash??0))){
+      const force=Math.min(1,impact/16)
+      this.nextCrash=now+.14
+      this.chirp(145,.24,5*force,.26)
+      this.noise(.1+force*.18,600+force*2400,.68*force)
+      for(const hz of [460,732,1090])this.chirp(hz,.13+force*.22,force,.58)
+      if(impact>9)this.noise(.38,8500,.17*force)
+    }
+    if(skid>.04&&now>=(this.nextSkid??0)){
+      this.nextSkid=now+.065
+      this.chirp(620+skid*370+Math.sin(now*48)*45,.16,skid*1.4,.89)
+      this.noise(.15,3800,.1*skid)
+    }
+  }
   engine(time,speed,driving,siren){
     if(!this.ctx)return
     if(!this.motor){

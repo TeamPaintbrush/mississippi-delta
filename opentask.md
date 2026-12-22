@@ -2,6 +2,9 @@
 
 ## Recent map and vehicle work
 
+- [x] District Roads prototype with synthesized crash and tire sounds, physical spins, PIT contact, local mesh damage, chain impacts, driver exit and surrender, and rollovers.
+- [ ] Tune collision thresholds and audio on PC. Extend to Main Street and other towns, handle unattended traffic collisions, add persistent wrecks, recovery of overturned vehicles and walk-up custody.
+
 - [x] Connect Gin Road to a larger Swamp Crossing and Bayou Point exterior study with a local map.
 - [ ] Decide Swamp Crossing mission base placement from the [planning map](docs/world/locations/swamp-crossing/mission-bases.md): school bus spot, ghost hamlet side, lodge size, and the four missing buildings.
 - [ ] Drive through Swamp Crossing on target hardware and review performance, storefront readability and transitions at both ends of the causeway.
@@ -66,7 +69,7 @@ Source: derived from six night-pursuit screenshots of another game kept in `loca
 - [ ] Add coordinated search sectors, predictive interception and cross-town backup. Tune arrival times and roadblock spacing in live play.
 - [x] District roads have a levee road to a boat ramp (the suspect bails out) and a mill service road that rejoins the loop.
 - [x] Add a freight-yard detour east of the district grid, correct the mill corner and route followers along exit roads.
-- [ ] Add alleys, lots, muddy shoulders, bridges, crashes, surrender and the walk-up arrest on foot. Take the exits into Main Street and the other towns.
+- [ ] Add alleys, lots, muddy shoulders, bridges and the walk-up arrest on foot. Take the exits into Main Street and the other towns.
 - [ ] Review the [Hometown Heat note](docs/reference/hometown-heat-research.md) and pick ideas: a visible seen-or-not feed, pursuit levels that change unit behaviour, a search phase after lost sight, and radio lines.
 - [ ] Connect escalation to witnesses, officer visibility, gunfire, reported violations and corruption history. Distinguish a suspect pursuit from the player's law and street suspicion.
 - [ ] Design a sheriff dispatch HUD with street, district, time, weather, unit status, MPH, vehicle condition, player health, relevant cash, escalation and incident notices. Show contextual controls for exit, handbrake, horn and map. Keep the view clear during combat.

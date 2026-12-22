@@ -4,6 +4,10 @@ import {roads,crash} from './roads.js'
 import {shift} from './shift.js'
 import {kinds,distance,exits,clearRoad} from './grid.js'
 import {roster,approach} from './backup.js'
+import {collide,slide} from './impacts.js'
+import {TownAudio} from './audio.js'
+import {crumple} from './crumple.js'
+import * as T from 'three'
 
 function precinct(){
   const db=new Map()
@@ -152,4 +156,84 @@ test('all exits and backup approaches stay on drivable ground',()=>{
       for(let i=1;i<pts.length;i++)assert.ok(clearRoad(pts[i-1],pts[i]))
     }
   }
+})
+
+test('a rear-quarter PIT spins the driver out, then allows custody after the wreck settles',()=>{
+  const sim=roads(precinct()),s=sim.state
+  sim.pursuit()
+  const t=s.target
+  Object.assign(t,{speed:8,x:-22,z:2})
+  Object.assign(s.car,{speed:11,x:-25.4,z:3.7,angle:-.1})
+  sim.tick(.05,{throttle:1,steer:0})
+  assert.match(s.notice,/PIT/)
+  assert.ok(t.slide&&t.dents.length)
+  assert.equal(sim.interact(),undefined)
+  run(sim,3)
+  assert.ok(Math.abs(t.angle)>2)
+  assert.equal(s.stop,t)
+  assert.ok(t.bailed&&distance(t,s.driver)>2)
+  assert.equal(sim.interact(),'return')
+})
+test('straight contact transfers momentum without a PIT and can push a third car',()=>{
+  const sim=roads(precinct()),s=sim.state
+  s.traffic.length=0
+  Object.assign(s.car,{x:-10,z:0,speed:16})
+  const [b,c]=s.parked
+  Object.assign(b,{x:-5,z:0})
+  Object.assign(c,{x:0,z:0})
+  sim.tick(.05,{steer:0,throttle:1})
+  assert.ok(s.crash>12&&b.slide&&!c.slide)
+  sim.tick(.05,idle)
+  assert.ok(c.slide.vx>0)
+  assert.equal(b.slide.omega,0)
+  assert.equal(roads(precinct()).state.parked[0].x,-31)
+})
+test('severe lateral impact rolls a sedan through a full turn, light contact does not',()=>{
+  for(const speed of [5,22]){
+    const car={x:0,z:3,angle:-Math.PI/2,speed}
+    const sedan={x:0,z:0,angle:0,speed:0}
+    collide(car,sedan)
+    for(let i=0;i<14;i++)slide(sedan,.05)
+    assert.equal(Math.abs(sedan.roll||0)>3,speed===22)
+    for(let i=0;i<20;i++)slide(sedan,.05)
+    assert.equal(sedan.slide,null)
+    assert.equal(sedan.roll,0)
+  }
+})
+test('brake squeal and crash layers are rate limited independently',()=>{
+  const audio=new TownAudio(),events=[]
+  audio.ctx={currentTime:1}
+  audio.chirp=(...args)=>events.push(args)
+  audio.noise=audio.chirp
+  audio.roadEffects(14,1)
+  const count=events.length
+  assert.ok(count>=7)
+  audio.roadEffects(14,1)
+  assert.equal(events.length,count)
+  audio.ctx.currentTime+=.09
+  audio.roadEffects(14,1)
+  assert.equal(events.length,count+2)
+})
+
+test('crumpling changes only nearby bodywork and repair restores the original shape',()=>{
+  const root=new T.Group(),body=new T.Group()
+  root.add(body)
+  const mesh=new T.Mesh(new T.BoxGeometry(4,1,2))
+  mesh.position.y=.8
+  body.add(mesh)
+  const pos=mesh.geometry.attributes.position
+  const original=pos.array.slice()
+  const model={root}
+  crumple(model,[{long:2,side:1,depth:.45}])
+  assert.notDeepEqual(pos.array,original)
+  for(let i=0;i<pos.count;i++)if(original[i*3]<0)assert.equal(pos.getX(i),original[i*3])
+  crumple(model,[])
+  assert.deepEqual(pos.array,original)
+})
+
+test('separating vehicles clear the overlap without a second hit',()=>{
+  const a={x:0,z:0,speed:-1,angle:0},b={x:4,z:0,speed:0,angle:0}
+  assert.equal(collide(a,b),undefined)
+  assert.ok(distance(a,b)>=4.67)
+  assert.ok(!a.dents&&!b.dents)
 })

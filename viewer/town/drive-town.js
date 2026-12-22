@@ -1,3 +1,5 @@
+import {residentFactory} from './residents.js'
+import {crumple} from './crumple.js'
 import {playerMusic} from '../music/player.js'
 import {guidance} from './guidance.js'
 import * as T from 'three'
@@ -7,7 +9,7 @@ import {roadLight} from '../fleet/road-light.js'
 import {exits,inExit} from './grid.js'
 import {box,mark} from '../fleet/parts.js'
 import {batchRigid} from './batch.js'
-import {roads,junctions,columns,rows,lots,distance,green,kinds} from './roads.js'
+import {roads,junctions,columns,rows,distance,green,kinds} from './roads.js'
 import {garages,repairCost} from './accounts.js'
 import {KeyboardInput} from './input.js'
 import {TownAudio} from './audio.js'
@@ -15,7 +17,7 @@ import {district} from './living.js'
 import {shift} from './shift.js'
 import {fuelPaused} from './duty.js'
 
-export function driveTown(scene,renderer){
+export function driveTown(scene,renderer,loadModels){
   const url=new URL(location.href)
   const actor=url.searchParams.get('actor')==='investigator'?'investigator':'deputy'
   const duty=shift(actor,false),b=duty.bags,life=district(actor)
@@ -23,7 +25,7 @@ export function driveTown(scene,renderer){
   url.searchParams.delete('mission')
   const exit=()=>location.assign(url)
   if(duty.call.stage||duty.transporting||duty.activeCall())return exit()
-  const sim=roads(duty),s=sim.state,car=s.car
+  const sim=roads(duty),s=sim.state,car=s.car,lots=s.parked
   const canvas=renderer.domElement,ui=document.createElement('div')
   ui.id='districtRoads'
   ui.innerHTML=`<header><a>‹ Main Street</a> BAYOU  /  DISTRICT ROADS <small></small></header>
@@ -117,6 +119,7 @@ export function driveTown(scene,renderer){
   specs[kinds.bike]=delivery;specs[kinds.bus]=countyBus
   specs[kinds.tow]=towTruck;specs[kinds.ambulance]=ambulance
   specs[kinds.municipal]=fleet[1];specs[kinds.county]=fleet[2];specs[kinds.state]=stateTrooper;specs[kinds.patrolBike]=patrolBike
+  let driver,loadingDriver
   const models=new Map()
   function draw(a,id,dt,night,controls){
     if(!models.has(a)){
@@ -125,7 +128,10 @@ export function driveTown(scene,renderer){
       models.set(a,m);scene.add(m.root)
     }
     const m=models.get(a)
-    m.root.position.set(a.x,.08,a.z);m.root.rotation.y=-a.angle
+    const roll=a.roll||0
+    m.root.rotation.set(roll,-a.angle,0,'YXZ')
+    m.root.position.set(a.x,.08+.94*(1-Math.cos(roll))+Math.abs(Math.sin(roll))*.95,a.z)
+    if(a.dents)crumple(m,a.dents)
     const lights=a===car?s.lights:!!a.siren
     m.update(s.t,a.speed,dt,night,lights,reduce,controls,life.rain)
     m.spill?.(s.t,night,life.rain,lights,reduce,controls?.brake)
@@ -179,7 +185,11 @@ export function driveTown(scene,renderer){
     if(input.consume('KeyB')&&!sim.callBackup())sim.tell(s.target&&!s.stop?'Backup is already on the way':'Backup is for an active pursuit')
     if(input.consume('KeyP')&&!sim.pursuit())sim.tell('Start in a cruiser beside the sheriff’s office')
     if(input.consume('KeyF'))sim.tell(duty.spend('refuel')?'Tank filled':duty.spend('reserve')?'Emergency fuel issued':'Tank full or insufficient cash')
-    if(input.consume('KeyR'))sim.tell(duty.transact('repair')?'Vehicle repaired':'No repairs due or insufficient cash')
+    if(input.consume('KeyR')){
+      const paid=duty.transact('repair')
+      if(paid)car.dents=[]
+      sim.tell(paid?'Vehicle repaired':'No repairs due or insufficient cash')
+    }
     if(input.consume('KeyE')){
       const action=sim.interact()
       if(action==='return')return exit()
@@ -191,6 +201,20 @@ export function driveTown(scene,renderer){
     }
     const controls=steering()
     sim.tick(dt,controls)
+    audio.roadEffects(s.crash,s.skid)
+    if(s.target&&!loadingDriver){
+      loadingDriver=loadModels().then(templates=>{
+        driver=residentFactory(templates)(3,scene)
+        driver.model.visible=false
+        return driver
+      })
+      window.roadStudy.driverReady=loadingDriver
+    }
+    if(s.driver&&driver?.model){
+      const d=s.driver
+      driver.model.visible=true
+      driver.update(dt,d.x,d.z,Math.atan2(car.x-d.x,car.z-d.z),d.elapsed<.85?'Exit car':'Comply',.08)
+    }
     const sky=life.advanceSky(dt,life.autoDay)
     sun.intensity=2.45-2*sky.night
     for(const {p,lights} of signals)for(const [i,lamp] of lights.entries()){
@@ -216,7 +240,7 @@ export function driveTown(scene,renderer){
     const next=junctions.find(p=>distance(car,p)<12&&((p.x-car.x)*Math.cos(car.angle)+(p.z-car.z)*Math.sin(car.angle))>0)
     const signal=next?(green(next,s.t)===(Math.abs(Math.cos(car.angle))>.7)?'GREEN':'RED'):''
     el('footer .eyebrow').textContent=(s.lights?'EMERGENCY LIGHTS   /   ':'')+(signal||'DISTRICT ROUTE')
-    el('footer strong').textContent=s.timer?s.notice:s.stop?'Brake near the sedan · E for curbside handoff':s.searching?
+    el('footer strong').textContent=s.timer?s.notice:s.driver?'Driver surrendered · Stop nearby and press E for custody':s.stop?'Brake near the sedan · E for curbside handoff':s.searching?
       'Search last sighting · '+Math.ceil(s.remaining)+' s · '+s.backup.length+' backup':s.target?
       'Pursuit · '+Math.ceil(distance(car,s.target))+' m · Hold within 11 m for 2 s · '+Math.ceil(s.remaining)+' s · '+s.backup.length+' backup'+(sim.backupCalled()?'':' · B county and state'):
       b.ride?'Personal vehicle · Esc to return':s.lights?'E behind brown sedan · Traffic stop':'P pursuit at station · Green dots are parked cars'
