@@ -1,3 +1,4 @@
+import {landing,streets,blocks,region,limit} from './landing.js'
 import {cypress,wetlands} from './wetlands.js'
 import {innArt} from './inn-art.js'
 import {parcels,buildWing,motel,parkingLot,MOTEL_LOT} from './parcels.js'
@@ -5,8 +6,9 @@ import {house,isHome,gable} from './houses.js'
 import {frontage,weathered} from './finishing.js'
 import * as T from 'three'
 import layout from './layout.json' with {type:'json'}
-export const buildingCount=layout.lots.length
-const {roads,lots,bayou,oxbow}=layout
+export const buildingCount=layout.lots.length+blocks.length
+const {lots,bayou,oxbow}=layout
+const roads=layout.roads.concat(streets)
 const {wings,parking}=parcels(lots)
 const segments=(line,fn)=>{
   for(let i=1;i<line.length;i++){
@@ -26,6 +28,8 @@ function nearRoad(x,z,margin){
 }
 export function locationName({x,z}){
   const street=nearRoad(x,z,2)
+  if(x>=limit)return region(x)+(street&&street.name!=='Levee Road'?' · '+street.name:'')
+  if(x>265)return region(x)
   if(street)return street.name
   if(z< -48)return 'Industrial district'
   if(x>129)return 'Outskirts'
@@ -40,7 +44,7 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
   const solid=new T.MeshStandardMaterial({roughness:.84})
   const sites=[]
   const mud=new T.MeshStandardMaterial({roughness:.93})
-  const update=weathered(solid,water,mud)
+  const weather=weathered(solid,water,mud)
   const glow=new T.MeshStandardMaterial({color:0x64553f,emissive:0xffae54})
   windows.push(glow)
   const lit=(x,y,z,w,h,d)=>part(x,y,z,w,h,d,0xffffff,0,0,2)
@@ -129,6 +133,10 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
     if((name==='Canal Road'||name==='Gin Road')&&crossings.some(([a,b])=>Math.abs(x-a)<4&&Math.abs(z-b)<10))return
     const lane=width<5,level=width===10.8?.022:width===8?.018:lane?.008:.014
     part(x,level-.04,z,len+.55,.08,width+1.1,0x897d5d,angle)
+    if(x>265){
+      part(x,width===10?.006:angle?.002:-.002,z,len+.3,.04,width,0x43495d,angle)
+      return
+    }
     part(x,level-.014,z,len+.3,.04,width,lane?0xa49370:0x464642,angle)
     if(width>=8)for(let i=2;i<len;i+=5){
       const a=x+(i-len/2)*Math.cos(angle)
@@ -229,6 +237,12 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
     part(x,h*.4,z,.5,h*.82,.51,0x493e2f)
     for(let j=0;j<3;j++)part(x+rand()*4-2,h*.74+rand()*2,z+rand()*4-2,3,2.7,3,[0x455c36,0x344d33,0x637144][j],0,0,1)
   }
+  const lights=landing(root,part,lit,label,obstacles,kit?.place,water)
+  function update(t,rain=0,night=0){weather(t,rain);lights(night,rain)}
+  blocks.forEach((lot,i)=>{
+    if(isHome(lot))house(part,obstacles,links,lot,i+100,sites,kit?.place)
+    else frontage(part,lit,label,obstacles,sites,lot,i+100,kit?.place)
+  })
   const inn=typeof document==='undefined'?null:innArt(root,part,lit,label)
   for(const {shape,items} of batches.values()){
     const mesh=new T.InstancedMesh(shapes[shape],shape===2?glow:solid,items.length)
@@ -241,20 +255,25 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
 
 export function drawMap(canvas,player){
   const c=canvas.getContext('2d')
-  c.setTransform(2,0,0,2,530,400)
-  c.fillStyle='#34433b';c.fillRect(-265,-200,530,410)
+  const east=player.x>265
+  const town=player.x>=limit
+  const scale=town?5.8:east?3.6:1.94
+  c.setTransform(scale,0,0,scale,530-scale*(town?435:east?374:0),410-scale*(town?-17:east?-24:5))
+  c.fillStyle=east?'#202f43':'#34433b';c.fillRect(-300,-230,900,480)
   function path(line,w,color){
     c.beginPath()
     for(const [x,z] of line)c.lineTo(x,z)
     c.strokeStyle=color;c.lineWidth=w;c.stroke()
   }
   path(bayou,18,'#568592');path(oxbow,13,'#568592')
+  path([[326,-101],[326,29]],38,'#568592')
   path([[-265,-52],[265,-52]],1,'#252720')
   for(const [,width,line] of roads)path(line,width*.73,'#b8ab8a')
   c.fillStyle='#83857b'
   c.fillRect(MOTEL_LOT.x-MOTEL_LOT.w/2,MOTEL_LOT.z-MOTEL_LOT.d/2,MOTEL_LOT.w,MOTEL_LOT.d)
   for(const {x,z,spaces,drive} of parking)c.fillRect(x-spaces*1.45,z-3,spaces*2.9,drive+3)
-  for(const lot of lots.concat(wings)){
+  c.fillRect(461,-62,16,18)
+  for(const lot of lots.concat(wings,blocks)){
     const [,x,z,w,d]=lot
     c.fillStyle=lot[6]==='vacant'?'#c6b5da':isHome(lot)?'#a8d8bf':'#d28c5f' ;c.fillRect(x-w/2,z-d/2,w,d)
   }
@@ -266,6 +285,14 @@ export function drawMap(canvas,player){
     c.lineWidth=3;c.strokeStyle='#1b2621';c.strokeText(s,x,z)
     c.fillStyle='#ffebbc';c.fillText(s,x,z)
   }
-  c.beginPath();c.arc(player.x,player.z,5,0,Math.PI*2)
+  c.font='bold '+(east?5:9)+'px Georgia'
+  for(const [s,x,z] of (east?[
+    ['← BAYOU',town?363:263,-44],['LEVEE RD',325,-46],['CYPRESS LANDING',442,-72],
+    ['LANDING AVE',446,-34],['WILLOW LN',446,10],['N ↑',510,-72]
+  ]:[['CYPRESS LANDING →',214,-51]])){
+    c.strokeText(s,x,z)
+    c.fillText(s,x,z)
+  }
+  c.beginPath();c.arc(player.x,player.z,9/scale,0,Math.PI*2)
   c.fillStyle='#ffbc32';c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()
 }

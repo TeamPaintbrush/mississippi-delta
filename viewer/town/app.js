@@ -30,6 +30,7 @@ import './style.css'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {locationName,drawMap,buildingCount} from './bayou.js'
+import {region} from './landing.js'
 import {makeWorld} from './world.js'
 import {makeWeather} from './weather.js'
 import {legs} from './pursuit.js'
@@ -776,7 +777,9 @@ function loop(now){
     if(input.consume('Escape')){$('pauseButton').click();return}
     if(input.consume('KeyM')||input.consume('map')){
       setPause(true)
-      drawMap($('atlas'),indoors?world.places[building]:player)
+      const position=indoors?world.places[building]:player
+      $('townMap').setAttribute('aria-label',region(position.x)+' map')
+      drawMap($('atlas'),position)
       $('townMap').showModal()
       return
     }
@@ -899,7 +902,7 @@ function loop(now){
     const nearVehicle=cases.call.stage<6&&!indoors&&!driving&&Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3&&!nearest
     $('vehiclePrompt').hidden=!nearVehicle
     if(nearVehicle)$('vehiclePrompt').textContent='V · Enter '+fleet[unit.selectedIndex][0]
-    $('district').textContent=driving?(cruiser.speed<-.01?'Reverse · ':'Patrol · ')+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:locationName(player)
+    $('district').textContent=driving?(player.x>265?region(player.x)+' · ':'')+(cruiser.speed<-.01?'Reverse · ':'Patrol · ')+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:locationName(player)
   }
   if(model){
     model.visible=!driving||!!ride

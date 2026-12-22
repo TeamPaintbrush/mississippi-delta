@@ -2,7 +2,8 @@ import {officeExterior,inTransportBay,intakeDoor,transportBay} from './office.js
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {extendTown,buildingCount} from './bayou.js'
+import {extendTown,buildingCount,drawMap} from './bayou.js'
+import {region,blocks,streets} from './landing.js'
 import {advance,blocked} from './simulation.js'
 import {clearLane,drive,exitPoint} from './patrol.js'
 import layout from './layout.json' with {type:'json'}
@@ -10,7 +11,7 @@ import layout from './layout.json' with {type:'json'}
 test('districts connect on foot and both bridges cross the channel',()=>{
   const obstacles=layout.lots.slice(0,8).map(([,x,z,w,d])=>({x,z,w,d}))
   const {sites}=extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial())
-  assert.equal(buildingCount,100)
+  assert.equal(buildingCount,110)
   const trail=sites.filter(site=>layout.lots.some(l=>l[0]==='Swamp trail'&&l[5]===site.title))
   assert.equal(trail.length,4)
   for(const place of trail){
@@ -47,6 +48,30 @@ test('districts connect on foot and both bridges cross the channel',()=>{
     assert.ok(open.has(Math.round(x)+','+Math.round(z)),title+' reachable from the station')
   for(const [area,x,z,w,d] of layout.lots)
     assert.ok([1,-1].some(side=>open.has(Math.round(x)+','+Math.round(z+side*(d/2+1)))),area+' '+x+','+z)
+})
+
+test('Levee Road connects both towns and the Landing loop in both directions',()=>{
+  const obstacles=[]
+  extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial())
+  for(const [,x,z] of blocks)assert.ok(blocked(x,z,obstacles))
+  for(const [name,,[[a,b],[c,d]]] of streets){
+    const angle=Math.atan2(d-b,c-a)
+    for(let i=0;i<=100;i++){
+      const x=a+(c-a)*i/100,z=b+(d-b)*i/100
+      assert.ok(!blocked(x,z,obstacles))
+      for(const s of [-1,1])assert.ok(clearLane({w:4.8,d:2},x-s*1.8*Math.sin(angle),z+s*1.8*Math.cos(angle),obstacles,[],angle),name+' '+[x,z])
+    }
+  }
+  assert.ok(blocked(326,-42,obstacles))
+  assert.ok(blocked(300,0,obstacles))
+  const ctx=new Proxy({},{get:(obj,key)=>obj[key]??(()=>{})})
+  for(const x of [245,315,379,380,498,360,260]){
+    let scale
+    ctx.setTransform=s=>scale=s
+    drawMap({getContext:()=>ctx},{x,z:-36})
+    assert.equal(region(x),x>=380?'Cypress Landing':x>265?'Levee Road':'Bayou Main Street')
+    assert.equal(scale,x>=380?5.8:x>265?3.6:1.94)
+  }
 })
 
 test('Blender parts resolve without changing access to town sites',async()=>{
@@ -87,9 +112,9 @@ test('Blender parts resolve without changing access to town sites',async()=>{
   assert.deepEqual(uniqueParts.map(([name])=>name).sort(),['Gallery','Pump'])
   const shotguns=[-119,-113,94]
   const ordered=xs=>xs.sort((a,b)=>a-b)
-  assert.deepEqual(ordered(repairs.Rafters),[-160,...shotguns])
-  assert.deepEqual(ordered(repairs.VineScreen),shotguns)
-  assert.deepEqual(ordered(repairs.StormPatch),[-120,-112,95])
+  assert.deepEqual(ordered(repairs.Rafters),[-160,...shotguns,395])
+  assert.deepEqual(ordered(repairs.VineScreen),[...shotguns,397])
+  assert.deepEqual(ordered(repairs.StormPatch),[-120,-112,95,393])
   for(const [name,x] of uniqueParts)assert.ok(Math.abs(x-(name==='Gallery'?70:-160))<4)
   const gallery=detailed.obstacles.find(o=>o.x===70&&o.z===97)
   assert.ok(gallery.height>8)

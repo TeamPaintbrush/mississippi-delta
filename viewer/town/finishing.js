@@ -32,7 +32,19 @@ export function weathered(solid,water,mud){
     float shade=texture2D(deltaGrain,uvTown*.0009).r;
     diffuseColor.rgb*=.54+.37*grit+.38*stains+.25*shade;
     if(vTown.y<.01) diffuseColor.rgb*=mix(vec3(.55,.51,.38),vec3(1.23,1.12,.91),stains);
+    if(vTown.x>265. && vTown.y>.016 && vTown.y<.029){
+      diffuseColor.rgb*=1.-rainAmount*(.18+.36*stains);
+    }
   `)
+  const finishStreet=solid.onBeforeCompile
+  solid.onBeforeCompile=shader=>{
+    finishStreet(shader)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+      #include <roughnessmap_fragment>
+      if(vTown.x>265. && vTown.y>.016 && vTown.y<.029)
+        roughnessFactor=mix(roughnessFactor,.14,rainAmount);
+    `)
+  }
   water.transparent=false
   finish(water,`
     vec2 ripple=vTown.xz*vec2(.011,.078);
@@ -169,7 +181,7 @@ export function frontage(part,lit,label,obstacles,sites,lot,i,place){
   }else if(shop){
     const shops=['DELTA FEED','RIVER BANK','LARK PHARMACY','POST OFFICE','HARDWARE','LAUNDRY','BARBER','RECORDS','MARKET','BAKERY','CAFÉ','PRINT SHOP']
     for(let j=-9;j<=9;j++)at(j*w*.044,2.67,1.8,w*.044,.31,.08,j%2?canvas:trim)
-    label(shops[i-8],x,3.95,face+front*.2,w*.84,1.16,{rotation})
+    label(shops[i-8]??name,x,3.95,face+front*.2,w*.84,1.16,{rotation})
     if(shops[i-8]==='MARKET'){
       storeStock(place,label,obstacles,x,face,front,.13,2.32)
       return

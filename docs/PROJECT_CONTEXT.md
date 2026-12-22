@@ -1,5 +1,7 @@
 # Mississippi Delta — project context
 
+The 100-building Bayou study now connects east to ten exterior buildings across a levee crossing. Cypress Landing is a working name for this first block. Press M to see the current area.
+
 See [open tasks and the owner’s model preference](../opentask.md) before milestone reviews.
 
 **Status:** Pre-production. PC comes first. The standalone character viewer is the first art prototype. The Chapter One block now connects on foot to a 100-building town study based on the swamp map. The additional 92 buildings are exteriors. Its input and movement rules are separated for later mobile adapters; mobile remains untested. The Last Delivery is the first playable mission prototype. Its [optional pursuit](story/chapter-01-the-last-delivery/plan.md#the-alley-chase) saves between five combat arenas while Main Street stays paused. The Missing Tow Truck supports damage, manual return and dispatch recovery. Full town streaming and the separate four-wave boss milestone remain open.

@@ -1,5 +1,8 @@
 # Open tasks
 
+- [x] Extend Main Street east to one Cypress Landing block with automatic local map selection.
+- [ ] Review the crossing, night lighting, parking and turning clearance on the target PC before extending the town.
+
 ## Current focus — finish Chapter One
 
 The Last Delivery and its connected calls have playable first versions. The work left before calling Chapter One complete is:

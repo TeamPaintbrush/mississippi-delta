@@ -1,4 +1,4 @@
-import {advanceVehicle,blocked,LIMITS} from './simulation.js'
+import {advanceVehicle,blocked,outside} from './simulation.js'
 
 // Heading is measured clockwise from east. Reverse through the same arc.
 export function drive(box,controls,dt,obstacles,traffic){
@@ -49,7 +49,7 @@ export function clearLane(box,x,z,obstacles,traffic,angle=box.angle??0){
   if(!Number.isFinite(x)||!Number.isFinite(z)||!Number.isFinite(angle))return false
   const c=Math.cos(angle),s=Math.sin(angle),a=Math.abs(c),b=Math.abs(s)
   const l=box.w/2,r=box.d/2,rx=l*a+r*b,rz=l*b+r*a
-  if(x-rx<LIMITS.minX||x+rx>LIMITS.maxX||z-rz<LIMITS.minZ||z+rz>LIMITS.maxZ)return false
+  if(outside(x,z,rx,rz))return false
   function overlaps(o){
     if(o===box)return false
     const dx=o.x-x,dz=o.z-z,w=(o.w??4.7)/2,d=(o.d??2)/2

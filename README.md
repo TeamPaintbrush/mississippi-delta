@@ -1,5 +1,7 @@
 # Mississippi Delta
 
+In Play or Explore Town, follow Main Street east past the Motor Inn and cross Levee Road to Cypress Landing. Press M for the local map. This first block is an exterior study.
+
 See [open tasks and model reminder](opentask.md) for development milestones.
 
 Mississippi Delta is an original game concept set in the swamps, bayous, farmland, levees, and rural backroads of Mississippi. The project aims for an angled top-down 3D presentation with expressive animation, atmospheric environments, readable action, and a development process built around playable iterations and testing.

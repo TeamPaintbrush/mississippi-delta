@@ -1,5 +1,7 @@
 # Memory
 
+East of Bayou, Levee Road starts at x=265 and Cypress Landing starts at x=380. Keep the M map aligned with the street loop in landing.js. The second town is an exterior study with a provisional name.
+
 Swamp Trail and the bayou crossings share the Blender cypress, Spanish moss and cattail meshes. Keep approach paths to the four trail clues and the Canal Road and Gin Road decks clear. Rain changes trail shading and water ripples. The drainage cuts are shallow scenery and do not change vehicle handling.
 
 West intake is an additional custody route at the sheriff’s office. The stall beside Canal Road is for patrol and the fenced bay beside the building is for prisoner transport. Keep the public curb option, the existing Reception and Holding indices, and the case board entrance. The Evidence room reads live bag counts without changing inventory.
