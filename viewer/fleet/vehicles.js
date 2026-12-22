@@ -14,6 +14,15 @@ export const fleet=[
   ['Highway interceptor','fastback',0x142135,0xf1ebd9,'PATROL','53'],
   ['County rescue pickup','rescue',0x842c25,0xffe6ae,'RESCUE','26']
 ]
+// Road traffic and responders for the district grid. They are not selectable patrol units.
+export const stateTrooper=['State trooper','fastback',0x2b3036,0xd8d2c2,'STATE','71']
+export const olderSedan=['Older sedan','sedan',0x6d6a52,0x4c4a3c,'','',-1]
+export const workVan=['Work van','van',0xc9c4b2,0x8d8a7c,'','',-1]
+export const farmPickup=['Farm pickup','truck',0xb47037,0xd8ba89,'','',-1]
+export const stationWagon=['Station wagon','wagon',0xaf4532,0x855038,'','',-1]
+export const countyBus=['County bus','bus',0xe0c14c,0x30363a,'DELTA TRANSIT']
+export const delivery=['Delivery bike','bike',0x8a2f2a,0x30363a]
+export const patrolBike=['Motor unit','bike',0x1d2a3f,0xe6e1d1,'POLICE','24']
 export const coupe=['Delta coupe','fastback',0xd84223,0xd84223,'','',-1]
 export const crewCars=crews.map((c,i)=>[c.name+' · '+['Pickup','Panel van','Utility SUV','Sedan'][i],
   ['truck','van','suv','sedan'][i],parseInt(c.colors[0],16),parseInt(c.colors[1],16),'','',i])

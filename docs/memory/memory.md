@@ -82,6 +82,10 @@ Main Street now has playable versions of both Chapter One side stories, all four
 - Swamp Crossing opens with a wooden bridge and causeway, and all places follow the concept image's look (weathered wood and rust). Brick is rare.
 - Old road-network maps became areas: ghost hamlet, farm grid, floodplain road, service row, bluff approach and industrial outskirts.
 
+## Decisions since the last sync (2026-12-21)
+- District roads backup and exits: local units join on their own, B calls county and state units, arrivals come from road ends out of view. Two exits leave the loop, a levee road to a boat ramp (bailout) and a mill service road (rejoins). Code is in `viewer/town/backup.js` and `grid.js`.
+- The `local-only/hometown-heat/` screenshots are another game's night pursuit. They are a high-level reference only. `opentask.md` now says so.
+
 ## Still open
 - Names for the Deputy and the Investigator. The informant's name is a placeholder.
 - Who the Caller is, and Keaton's real name.

@@ -1,10 +1,12 @@
 import {playerMusic} from '../music/player.js'
 import {guidance} from './guidance.js'
 import * as T from 'three'
-import {vehicle,fleet,crewCars} from '../fleet/vehicles.js'
+import {fleet,crewCars,stateTrooper,olderSedan,workVan,farmPickup,countyBus,delivery,patrolBike} from '../fleet/vehicles.js'
+import {roadVehicle} from '../fleet/riders.js'
+import {exits,inExit} from './grid.js'
 import {box,mark} from '../fleet/parts.js'
 import {batchRigid} from './batch.js'
-import {roads,junctions,columns,rows,lots,distance,green} from './roads.js'
+import {roads,junctions,columns,rows,lots,distance,green,kinds} from './roads.js'
 import {garages,repairCost} from './accounts.js'
 import {KeyboardInput} from './input.js'
 import {TownAudio} from './audio.js'
@@ -25,7 +27,7 @@ export function driveTown(scene,renderer){
   ui.id='districtRoads'
   ui.innerHTML=`<header><a>‹ Main Street</a> BAYOU  /  DISTRICT ROADS <small></small></header>
     <aside hidden><div class="eyebrow">MOTOR POOL</div><strong></strong><p></p><canvas width="224" height="152"></canvas></aside>
-    <footer hidden><div class="eyebrow"></div><strong></strong><p>W / S drive &nbsp; Mouse or A / D steer &nbsp; Space brake &nbsp; L lights &nbsp; E interact<br>F refuel &nbsp; R repair &nbsp; Esc return &nbsp; Tab show / hide</p><div id="roadGuide"></div></footer>`
+    <footer hidden><div class="eyebrow"></div><strong></strong><p>W / S drive &nbsp; Mouse or A / D steer &nbsp; Space brake &nbsp; L lights &nbsp; E interact<br>F refuel &nbsp; R repair &nbsp; B backup in a pursuit &nbsp; Esc return &nbsp; Tab show / hide</p><div id="roadGuide"></div></footer>`
   document.body.replaceChildren(canvas,ui)
   const el=q=>ui.querySelector(q)
   el('a').href=url.href
@@ -90,35 +92,49 @@ export function driveTown(scene,renderer){
   }
   for(let i=0;i<64;i++){
     const x=i<32?i*3.7-56:(i%2?59:-59),z=i<32?(i%2?42:-42):(i-48)*2.8
+    if([0,3,-3].some(d=>inExit(x+d,z)||inExit(x,z+d)))continue
     piece(0x493e2d,x,2,z,.52,4,.65)
     for(let n=0;n<3;n++){
       const crown=new T.Mesh(new T.IcosahedronGeometry(2.4+n*.35,0),new T.MeshStandardMaterial({color:[0x384026,0x5a592b,0x444d2b][n]}))
       crown.position.set(x+Math.cos(n*2),4+n,z+Math.sin(n*2));lot.add(crown)
     }
   }
+  // Gravel exits: the levee road to the boat ramp, and the mill service road behind the west blocks.
+  for(const e of exits)for(const [x0,x1,z0,z1] of e.rects)piece(0x6c6455,(x0+x1)/2,-.05,(z0+z1)/2,x1-x0,.14,z1-z0)
+  piece(0x77716a,48,-.04,-60.8,6,.1,3.2)
+  piece(0x2f4a52,48,-.16,-69,18,.1,13)
+  mark(lot,'BOAT RAMP','#e2d3b2',48,.1,-42,6.4,1.1,0,true)
   batchRigid(lot)
   const specs=[fleet[0],...['sedan','suv','truck','van'].map((type,i)=>[garages[i+1],type,[0x826044,0xc1ad83,0x375865,0x596451][i],0x49413b,'','',-1]),[crewCars[3][0],'sedan',0x826044,0x383738,'','',3]]
+  specs[kinds.olderSedan]=olderSedan;specs[kinds.workVan]=workVan;specs[kinds.farmPickup]=farmPickup
+  specs[kinds.bike]=delivery;specs[kinds.bus]=countyBus
+  specs[kinds.municipal]=fleet[1];specs[kinds.county]=fleet[2];specs[kinds.state]=stateTrooper;specs[kinds.patrolBike]=patrolBike
   const models=new Map()
   function draw(a,id,dt,night,controls){
     if(!models.has(a)){
-      const m=vehicle(specs[id])
+      const m=roadVehicle(specs[id])
       models.set(a,m);scene.add(m.root)
     }
     const m=models.get(a)
     m.root.position.set(a.x,.08,a.z);m.root.rotation.y=-a.angle
-    m.update(s.t,a.speed,dt,night,a===car&&s.lights,reduce,controls)
+    m.update(s.t,a.speed,dt,night,a===car?s.lights:!!a.siren,reduce,controls)
   }
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
   const ctx=el('canvas').getContext('2d')
   function map(){
+    // The view is wide enough to show the levee road and the service road beyond the grid.
+    const k=1.3
     ctx.fillStyle='#111e1d';ctx.fillRect(0,0,224,152)
-    ctx.strokeStyle='#6f796b';ctx.lineWidth=4;ctx.beginPath()
-    for(const x of columns){ctx.moveTo(112+x*2,12);ctx.lineTo(112+x*2,140)}
-    for(const z of rows){ctx.moveTo(16,76+z*2);ctx.lineTo(208,76+z*2)}
+    ctx.strokeStyle='#6f796b';ctx.lineWidth=3;ctx.beginPath()
+    for(const x of columns){ctx.moveTo(112+x*k,76-37.5*k);ctx.lineTo(112+x*k,76+37.5*k)}
+    for(const z of rows){ctx.moveTo(112-53*k,76+z*k);ctx.lineTo(112+53*k,76+z*k)}
     ctx.stroke()
-    for(const a of [...lots,...s.traffic,car]){
-      ctx.fillStyle=a===car?'#ffcb61':a===s.target||a===s.stop?'#ff6551':s.lights&&a===s.traffic[0]?'#f09d68':lots.includes(a)?'#72bba5':'#bbb5a7'
-      ctx.beginPath();ctx.arc(112+a.x*2,76+a.z*2,a===car||a===s.target?4:2,0,7);ctx.fill()
+    ctx.strokeStyle='#8a7a58';ctx.lineWidth=2;ctx.beginPath()
+    for(const e of exits){ctx.moveTo(112+e.at.x*k,76+e.at.z*k);for(const p of e.points)ctx.lineTo(112+p.x*k,76+p.z*k)}
+    ctx.stroke()
+    for(const a of [...lots,...s.traffic,...s.backup,car]){
+      ctx.fillStyle=a===car?'#ffcb61':a===s.target||a===s.stop?'#ff6551':s.backup.includes(a)?'#6aa8ff':s.lights&&a===s.traffic[0]?'#f09d68':lots.includes(a)?'#72bba5':'#bbb5a7'
+      ctx.beginPath();ctx.arc(112+a.x*k,76+a.z*k,a===car||a===s.target?4:2,0,7);ctx.fill()
     }
   }
   // Mouse steering: the car turns toward the pointer. A, D or the stick take over until the mouse moves again.
@@ -144,6 +160,7 @@ export function driveTown(scene,renderer){
     const dt=Math.min(.05,(now-last)/1000);last=now
     if(input.consume('Escape'))return exit()
     if(input.consume('KeyL')&&!b.ride)s.lights=!s.lights
+    if(input.consume('KeyB')&&!sim.callBackup())sim.tell(s.target&&!s.stop?'Backup is already on the way':'Backup is for an active pursuit')
     if(input.consume('KeyP')&&!sim.pursuit())sim.tell('Start in a cruiser beside the sheriff’s office')
     if(input.consume('KeyF'))sim.tell(duty.spend('refuel')?'Tank filled':duty.spend('reserve')?'Emergency fuel issued':'Tank full or insufficient cash')
     if(input.consume('KeyR'))sim.tell(duty.transact('repair')?'Vehicle repaired':'No repairs due or insufficient cash')
@@ -163,11 +180,12 @@ export function driveTown(scene,renderer){
     for(const {p,lights} of signals)for(const [i,lamp] of lights.entries()){
       lamp.material.color.setHex(green(p,s.t)===!i?0x71ff80:0xff2a18)
     }
-    for(const [a,m] of models)if(a!==car&&!lots.includes(a)&&!s.traffic.includes(a)){
+    for(const [a,m] of models)if(a!==car&&!lots.includes(a)&&!s.traffic.includes(a)&&!s.backup.includes(a)){
       m.root.removeFromParent();models.delete(a)
     }
     for(const a of lots)draw(a,a.id,dt,sky.night)
     for(const a of s.traffic)draw(a,a.kind,dt,sky.night)
+    for(const a of s.backup)draw(a,a.kind,dt,sky.night)
     draw(car,b.ride,dt,sky.night,controls)
     camera.position.set(car.x,24,car.z+15);camera.lookAt(car.x,0,car.z)
     audio.engine(s.t,Math.abs(car.speed),true,s.lights)
@@ -183,7 +201,7 @@ export function driveTown(scene,renderer){
     const signal=next?(green(next,s.t)===(Math.abs(Math.cos(car.angle))>.7)?'GREEN':'RED'):''
     el('footer .eyebrow').textContent=(s.lights?'EMERGENCY LIGHTS   /   ':'')+(signal||'DISTRICT ROUTE')
     el('footer strong').textContent=s.timer?s.notice:s.stop?'Brake near the sedan · E for curbside handoff':s.target?
-      'Pursuit · '+Math.ceil(distance(car,s.target))+' m · Hold within 11 m for 2 s · '+Math.ceil(s.remaining)+' s':
+      'Pursuit · '+Math.ceil(distance(car,s.target))+' m · Hold within 11 m for 2 s · '+Math.ceil(s.remaining)+' s · '+s.backup.length+' backup'+(sim.backupCalled()?'':' · B county and state'):
       b.ride?'Personal vehicle · Esc to return':s.lights?'E behind brown sedan · Traffic stop':'P pursuit at station · Green dots are parked cars'
     const dest=s.stop||s.target||(!b.ride?{x:-34,z:2}:null)
     const goal=s.stop?'Approach the stopped vehicle':s.target?'Follow the suspect with lights on':b.ride?'Explore the district':'Sheriff’s office · P to start a pursuit'

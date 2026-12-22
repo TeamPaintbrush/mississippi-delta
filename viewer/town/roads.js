@@ -1,15 +1,20 @@
 import {fuelPaused} from './duty.js'
+import {columns,rows,junctions,distance,move,along,inExit,exits,kinds,reaches} from './grid.js'
+import {dispatchBackup} from './backup.js'
 // Positions are metres, x east and z south. All roads are two-way.
-export const columns=[-48,-16,16,48],rows=[-32,0,32]
-export const junctions=columns.flatMap(x=>rows.map(z=>({x,z})))
+export {columns,rows,junctions,distance,kinds}
 export const green=(p,t)=>Math.floor((t+Math.abs(p.x+p.z)/16)/6)%2===0
-export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 export const lots=[1,2,3,4].map((id,i)=>({id,x:-31+i*20,z:-4,angle:0,speed:0}))
-const street=(x,z)=>Math.abs(x)<52.8&&Math.abs(z)<36.8&&
-  (columns.some(c=>Math.abs(c-x)<4.8)||rows.some(r=>Math.abs(r-z)<4.8))
-const bumpers=a=>[-1.34,1.34].map(d=>({x:a.x+d*Math.cos(a.angle),z:a.z+d*Math.sin(a.angle)}))
+const street=(x,z)=>(Math.abs(x)<52.8&&Math.abs(z)<36.8&&
+  (columns.some(c=>Math.abs(c-x)<4.8)||rows.some(r=>Math.abs(r-z)<4.8)))||inExit(x,z)
+// Cars have a bumper at each end. Long vehicles add spots along the body.
+const bumpers=a=>{
+  const half=a.reach??1.34,marks=half>2?[-1,-.5,0,.5,1]:[-1,1]
+  return marks.map(k=>({x:a.x+k*half*Math.cos(a.angle),z:a.z+k*half*Math.sin(a.angle)}))
+}
+const span=a=>a.reach>2?a.reach:0
 export function crash(a,b){
-  if(distance(a,b)>5)return 0
+  if(distance(a,b)>5+span(a)+span(b))return 0
   for(const p of bumpers(a))for(const q of bumpers(b))if(distance(p,q)<2){
     const velocity=Math.hypot(a.speed*Math.cos(a.angle)-b.speed*Math.cos(b.angle),a.speed*Math.sin(a.angle)-b.speed*Math.sin(b.angle))
     a.speed*=-.24
@@ -20,16 +25,9 @@ export function crash(a,b){
 }
 function motorist(loop,start,speed,kind){
   const points=loop.map(([x,z])=>({x,z}))
-  const a={...points[0],angle:0,speed:0,kind,next:1,points,cruise:speed}
+  const a={...points[0],angle:0,speed:0,kind,next:1,points,cruise:speed,loop:points,reach:reaches[kind]}
   move(a,start)
   return a
-}
-function move(a,step){
-  const end=a.points[a.next],gap=distance(a,end)
-  a.angle=Math.atan2(end.z-a.z,end.x-a.x)
-  a.x+=Math.cos(a.angle)*Math.min(gap,step)
-  a.z+=Math.sin(a.angle)*Math.min(gap,step)
-  if(gap<=step+.001){a.next=(a.next+1)%a.points.length;if(step>gap)move(a,step-gap)}
 }
 const circuit=[[-46,2],[46,2],[46,-30],[-46,-30]]
 export function roads(duty){
@@ -39,9 +37,17 @@ export function roads(duty){
     motorist(circuit,52,5,1),
     motorist([[-50,-34],[50,-34],[50,34],[-50,34]],60,6,2),
     motorist([[-14,30],[-14,-2],[-50,-2],[-50,30]],16,5,3),
-    motorist([[18,30],[18,-2],[-18,-2],[-18,30]],32,5,4)
+    motorist([[18,30],[18,-2],[-18,-2],[-18,30]],32,5,4),
+    // Everyday mix: older cars, work vehicles, a farm truck, a motorcycle and the county bus.
+    motorist([[-50,-34],[50,-34],[50,34],[-50,34]],150,6,kinds.workVan),
+    motorist([[-50,-34],[50,-34],[50,34],[-50,34]],12,8,kinds.bike),
+    motorist([[-14,30],[-14,-2],[-50,-2],[-50,30]],52,4,kinds.farmPickup),
+    motorist([[18,30],[18,-2],[-18,-2],[-18,30]],70,5,kinds.olderSedan),
+    motorist([[46,-2],[46,30],[14,30],[14,-2]],10,4.5,kinds.bus)
   ]
-  const state={car,traffic,lights:false,t:0,notice:'',timer:0,follow:0,remaining:0,stop:null}
+  const state={car,traffic,lights:false,t:0,notice:'',timer:0,follow:0,remaining:0,stop:null,backup:[]}
+  const backup=dispatchBackup(state,{car,traffic,tell:text=>tell(text)})
+  let hunting=false
   let cooldown=0,fuel=0
   function tell(text){state.notice=text;state.timer=3}
   function pursuit(){
@@ -50,6 +56,8 @@ export function roads(duty){
     state.remaining=55
     state.lights=true
     traffic.push(state.target)
+    backup.start()
+    hunting=true
     return true
   }
   function impact(v){
@@ -58,6 +66,51 @@ export function roads(duty){
       cooldown=.85
       tell('Impact · engine and tire damage')
     }
+  }
+  // Nearest roadblock vehicle straight ahead of the suspect, in metres.
+  function holdAhead(a){
+    let gap=Infinity
+    for(const u of backup.holding()){
+      const {ahead,side}=along(a,u)
+      if(ahead>0&&side<3&&ahead<gap)gap=ahead
+    }
+    return gap
+  }
+  // At a loop corner with an exit, the suspect leaves the grid when pressed: the boat ramp
+  // when units are closing in, the service road when the officer is on the bumper.
+  function considerExit(a){
+    a.seen??={}
+    for(const e of exits){
+      const near=distance(a,e.at)
+      if(near>30)a.seen[e.id]=false
+      if(a.seen[e.id]||a.points!==a.loop||distance(a.points[a.next],e.at)>.01||near>24)continue
+      a.seen[e.id]=true
+      const leave=e.id==='ramp'?backup.blockers().length>0||state.backup.length>=3:distance(car,a)<16
+      if(!leave)continue
+      a.points=e.points.map(q=>({...q}));a.next=0;a.once=true;a.done=false;a.exit=e
+      tell('Suspect is cutting through '+e.name)
+      return
+    }
+  }
+  function chase(a,dt,speed){
+    if(a.bailed)return 0
+    if(!a.once)considerExit(a)
+    const gap=holdAhead(a)
+    if(gap<Infinity){
+      speed=Math.min(speed,a.cruise*Math.max(0,Math.min(1,(gap-8)/8)))
+      if(gap<12&&a.speed<.3){
+        a.boxed=(a.boxed??0)+dt
+        if(a.boxed>1&&!state.stop){state.stop=a;tell('Suspect boxed in at the roadblock · Brake near the vehicle and press E')}
+      }
+    }
+    return speed
+  }
+  function arrived(a){
+    if(a.done){
+      if(a.exit?.rejoin){a.points=a.loop;a.next=a.exit.rejoin;a.once=false;a.done=false;a.exit=null}
+      else if(!a.bailed){a.bailed=true;a.speed=0}
+    }
+    if(a.bailed&&!state.stop){state.stop=a;tell('Suspect abandoned the car at the boat ramp · Brake near the vehicle and press E')}
   }
   function tick(dt,input){
     const s=state
@@ -82,11 +135,15 @@ export function roads(duty){
       })
       const ahead=(car.x-a.x)*Math.cos(a.angle)+(car.z-a.z)*Math.sin(a.angle)
       const yieldCar=distance(car,a)<7&&ahead>0
-      const speed=a===s.stop||(!suspect&&(red||yieldCar))?0:a.cruise
+      const siren=!suspect&&s.backup.some(u=>distance(u,a)<12&&Math.cos(u.angle-a.angle)<.7)
+      let speed=a===s.stop||(!suspect&&(red||yieldCar||siren))?0:a.cruise
+      if(suspect)speed=chase(a,dt,speed)
       a.speed+=Math.max(-dt*12,Math.min(dt*6,speed-a.speed))
       move(a,a.speed*dt)
+      if(suspect)arrived(a)
     }
-    for(const a of [...traffic,...lots]){
+    backup.tick(dt)
+    for(const a of [...traffic,...lots,...s.backup]){
       const v=crash(car,a)
       if(v){impact(v);blocked=true}
     }
@@ -107,6 +164,7 @@ export function roads(duty){
         s.target=null;s.follow=0;tell('Lost sight · Return to the station to retry')
       }
     }
+    if(hunting&&!(s.target&&!s.stop)){hunting=false;backup.standDown()}
   }
   function interact(){
     if(!state.stop&&!state.target&&state.lights){
@@ -126,5 +184,5 @@ export function roads(duty){
     if(lot)return {lot:lot.id}
     tell('Approach a parked vehicle or the stopped suspect')
   }
-  return {state,tick,pursuit,interact,tell}
+  return {state,tick,pursuit,interact,tell,callBackup:()=>backup.request(),backupCalled:()=>backup.called}
 }

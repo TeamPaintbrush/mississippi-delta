@@ -7,7 +7,7 @@ export const maps={
   town:{[A]:'KeyE',[B]:'KeyF',[X]:'KeyT',[Y]:'KeyV',[LB]:'KeyL',[RB]:'KeyR',[LT]:'ShiftLeft',[L3]:'ShiftLeft',
     [BACK]:'KeyI',[R3]:'KeyB',[START]:'Escape',[UP]:'KeyW',[DOWN]:'KeyS',[LEFT]:'KeyA',[RIGHT]:'KeyD'},
   drive:{[A]:'KeyE',[B]:'Space',[X]:'KeyF',[Y]:'KeyR',[LB]:'KeyL',[RB]:'KeyP',[LT]:'KeyS',[RT]:'KeyW',
-    [START]:'Escape',[UP]:'KeyW',[DOWN]:'KeyS',[LEFT]:'KeyA',[RIGHT]:'KeyD'},
+    [R3]:'KeyB',[START]:'Escape',[UP]:'KeyW',[DOWN]:'KeyS',[LEFT]:'KeyA',[RIGHT]:'KeyD'},
   run:{[A]:'KeyE',[B]:'KeyB',[X]:'KeyT',[Y]:'KeyV',[LB]:'KeyF',[RB]:'KeyG',[LT]:'KeyS',[RT]:'KeyW',[L3]:'ShiftLeft',
     [R3]:'KeyR',[BACK]:'KeyJ',[START]:'Escape',[UP]:'KeyW',[DOWN]:'KeyS',[LEFT]:'KeyA',[RIGHT]:'KeyD'},
   combat:{[A]:'KeyE',[B]:'KeyC',[X]:'KeyR',[Y]:'KeyQ',[LB]:'KeyX',[RB]:'KeyB',[LT]:'ShiftLeft',[RT]:'PadFire',

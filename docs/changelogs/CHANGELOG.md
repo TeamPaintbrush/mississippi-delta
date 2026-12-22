@@ -4,6 +4,12 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- District roads now stage physical backup. A municipal unit and a motor unit join a pursuit on their own and trail the suspect from behind. B calls a county SUV and a state trooper, who arrive later from road ends out of view and close the road ahead of the suspect. Civilians pull over for sirens, and every unit stands down and leaves after the stop.
+
+- Added two pursuit exits to the district roads: a levee road to a boat ramp where the suspect abandons the car, and a mill service road that rejoins the loop. The suspect takes the ramp when roadblock units are closing in and the service road when the officer is on the bumper. Both are drivable and shown on the minimap.
+
+- Added road traffic variety to the district roads: a county bus, a delivery motorcycle, a work van, a farm pickup and an older sedan, plus a state trooper and a patrol motor unit as responders. Long vehicles collide along their whole body. All are in the developer gallery.
+
 - Unified local map styling with Bayou Main Street and added a regional view showing the eastern loop and southern causeway. Recorded deferred eastern growth and pursuit reference tasks.
 
 - Added Swamp Crossing and Bayou Point south of Gin Road with 160 exterior lots, two piers, town-specific architecture, rain-reactive avenues and a local M map.
