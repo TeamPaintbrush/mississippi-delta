@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Road template · Mississippi Delta</title>
+<style>
+html,body{margin:0;height:100%;background:#070c12;color:#e8e2d0;font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.box{position:fixed;background:#0a1016d9;border:1px solid #ffffff22;padding:.7rem 1rem;border-radius:4px}
+#title{left:1rem;top:1rem}#title b{display:block;font-size:1.1rem;letter-spacing:.05em}#title small{color:#9ab}
+#speed{right:1rem;bottom:1rem;text-align:right;font-size:2.4rem;font-weight:700}#speed small{display:block;font-size:.75rem;color:#9ab;font-weight:400}
+#keys{left:1rem;bottom:1rem;color:#bcd}kbd{background:#223;border:1px solid #556;border-radius:3px;padding:0 .35em;margin-right:.3em}
+#credit{right:1rem;top:1rem;font-size:.72rem;color:#8a9;max-width:20rem;text-align:right}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:1.2rem;background:#070c12}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="load">Building the swamp…</div>
+<div class="box" id="title"><b>ROAD TEMPLATE · CLARKSDALE AREA SHAPES</b><small>Roads, swamp, water, trees and lamps only. No buildings. <span id="stats"></span></small></div>
+<div class="box" id="credit">Road shapes from OpenStreetMap contributors (ODbL). Names removed. All places in the game are fictional.</div>
+<div class="box" id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive &nbsp; <kbd>Space</kbd> brake &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>T</kbd> time: <span id="time">night</span> &nbsp; <kbd>R</kbd> rain: <span id="rain">on</span></div>
+<div class="box" id="speed"><span id="kmh">0</span><small>KM/H</small></div>
+<script type="module">
+import {templateWorld} from './town/template-world.js'
+const $=id=>document.getElementById(id)
+templateWorld($('c'),{speed:v=>$('kmh').textContent=v,time:n=>$('time').textContent=n,rain:v=>$('rain').textContent=v?'on':'off'})
+ .then(w=>{$('load').remove();$('stats').textContent=`${w.stats.roads} roads · ${w.stats.lamps} lamps · ${w.stats.trees} trees`})
+ .catch(e=>{$('load').textContent='Failed: '+e.message;console.error(e)})
+</script></body></html>
