@@ -1,5 +1,7 @@
 # Mississippi Delta — project context
 
+Swamp Crossing is a playable exterior study south of Gin Road. Its 160 lots across 20 blocks expand the earlier proposed scale. Bayou Point is its waterfront district. The expansion shares the current town scene and adds no mission stages or interiors.
+
 The 100-building Bayou study now connects east to ten exterior buildings across a levee crossing. Cypress Landing is a working name for this first block. Press M to see the current area.
 
 See [open tasks and the owner’s model preference](../opentask.md) before milestone reviews.

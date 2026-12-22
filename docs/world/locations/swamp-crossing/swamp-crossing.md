@@ -1,5 +1,9 @@
 # Swamp Crossing
 
+**Playable exterior study** — Take Gin Road south from Bayou Main Street. A plank bridge and dirt causeway lead into 20 blocks with 160 building lots including Bayou Point. The study extends the original counts below. The two paved routes through Old Main Street and Bayou Point have wet blue-gray pavement and amber lamps. The side roads use dirt and wheel ruts. The grid and eastern approach are provisional. The combat routes, boat travel and interiors described below remain proposals.
+
+[Bridge](../../../../art/building-review/crossing-bridge.png) · [Old Main Street](../../../../art/building-review/crossing-main.png) · [Bayou Point](../../../../art/building-review/crossing-point.png)
+
 A half-drowned swamp town between Town at the Water and Bayou Main Street. It is **an obstacle course to the boss**: the player has to work through the town to reach Russ Cade of the **Gator Boys** at the old hunting lodge.
 
 ## Direction (2026-12-17)

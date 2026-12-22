@@ -6,7 +6,9 @@ import {house,isHome,gable} from './houses.js'
 import {frontage,weathered} from './finishing.js'
 import * as T from 'three'
 import layout from './layout.json' with {type:'json'}
-export const buildingCount=layout.lots.length+blocks.length
+import {buildCrossing,drawCrossing} from './crossing.js'
+import {crossingLots,district} from './crossing-plan.js'
+export const buildingCount=layout.lots.length+blocks.length+crossingLots.length
 const {lots,bayou,oxbow}=layout
 const roads=layout.roads.concat(streets)
 const {wings,parking}=parcels(lots)
@@ -27,6 +29,7 @@ function nearRoad(x,z,margin){
   })
 }
 export function locationName({x,z}){
+  if(z>210)return district(x,z)
   const street=nearRoad(x,z,2)
   if(x>=limit)return region(x)+(street&&street.name!=='Levee Road'?' · '+street.name:'')
   if(x>265)return region(x)
@@ -49,10 +52,10 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
   windows.push(glow)
   const lit=(x,y,z,w,h,d)=>part(x,y,z,w,h,d,0xffffff,0,0,2)
   const shapes=[new T.BoxGeometry(),new T.IcosahedronGeometry(1,0),new T.BoxGeometry(),gable()]
-  function part(x,y,z,w,h,d,color,angle=0,pitch=0,shape=0){
+  function part(x,y,z,w,h,d,color,angle=0,pitch=0,shape=0,roll=0){
     const key=[Math.floor(x/64),Math.floor(z/64),shape].join('/')
     if(!batches.has(key))batches.set(key,{shape,items:[]})
-    matrix.position.set(x,y,z);matrix.scale.set(w,h,d);matrix.rotation.set(pitch,angle,0,'YXZ')
+    matrix.position.set(x,y,z);matrix.scale.set(w,h,d);matrix.rotation.set(pitch,angle,roll,'YXZ')
     matrix.updateMatrix()
     batches.get(key).items.push([matrix.matrix.clone(),new T.Color(color)])
   }
@@ -221,7 +224,7 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
   for(let i=0;i<6*38*2;i++)rand()
   for(let i=0;i<2150;i++){
     const x=rand()*570-285,z=rand()*450-220
-    if(Math.abs(x)<63&&z> -40&&z<45||nearRoad(x,z,3)||Math.abs(z+52)<4||
+    if(z>185&&Math.abs(x-46)<9||Math.abs(x)<63&&z> -40&&z<45||nearRoad(x,z,3)||Math.abs(z+52)<4||
       parking.some(p=>Math.abs(x-p.x)<8&&Math.abs(z-p.z)<16)||
       Math.abs(x-MOTEL_LOT.x)<MOTEL_LOT.w/2+4&&z> -16&&z<44||Math.abs(x-MOTEL_LOT.x)<9&&z>0&&z<64||buildings.some(([,a,b,w,d])=>Math.abs(x-a)<w/2+3&&Math.abs(z-b)<d/2+3))continue
     if(Math.abs(x)<210&&Math.abs(z)<170&&rand()<.65)continue
@@ -238,7 +241,8 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
     for(let j=0;j<3;j++)part(x+rand()*4-2,h*.74+rand()*2,z+rand()*4-2,3,2.7,3,[0x455c36,0x344d33,0x637144][j],0,0,1)
   }
   const lights=landing(root,part,lit,label,obstacles,kit?.place,water)
-  function update(t,rain=0,night=0){weather(t,rain);lights(night,rain)}
+  const southLights=buildCrossing(root,part,lit,label,obstacles,water,kit?.place)
+  function update(t,rain=0,night=0){weather(t,rain);lights(night,rain);southLights(night,rain)}
   blocks.forEach((lot,i)=>{
     if(isHome(lot))house(part,obstacles,links,lot,i+100,sites,kit?.place)
     else frontage(part,lit,label,obstacles,sites,lot,i+100,kit?.place)
@@ -255,6 +259,7 @@ export function extendTown(root,obstacles,label,water,windows=[],car=()=>new T.G
 
 export function drawMap(canvas,player){
   const c=canvas.getContext('2d')
+  if(player.z>210)return drawCrossing(c,player)
   const east=player.x>265
   const town=player.x>=limit
   const scale=town?5.8:east?3.6:1.94
@@ -289,7 +294,7 @@ export function drawMap(canvas,player){
   for(const [s,x,z] of (east?[
     ['← BAYOU',town?363:263,-44],['LEVEE RD',325,-46],['CYPRESS LANDING',442,-72],
     ['LANDING AVE',446,-34],['WILLOW LN',446,10],['N ↑',510,-72]
-  ]:[['CYPRESS LANDING →',214,-51]])){
+  ]:[['CYPRESS LANDING →',214,-51],['SWAMP CROSSING ↓',94,201]])){
     c.strokeText(s,x,z)
     c.fillText(s,x,z)
   }

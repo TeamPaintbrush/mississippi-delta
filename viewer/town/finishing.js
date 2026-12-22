@@ -32,7 +32,7 @@ export function weathered(solid,water,mud){
     float shade=texture2D(deltaGrain,uvTown*.0009).r;
     diffuseColor.rgb*=.54+.37*grit+.38*stains+.25*shade;
     if(vTown.y<.01) diffuseColor.rgb*=mix(vec3(.55,.51,.38),vec3(1.23,1.12,.91),stains);
-    if(vTown.x>265. && vTown.y>.016 && vTown.y<.029){
+    if((vTown.x>265. || vTown.z>400.) && vTown.y>.016 && vTown.y<.032){
       diffuseColor.rgb*=1.-rainAmount*(.18+.36*stains);
     }
   `)
@@ -41,7 +41,7 @@ export function weathered(solid,water,mud){
     finishStreet(shader)
     shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
-      if(vTown.x>265. && vTown.y>.016 && vTown.y<.029)
+      if((vTown.x>265. || vTown.z>400.) && vTown.y>.016 && vTown.y<.032)
         roughnessFactor=mix(roughnessFactor,.14,rainAmount);
     `)
   }

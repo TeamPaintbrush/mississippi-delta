@@ -1,5 +1,7 @@
 # Mississippi Delta
 
+For Swamp Crossing, head east on Main Street to Gin Road and turn south. Follow Gin Road across the bayou and keep going past the last houses to the long plank bridge. Press M on the causeway or in town. The southern map study adds 160 exterior lots, including Bayou Point. [Location notes](docs/world/locations/swamp-crossing/swamp-crossing.md)
+
 In Play or Explore Town, follow Main Street east past the Motor Inn and cross Levee Road to Cypress Landing. Press M for the local map. This first block is an exterior study.
 
 See [open tasks and model reminder](opentask.md) for development milestones.

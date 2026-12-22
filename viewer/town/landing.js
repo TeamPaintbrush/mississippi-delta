@@ -2,7 +2,7 @@ import * as T from 'three'
 import {cypress} from './wetlands.js'
 
 export const limit=380
-export const region=x=>x>=limit?'Cypress Landing':x>265?'Levee Road':'Bayou Main Street'
+export const region=(x,z=0)=>z>210?'Swamp Crossing':x>=limit?'Cypress Landing':x>265?'Levee Road':'Bayou Main Street'
 export const streets=[
   ['Levee Road',10,[[265,-36],[limit,-36]]],
   ['Landing Avenue',10,[[limit,-36],[486,-36]]],
@@ -63,6 +63,9 @@ export function landing(root,part,lit,label,obstacles,place,water){
     label(title,x,2,-42.5,4.8,1,{bg:'#204c45',rotation:0})
   }
   // Shared soft light pools stay inexpensive even with the whole block visible.
+  return streetLights(root,part,lit,obstacles,[388,402,421,438,455,473,486].flatMap(x=>[-1,1].map(s=>[x,-36+s*5.55,s])))
+}
+export function streetLights(root,part,lit,obstacles,positions){
   const data=new Uint8Array(64*64*4)
   for(let i=0;i<4096;i++){
     const r=Math.hypot(i%64-31.5,Math.floor(i/64)-31.5)/32
@@ -74,8 +77,7 @@ export function landing(root,part,lit,label,obstacles,place,water){
     color,map,transparent:true,depthWrite:false,blending:T.AdditiveBlending
   }))
   const pool=new T.PlaneGeometry(16,19)
-  for(const x of [388,402,421,438,455,473,486])for(const s of [-1,1]){
-    const z=-36+s*5.55
+  for(const [x,z,s] of positions){
     part(x,2.4,z,.13,4.8,.13,0x282e39)
     part(x,4.8,z-s,.14,.14,2.1,0x282e39)
     lit(x,4.67,z-s*2,.55,.18,.73)

@@ -1,5 +1,7 @@
 # Memory
 
+Gin Road continues south over the plank bridge to Swamp Crossing. Use crossing-plan.js for the map and layout and crossing.js for its dedicated exterior kit. The 160 lots include Bayou Point and exceed the early concept counts. Preserve the two clear lanes on the causeway and both piers.
+
 Moving traffic uses fleet geometry. Preserve the separate courier cabin for visitor occupancy. Emergency light timing is shared in viewer/fleet/road-light.js. Reduced motion keeps the beacons steady and suppresses lightning.
 
 The patrol selector has eight units. Highway interceptor 53 and County rescue pickup 26 follow the original six. The Delta coupe is a parked civilian vehicle by the Landing shops. See the [fleet render](../../art/building-review/delta-fleet.png).

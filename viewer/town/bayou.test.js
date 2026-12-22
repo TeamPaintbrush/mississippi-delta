@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {extendTown,buildingCount,drawMap} from './bayou.js'
 import {region,blocks,streets} from './landing.js'
+import {avenues,lanes,piers,crossingLots} from './crossing-plan.js'
 import {advance,blocked} from './simulation.js'
 import {clearLane,drive,exitPoint} from './patrol.js'
 import layout from './layout.json' with {type:'json'}
@@ -11,7 +12,7 @@ import layout from './layout.json' with {type:'json'}
 test('districts connect on foot and both bridges cross the channel',()=>{
   const obstacles=layout.lots.slice(0,8).map(([,x,z,w,d])=>({x,z,w,d}))
   const {sites}=extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial())
-  assert.equal(buildingCount,110)
+  assert.equal(buildingCount,270)
   const trail=sites.filter(site=>layout.lots.some(l=>l[0]==='Swamp trail'&&l[5]===site.title))
   assert.equal(trail.length,4)
   for(const place of trail){
@@ -39,6 +40,7 @@ test('districts connect on foot and both bridges cross the channel',()=>{
     const [x,z]=queue[i]
     for(const [a,b] of [[x-1,z],[x+1,z],[x,z-1],[x,z+1]]){
       const key=a+','+b
+      if(b>210)continue // The south road network is checked independently.
       if(!open.has(key)&&!blocked(a,b,obstacles)){
         open.add(key);queue.push([a,b])
       }
@@ -48,6 +50,32 @@ test('districts connect on foot and both bridges cross the channel',()=>{
     assert.ok(open.has(Math.round(x)+','+Math.round(z)),title+' reachable from the station')
   for(const [area,x,z,w,d] of layout.lots)
     assert.ok([1,-1].some(side=>open.has(Math.round(x)+','+Math.round(z+side*(d/2+1)))),area+' '+x+','+z)
+})
+
+test('south causeway, every crossing lane, pier and lot are connected',()=>{
+  const obstacles=[]
+  extendTown(new T.Group(),obstacles,()=>{},new T.MeshBasicMaterial())
+  const south=obstacles.filter(o=>o.z+o.d/2>=175)
+  const clear=(x,z,angle)=>assert.ok(clearLane({w:5.55,d:2},x,z,south,[],angle),[x,z].join())
+  for(const s of [-1,1]){
+    for(const x of lanes)for(let z=x===46?190:430;z<=750;z++)clear(x+s*1.9,z,Math.PI/2)
+    for(const z of avenues)for(let x=-434;x<=46;x++)clear(x,z+s*2,0)
+  }
+  for(const x of piers)for(let z=750;z<822;z++)assert.ok(!blocked(x,z,south))
+  for(const l of crossingLots)assert.ok(blocked(l.x,l.z,south))
+  assert.ok(blocked(53,277,south)&&blocked(-300,810,south))
+  for(const [x,z] of [[46,211],[46,399],[-434,430],[-194,821]]){
+    assert.equal(region(x,z),'Swamp Crossing')
+    let transform,marker
+    const ctx=new Proxy({
+      setTransform(...values){transform=values},
+      arc(u,v){marker=[u,v]}
+    },{get:(obj,key)=>obj[key]??(()=>{})})
+    drawMap({getContext:()=>ctx},{x,z})
+    assert.deepEqual(marker,[x,z])
+    const [scale,,,,tx,ty]=transform
+    assert.ok(Math.abs(x*scale+tx-530)<520&&Math.abs(z*scale+ty-410)<400)
+  }
 })
 
 test('Levee Road connects both towns and the Landing loop in both directions',()=>{

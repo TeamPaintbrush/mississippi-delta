@@ -1,5 +1,8 @@
 # Open tasks
 
+- [x] Connect Gin Road to a larger Swamp Crossing and Bayou Point exterior study with a local map.
+- [ ] Drive through Swamp Crossing on target hardware and review performance, storefront readability and transitions at both ends of the causeway.
+
 - [x] Review the interceptor and passing traffic in a staged rainy street render and polish lighting, glass and storm flashes.
 
 - [x] Add two selectable patrol vehicles, a civilian coupe, overhead markings and rain-sensitive road lighting.

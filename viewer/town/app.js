@@ -779,7 +779,7 @@ function loop(now){
     if(input.consume('KeyM')||input.consume('map')){
       setPause(true)
       const position=indoors?world.places[building]:player
-      $('townMap').setAttribute('aria-label',region(position.x)+' map')
+      $('townMap').setAttribute('aria-label',region(position.x,position.z)+' map')
       drawMap($('atlas'),position)
       $('townMap').showModal()
       return
@@ -903,7 +903,8 @@ function loop(now){
     const nearVehicle=cases.call.stage<6&&!indoors&&!driving&&Math.hypot(player.x-cruiser.x,player.z-cruiser.z)<3.3&&!nearest
     $('vehiclePrompt').hidden=!nearVehicle
     if(nearVehicle)$('vehiclePrompt').textContent='V · Enter '+fleet[unit.selectedIndex][0]
-    $('district').textContent=driving?(player.x>265?region(player.x)+' · ':'')+(cruiser.speed<-.01?'Reverse · ':'Patrol · ')+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:locationName(player)
+    const roadName=player.z>210?locationName(player):player.x>265?region(player.x):''
+    $('district').textContent=driving?(roadName?roadName+' · ':'')+(cruiser.speed<-.01?'Reverse · ':'Patrol · ')+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:locationName(player)
   }
   if(model){
     model.visible=!driving||!!ride

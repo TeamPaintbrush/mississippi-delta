@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added Swamp Crossing and Bayou Point south of Gin Road with 160 exterior lots, two piers, town-specific architecture, rain-reactive avenues and a local M map.
+
 - Upgraded moving Main Street traffic with detailed wheels, glass and roof trim. Added contact shadows, rain-sensitive lamp glow, synchronized emergency lights and a fading lightning return stroke.
 
 - Added Highway interceptor 53, County rescue pickup 26 and a parked Delta coupe. Town vehicles cast twin beams and patrol lighting responds to rain and reduced motion.

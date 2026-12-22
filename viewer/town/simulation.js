@@ -1,6 +1,9 @@
 // Engine-independent movement and collision rules. All distances are meters.
-export const LIMITS={minX:-265,maxX:507,minZ:-200,maxZ:210}
+import {outsideCrossing,avenues,lanes} from './crossing-plan.js'
+export const LIMITS={minX:-460,maxX:507,minZ:-200,maxZ:822}
 export function outside(x,z,rx,rz){
+  if(z+rz>210)return outsideCrossing(x,z,rx,rz)
+  if(x-rx< -265)return true
   if(x-rx<LIMITS.minX||x+rx>LIMITS.maxX||z-rz<LIMITS.minZ||z+rz>LIMITS.maxZ)return true
   if(x+rx<=265)return false
   return x-rx<367?z-rz< -48||z+rz> -24:z-rz< -76||z+rz>42
@@ -34,6 +37,10 @@ export function advance(player,input,dt,obstacles){
   return traveled
 }
 export function surfaceAt(x,z){
+  if(z>210){
+    if(z<300||z>780)return 'pavement'
+    return avenues.some(a=>Math.abs(z-a)<5)||lanes.some(a=>Math.abs(x-a)<4)?'road':'ground'
+  }
   if(x>265){
     if(x<=486&&Math.abs(z+36)<=5||x>=406&&x<=486&&z>=-41&&z<=12&&
       (Math.abs(x-410)<=4||Math.abs(x-482)<=4||Math.abs(z-8)<=4))return 'road'
