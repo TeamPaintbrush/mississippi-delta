@@ -181,7 +181,7 @@ export async function templateWorld(canvas,hud){
   const q=new URLSearchParams(location.search)
   if(q.get('view'))st.view=+q.get('view')
   if(q.get('at')==='water'){const w=waters[+q.get('n')||0].pts;const p=w[Math.floor(w.length/2)];st.x=p[0]+14;st.z=p[1]}
-  const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyC')st.view=(st.view+1)%3;if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='Space')e.preventDefault()})
+  const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyC')st.view=(st.view+1)%3;if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='Space')e.preventDefault()})
   addEventListener('keyup',e=>keys[e.code]=0)
 
   // time of day
@@ -234,7 +234,7 @@ export async function templateWorld(canvas,hud){
     // fireflies drift
     for(let i=0;i<flies.length;i++){const f=flies[i];fp[i*3]=f[0]+Math.sin(tt*.5+f[2])*5;fp[i*3+1]=1.5+Math.sin(tt*.9+f[2]*2)*.9;fp[i*3+2]=f[1]+Math.cos(tt*.4+f[2])*5}
     fg.attributes.position.needsUpdate=true;fmat.size=.55+.25*Math.sin(tt*3)
-    hud.speed(Math.round(Math.abs(st.v)*2.23694))
+    hud.pos?.(st.x,st.z,st.h);hud.speed(Math.round(Math.abs(st.v)*2.23694))
     renderer.render(scene,camera)
   })
   return {stats:{roads:roads.length,lamps:lamps.length,trees:spots.length,reeds:reeds.length,pools:pools.length}}
