@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real road templates · planning map</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#1b211d;color:#f1e8d0;font:14px/1.4 "Segoe UI",Arial,sans-serif}
+a{color:#e8b84b}
+h1{margin:6px 0 4px;font-size:26px}
+p{margin:4px 0}
+.top a{margin-right:14px}
+.toggles label{margin-right:14px;white-space:nowrap}
+.wrap{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start;margin-top:10px}
+.side{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:4px}
+.side b{display:block;margin:10px 0 4px}
+.btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#262e29;color:#f1e8d0;border:1px solid #3a463f;border-left-width:6px;border-left-color:#6b7a8a;padding:6px 8px;margin:0 0 4px;cursor:pointer;font:inherit}
+.btn:hover,.btn.on{background:#34403a;border-left-color:#e8b84b}
+.btn small{display:block;color:#b8b49c}
+.card{background:#232b26;border:1px solid #3a463f;padding:10px;margin-top:8px}
+.card b{display:inline;margin:0}
+.card h3{margin:0 0 4px;font-size:17px}
+.card h4{margin:10px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#e8b84b}
+.svgbox{border:2px solid #4b2a1d;background:#d3d99f;overflow:hidden}
+svg.areamap{display:block;width:100%;height:auto;cursor:crosshair}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid #3a463f;padding:2px 4px;text-align:left}td.n,th.n{text-align:right}
+.note{color:#b8b49c;font-size:12px}
+.sw{display:inline-block;width:26px;height:8px;margin-right:8px;vertical-align:middle;border:1px solid #2b2a1f}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}.side{position:static;max-height:none}}
+</style></head><body>
+<p class="top"><a href="../delta-loop-map.html">◀ Delta Loop: all six locations</a><a href="README.md">About these templates</a><a href="../../locations/swamp-crossing/maps/swamp-crossing-map.html">Swamp Crossing map</a></p>
+<h1>Real road templates · planning map</h1>
+<p>Road shapes from seven real Delta areas, drawn like the Swamp Crossing map. Names are removed and nothing here is a game location. The grid is 500 ft per cell (columns A–T, rows 1–20). Click an area on the left, then click any cell or road.</p>
+<p class="toggles"><label><input type="checkbox" checked data-g="trees"> Trees</label><label><input type="checkbox" checked data-g="grid"> Grid</label><label><input type="checkbox" checked data-g="swamp"> Swamp</label><label><input type="checkbox" checked data-g="water"> Water</label><label><input type="checkbox" checked data-g="rail"> Rail</label><label><input type="checkbox" checked data-g="roads"> Roads</label><label><input type="checkbox" checked data-g="junctions"> Junctions</label><label><input type="checkbox" data-g="lamps"> Street lamps</label><label><input type="checkbox" checked data-g="labels"> Labels</label></p>
+<div class="wrap"><div class="side" id="side"></div><div class="svgbox" id="box">__SVGS__</div></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),side=document.getElementById('side'),box=document.getElementById('box')
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
+const ft=m=>Math.round(m*3.28084).toLocaleString(),maps=[...box.querySelectorAll('svg.areamap')],names={wide:'Highway',two:'Main road',one:'Street',plain:'Service lane',dirt:'Dirt track'}
+let cur=D.areas[0].id
+document.querySelectorAll('[data-g]').forEach(c=>c.onchange=()=>maps.forEach(m=>{const g=m.querySelector(`[data-layer="${c.dataset.g}"]`);if(g)g.style.display=c.checked?'':'none'}))
+function legend(){return `<div class="card"><b>Legend</b><p class="note"><i class="sw" style="background:#9aa3b5"></i>Highway · <i class="sw" style="background:#b3b6bf"></i>Main road · <i class="sw" style="background:#ebdfb6"></i>Street or lane · <i class="sw" style="background:#7b6f49"></i>Dirt track · <i class="sw" style="background:#8dbcc0"></i>Creek or pool · <i class="sw" style="background:#a3b284"></i>Swamp · <i class="sw" style="background:#e9dfc0;border-color:#4b3f2e"></i>Rail · <span style="color:#a3263a">●</span> Junction · <span style="color:#e8a33a">●</span> Street lamp</p></div>`}
+function render(){
+  let h='<b>Areas</b>'
+  for(const a of D.areas)h+=`<button class="btn ${a.id===cur?'on':''}" data-area="${a.id}"><span>${esc(a.title)}<small>${a.stats.roads} roads · ${a.stats.junctions} junctions</small></span></button>`
+  const a=D.areas.find(x=>x.id===cur),s=a.stats
+  h+=`<div class="card"><h3>${esc(a.title)}</h3><p>${esc(a.good)}</p><table><tr><th>Road</th><th class="n">miles</th></tr>${Object.entries(s.mi).filter(e=>e[1]>0).map(([k,v])=>`<tr><td>${names[k]}</td><td class="n">${v.toFixed(1)}</td></tr>`).join('')}<tr><td>Creek</td><td class="n">${s.water_mi.toFixed(1)}</td></tr>${s.rail_mi?`<tr><td>Rail</td><td class="n">${s.rail_mi.toFixed(1)}</td></tr>`:''}</table>
+  <p class="note">${s.junctions} junctions · ${s.lamps} street lamps · ${s.trees} trees · ${s.pools} swamp pools</p>
+  <p><a href="../../../../viewer/road-template.html?area=${a.id}">Drive this area in 3D</a> <span class="note">(needs the dev server, <code>npm run dev</code> in viewer/)</span></p></div>`
+  h+=legend()+'<div id="info"></div>'
+  side.innerHTML=h;maps.forEach(m=>m.style.display=m.id===cur+'-map'?'':'none')
+}
+render()
+side.addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(!b)return;cur=b.dataset.area;render()})
+box.addEventListener('click',e=>{
+  const svg=maps.find(m=>m.id===cur+'-map'),r=svg.getBoundingClientRect(),k=svg.viewBox.baseVal.width/r.width,g=D.grid,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k
+  const c=Math.floor(px/(g.cell*g.s)),w=Math.floor(py/(g.cell*g.s));if(c<0||w<0||c>=g.cols||w>=g.rows)return
+  const addr=String.fromCharCode(65+c)+(w+1),a=D.areas.find(x=>x.id===cur),cell=a.cells[addr]||{roads:{},water:0,rail:0,lamps:0,trees:0,junctions:0,use:'Open field or woods. Room to build or expand.'}
+  const p=svg.querySelector('.pick');p.setAttribute('x',c*g.cell*g.s);p.setAttribute('y',w*g.cell*g.s);p.setAttribute('width',g.cell*g.s);p.setAttribute('height',g.cell*g.s);p.removeAttribute('display')
+  const roads=Object.entries(cell.roads).map(([k,v])=>`${names[k]} ${ft(v)} ft`).join(' · ')||'none'
+  document.getElementById('info').innerHTML=`<div class="card"><h3>Cell ${addr}</h3><p class="note">${ft(g.x0+c*g.cell)} to ${ft(g.x0+(c+1)*g.cell)} ft east, ${ft(g.z0+w*g.cell)} to ${ft(g.z0+(w+1)*g.cell)} ft south of centre</p><p><b>${esc(cell.use)}</b></p><p class="note">Roads: ${roads}<br>Creek ${ft(cell.water)} ft · Rail ${ft(cell.rail)} ft<br>${cell.junctions} junctions · ${cell.lamps} lamps · ${cell.trees} trees</p></div>`
+})
+</script></body></html>

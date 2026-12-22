@@ -68,7 +68,8 @@ function segHash(lines,cell=40){
 }
 
 export async function templateWorld(canvas,hud){
-  const data=await (await fetch((import.meta.env?.BASE_URL||'/')+'road-template.json')).json()
+  const area=new URLSearchParams(location.search).get('area')||'clarksdale'
+  const data=await (await fetch((import.meta.env?.BASE_URL||'/')+'road-templates/'+area+'.json')).json()
   const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2))
   renderer.toneMapping=T.ACESFilmicToneMapping
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.5,2600)
@@ -233,7 +234,7 @@ export async function templateWorld(canvas,hud){
     // fireflies drift
     for(let i=0;i<flies.length;i++){const f=flies[i];fp[i*3]=f[0]+Math.sin(tt*.5+f[2])*5;fp[i*3+1]=1.5+Math.sin(tt*.9+f[2]*2)*.9;fp[i*3+2]=f[1]+Math.cos(tt*.4+f[2])*5}
     fg.attributes.position.needsUpdate=true;fmat.size=.55+.25*Math.sin(tt*3)
-    hud.speed(Math.round(Math.abs(st.v)*3.6))
+    hud.speed(Math.round(Math.abs(st.v)*2.23694))
     renderer.render(scene,camera)
   })
   return {stats:{roads:roads.length,lamps:lamps.length,trees:spots.length,reeds:reeds.length,pools:pools.length}}

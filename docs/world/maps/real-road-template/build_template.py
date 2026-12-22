@@ -30,26 +30,4 @@ for e in raw['elements']:
 (here / 'road-template.json').write_text(json.dumps(dict(
     source='OpenStreetMap contributors, ODbL', note='Names removed. Local metres: x east, z south, origin at the area centre.',
     roads=ways, waterways=water, rail=rail)), encoding='utf-8')
-xs = [p[0] for w in ways for p in w['pts']]; zs = [p[1] for w in ways for p in w['pts']]
-x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
-S = 0.5; M = 40
-W = (x1 - x0) * S + 2 * M; H = (z1 - z0) * S + 2 * M
-def P(p): return f'{(p[0]-x0)*S+M:.1f},{(p[1]-z0)*S+M:.1f}'
-def line(g): return 'M' + ' L'.join(P(p) for p in g)
-out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {H:.0f}" width="{W:.0f}" height="{H:.0f}"><rect width="100%" height="100%" fill="#1b2420"/>']
-for g in water: out.append(f'<path d="{line(g)}" fill="none" stroke="#2c5d6e" stroke-width="5" stroke-linecap="round"/>')
-for g in rail: out.append(f'<path d="{line(g)}" fill="none" stroke="#8a7a5a" stroke-width="2" stroke-dasharray="6 4"/>')
-order = ['track', 'service', 'residential', 'unclassified', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway']
-srt = sorted(ways, key=lambda w: order.index(w['kind'].replace('_link', '')))
-for w in srt: out.append(f'<path d="{line(w["pts"])}" fill="none" stroke="#6b5d8f" stroke-width="{w["width"]*S+2.4:.1f}" stroke-linecap="round" stroke-linejoin="round"/>')
-for w in srt:
-    dirt = w['surface'] in ('dirt', 'unpaved', 'gravel', 'ground') or w['kind'] == 'track'
-    out.append(f'<path d="{line(w["pts"])}" fill="none" stroke="{"#7d6a4a" if dirt else "#3a3d46"}" stroke-width="{w["width"]*S:.1f}" stroke-linecap="round" stroke-linejoin="round"/>')
-for w in srt:
-    if w['lanes'] >= 2 and w['width'] >= 8:
-        out.append(f'<path d="{line(w["pts"])}" fill="none" stroke="#e8e0a0" stroke-width="{0.7 if w["lanes"] < 4 else 1.3}" opacity=".8"/>')
-        if w['lanes'] >= 4: out.append(f'<path d="{line(w["pts"])}" fill="none" stroke="#3a3d46" stroke-width=".6"/>')
-out.append(f'<text x="14" y="{H-14:.0f}" font-size="11" fill="#9aa">Road shapes from OpenStreetMap contributors (ODbL). Names removed. {len(ways)} road segments, {(x1-x0)/1000:.1f} x {(z1-z0)/1000:.1f} km.</text></svg>')
-(here / 'road-template.svg').write_text('\n'.join(out), encoding='utf-8')
-c = collections.Counter(w['kind'] for w in ways)
-print(len(ways), 'roads', dict(c), f'{x1-x0:.0f} x {z1-z0:.0f} m', 'svg', f'{W:.0f}x{H:.0f}')
+print(len(ways), 'roads', dict(collections.Counter(w['kind'] for w in ways)))

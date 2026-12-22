@@ -2,7 +2,7 @@
 
 Road shapes from real Mississippi Delta areas, used as unnamed templates for placing roads. Names are removed. Nothing here is a game location. Data © OpenStreetMap contributors (ODbL), so credit is required, and distributing the road JSON means offering it under the same licence.
 
-Each box is about 3 × 2.9 km.
+Each box is about 1.9 × 1.8 miles.
 
 | Folder | Area (nearest town) | What it is good for |
 | --- | --- | --- |
@@ -17,3 +17,5 @@ Each box is about 3 × 2.9 km.
 Each folder holds `osm-raw.json` (download), `road-template.json` (game-ready, local metres, x east and z south), and `road-template.svg` and `.png` (preview).
 
 **Rebuild:** `python build_template.py <folder> <lat> <lon>`, after saving an Overpass download of the box as `<folder>/osm-raw.json`.
+
+**Map page:** [road-map.html](road-map.html) draws all seven in the Swamp Crossing map style (500 ft grid, A–T by 1–20, toggles, click a cell for its roads, creek and a placement hint). Each folder's `road-template.png` and `.svg` are the same drawing. Rebuild with `python build_road_map.py` after `build_template.py`.

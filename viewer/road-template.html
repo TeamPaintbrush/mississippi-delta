@@ -11,12 +11,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="load">Building the swamp…</div>
-<div class="box" id="title"><b>ROAD TEMPLATE · CLARKSDALE AREA SHAPES</b><small>Roads, swamp, water, trees and lamps only. No buildings. <span id="stats"></span></small></div>
+<div class="box" id="title"><b>ROAD TEMPLATE · <span id="area"></span></b><small>Roads, swamp, water, trees and lamps only. No buildings. <span id="stats"></span></small></div>
 <div class="box" id="credit">Road shapes from OpenStreetMap contributors (ODbL). Names removed. All places in the game are fictional.</div>
 <div class="box" id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive &nbsp; <kbd>Space</kbd> brake &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>T</kbd> time: <span id="time">night</span> &nbsp; <kbd>R</kbd> rain: <span id="rain">on</span></div>
-<div class="box" id="speed"><span id="kmh">0</span><small>KM/H</small></div>
+<div class="box" id="speed"><span id="kmh">0</span><small>MPH</small></div>
 <script type="module">
 import {templateWorld} from './town/template-world.js'
+document.getElementById('area').textContent=(new URLSearchParams(location.search).get('area')||'clarksdale').toUpperCase().replace('-',' ')+' AREA SHAPES'
 const $=id=>document.getElementById(id)
 templateWorld($('c'),{speed:v=>$('kmh').textContent=v,time:n=>$('time').textContent=n,rain:v=>$('rain').textContent=v?'on':'off'})
  .then(w=>{$('load').remove();$('stats').textContent=`${w.stats.roads} roads · ${w.stats.lamps} lamps · ${w.stats.trees} trees`})
