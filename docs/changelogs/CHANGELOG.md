@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added a research note on the Hometown Heat reference game: its systems, a reading of the six screenshots, and which ideas to consider or leave.
+
 - District roads now stage physical backup. A municipal unit and a motor unit join a pursuit on their own and trail the suspect from behind. B calls a county SUV and a state trooper, who arrive later from road ends out of view and close the road ahead of the suspect. Civilians pull over for sirens, and every unit stands down and leaves after the stop.
 
 - Added two pursuit exits to the district roads: a levee road to a boat ramp where the suspect abandons the car, and a mill service road that rejoins the loop. The suspect takes the ramp when roadblock units are closing in and the service road when the officer is on the bumper. Both are drivable and shown on the minimap.

@@ -63,6 +63,7 @@ Source: derived from six night-pursuit screenshots of another game kept in `loca
 - [ ] Still to add: lost-sight search, interception that reacts to the officer's own route, backup that crosses town boundaries, and tuning of arrival times and roadblock spacing in live play.
 - [x] District roads have a levee road to a boat ramp (the suspect bails out) and a mill service road that rejoins the loop.
 - [ ] Still to add: alleys, lots and yards, muddy shoulders, bridges, crashes, surrender and the walk-up arrest on foot. Take the exits into Main Street and the other towns.
+- [ ] Review the [Hometown Heat note](docs/reference/hometown-heat-research.md) and pick ideas: a visible seen-or-not feed, pursuit levels that change unit behaviour, a search phase after lost sight, and radio lines.
 - [ ] Connect escalation to witnesses, officer visibility, gunfire, reported violations and corruption history. Distinguish a suspect pursuit from the player's law and street suspicion.
 - [ ] Design a sheriff dispatch HUD with street, district, time, weather, unit status, MPH, vehicle condition, player health, relevant cash, escalation and incident notices. Show contextual controls for exit, handbrake, horn and map. Keep the view clear during combat.
 - [ ] Review pursuit radio, siren distance, tire noise, engine load, rain and adaptive score transitions. Keep the larger Music Studio work deferred.

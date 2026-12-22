@@ -11,6 +11,7 @@ Deep-dive specs for every asset category. The overview and image index are in [.
 | [interiors.md](interiors.md) | The sheriff's office room by room: layout, props, lighting, gameplay use |
 | [exterior-and-props.md](exterior-and-props.md) | Street and building kit, nature, infrastructure, and the props catalog |
 | [signage-and-graphics.md](signage-and-graphics.md) | Fictional agency identity, signs, posters, documents, decals |
+| [hometown-heat-research.md](hometown-heat-research.md) | A browser pursuit game used as a high-level reference: systems, the six screenshots, what to take and what to leave |
 | [scene-breakdowns.md](scene-breakdowns.md) | What each of the 25 reference images shows, the staging and lighting lessons, and the Delta adaptation |
 
 ## Ground rules that apply to all of them
