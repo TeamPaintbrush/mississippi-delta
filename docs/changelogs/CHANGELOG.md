@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added real-road templates (seven unnamed Delta areas from OpenStreetMap), a styled planning map in miles and feet, and a drivable 3D road-template page in the game's look, with a map overlay, sidewalks, rounded junctions, crosswalks, dead-end turnarounds and solid trees and lamps. Added solid highway barriers along big roads (gaps at side roads), toggled with B in 3D and by a tick box on the map page. Swamps in the 3D page now have bald cypress (flared trunk, knees, flat crown, hanging moss, solid) standing in the pools and along the creeks, and reed clumps with cattail heads ringing the water. The planning map shows the same swamp pools, cypress and reeds (tick boxes, miles table): both read one file per area, <area>-swamp.json, made by build_road_map.py. Added a roads section to the Hometown Heat research note.
+
 - Added a Swamp Crossing planning map on a Delta Loop style grid (A–M by 1–10), generated from the game's own plan. It marks eight mission bases, reserved room to grow, the four buildings still missing and the open placement questions. Notes in mission-bases.md.
 - Added a research note on the Hometown Heat reference game: its systems, a reading of the six screenshots, and which ideas to consider or leave.
 

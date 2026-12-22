@@ -59,6 +59,16 @@ The site text was read through a fetch tool. What it says about gameplay is the 
 - Bottom centre: a key-hint bar with an "all keys" link. Top centre: a plain MENU button.
 - Credits for the map data sit on screen in small text.
 
+## How its roads work (read from the screenshots in references/hometown-heat/)
+
+- **Real layout.** The streets follow real OpenStreetMap roads, so junction angles, block sizes, dead ends and curves are irregular in a believable way. Nobody drew a grid.
+- **Road classes read at a glance.** Wide roads have a double centre line and lane dashes. Side streets have a single dashed line. Service lanes are plain.
+- **A road never just stops.** Every road has a kerb and a sidewalk strip beside it. Side streets join the main road with rounded kerb corners, a crosswalk and a stop line. Dead ends finish in a turnaround, not a flat cut.
+- **Small repeating detail.** Crosswalks, drain covers, kerb lines and lamps along the kerb.
+- **Same geometry day and night.** Only the light layer and tint change.
+
+What we took from this, without copying anything: the real-road templates in docs/world/maps/real-road-template/ (names removed, shapes only, OpenStreetMap credit kept) and the drivable 3D study in viewer/road-template.html. That study has the road classes, sidewalks, rounded junction corners, crosswalks and stop lines, dead-end turnarounds, street lamps and highway barriers. The screenshots themselves stay out of Git.
+
 ## What we already do
 
 - Wet, dark avenues with amber lamps, rain, twin beams, brake lights and red-blue spill.

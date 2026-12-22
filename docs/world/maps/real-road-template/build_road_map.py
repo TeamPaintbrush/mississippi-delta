@@ -19,6 +19,7 @@ AREAS = [  # id, folder, title, nearest town, what it is good for
     ('indianola', 'indianola', 'Indianola area', 'Indianola', 'A highway, a creek through the grid and a rail line. A mid-size town.'),
     ('greenville', 'greenville', 'Greenville area', 'Greenville', 'A dense diagonal river-town grid. Probably too big for one location.'),
 ]
+OUT = HERE.parent.parent.parent.parent / 'viewer' / 'public' / 'road-templates'   # the 3D page reads its swamp data from here
 CELL = 152.4                    # metres per planning cell = 500 ft (the Swamp Crossing map uses 96 x 80 m)
 BX, BZ = 1500, 1450             # the template boxes are +-1500 x +-1450 m
 COLS, ROWS = 20, 20             # A..T, 1..20
@@ -75,7 +76,7 @@ def build(aid, folder, title, town, good):
     data = json.loads((HERE / folder / 'road-template.json').read_text(encoding='utf-8'))
     roads = [dict(r, k=kind_of(r)) for r in data['roads']]
     waters, rails = data['waterways'], data['rail']
-    L = {k: [] for k in ('ground', 'swamp', 'water', 'rail', 'roads', 'junctions', 'lamps', 'trees', 'grid', 'labels')}
+    L = {k: [] for k in ('ground', 'swamp', 'water', 'rail', 'roads', 'barriers', 'junctions', 'lamps', 'trees', 'cypress', 'reeds', 'grid', 'labels')}
     def poly(layer, pts, color, w, extra='', cap='round'):
         s = ' '.join(f'{X(x):.1f},{Y(z):.1f}' for x, z in pts)
         L[layer].append(f'<polyline points="{s}" fill="none" stroke="{color}" stroke-width="{max(w * S, .6):.1f}" stroke-linecap="{cap}" stroke-linejoin="round" {extra}/>')
@@ -94,19 +95,37 @@ def build(aid, folder, title, town, good):
     L['ground'].append(f'<rect x="{X(-BX):.0f}" y="{Y(-BZ):.0f}" width="{2*BX*S:.0f}" height="{2*BZ*S:.0f}" fill="#dfe5b4" stroke="#9aa474" stroke-width="1.5"/>')
 
     # swamp patches and pools along the creeks
-    pools = 0
+    pools = 0; patches = []; cypress = []; reeds = []
+    def cy_at(x, z):
+        if len(cypress) < 700 and road_h.dist(x, z, 14) > 6: cypress.append((round(x, 1), round(z, 1)))
+    def reed_at(x, z):
+        if len(reeds) < 4500 and road_h.dist(x, z, 10) > 4: reeds.append((round(x, 1), round(z, 1)))
     for w in waters:
         for k in range(0, len(w), 3):
             if R.random() > .55: continue
             cx, cz = w[k][0] + R.uniform(-30, 30), w[k][1] + R.uniform(-30, 30); rx = R.uniform(26, 70); rz = rx * R.uniform(.5, .9)
             if road_h.dist(cx, cz, rx + 12) < rx * .5: continue
             poly_fill('swamp', blob(cx, cz, rx * 1.6, rz * 1.6, 12, .25), '#a3b284', '#6f8156', 1.2, 'opacity=".75"')
-            if R.random() < .6:
+            wet = R.random() < .6
+            patches.append((round(cx, 1), round(cz, 1), round(rx * 1.6, 1), round(rz * 1.6, 1), 1 if wet else 0))
+            if wet:
                 poly_fill('water', blob(cx, cz, rx * .7, rz * .7, 12, .25), '#8dbcc0', '#3e6d78', 1.4); pools += 1
-            for _ in range(10):
-                a, rr = R.random() * 6.28, R.random()
-                x, z = cx + math.cos(a) * rx * rr * 1.2, cz + math.sin(a) * rz * rr * 1.2
-                L['swamp'].append(f'<path d="M{X(x):.0f} {Y(z):.0f} l-3 -8 M{X(x):.0f} {Y(z):.0f} l0 -10 M{X(x):.0f} {Y(z):.0f} l3 -8" stroke="#5d6e46" stroke-width="1.3" fill="none"/>')
+            for _ in range(2 + int(rx / 25) + (1 if wet else 0)):
+                a, rr = R.random() * 6.28, R.random() * 1.1
+                cy_at(cx + math.cos(a) * rx * rr, cz + math.sin(a) * rz * rr)
+            for _ in range((int(rx * .35) + 4) if wet else 3):
+                a, rr = R.random() * 6.28, (1.05 + R.random() * .3) if wet else R.random() * 1.1
+                reed_at(cx + math.cos(a) * rx * .7 * rr, cz + math.sin(a) * rz * .7 * rr)
+    # along the creeks: cypress a little way back from the bank, reed clumps right at the edge
+    for w in waters:
+        for k in range(len(w)):
+            x, z = w[k]
+            if R.random() < .5:
+                a, rr = R.random() * 6.28, 10 + R.random() * 18
+                cy_at(x + math.cos(a) * rr, z + math.sin(a) * rr)
+            if R.random() < .45:
+                a, rr = R.random() * 6.28, 8 + R.random() * 8
+                reed_at(x + math.cos(a) * rr, z + math.sin(a) * rr)
     for w in waters:
         sm = smooth(w, 4); poly('water', sm, '#3e6d78', 22); poly('water', sm, '#8dbcc0', 17)
     for rl in rails:
@@ -127,6 +146,32 @@ def build(aid, folder, title, town, good):
             L['roads'].append(f'<g data-road="dirt">{line("#7b6f49", w, "stroke-dasharray=\"10 7\" opacity=\".9\"")}{t}</g>')
         else:
             L['roads'].append(f'<g data-road="{r["k"]}">{line("#7b6f49", w + 1.4)}{line("#ebdfb6", w)}{t}</g>')
+
+    # highway barriers: concrete barrier along both edges of the big roads, with openings at side roads and ramps
+    side_h = Hash([(r['pts'], r['width'] / 2) for r in roads if r['k'] != 'wide'])
+    barrier_m = 0
+    for r in roads:
+        if r['k'] != 'wide': continue
+        p = r['pts']
+        for side in (-1, 1):
+            run = []
+            for i in range(len(p) - 1):
+                (ax, az), (bx, bz) = p[i], p[i + 1]; l = math.hypot(bx - ax, bz - az)
+                if l < .5: continue
+                ux, uz = (bx - ax) / l, (bz - az) / l; off = r['width'] / 2 + .5
+                d = 1.0
+                while d < l - .9:
+                    x, z = ax + ux * d - uz * side * off, az + uz * d + ux * side * off
+                    if side_h.dist(x, z, 12) < 5:
+                        if len(run) > 1:
+                            poly('barriers', run, '#f3ecd2', 4.2, cap='butt'); poly('barriers', run, '#6b685e', 2.2, cap='butt')
+                        run = []
+                    else:
+                        if run: barrier_m += math.hypot(x - run[-1][0], z - run[-1][1])
+                        run.append((x, z))
+                    d += 6
+            if len(run) > 1:
+                poly('barriers', run, '#f3ecd2', 4.2, cap='butt'); poly('barriers', run, '#6b685e', 2.2, cap='butt')
 
     # junctions: where three or more ways meet
     ends = {}
@@ -165,6 +210,12 @@ def build(aid, folder, title, town, good):
         r = R.uniform(3.4, 6.2)
         L['trees'].append(f'<circle cx="{X(x):.0f}" cy="{Y(z):.0f}" r="{r*S*1.15:.1f}" fill="{R.choice(["#5f9150", "#4f8349", "#6aa05a"])}" stroke="#2e4a2a" stroke-width="1.2"/>')
         c = cell_of(x, z); tree_cells[c] = tree_cells.get(c, 0) + 1; n_trees += 1
+
+    for x, z in cypress:
+        L['cypress'].append(f'<g transform="translate({X(x):.1f} {Y(z):.1f})"><circle r="{9*S:.1f}" fill="#3f5a3a" stroke="#22331f" stroke-width="1.2"/><circle r="{4.2*S:.1f}" fill="#8a8a4a"/><path d="M-4 3 l-1 5 M0 4 l0 6 M4 3 l1 5" stroke="#a39a6b" stroke-width="1.2" fill="none"/></g>')
+    for x, z in reeds:
+        L['reeds'].append(f'<path d="M{X(x):.1f} {Y(z):.1f} l-2 -6 M{X(x):.1f} {Y(z):.1f} l0 -7 M{X(x):.1f} {Y(z):.1f} l2 -6" stroke="#8a7a2e" stroke-width="1.1" fill="none"/><circle cx="{X(x):.1f}" cy="{Y(z)-7:.1f}" r="1.3" fill="#4a3a26"/>')
+    (OUT / (aid + '-swamp.json')).write_text(json.dumps(dict(note='Swamp pools [x, z, rx, rz, hasWater], cypress and reeds [x, z], local metres. Made by build_road_map.py; the map and the 3D page both read this.', pools=patches, cypress=cypress, reeds=reeds), separators=(',', ':')), encoding='utf-8')
 
     # grid and labels
     for c in range(COLS + 1): L['grid'].append(f'<line x1="{c*CELL*S:.0f}" y1="0" x2="{c*CELL*S:.0f}" y2="{H:.0f}" stroke="#35422c" stroke-width="{1.6 if c % 5 == 0 else .8}" stroke-opacity=".6" {"" if c % 5 == 0 else "stroke-dasharray=\"6 5\""}/>')
@@ -210,10 +261,10 @@ def build(aid, folder, title, town, good):
                     'A few roads. Room to add buildings.' if m else
                     'Open field or woods. Room to build or expand.')
     mi = {k: round(sum(r['width'] and math.fsum(math.hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(r['pts'], r['pts'][1:])) for r in roads if r['k'] == k) / 1609.344, 1) for k in order}
-    stats = dict(roads=len(roads), mi=mi, junctions=len(junc), lamps=len(lamps), trees=n_trees, pools=pools,
+    stats = dict(cypress=len(cypress), reeds=len(reeds), barrier_mi=round(barrier_m / 1609.344, 1), roads=len(roads), mi=mi, junctions=len(junc), lamps=len(lamps), trees=n_trees, pools=pools,
                  water_mi=round(sum(math.fsum(math.hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(w, w[1:])) for w in waters) / 1609.344, 1),
                  rail_mi=round(sum(math.fsum(math.hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(w, w[1:])) for w in rails) / 1609.344, 1))
-    layer_order = ['ground', 'swamp', 'water', 'rail', 'roads', 'junctions', 'lamps', 'trees', 'grid', 'labels']
+    layer_order = ['ground', 'swamp', 'water', 'rail', 'roads', 'barriers', 'junctions', 'lamps', 'trees', 'cypress', 'reeds', 'grid', 'labels']
     body = '\n'.join(f'<g id="{aid}-{k}" data-layer="{k}"{" style=\"display:none\"" if k == "lamps" else ""}>{"".join(L[k])}</g>' for k in layer_order)
     svg = f'<svg id="{aid}-map" class="areamap" xmlns="http://www.w3.org/2000/svg" width="{W:.0f}" height="{H:.0f}" viewBox="0 0 {W:.0f} {H:.0f}" font-family="Georgia, serif">{body}<rect class="pick" fill="none" stroke="#d11" stroke-width="3" display="none"/></svg>'
     (HERE / folder / 'road-template.svg').write_text(svg, encoding='utf-8')

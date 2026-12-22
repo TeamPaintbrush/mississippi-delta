@@ -19,3 +19,5 @@ Each folder holds `osm-raw.json` (download), `road-template.json` (game-ready, l
 **Rebuild:** `python build_template.py <folder> <lat> <lon>`, after saving an Overpass download of the box as `<folder>/osm-raw.json`.
 
 **Map page:** [road-map.html](road-map.html) draws all seven in the Swamp Crossing map style (500 ft grid, A–T by 1–20, toggles, click a cell for its roads, creek and a placement hint). Each folder's `road-template.png` and `.svg` are the same drawing. Rebuild with `python build_road_map.py` after `build_template.py`.
+
+**Highway barriers:** concrete barriers run along both edges of every highway and main road, with gaps where side roads and ramps join. They are a tick box on the map page, and in the 3D page (`viewer/road-template.html`) the `B` key turns them on and off. Barriers are solid when you drive into them.
