@@ -19,6 +19,7 @@ M: open the Bayou Main Street map. Gold marks your position. Esc returns.
 WASD / arrows: walk
 T: talk to a nearby resident or staff member
 V: enter a nearby cruiser or exit when stopped. W/S forward and reverse, A/D steer while moving, Space brake. Hold a turn in clear space for a U-turn.
+G: stop and request recovery of your disabled vehicle or a wreck within 14 m. Allow three seconds.
 L: cycle emergency lights, lights with siren, and off while driving.
 R: dispatch and reports in Play and Explore Town. E: work the call at Bayou Picture House.
 R also offers traffic stops and queued combat arrests. E at the brown sedan checks ID.

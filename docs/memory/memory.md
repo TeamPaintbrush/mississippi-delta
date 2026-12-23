@@ -1,6 +1,6 @@
 # Memory
 
-District Roads crash prototype lives in viewer/town/impacts.js and crumple.js. The vehicle's current dents and disabled traffic last for the drive. Existing engine and tire costs persist. Severe impacts roll vehicles back onto their wheels. Pursuit wrecks use the getaway driver and the existing E handoff. Run python3 viewer/town/tests/roads.py with and without --pit after packaging. Main Street uses a separate driving simulation.
+Main Street and District Roads share impacts.js and recovery.js. Main Street uses street-crashes.js for the patrol vehicle, pickup and wagon. District intersections allow civilian crashes without player contact. G requests a timed recovery. Saved disabled vehicles are local to the current browser and actor, separated by story mode on Main Street and ride class on District Roads. Suspects and responding units are session actors. A rollover leaves a vehicle on its roof. Recovery leaves mechanical damage intact. Run python3 viewer/town/tests/roads.py normally, with --recovery and with --pit after packaging.
 
 District roads only — the mill exit now goes through the northwest corner. The eastern freight loop triggers under close pressure with lights off. After three seconds without a sighting the HUD tracks a fixed last position until the cruiser or a responder regains visual contact. Moss 41 and the ambulance are traffic models, separate from mission recovery and dispatch.
 

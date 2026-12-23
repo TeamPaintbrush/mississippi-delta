@@ -31,6 +31,25 @@ with sync_playwright() as pw:
     page.keyboard.press('i')
     page.locator('#decisions button').filter(has_text='Drive district').click()
     page.wait_for_function('!!window.roadStudy',polling=100)
+    if '--recovery' in argv:
+        page.evaluate('''() => {
+          const {car,traffic}=roadStudy.state
+          Object.assign(car,{x:0,z:0,angle:0,speed:0})
+          Object.assign(traffic[0],{x:0,z:3,angle:-Math.PI/2,speed:22,
+              points:[{x:0,z:3},{x:0,z:-30}],next:1})
+          tick(36)
+        }''')
+        assert page.evaluate('roadStudy.state.car.overturned')
+        page.reload()
+        page.wait_for_function('!!window.roadStudy',polling=100)
+        assert page.evaluate('roadStudy.state.car.overturned')
+        page.keyboard.press('g')
+        page.evaluate('tick(65)')
+        assert page.evaluate('!roadStudy.state.car.disabled && roadStudy.state.car.roll===0')
+        assert not errors,errors
+        browser.close()
+        print('District rollover, reload and recovery passed')
+        raise SystemExit
     page.keyboard.press('p')
     page.keyboard.press('Tab')
     if '--pit' in argv:

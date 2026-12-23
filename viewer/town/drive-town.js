@@ -25,12 +25,12 @@ export function driveTown(scene,renderer,loadModels){
   url.searchParams.delete('mission')
   const exit=()=>location.assign(url)
   if(duty.call.stage||duty.transporting||duty.activeCall())return exit()
-  const sim=roads(duty),s=sim.state,car=s.car,lots=s.parked
+  const sim=roads(duty,actor),s=sim.state,car=s.car,lots=s.parked
   const canvas=renderer.domElement,ui=document.createElement('div')
   ui.id='districtRoads'
   ui.innerHTML=`<header><a>‹ Main Street</a> BAYOU  /  DISTRICT ROADS <small></small></header>
     <aside hidden><div class="eyebrow">MOTOR POOL</div><strong></strong><p></p><canvas width="224" height="152"></canvas></aside>
-    <footer hidden><div class="eyebrow"></div><strong></strong><p>W / S drive &nbsp; Mouse or A / D steer &nbsp; Space brake &nbsp; L lights &nbsp; E interact<br>F refuel &nbsp; R repair &nbsp; B backup in a pursuit &nbsp; Esc return &nbsp; Tab show / hide</p><div id="roadGuide"></div></footer>`
+    <footer hidden><div class="eyebrow"></div><strong></strong><p>W / S drive &nbsp; Mouse or A / D steer &nbsp; Space brake &nbsp; L lights &nbsp; E interact<br>F refuel &nbsp; R repair · G recovery &nbsp; B backup in a pursuit &nbsp; Esc return &nbsp; Tab show / hide</p><div id="roadGuide"></div></footer>`
   document.body.replaceChildren(canvas,ui)
   const el=q=>ui.querySelector(q)
   el('a').href=url.href
@@ -185,6 +185,7 @@ export function driveTown(scene,renderer,loadModels){
     if(input.consume('KeyB')&&!sim.callBackup())sim.tell(s.target&&!s.stop?'Backup is already on the way':'Backup is for an active pursuit')
     if(input.consume('KeyP')&&!sim.pursuit())sim.tell('Start in a cruiser beside the sheriff’s office')
     if(input.consume('KeyF'))sim.tell(duty.spend('refuel')?'Tank filled':duty.spend('reserve')?'Emergency fuel issued':'Tank full or insufficient cash')
+    if(input.consume('KeyG'))sim.recover()
     if(input.consume('KeyR')){
       const paid=duty.transact('repair')
       if(paid)car.dents=[]
@@ -240,7 +241,7 @@ export function driveTown(scene,renderer,loadModels){
     const next=junctions.find(p=>distance(car,p)<12&&((p.x-car.x)*Math.cos(car.angle)+(p.z-car.z)*Math.sin(car.angle))>0)
     const signal=next?(green(next,s.t)===(Math.abs(Math.cos(car.angle))>.7)?'GREEN':'RED'):''
     el('footer .eyebrow').textContent=(s.lights?'EMERGENCY LIGHTS   /   ':'')+(signal||'DISTRICT ROUTE')
-    el('footer strong').textContent=s.timer?s.notice:s.driver?'Driver surrendered · Stop nearby and press E for custody':s.stop?'Brake near the sedan · E for curbside handoff':s.searching?
+    el('footer strong').textContent=s.timer?s.notice:car.overturned?'Overturned · G for recovery':s.driver?'Driver surrendered · Stop nearby and press E for custody':s.stop?'Brake near the sedan · E for curbside handoff':s.searching?
       'Search last sighting · '+Math.ceil(s.remaining)+' s · '+s.backup.length+' backup':s.target?
       'Pursuit · '+Math.ceil(distance(car,s.target))+' m · Hold within 11 m for 2 s · '+Math.ceil(s.remaining)+' s · '+s.backup.length+' backup'+(sim.backupCalled()?'':' · B county and state'):
       b.ride?'Personal vehicle · Esc to return':s.lights?'E behind brown sedan · Traffic stop':'P pursuit at station · Green dots are parked cars'

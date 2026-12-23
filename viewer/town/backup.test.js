@@ -1,3 +1,4 @@
+import {streetCrashes} from './street-crashes.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {roads,crash} from './roads.js'
@@ -188,16 +189,16 @@ test('straight contact transfers momentum without a PIT and can push a third car
   assert.equal(b.slide.omega,0)
   assert.equal(roads(precinct()).state.parked[0].x,-31)
 })
-test('severe lateral impact rolls a sedan through a full turn, light contact does not',()=>{
+test('severe lateral impact rolls a sedan onto its roof, light contact does not',()=>{
   for(const speed of [5,22]){
     const car={x:0,z:3,angle:-Math.PI/2,speed}
     const sedan={x:0,z:0,angle:0,speed:0}
     collide(car,sedan)
     for(let i=0;i<14;i++)slide(sedan,.05)
-    assert.equal(Math.abs(sedan.roll||0)>3,speed===22)
+    assert.equal(Math.abs(sedan.roll||0)>1.4,speed===22)
     for(let i=0;i<20;i++)slide(sedan,.05)
     assert.equal(sedan.slide,null)
-    assert.equal(sedan.roll,0)
+    assert.equal(sedan.roll,speed===22?Math.PI:0)
   }
 })
 test('brake squeal and crash layers are rate limited independently',()=>{
@@ -236,4 +237,60 @@ test('separating vehicles clear the overlap without a second hit',()=>{
   assert.equal(collide(a,b),undefined)
   assert.ok(distance(a,b)>=4.67)
   assert.ok(!a.dents&&!b.dents)
+})
+
+test('cross traffic can collide without contact or damage to the parked officer',()=>{
+  const duty=precinct(),sim=roads(duty)
+  let seen=false
+  run(sim,25,{each:s=>{
+    if(s.crash>0&&s.traffic.some(a=>a.slide))seen=true
+  }})
+  assert.ok(seen)
+  assert.equal(duty.bags.engine0,0)
+  assert.equal(sim.state.car.x,-34)
+})
+
+test('a rolled cruiser stays inverted through reload and recovers without repairing damage',()=>{
+  const db=new Map(),storage=()=>({getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)})
+  const load=()=>roads(precinct(),'deputy',storage)
+  const sim=load(),s=sim.state
+  Object.assign(s.car,{x:0,z:0})
+  collide({x:0,z:3,angle:-Math.PI/2,speed:22},s.car)
+  run(sim,2)
+  assert.ok(s.car.overturned)
+  const restored=load()
+  assert.ok(restored.state.car.overturned)
+  assert.ok(!roads(precinct(),'investigator',storage).state.car.overturned)
+  restored.recover()
+  run(restored,2)
+  assert.ok(restored.state.car.disabled)
+  run(restored,1.2)
+  assert.equal(restored.state.car.roll,0)
+  assert.ok(restored.state.car.dents.length)
+  assert.ok(!load().state.car.disabled)
+})
+
+test('disabled civilian wreck persists and is cleared by nearby dispatch',()=>{
+  let save
+  const load=()=>roads(precinct(),'deputy',()=>({getItem:()=>save,setItem:(_,v)=>save=v}))
+  const sim=load()
+  Object.assign(sim.state.traffic[0],{x:-23,z:2,speed:0,disabled:true})
+  run(sim,.1)
+  const restored=load()
+  assert.equal(restored.state.traffic[0].x,-23)
+  restored.recover()
+  run(restored,3.2)
+  assert.ok(!load().state.traffic[0].disabled)
+})
+
+test('Main Street vehicle impacts use local bounds, audio and officer damage',()=>{
+  const cruiser={x:1,z:0,w:5,d:2,speed:16,angle:0}
+  const car={x:5.9,z:0,speed:0,direction:1}
+  const wagon={x:60,z:-1.32,speed:5,direction:-1}
+  const duty=precinct(),events=[]
+  const sim=streetCrashes(cruiser,car,wagon,[cruiser],duty,'test',()=>{})
+  sim.step(.05,{steer:0,throttle:1,boost:true},cruiser,{roadEffects:v=>events.push(v)})
+  assert.ok(events[0]>10)
+  assert.ok(duty.bags.engine0>0)
+  assert.ok(car.slide&&cruiser.dents.length)
 })

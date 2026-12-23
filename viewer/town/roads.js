@@ -1,3 +1,4 @@
+import {recovery} from './recovery.js'
 import {fuelPaused} from './duty.js'
 import {columns,rows,junctions,distance,move,along,street,clearRoad,exits,kinds,reaches} from './grid.js'
 import {dispatchBackup} from './backup.js'
@@ -14,7 +15,7 @@ function motorist(loop,start,speed,kind){
   return a
 }
 const circuit=[[-46,2],[46,2],[46,-30],[-46,-30]]
-export function roads(duty){
+export function roads(duty,actor,storage){
   const b=duty.bags
   const car={x:-34,z:2,angle:0,speed:0}
   const traffic=[
@@ -33,6 +34,8 @@ export function roads(duty){
   ]
   const parked=lots.map(a=>({...a}))
   const state={car,parked,traffic,lights:false,t:0,notice:'',timer:0,follow:0,remaining:0,stop:null,backup:[]}
+  const civilian=new Set(traffic)
+  const tow=recovery('delta.wrecks.district.v1.'+actor+'.'+b.ride,car,[...traffic,...parked],street,tell,storage)
   const backup=dispatchBackup(state,{car,traffic,tell:text=>tell(text)})
   let hunting=false
   let cooldown=0,fuel=0
@@ -108,8 +111,9 @@ export function roads(duty){
     for(const a of parked)slide(a,dt)
     for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
       const a=all[i],b=all[j]
-      // Scripted traffic yields normally. A sliding or wrecked vehicle can hit any other road user.
-      if(a!==car&&!a.slide&&!b.slide&&!a.disabled&&!b.disabled)continue
+      // Crossing civilian routes can collide independently of a pursuit.
+      const crossing=civilian.has(a)&&civilian.has(b)&&Math.abs(Math.sin(a.angle-b.angle))>.7&&a.speed>2&&b.speed>2
+      if(!crossing&&a!==car&&!a.slide&&!b.slide&&!a.disabled&&!b.disabled)continue
       const hit=collide(a,b,a===car&&b===s.target&&!s.stop)
       if(!hit)continue
       if(!hit.speed){
@@ -117,6 +121,12 @@ export function roads(duty){
         continue
       }
       if(a===car)impact(hit.speed)
+      if(crossing&&hit.speed>4){
+        for(const vehicle of [a,b]){
+          if(vehicle.dents?.reduce((n,d)=>n+d.depth,0)>.52)vehicle.disabled=true
+        }
+        if(!s.target&&!s.timer)tell('Dispatch · Civilian collision reported')
+      }
       s.crash=Math.max(s.crash,hit.speed/(1+distance(car,hit)/14))
       if(hit.pit)tell('PIT · Suspect spinning out')
     }
@@ -143,7 +153,7 @@ export function roads(duty){
     s.crash=0;s.skid=0
     const old={...car}
     car.kind=b.ride
-    if(!slide(car,dt)){
+    if(!slide(car,dt)&&!car.disabled){
       const engine=b['engine'+b.ride],tires=b['tires'+b.ride]
       const max=engine===100||tires===100||!b.fuel?0:16*(1-engine*.007)
       const target=input.brake?0:input.throttle*max*(input.throttle<0?.4:input.boost?1.5:1)
@@ -157,11 +167,14 @@ export function roads(duty){
         s.crash=Math.abs(car.speed);impact(s.crash)
         car.x=old.x;car.z=old.z;car.angle=old.angle;car.speed*=-.28
       }
-    }else if(!car.slide)car.disabled=false
+    }else if(!car.slide&&!car.overturned)car.disabled=false
     for(const a of traffic){
       if(slide(a,dt)||a.disabled||a.bailed)continue
       const suspect=a===s.target
-      const red=junctions.some(p=>{
+      // A distracted driver occasionally misses a signal. Contact still requires
+      // two actual vehicles in the intersection, even when the officer is away.
+      const distracted=!s.target&&Math.floor(s.t/12)%traffic.length===traffic.indexOf(a)
+      const red=!distracted&&junctions.some(p=>{
         const east=Math.abs(Math.cos(a.angle))>.7
         const along=(p.x-a.x)*Math.cos(a.angle)+(p.z-a.z)*Math.sin(a.angle)
         return along>3.5&&along<8&&distance(a,p)<8.5&&green(p,s.t)!==east
@@ -182,6 +195,7 @@ export function roads(duty){
     }
     backup.tick(dt)
     collisions(s,dt,old)
+    tow.tick(dt)
     for(const p of junctions){
       if(distance(old,p)>=5&&distance(car,p)<5&&!s.lights&&green(p,s.t)!==(Math.abs(Math.cos(car.angle))>.7)){
         duty.transact('red');tell('Red light · +3 law suspicion')
@@ -227,5 +241,5 @@ export function roads(duty){
     if(lot)return {lot:lot.id}
     tell('Approach a parked vehicle or the stopped suspect')
   }
-  return {state,tick,pursuit,interact,tell,callBackup:()=>backup.request(),backupCalled:()=>backup.called}
+  return {recover:()=>tow.request(),state,tick,pursuit,interact,tell,callBackup:()=>backup.request(),backupCalled:()=>backup.called}
 }

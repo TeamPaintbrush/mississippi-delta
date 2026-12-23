@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Main Street patrol vehicles now exchange momentum with moving traffic. Civilian drivers can crash independently on District Roads. Disabled traffic and overturned cruisers survive reloads. Stop and press G to dispatch recovery within 14 m. Mechanical repairs remain separate.
+
 - District Roads now simulates momentum transfer, chain collisions, spinouts and rollovers. Added local body dents, synthesized crash and skid audio, and a PIT outcome with a visible driver exit, surrender and custody handoff.
 
 - District traffic includes Moss 41 and a county ambulance. A close cruiser with emergency lights off can push the suspect through the freight yard. Responders use road approaches and share last sightings with the pursuit HUD.

@@ -174,7 +174,7 @@ export function shift(actor,story,storage=()=>globalThis.localStorage){
       save()
     },
     transact(action,value){
-      if(!['bribe','refuse','payoff','loan','repay','upgrade','hide','collect','deposit','withdraw','review','audit','buy','steal','select','impact','repair','red','delivery','loss'].includes(action)||!ledger.apply(action,value))return false
+      if(!['bribe','refuse','payoff','loan','repay','upgrade','hide','collect','deposit','withdraw','review','audit','buy','steal','select','impact','patrolImpact','repair','red','delivery','loss'].includes(action)||!ledger.apply(action,value))return false
       save()
       return true
     },

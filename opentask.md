@@ -3,7 +3,8 @@
 ## Recent map and vehicle work
 
 - [x] District Roads prototype with synthesized crash and tire sounds, physical spins, PIT contact, local mesh damage, chain impacts, driver exit and surrender, and rollovers.
-- [ ] Tune collision thresholds and audio on PC. Extend to Main Street and other towns, handle unattended traffic collisions, add persistent wrecks, recovery of overturned vehicles and walk-up custody.
+- [x] Share impacts, skid audio, dents and timed G recovery with Main Street patrol and moving traffic. Persist settled disabled vehicles locally and allow independent civilian collisions at district intersections.
+- [ ] Tune audio and impact thresholds on target hardware. Add a physical tow arrival and winch animation, controller shortcut for recovery, collisions with scenery vehicles, district pursuit logic in the other towns and walk-up custody.
 
 - [x] Connect Gin Road to a larger Swamp Crossing and Bayou Point exterior study with a local map.
 - [ ] Decide Swamp Crossing mission base placement from the [planning map](docs/world/locations/swamp-crossing/mission-bases.md): school bus spot, ghost hamlet side, lodge size, and the four missing buildings.

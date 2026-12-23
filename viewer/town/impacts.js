@@ -23,7 +23,7 @@ function kick(a,x,z,fx,fz,spin,pit){
   const v=velocity(a),m=mass(a),force=Math.hypot(fx,fz)/m
   const hit=local(a,x-a.x,z-a.z)
   const lateral=local(a,fx,fz).side/m
-  const roll=Math.abs(lateral)>9&&m<4&&m>.5
+  const roll=!a.overturned&&Math.abs(lateral)>9&&m<4&&m>.5
   const yaw=spin??((x-a.x)*fz-(z-a.z)*fx)/(m*(1.8+(a.reach??1.34)**2*.4))
   const omega=Math.max(-8,Math.min(8,(v.omega??0)+yaw))
   a.slide={vx:v.vx+fx/m,vz:v.vz+fz/m,omega,
@@ -37,7 +37,7 @@ function kick(a,x,z,fx,fz,spin,pit){
 }
 
 // Resolve the deepest overlapping pair of body circles once per contact.
-export function collide(a,b,pursuit=false){
+export function collide(a,b,pursuit=false,valid=street){
   if(distance(a,b)>(a.reach??1.34)+(b.reach??1.34)+2)return
   let d=radius(a)+radius(b),p,q
   const body=bumpers(b)
@@ -58,7 +58,7 @@ export function collide(a,b,pursuit=false){
   for(const [car,other,sign] of [[a,b,-1],[b,a,1]]){
     const correction=sign*depth*mass(other)/(mass(a)+mass(b))
     const cx=car.x+nx*correction,cz=car.z+nz*correction
-    if(street(cx,cz)){car.x=cx;car.z=cz}
+    if(valid(cx,cz,car,car.angle)){car.x=cx;car.z=cz}
   }
   if(closing<=0)return
   if(closing<1&&!pit)return {speed:0}
@@ -68,22 +68,27 @@ export function collide(a,b,pursuit=false){
   return {speed:closing,pit,x,z}
 }
 
-export function slide(a,dt){
+export function slide(a,dt,valid=street){
   const v=a.slide
   if(!v)return false
   const x=a.x+v.vx*dt,z=a.z+v.vz*dt
-  if(street(x,z)){a.x=x;a.z=z}
+  const next=a.angle+v.omega*dt
+  if(valid(x,z,a,next)){a.x=x;a.z=z;a.angle=next}
   else {v.vx*=-.2;v.vz*=-.2}
-  a.angle+=v.omega*dt
   v.omega*=Math.exp(-1.65*dt)
   const drag=Math.exp(-2.4*dt)
   v.vx*=drag;v.vz*=drag
   a.speed=local(a,v.vx,v.vz).long
   if(v.roll){
     v.phase=Math.min(1,v.phase+dt/1.4)
-    a.roll=v.roll*2*Math.PI*v.phase
+    a.roll=v.roll*Math.PI*v.phase
   }
   v.time-=dt
-  if(v.time<=0){a.slide=null;a.roll=0;if(a.disabled||a.id)a.speed=0}
+  if(v.time<=0){
+    a.slide=null
+    if(v.roll)a.overturned=true
+    a.roll=a.overturned?Math.PI:0
+    if(a.disabled||a.id)a.speed=0
+  }
   return true
 }
