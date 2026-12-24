@@ -4,6 +4,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added Town at the Water mission buildings: five buildings in play order (fuel dock office, constable's post, boat repair shed, closed mill, cold storage pier) with mission type, interiors, exits and who can catch you. Proposal only.
 - Road-template map: "Save layout to project" now posts to a small local save server (node viewer/road-template/save-server.cjs, port 5174) that writes layouts/<area>.json and rebuilds the page; falls back to a manual file save if the server is not running.
 - Road-template map: added a "Save layout to project" button that writes the drawn town areas and building positions to viewer/road-template/layouts/<area>.json; the page build bakes those files in as the starting layout.
 - Road-template map: you can now draw each town's area by painting round it with a freehand brush ("Draw area"), edit its corners (drag, add, delete), and drag each mission building to where you want it. Layouts save per area in the browser and can be copied/pasted.

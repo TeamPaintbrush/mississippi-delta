@@ -28,6 +28,10 @@ A small town of 51 buildings for discussion.
 | Floodplain road | 3 | 1 flood gauge hut, 1 bridge keeper's shed, 1 washed-out bridge (see below) |
 | **Total** | **51** | |
 
+## Mission buildings
+
+Five mission buildings, in play order, are in [mission-buildings.md](mission-buildings.md).
+
 ## Key site: cold storage pier
 
 The Reapers' base, at the end of a long dock. Ice and fish by day, loads by night. One walkway in, and water on three sides.

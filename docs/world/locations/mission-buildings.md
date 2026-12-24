@@ -21,6 +21,8 @@ Status: **built** is in the game now, **stated** is named in the docs, **propose
 
 ### 1. Town at the Water (Black Bayou Reapers, Vera Holt)
 
+Full detail for each building is in [town-at-the-water/mission-buildings.md](town-at-the-water/mission-buildings.md).
+
 | Building | Why it is a mission building | Status |
 | --- | --- | --- |
 | Cold storage pier | The Reapers' base, one walkway in, water on three sides. The boss fight | stated |
