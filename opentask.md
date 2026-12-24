@@ -34,14 +34,16 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [ ] Review the laundry yards, Warehouse 41 and the freight depot, and list changes.
 - [x] Wave plan on the Warehouse 41 page.
 - [ ] Review the Warehouse 41 wave plan, then plan waves for Moss Motor, the Picture House, the laundry yards and the freight depot. The Sheriff's Office has none.
-- [ ] Build the [sheriff's sub stations](docs/world/locations/sheriffs-sub-stations.md): Swamp Crossing, Levee Road, Rest Stops, Memphis, and the constable's post at Town at the Water.
-- [ ] Check frame rate on the freight depot, Warehouse 41, swamp lake and fuel dock and boat repair shed pages. They are the heaviest so far.
+- [ ] Build the [sheriff's sub stations](docs/world/locations/sheriffs-sub-stations.md): Swamp Crossing, Levee Road, Rest Stops, and Memphis. The constable's post at Town at the Water is built.
+- [ ] Check frame rate on the freight depot, Warehouse 41, swamp lake and fuel dock, boat repair shed and constable's post pages. They are the heaviest so far.
 - [x] Swamp lake for Town at the Water, with its own page and a shared lake kit.
 - [x] Fuel dock office, Town at the Water: full interior level with three waves. Replaces the draft.
 - [ ] Review the swamp lake and the fuel dock office, and list changes.
 - [x] Boat repair shed, Town at the Water: large lot full of old and broken boats, shed, slip, loft, docks and three waves.
 - [ ] Review the boat repair shed and list changes.
-- [ ] Then the constable's post, the closed mill and the cold storage pier. Interiors and waves as on the fuel dock; the constable's post has none unless wanted.
+- [x] Constable's post, Town at the Water: post, church, bell tower and graveyard, in three versions. No waves.
+- [ ] Review the constable's post, and decide which constable is true, or whether the player's choices decide.
+- [ ] Then the closed mill and the cold storage pier. Interiors and waves as on the fuel dock.
 - [ ] Decide how the six larger Main Street buildings fit the town, since the game's own lots are smaller.
 
 **Delta Row work**

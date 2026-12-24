@@ -1,6 +1,6 @@
 # Sheriff's sub stations
 
-**Status:** Proposal. Every town gets a small sheriff's sub station, and each one looks different. None is built. The main [Sheriff's Office](../../../viewer/mission-buildings/bayou-main-street/sheriffs-office/README.md) on Bayou Main Street stays the largest and is the only one with the full set of cells, evidence rooms and a roof.
+**Status:** Proposal. Every town gets a small sheriff's sub station, and each one looks different. The [constable's post](../../../viewer/mission-buildings/town-at-the-water/constables-post/README.md) is built as a page. The other four are not. The main [Sheriff's Office](../../../viewer/mission-buildings/bayou-main-street/sheriffs-office/README.md) on Bayou Main Street stays the largest and is the only one with the full set of cells, evidence rooms and a roof.
 
 The Sheriff's Office and the sub stations are places to work from. They are not in the wave-fight list.
 

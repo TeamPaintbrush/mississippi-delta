@@ -52,6 +52,7 @@ mission-buildings/
 | [Freight depot](bayou-main-street/freight-depot/README.md) | Bayou Main Street | Built |
 | [Fuel dock office](town-at-the-water/fuel-dock-office/README.md) | Town at the Water | Built, with a wave plan |
 | [Boat repair shed](town-at-the-water/boat-repair-shed/README.md) | Town at the Water | Built, with a wave plan |
+| [Constable's post](town-at-the-water/constables-post/README.md) | Town at the Water | Built in three versions. No waves |
 | [Swamp lake](town-at-the-water/swamp-lake/README.md) | Town at the Water | Built. The lake the town stands on |
 | Everything else | | Not built |
 

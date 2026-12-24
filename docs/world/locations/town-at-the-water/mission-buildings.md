@@ -1,6 +1,6 @@
 # Town at the Water: mission buildings
 
-**Status:** Proposal for discussion. Only the cold storage pier is stated elsewhere. The rest are suggestions that fit the [town file](town-at-the-water.md) and the [Reapers](../gangs-and-territory.md). The fuel dock office, the boat repair shed and the [swamp lake](../../../../viewer/mission-buildings/town-at-the-water/swamp-lake/README.md) the town stands on are built as standalone pages. The rest is not built.
+**Status:** Proposal for discussion. Only the cold storage pier is stated elsewhere. The rest are suggestions that fit the [town file](town-at-the-water.md) and the [Reapers](../gangs-and-territory.md). The fuel dock office, the constable's post, the boat repair shed and the [swamp lake](../../../../viewer/mission-buildings/town-at-the-water/swamp-lake/README.md) the town stands on are built as standalone pages. The rest is not built.
 
 Held by the **Black Bayou Reapers** (Vera Holt), who run a working dock business over a river-smuggling trade. This is where product arrives, so the missions here are about **watching, following and taking something**, more than a single big brawl until the pier at the end.
 
@@ -29,6 +29,8 @@ Where loads are logged. A small tin-roofed office at the head of the fuel dock, 
 - **Why first:** it teaches the town. Easy to read, easy to leave, and the first proof that the dock is not what it looks like.
 
 ## 2. Constable's post
+
+**Built:** [build sheet](../../../../viewer/mission-buildings/town-at-the-water/constables-post/README.md). All three versions of the constable are on the page. Which one is true is still open.
 
 A one-room post on the back road, next to the little church. The only law in town.
 
