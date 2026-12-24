@@ -32,7 +32,7 @@ table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px
 <p>Road shapes from seven real Delta areas, drawn like the Swamp Crossing map. Names are removed and nothing here is a game location. The grid is 500 ft per cell (columns A–T, rows 1–20). Click an area on the left, then click any cell or road.</p>
 <p class="toggles"><label><input type="checkbox" checked data-g="trees"> Trees</label><label><input type="checkbox" checked data-g="grid"> Grid</label><label><input type="checkbox" checked data-g="swamp"> Swamp</label><label><input type="checkbox" checked data-g="water"> Water</label><label><input type="checkbox" checked data-g="rail"> Rail</label><label><input type="checkbox" checked data-g="roads"> Roads</label><label><input type="checkbox" checked data-g="barriers"> Highway barriers</label><label><input type="checkbox" checked data-g="cypress"> Cypress</label><label><input type="checkbox" checked data-g="reeds"> Reeds</label><label><input type="checkbox" checked data-g="junctions"> Junctions</label><label><input type="checkbox" data-g="lamps"> Street lamps</label><label><input type="checkbox" checked data-g="labels"> Labels</label></p>
 <p class="toggles"><label><input type="checkbox" id="ghostOn"> <b>Show the game plan: towns at true size</b></label> <span class="note">drag a town, edit its name or size in the side panel. Your layout is saved in this browser, per area.</span></p>
-<p class="toggles"><label><input type="checkbox" id="zonesOn"> <b>Show the six locations as colour zones</b></label> <span class="note">drag a zone; sliders and details are in the side panel. Layout only, nothing is built.</span></p>
+<p class="toggles"><label><input type="checkbox" id="zonesOn"> <b>Show the six locations as colour zones</b></label> <span class="note">drag a zone; sliders and details are in the side panel. Layout only, nothing is built.</span> &nbsp; <b>Mission buildings:</b> <select id="arenaMode"><option value="big">master build size</option><option value="lot">ordinary lot size</option><option value="off">hidden</option></select></p>
 <div class="wrap"><div class="side" id="side"></div><div class="svgbox" id="box">__SVGS__</div></div>
 <script id="data" type="application/json">__DATA__</script>
 <script>
@@ -89,37 +89,74 @@ function planCard(){const ap=areaPlan(),all=sites(),on=all.filter(isOn)
    (on.length>1?'<p><b>Distances</b> <span class="note">(straight line; drive time at 35 / 55 mph)</span></p><table>'+legs+'<tr><td><b>Total</b></td><td class="n"><b>'+mi(tot)+' mi</b></td><td class="n">'+Math.round(tot/1609.344/35*60)+' / '+Math.round(tot/1609.344/55*60)+' min</td></tr></table>':'')+
    '<p class="note">'+on.length+' town'+(on.length==1?'':'s')+' placed, covering '+one+'% of this map.</p><p><button type="button" id="planAdd">Add a town</button> <button type="button" id="planCopy">Copy plan as text</button> <button type="button" id="planClear">Clear this area</button></p></div>'}
 // ---- the six locations as colour zones (UI layout only). Outlines are the Delta Loop map's, spread out and drawn larger.
-const Z=D.zones,ZK='road-map.zones.v2';let zs={};try{zs=JSON.parse(localStorage.getItem(ZK)||'{}')}catch(e){}
+const Z=D.zones,ZK='road-map.zones.v3';let zs={};try{zs=JSON.parse(localStorage.getItem(ZK)||'{}')}catch(e){}
 const zsave=()=>localStorage.setItem(ZK,JSON.stringify(zs))
-const zArea=()=>zs[cur]||(zs[cur]={on:Z.map(z=>z.id),pos:{},spread:140,size:100,zs:{},subs:true,route:true})
-const ZDEF={water:180,swamp:170,main:190,levee:165,rest:150,memphis:70} // each zone's starting size in percent, so the towns reach out over the farmland and swamp
+// Mission buildings per location (docs/world/locations/mission-buildings.md). area is the reserved footprint in square metres.
+// Swamp Crossing sizes are from its mission-bases table; the rest use 15,360 m2 (about 124 m square), bosses 30,720 m2 (about 175 m square).
+const LOT_M=[10,9] // an ordinary game building lot, metres
+const AR={
+ water:[['Cold storage pier',30720,1],['Fuel dock office',15360],['Boat repair shed',15360],['Closed mill',15360],["Constable's post",15360]],
+ swamp:[['Gas station',16320],['Tire and junk row',15360],['Old main street',15360],['Sunken quarter',23040],['Hunting lodge',30720,1],['Ghost hamlet',15360],['Bayou Point',46656]],
+ main:[["Sheriff's Office",15360],['Moss Motor',15360],['Picture House',15360],['Laundry yards, narrow cut',15360],['Warehouse 41, loading yard',15360],['Freight depot',15360]],
+ levee:[['Floodwall garage',30720,1],['Cotton gin',15360],['Grain elevator',15360],['Pump house',15360],['Barn pair',15360]],
+ rest:[['Truck stop diner and store',15360],['Motel',15360],['Repair bay',15360],['Weigh office',15360],['Restroom block, north',15360]],
+ memphis:[['Rail yard',30720,1],['Boxcar rows',15360],['Highway overpass',15360],['Broken bridge ramp',15360],['Closed weigh station',15360]]}
+const zArea=()=>{const a=zs[cur]||(zs[cur]={on:['water','swamp','main'],pos:{},spread:100,size:100,zs:{},subs:false,route:true,arena:'big'});a.shape=a.shape||{};a.bpos=a.bpos||{};return a}
+// drawing and editing: draw = {id,pts} while the person is clicking out a new outline; edit = id of the town whose corners show as handles
+let draw=null,edit=null
+const syncBrush=()=>{box.style.cursor=draw?'crosshair':'';box.style.touchAction=draw?'none':''}
+// a town's outline in metres from its centre: the one you drew, or the Delta Loop outline scaled by its size box
+const zpts=z=>zArea().shape[z.id]||z.pts.map(q=>[q[0]*zk(z),q[1]*zk(z)])
+const ZDEF={water:200,swamp:200,main:210,levee:200,rest:170,memphis:70} // each zone's starting size in percent, so the towns reach out over the farmland and swamp
 const zk=z=>zArea().size/100*((zArea().zs[z.id]??ZDEF[z.id]??100)/100)
-const zDefault=z=>z.id==='memphis'?[0,-1330]:[(z.c[0]-1300)*1.05*zArea().spread/100,(z.c[1]-850)*1.3*zArea().spread/100]
+// Towns sit along the main creek, west to east, in route order (water, swamp, Main Street). The spread slider moves them further along it.
+const RIVER_ORDER=['water','swamp','main'],riverAt=(r,f)=>{if(!r||r.length<2)return null;const L=[0];for(let i=1;i<r.length;i++)L.push(L[i-1]+Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]));const t=Math.max(0,Math.min(1,f))*L[L.length-1];let i=1;while(i<L.length-1&&L[i]<t)i++;const u=(t-L[i-1])/((L[i]-L[i-1])||1);return [r[i-1][0]+(r[i][0]-r[i-1][0])*u,r[i-1][1]+(r[i][1]-r[i-1][1])*u]}
+const zDefault=z=>{const a=D.areas.find(q=>q.id===cur),i=RIVER_ORDER.indexOf(z.id),sp=zArea().spread/100
+  if(i>=0&&a.river&&a.river.length>1)return riverAt(a.river,.45+(i-1)*.34*sp)
+  return z.id==='memphis'?[-950,-1230]:[(z.c[0]-1300)*1.05*sp,(z.c[1]-850)*1.3*sp]}
 const zPos=z=>zArea().pos[z.id]||zDefault(z)
+// where each mission building of a zone sits, as offsets from the zone centre (metres). Scattered, not in a ring or along one road.
+function arenaLayout(z,mode){const list=AR[z.id]||[],n=list.length;if(!n)return []
+  const hw=Math.max(...zpts(z).map(q=>Math.abs(q[0]))),hh=Math.max(...zpts(z).map(q=>Math.abs(q[1]))),ov=zArea().bpos[z.id]||{}
+  const avg=list.reduce((t,m)=>t+Math.sqrt(m[1]),0)/n,need=mode==='big'&&n>1?avg*2.2:0,R=Math.max(Math.max(hw,hh)*.85,need)
+  return list.map((m,i)=>{const ang=-1+i*2.39996,rad=n===1?0:R*Math.sqrt((i+.6)/n);const o=ov[i];return {m,i,ox:o?o[0]:Math.cos(ang)*rad,oz:o?o[1]:Math.sin(ang)*rad*.8}})}
+function closestPair(){let best=1e9,names=''
+  for(const z of Z){const a=zArea();if(!a.on.includes(z.id))continue;const L=arenaLayout(z,'big');for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const d=Math.hypot(L[i].ox-L[j].ox,L[i].oz-L[j].oz);if(d<best){best=d;names=z.name.replace(/ \(.*/,'')+': '+L[i].m[0]+' and '+L[j].m[0]}}}
+  return {d:best,names}}
 function zonesSvg(svg){
   const S=G.s,old=svg.querySelector('#zoneslayer');if(old)old.remove()
   if(!document.getElementById('zonesOn').checked)return
-  const a=zArea(),P=(z,p)=>(p[0]*zk(z)*S)+','+(p[1]*zk(z)*S);let h='<g id="zoneslayer">'
+  const a=zArea(),P=(z,p)=>(p[0]*zk(z)*S)+','+(p[1]*zk(z)*S),Q=p=>(p[0]*S)+','+(p[1]*S);let h='<g id="zoneslayer"'+(draw?' style="pointer-events:none"':'')+'>'
   const on=Z.filter(z=>a.on.includes(z.id)),real=on.filter(z=>z.id!=='memphis')
   if(a.route&&on.length>1){h+='<polyline points="'+on.map(z=>{const p=zPos(z);return ((p[0]-G.x0)*S)+','+((p[1]-G.z0)*S)}).join(' ')+'" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="12 8" opacity=".85"/>'}
   for(const z of on){const p=zPos(z),gx=(p[0]-G.x0)*S,gz=(p[1]-G.z0)*S
     h+='<g class="zone" data-id="'+z.id+'" style="cursor:move" transform="translate('+gx+' '+gz+')">'
-    for(const e of z.extra)h+='<polygon points="'+e.map(q=>P(z,q)).join(' ')+'" fill="'+z.color+'" fill-opacity=".3" stroke="'+z.color+'" stroke-width="2" stroke-dasharray="6 4"/>'
-    h+='<polygon points="'+z.pts.map(q=>P(z,q)).join(' ')+'" fill="'+z.color+'" fill-opacity=".38" stroke="'+z.color+'" stroke-width="3.5" stroke-linejoin="round"/>'
+    if(!a.shape[z.id])for(const e of z.extra)h+='<polygon points="'+e.map(q=>P(z,q)).join(' ')+'" fill="'+z.color+'" fill-opacity=".3" stroke="'+z.color+'" stroke-width="2" stroke-dasharray="6 4"/>'
+    h+='<polygon points="'+zpts(z).map(Q).join(' ')+'" fill="'+z.color+'" fill-opacity=".38" stroke="'+z.color+'" stroke-width="3.5" stroke-linejoin="round"/>'
     if(a.subs)for(const s of z.sub)h+='<polygon points="'+s.pts.map(q=>P(z,q)).join(' ')+'" fill="'+z.color+'" fill-opacity=".18" stroke="'+z.color+'" stroke-width="2" stroke-dasharray="6 4"/><text x="'+(s.pts.reduce((t,q)=>t+q[0],0)/s.pts.length*zk(z)*S)+'" y="'+(s.pts.reduce((t,q)=>t+q[1],0)/s.pts.length*zk(z)*S)+'" font-size="10" fill="#1d1d14" text-anchor="middle" stroke="#f3ecd2" stroke-width="3" paint-order="stroke">'+esc(s.name.replace(/ \(.*/,''))+'</text>'
+    const mode=document.getElementById('arenaMode').value
+    if(mode!=='off')for(const {m,i,ox,oz} of arenaLayout(z,mode)){const side=Math.sqrt(m[1]),w=(mode==='big'?side:LOT_M[0])*S,d=(mode==='big'?side:LOT_M[1])*S
+      h+='<g class="bld" data-z="'+z.id+'" data-i="'+i+'" style="cursor:grab"><rect x="'+(ox*S-w/2)+'" y="'+(oz*S-d/2)+'" width="'+w+'" height="'+d+'" rx="'+(mode==='big'?6:1)+'" fill="'+(m[2]?'#ffcf5a':'#fff6dc')+'" fill-opacity="'+(mode==='big'?.5:1)+'" stroke="#1d1d14" stroke-width="'+(m[2]?2.5:1.4)+'"/>'
+      if(mode==='big')h+='<text x="'+(ox*S)+'" y="'+(oz*S-2)+'" font-size="10" font-weight="bold" fill="#1d1d14" text-anchor="middle" stroke="#fff6dc" stroke-width="3" paint-order="stroke">'+esc(m[0])+'</text><text x="'+(ox*S)+'" y="'+(oz*S+10)+'" font-size="9" fill="#1d1d14" text-anchor="middle" stroke="#fff6dc" stroke-width="3" paint-order="stroke">'+Math.round(side*3.28084)+' x '+Math.round(side*3.28084)+' ft</text>'
+      h+='</g>'}
+    if(edit===z.id){const pp=zpts(z);pp.forEach((q,j)=>{const n=pp[(j+1)%pp.length];h+='<circle class="mid" data-z="'+z.id+'" data-v="'+j+'" cx="'+((q[0]+n[0])/2*S)+'" cy="'+((q[1]+n[1])/2*S)+'" r="4" fill="#fff" stroke="'+z.color+'" stroke-width="1.5" opacity=".8" style="cursor:copy"/>'});pp.forEach((q,j)=>{h+='<circle class="vtx" data-z="'+z.id+'" data-v="'+j+'" cx="'+(q[0]*S)+'" cy="'+(q[1]*S)+'" r="7" fill="#fff" stroke="#1d1d14" stroke-width="2" style="cursor:crosshair"/>'})}
     h+='<circle r="9" fill="'+z.color+'" stroke="#fff" stroke-width="2"/><text y="4" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">'+z.num+'</text>'
     h+='<text y="'+(-14)+'" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle" stroke="'+z.color+'" stroke-width="5" paint-order="stroke" font-family="Georgia,serif">'+esc(z.name)+'</text>'
     h+='<text y="'+(30)+'" font-size="11" fill="#1d1d14" text-anchor="middle" stroke="#f3ecd2" stroke-width="3" paint-order="stroke" font-family="Georgia,serif">'+esc(z.gang)+(z.n?' · '+z.n+' buildings':'')+'</text></g>'}
+  if(draw){const zc=Z.find(q=>q.id===draw.id).color,pp=draw.pts.map(q=>((q[0]-G.x0)*S)+','+((q[1]-G.z0)*S));h+='<g style="pointer-events:none"><polygon points="'+pp.join(' ')+'" fill="'+zc+'" fill-opacity=".3" stroke="'+zc+'" stroke-width="3" stroke-dasharray="8 5"/>'+pp.map(p=>'<circle cx="'+p.split(',')[0]+'" cy="'+p.split(',')[1]+'" r="5" fill="#fff" stroke="#1d1d14" stroke-width="2"/>').join('')+'</g>'}
   svg.insertAdjacentHTML('beforeend',h+'</g>')
 }
 function zonesCard(){const a=zArea(),on=Z.filter(z=>a.on.includes(z.id));let rows='',tot=0
-  for(const z of Z){rows+='<tr><td><input type="checkbox" data-z="'+z.id+'"'+(a.on.includes(z.id)?' checked':'')+'></td><td><span class="chip" style="background:'+z.color+'"></span> <b>'+z.num+'. '+esc(z.name)+'</b><br><span class="note">'+esc(z.gang)+(z.n?' · '+z.n+' buildings':'')+' · size <input class="sz" data-zsz="'+z.id+'" value="'+(a.zs[z.id]??ZDEF[z.id]??100)+'" style="width:46px">%</span></td></tr>'}
+  for(const z of Z){rows+='<tr><td><input type="checkbox" data-z="'+z.id+'"'+(a.on.includes(z.id)?' checked':'')+'></td><td><span class="chip" style="background:'+z.color+'"></span> <b>'+z.num+'. '+esc(z.name)+'</b><br><span class="note">'+esc(z.gang)+(z.n?' · '+z.n+' buildings':'')+' · size <input class="sz" data-zsz="'+z.id+'" value="'+(a.zs[z.id]??ZDEF[z.id]??100)+'" style="width:46px">%</span><br><button type="button" data-draw="'+z.id+'">'+(draw&&draw.id===z.id?'Drawing...':'Draw area')+'</button> <button type="button" data-edit="'+z.id+'">'+(edit===z.id?'Done editing':'Edit corners')+'</button>'+(a.shape[z.id]?' <button type="button" data-dshape="'+z.id+'">Default shape</button>':'')+(a.bpos[z.id]?' <button type="button" data-dbld="'+z.id+'">Reset buildings</button>':'')+'</td></tr>'}
   for(let i=1;i<on.length;i++){const p=zPos(on[i-1]),q=zPos(on[i]);tot+=Math.hypot(p[0]-q[0],p[1]-q[1])}
-  return '<div class="card"><h3>The six locations</h3><table>'+rows+'</table>'+
-   '<p class="note">Spread <b id="vs">'+a.spread+'</b>%<br><input type="range" min="40" max="160" value="'+a.spread+'" data-zs="spread"></p><p class="note">All zones, size <b id="vz">'+a.size+'</b>%<br><input type="range" min="30" max="250" value="'+a.size+'" data-zs="size"></p>'+
+  let big=0,lots=0,cnt=0,arows='';for(const z of Z){const l=AR[z.id]||[],b=l.reduce((t,m)=>t+m[1],0),lo=l.length*LOT_M[0]*LOT_M[1];big+=b;lots+=lo;cnt+=l.length;arows+='<tr><td>'+esc(z.name.replace(/ \(.*/,''))+'</td><td class="n">'+l.length+'</td><td class="n">'+Math.round(b*10.7639).toLocaleString()+' sq ft</td></tr>'}
+  const cp=closestPair(),spreadLine='<p class="note">Closest two mission buildings in one town: <b>'+(cp.d<1e8?ft(cp.d)+' ft apart':'n/a')+'</b>'+(cp.d<1e8?' ('+esc(cp.names)+')':'')+'. They are scattered, so no two share a road.</p>'
+  const sizeCard=spreadLine+'<p><b>Mission building sizes</b></p><table><tr><th>Location</th><th class="n">Buildings</th><th class="n">As master builds</th></tr>'+arows+'<tr><td><b>Total</b></td><td class="n"><b>'+cnt+'</b></td><td class="n"><b>'+Math.round(big*10.7639).toLocaleString()+' sq ft</b></td></tr></table><p class="note">The same '+cnt+' buildings at ordinary lot size ('+Math.round(LOT_M[0]*3.28084)+' x '+Math.round(LOT_M[1]*3.28084)+' ft) cover '+Math.round(lots*10.7639).toLocaleString()+' sq ft. Master builds are about '+Math.round(big/lots)+' times the ground. Change the "Mission buildings" box above the map to flip between the two.</p>'
+  return '<div class="card"><h3>The six locations</h3><table>'+rows+'</table>'+sizeCard+
+   (draw?'<p class="note" style="background:#fff3c4;padding:6px"><b>Drawing '+esc(Z.find(q=>q.id===draw.id).name)+'.</b> Hold the mouse down on the map and paint round the area like a brush, then let go. The shape closes itself. Not happy? Just paint again. <button type="button" id="dUndo">Clear stroke</button> Esc cancels.</p>':'<p class="note">Drag a town to move it. Drag a mission building to place it. <b>Draw area</b> gives you a brush to paint a new outline; <b>Edit corners</b> shows handles (drag a corner, click a small dot to add one, double-click a corner to delete it). Drawn outlines keep their size when you use the size sliders.</p>')+'<p class="note">Spread <b id="vs">'+a.spread+'</b>%<br><input type="range" min="40" max="160" value="'+a.spread+'" data-zs="spread"></p><p class="note">All zones, size <b id="vz">'+a.size+'</b>%<br><input type="range" min="30" max="250" value="'+a.size+'" data-zs="size"></p>'+
    '<p class="note"><label><input type="checkbox" data-zopt="subs"'+(a.subs?' checked':'')+'> Show the areas inside each location</label><br><label><input type="checkbox" data-zopt="route"'+(a.route?' checked':'')+'> Show the route north (1 to 6)</label></p>'+
    (on.length>1?'<p class="note">Route length, straight-line: <b>'+mi(tot)+' mi</b>, about '+Math.round(tot/1609.344/35*60)+' min at 35 mph.</p>':'')+
-   '<p class="note">Outlines and colours are from the <a href="../../docs/world/maps/delta-loop-map.html">Delta Loop map</a>. Memphis is never reached, so it sits on the top edge.</p><p><button type="button" id="zReset">Reset the layout</button> <span class="note">Each location also has its own size box, so one town can grow without the rest.</span></p></div>'}
+   '<p class="note">Outlines and colours are from the <a href="../../docs/world/maps/delta-loop-map.html">Delta Loop map</a>. Memphis is never reached, so it sits on the top edge.</p><p><button type="button" id="zReset">Reset the layout</button> <button type="button" id="zCopy">Copy layout</button> <button type="button" id="zPaste">Paste layout</button> <span class="note">Each location also has its own size box, so one town can grow without the rest.</span></p></div>'}
 function legend(){return `<div class="card"><b>Legend</b><p class="note"><i class="sw" style="background:#9aa3b5"></i>Highway · <i class="sw" style="background:#b3b6bf"></i>Main road · <i class="sw" style="background:#ebdfb6"></i>Street or lane · <i class="sw" style="background:#7b6f49"></i>Dirt track · <i class="sw" style="background:#8dbcc0"></i>Creek or pool · <i class="sw" style="background:#a3b284"></i>Swamp · <i class="sw" style="background:#e9dfc0;border-color:#4b3f2e"></i>Rail · <span style="color:#a3263a">●</span> Junction · <span style="color:#e8a33a">●</span> Street lamp · <i class="sw" style="background:#6b685e;height:4px"></i>Highway barrier · <i class="sw" style="background:#3f5a3a;height:8px"></i>Cypress · <i class="sw" style="background:#8a7a2e;height:4px"></i>Reeds</p></div>`}
 function render(){
   let h='<b>Areas</b>'
@@ -132,9 +169,10 @@ function render(){
   side.innerHTML=h;maps.forEach(m=>{m.style.display=m.id===cur+'-map'?'':'none'});sitesSvg(maps.find(m=>m.id===cur+'-map'));zonesSvg(maps.find(m=>m.id===cur+'-map'))
 }
 if(/^#zones/.test(location.hash))document.getElementById('zonesOn').checked=true
+if(/lot/.test(location.hash))document.getElementById('arenaMode').value='lot'
 if(/^#(town|plan)/.test(location.hash)){document.getElementById('ghostOn').checked=true;if(location.hash==='#plan-all')areaPlan().on=SITES0.map(x=>x.id)} // road-map.html#plan opens with the game plan shown, #plan-all with every town placed
 render()
-const redraw=()=>{const m=maps.find(m=>m.id===cur+'-map');sitesSvg(m);zonesSvg(m)}
+const redraw=()=>{syncBrush();const m=maps.find(m=>m.id===cur+'-map');sitesSvg(m);zonesSvg(m)}
 document.getElementById('ghostOn').onchange=()=>{redraw();render()}
 let drag=null,moved=false
 box.addEventListener('pointerdown',e=>{const g=e.target.closest('.site');if(!g)return;const svg=g.ownerSVGElement,r=svg.getBoundingClientRect(),k=svg.viewBox.baseVal.width/r.width,x=sites().find(q=>q.id===g.dataset.id);drag={k,id:x.id,x:e.clientX,y:e.clientY,p:[...posOf(x)]};moved=false;box.setPointerCapture(e.pointerId);e.preventDefault()})
@@ -152,10 +190,24 @@ side.addEventListener('click',e=>{const ap=areaPlan()
   if(e.target.id==='planCopy'){const on=sites().filter(isOn);const t='Game plan on '+D.areas.find(a=>a.id===cur).title+'\n'+on.map(x=>{const p=posOf(x);return '- '+x.name+': '+sqft(x.w)+' x '+sqft(x.h)+' ft, centre '+Math.round(p[0]*3.28084)+' ft east and '+Math.round(p[1]*3.28084)+' ft south of the map centre'+(x.guess?' (size is a guess)':'')}).join('\n');navigator.clipboard.writeText(t).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy plan as text',1500)})}
 })
 document.getElementById('zonesOn').onchange=()=>{redraw();render()}
+document.getElementById('arenaMode').onchange=()=>redraw()
 let zdrag=null,zmoved=false
-box.addEventListener('pointerdown',e=>{const g=e.target.closest('.zone');if(!g)return;const svg=g.ownerSVGElement,r=svg.getBoundingClientRect(),z=Z.find(q=>q.id===g.dataset.id);zdrag={k:svg.viewBox.baseVal.width/r.width,id:z.id,x:e.clientX,y:e.clientY,p:[...zPos(z)]};zmoved=false;box.setPointerCapture(e.pointerId);e.preventDefault()})
-box.addEventListener('pointermove',e=>{if(!zdrag)return;if(Math.abs(e.clientX-zdrag.x)+Math.abs(e.clientY-zdrag.y)>3)zmoved=true;zArea().pos[zdrag.id]=[zdrag.p[0]+(e.clientX-zdrag.x)*zdrag.k/G.s,zdrag.p[1]+(e.clientY-zdrag.y)*zdrag.k/G.s];redraw()})
-box.addEventListener('pointerup',()=>{if(zdrag){zsave();zdrag=null;render()}})
+let bdrag=null,vdrag=null,stroke=false,brushed=false
+// the brush: hold the mouse down on the map and paint round the area; let go to close the shape
+box.addEventListener('pointerdown',e=>{if(!draw||!maps.some(m=>m.contains(e.target)))return;const p=mapPt(e);draw.pts=[[p[0],p[1]]];stroke=true;brushed=true;box.setPointerCapture(e.pointerId);e.preventDefault();e.stopImmediatePropagation();redraw()},true)
+box.addEventListener('pointermove',e=>{if(!stroke)return;const p=mapPt(e),l=draw.pts[draw.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>12){draw.pts.push([p[0],p[1]]);redraw()}},true)
+box.addEventListener('pointerup',e=>{if(!stroke)return;stroke=false;if(draw.pts.length>=3)finishDraw();else{draw.pts=[];redraw()}},true)
+const mapPt=e=>{const svg=maps.find(m=>m.id===cur+'-map'),r=svg.getBoundingClientRect(),k=svg.viewBox.baseVal.width/r.width;return [G.x0+(e.clientX-r.left)*k/G.s,G.z0+(e.clientY-r.top)*k/G.s,k]}
+box.addEventListener('pointerdown',e=>{if(draw)return;const b=e.target.closest('.bld'),v=e.target.closest('.vtx'),md=e.target.closest('.mid');if(b||v||md){const z=Z.find(q=>q.id===(b||v||md).dataset.z),a=zArea(),k=mapPt(e)[2];zmoved=false
+  if(md){const j=+md.dataset.v,pp=zpts(z).map(q=>[...q]),n=pp[(j+1)%pp.length];pp.splice(j+1,0,[(pp[j][0]+n[0])/2,(pp[j][1]+n[1])/2]);a.shape[z.id]=pp;zsave();render();return}
+  if(v){a.shape[z.id]=zpts(z).map(q=>[...q]);vdrag={k,id:z.id,v:+v.dataset.v,x:e.clientX,y:e.clientY,p:[...a.shape[z.id][+v.dataset.v]]}}
+  else{const i=+b.dataset.i,o=arenaLayout(z,'big').find(q=>q.i===i);bdrag={k,id:z.id,i,x:e.clientX,y:e.clientY,p:[o.ox,o.oz]}}
+  box.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();return}
+  const g=e.target.closest('.zone');if(!g)return;const svg=g.ownerSVGElement,r=svg.getBoundingClientRect(),z=Z.find(q=>q.id===g.dataset.id);zdrag={k:svg.viewBox.baseVal.width/r.width,id:z.id,x:e.clientX,y:e.clientY,p:[...zPos(z)]};zmoved=false;box.setPointerCapture(e.pointerId);e.preventDefault()})
+box.addEventListener('pointermove',e=>{if(vdrag){zmoved=true;const a=zArea();a.shape[vdrag.id][vdrag.v]=[vdrag.p[0]+(e.clientX-vdrag.x)*vdrag.k/G.s,vdrag.p[1]+(e.clientY-vdrag.y)*vdrag.k/G.s];redraw();return}
+  if(bdrag){zmoved=true;const a=zArea();(a.bpos[bdrag.id]=a.bpos[bdrag.id]||{})[bdrag.i]=[bdrag.p[0]+(e.clientX-bdrag.x)*bdrag.k/G.s,bdrag.p[1]+(e.clientY-bdrag.y)*bdrag.k/G.s];redraw();return}
+  if(!zdrag)return;if(Math.abs(e.clientX-zdrag.x)+Math.abs(e.clientY-zdrag.y)>3)zmoved=true;zArea().pos[zdrag.id]=[zdrag.p[0]+(e.clientX-zdrag.x)*zdrag.k/G.s,zdrag.p[1]+(e.clientY-zdrag.y)*zdrag.k/G.s];redraw()})
+box.addEventListener('pointerup',()=>{if(vdrag||bdrag){vdrag=bdrag=null;zsave();render();return}if(zdrag){zsave();zdrag=null;render()}})
 side.addEventListener('input',e=>{const t=e.target;if(!t.dataset.zs)return;const a=zArea();a[t.dataset.zs]=+t.value;document.getElementById(t.dataset.zs==='spread'?'vs':'vz').textContent=t.value;if(t.dataset.zs==='spread')a.pos={};zsave();redraw()})
 side.addEventListener('change',e=>{const t=e.target,a=zArea()
   if(t.dataset.z){const i=a.on.indexOf(t.dataset.z);if(t.checked&&i<0)a.on.push(t.dataset.z);if(!t.checked&&i>=0)a.on.splice(i,1);a.on=Z.map(z=>z.id).filter(id=>a.on.includes(id))}
@@ -163,9 +215,21 @@ side.addEventListener('change',e=>{const t=e.target,a=zArea()
   else if(t.dataset.zopt)a[t.dataset.zopt]=t.checked
   else return
   zsave();render()})
-side.addEventListener('click',e=>{if(e.target.id==='zReset'){delete zs[cur];zsave();render()}})
+function finishDraw(){if(!draw)return;if(draw.pts.length<3){draw=null;render();return}const a=zArea(),pp=draw.pts,c=[pp.reduce((t,q)=>t+q[0],0)/pp.length,pp.reduce((t,q)=>t+q[1],0)/pp.length];a.pos[draw.id]=c;a.shape[draw.id]=pp.map(q=>[q[0]-c[0],q[1]-c[1]]);delete a.bpos[draw.id];if(!a.on.includes(draw.id))a.on.push(draw.id);draw=null;zsave();render()}
+side.addEventListener('click',e=>{const t=e.target,a=zArea()
+  if(t.id==='zReset'){delete zs[cur];draw=edit=null;zsave();render()}
+  else if(t.dataset.draw){draw=draw&&draw.id===t.dataset.draw?null:{id:t.dataset.draw,pts:[]};edit=null;render();syncBrush()}
+  else if(t.dataset.edit){edit=edit===t.dataset.edit?null:t.dataset.edit;draw=null;render()}
+  else if(t.dataset.dshape){delete a.shape[t.dataset.dshape];zsave();render()}
+  else if(t.dataset.dbld){delete a.bpos[t.dataset.dbld];zsave();render()}
+    else if(t.id==='dUndo'){if(draw){draw.pts=[];redraw()}}
+  else if(t.id==='zCopy'){const txt=JSON.stringify(a);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>alert('Layout copied. Paste it into a file or a message to keep it.'),()=>prompt('Copy this layout:',txt))}
+  else if(t.id==='zPaste'){const txt=prompt('Paste a copied layout here:');if(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.on))throw 0;zs[cur]=o;zsave();render()}catch(err){alert('That did not look like a layout.')}}}})
+box.addEventListener('dblclick',e=>{if(draw)return;const v=e.target.closest('.vtx');if(v){const a=zArea(),id=v.dataset.z,pp=a.shape[id];if(pp&&pp.length>3){pp.splice(+v.dataset.v,1);zsave();render()}}})
+document.addEventListener('keydown',e=>{if(!draw)return;if(e.key==='Escape'){draw=null;render()}})
 side.addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(!b)return;cur=b.dataset.area;render()})
-box.addEventListener('click',e=>{if(moved||zmoved||e.target.closest('.site')||e.target.closest('.zone')){moved=false;zmoved=false;return}
+box.addEventListener('click',e=>{if(draw||brushed){brushed=false;return}
+  if(moved||zmoved||e.target.closest('.site')||e.target.closest('.zone')){moved=false;zmoved=false;return}
   const svg=maps.find(m=>m.id===cur+'-map'),r=svg.getBoundingClientRect(),k=svg.viewBox.baseVal.width/r.width,g=D.grid,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k
   const c=Math.floor(px/(g.cell*g.s)),w=Math.floor(py/(g.cell*g.s));if(c<0||w<0||c>=g.cols||w>=g.rows)return
   const addr=String.fromCharCode(65+c)+(w+1),a=D.areas.find(x=>x.id===cur),cell=a.cells[addr]||{roads:{},water:0,rail:0,lamps:0,trees:0,junctions:0,use:'Open field or woods. Room to build or expand.'}

@@ -70,6 +70,31 @@ class Hash:
                     if d < best: best = d
         return best
 
+def main_river(waters):
+    """The longest connected run of creek, as one polyline west to east. The towns are laid out along it."""
+    segs = [w for w in waters if len(w) > 1]
+    nodes = []
+    def nid(p):
+        for i, q in enumerate(nodes):
+            if math.hypot(p[0] - q[0], p[1] - q[1]) < 25: return i
+        nodes.append(p); return len(nodes) - 1
+    edges = [(nid(w[0]), nid(w[-1]), w) for w in segs]
+    length = lambda w: sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(w, w[1:]))
+    best = (0, [])
+    def walk(at, used, pts, total):
+        nonlocal best
+        if total > best[0]: best = (total, pts)
+        for k, (a, b, w) in enumerate(edges):
+            if k in used: continue
+            if a == at: walk(b, used | {k}, pts + w, total + length(w))
+            elif b == at: walk(a, used | {k}, pts + w[::-1], total + length(w))
+    for n in range(len(nodes)): walk(n, frozenset(), [], 0)
+    pts = best[1]
+    if not pts: return []
+    if pts[0][0] > pts[-1][0]: pts = pts[::-1]
+    step = max(1, len(pts) // 40)
+    return [[round(p[0]), round(p[1])] for p in pts[::step]] + [[round(pts[-1][0]), round(pts[-1][1])]]
+
 def build(aid, folder, title, town, good):
     R = random.Random(sum(map(ord, aid)) * 31)
     data = json.loads((HERE / folder / 'road-template.json').read_text(encoding='utf-8'))
@@ -267,7 +292,7 @@ def build(aid, folder, title, town, good):
     body = '\n'.join(f'<g id="{aid}-{k}" data-layer="{k}"{" style=\"display:none\"" if k == "lamps" else ""}>{"".join(L[k])}</g>' for k in layer_order)
     svg = f'<svg id="{aid}-map" class="areamap" xmlns="http://www.w3.org/2000/svg" width="{W:.0f}" height="{H:.0f}" viewBox="0 0 {W:.0f} {H:.0f}" font-family="Georgia, serif">{body}<rect class="pick" fill="none" stroke="#d11" stroke-width="3" display="none"/></svg>'
     (HERE / folder / 'road-template.svg').write_text(svg, encoding='utf-8')
-    return svg, dict(id=aid, title=title, town=town, good=good, stats=stats, cells=cells, folder=folder or '.')
+    return svg, dict(id=aid, title=title, town=town, good=good, stats=stats, cells=cells, folder=folder or '.', river=main_river(waters))
 
 areas = []; svgs = []
 for a in AREAS:
