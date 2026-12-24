@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mission buildings · Mississippi Delta</title>
+<style>body{margin:0;background:#10130f;color:#e8e2d0;font:15px/1.5 system-ui,sans-serif}main{max-width:900px;margin:0 auto;padding:1.5rem}a{color:#e6c26b}h1{margin:.2rem 0}h2{margin-top:2rem;border-bottom:1px solid #ffffff22;padding-bottom:.2rem}
+table{width:100%;border-collapse:collapse}td,th{padding:.4rem .5rem;border-bottom:1px solid #ffffff12;text-align:left;vertical-align:top}th{color:#d8b25a;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}
+.b{display:inline-block;padding:.05rem .5rem;border-radius:3px;font-size:.75rem}.built{background:#2f5a2a}.todo{background:#4a4a3a;color:#cfc8a8}.note{color:#a9b3a0;font-size:.85rem}</style></head><body><main>
+<h1>Mission buildings</h1>
+<p class="note">One page per building, so each can be walked through and checked on its own. Orbit it, switch to walk mode and go inside, hide the roof, see the plot size and the camera-lock zone. The game itself is not touched. Each building has a <b>README.md</b> build sheet next to its page. The full list and the reasons are in <a href="../../docs/world/locations/mission-buildings.md">docs/world/locations/mission-buildings.md</a>.</p>
+<p class="note">Open this through the dev server: <code>cd viewer &amp;&amp; npm run dev</code>, then <code>http://localhost:5173/mission-buildings/</code></p>
+<div id="list"></div>
+<script type="module">
+import {TOWNS} from './buildings.js'
+const row=b=>`<tr><td><b>${b.n}. ${b.name}</b>${b.boss?' <span class="note">(boss)</span>':''}<br><span class="note">${b.what}</span></td><td>${b.plot} ft</td><td>${b.status==='built'?`<span class="b built">built</span>`:b.status==='draft'?`<span class="b todo">rough draft</span>`:'<span class="b todo">not built</span>'}</td><td>${b.path?`<a href="./${b.path}/">Open</a>`+(b.status==='built'?` · <a href="./${b.path}/README.md">Build sheet</a>`:''):''}</td></tr>`
+document.getElementById('list').innerHTML=[...TOWNS].sort((a,b)=>b.buildings.some(x=>x.status==='built')-a.buildings.some(x=>x.status==='built')).map(t=>`<h2>${t.name} <span class="note">· ${t.gang}</span></h2><table><tr><th>Building</th><th>Plot</th><th>Status</th><th></th></tr>${t.buildings.map(row).join('')}</table>`).join('')
+</script></main></body></html>

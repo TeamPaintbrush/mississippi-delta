@@ -18,6 +18,16 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [ ] Make the cruiser's red and blue lights spill onto the road.
 - [ ] Re-check against the screenshots in `references/hometown-heat/` (untracked on purpose).
 
+**Mission buildings** ([viewer/mission-buildings/](viewer/mission-buildings/README.md), one standalone page each)
+- [x] Sheriff's Office, Bayou Main Street: building, 13 rooms, roof, prisoner yard and build sheet.
+- [x] Sheriff's Office reviewed and approved as the quality standard for the rest.
+- [x] Moss Motor, Bayou Main Street: garage, pit, loft, canopy roof, scrap yard and build sheet.
+- [ ] Review Moss Motor and list changes.
+- [ ] Choose the county name, seal and badge, then put them on the signs.
+- [ ] Build the Picture House next, then the laundry yards, Warehouse 41 and the freight depot.
+- [ ] Redo the fuel dock office draft with the shared kit.
+- [ ] Decide how the larger Sheriff's Office and Moss Motor fit the town, since the game's own lots are smaller.
+
 **Delta Row work**
 - [ ] Use the map page's game-plan layer to lay out the towns on Delta Row (drag them, set the real sizes for Town at the Water, Levee Road, Rest Stops and Memphis, which are guesses now).
 - [ ] Decide what comes first on Delta Row: a custom layout over the template, buildings, or something else.

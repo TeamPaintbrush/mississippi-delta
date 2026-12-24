@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added the second mission building page, Moss Motor (three service bays, inspection pit, loft hideout, fuel canopy, scrap yard and alley gate, 19 working doors). The shared kit now has roll-up doors, pits, upper floors and non-repeating worn paint. The garage in the game is unchanged.
+- Added viewer/mission-buildings/: one standalone page per mission building, with a shared kit for surfaces, props, cameras and walking. First building: the Sheriff's Office on Bayou Main Street (13 rooms, four cells, 23 working doors, rooftop, prisoner yard). It is separate from the game, whose own office is unchanged.
 - Added Levee Road mission buildings: five buildings in play order (pump house, cotton gin, grain elevator, barn pair, floodwall garage) with mission type, interiors, exits and who can catch you. Proposal only.
 - Added Town at the Water mission buildings: five buildings in play order (fuel dock office, constable's post, boat repair shed, closed mill, cold storage pier) with mission type, interiors, exits and who can catch you. Proposal only.
 - Road-template map: "Save layout to project" now posts to a small local save server (node viewer/road-template/save-server.cjs, port 5174) that writes layouts/<area>.json and rebuilds the page; falls back to a manual file save if the server is not running.

@@ -39,8 +39,8 @@ Already set out in [mission-bases.md](swamp-crossing/mission-bases.md): gas stat
 
 | Building | Why it is a mission building | Status |
 | --- | --- | --- |
-| Sheriff's Office | Hub for dispatch, custody and reports | built |
-| Moss Motor | Chapter One. Eli Brooks hides here. The first ambush | built |
+| Sheriff's Office | Hub for dispatch, custody and reports. A larger mission version is a [standalone page](../../../viewer/mission-buildings/bayou-main-street/sheriffs-office/README.md), not yet in the town | built |
+| Moss Motor | Chapter One. Eli Brooks hides here. The first ambush. A larger mission version is a [standalone page](../../../viewer/mission-buildings/bayou-main-street/moss-motor/README.md), not yet in the town | built |
 | Picture House | The alarm call with the four-person crew | built |
 | Laundry yards and the narrow cut | Alley shootouts, ambushes from both side alleys | built (combat stretches) |
 | Warehouse 41 and its loading yard | Where the freight is packed. The last Chapter One fight | built (combat stretches) |
