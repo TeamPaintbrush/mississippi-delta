@@ -4,6 +4,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Road-template map: added a "Save layout to project" button that writes the drawn town areas and building positions to viewer/road-template/layouts/<area>.json; the page build bakes those files in as the starting layout.
 - Road-template map: you can now draw each town's area by painting round it with a freehand brush ("Draw area"), edit its corners (drag, add, delete), and drag each mission building to where you want it. Layouts save per area in the browser and can be copied/pasted.
 - Road-template map: three towns (Town at the Water, Swamp Crossing, Bayou Main Street) now sit along the Delta Row creek, with each town's mission buildings drawn at master-build size and scattered, plus a switch to show them at ordinary lot size and a closest-pair spread check.
 

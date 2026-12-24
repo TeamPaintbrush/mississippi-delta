@@ -101,7 +101,7 @@ const AR={
  levee:[['Floodwall garage',30720,1],['Cotton gin',15360],['Grain elevator',15360],['Pump house',15360],['Barn pair',15360]],
  rest:[['Truck stop diner and store',15360],['Motel',15360],['Repair bay',15360],['Weigh office',15360],['Restroom block, north',15360]],
  memphis:[['Rail yard',30720,1],['Boxcar rows',15360],['Highway overpass',15360],['Broken bridge ramp',15360],['Closed weigh station',15360]]}
-const zArea=()=>{const a=zs[cur]||(zs[cur]={on:['water','swamp','main'],pos:{},spread:100,size:100,zs:{},subs:false,route:true,arena:'big'});a.shape=a.shape||{};a.bpos=a.bpos||{};return a}
+const zArea=()=>{const a=zs[cur]||(zs[cur]=D.layouts&&D.layouts[cur]?JSON.parse(JSON.stringify(D.layouts[cur])):{on:['water','swamp','main'],pos:{},spread:100,size:100,zs:{},subs:false,route:true,arena:'big'});a.shape=a.shape||{};a.bpos=a.bpos||{};return a}
 // drawing and editing: draw = {id,pts} while the person is clicking out a new outline; edit = id of the town whose corners show as handles
 let draw=null,edit=null
 const syncBrush=()=>{box.style.cursor=draw?'crosshair':'';box.style.touchAction=draw?'none':''}
@@ -156,7 +156,7 @@ function zonesCard(){const a=zArea(),on=Z.filter(z=>a.on.includes(z.id));let row
    (draw?'<p class="note" style="background:#fff3c4;padding:6px"><b>Drawing '+esc(Z.find(q=>q.id===draw.id).name)+'.</b> Hold the mouse down on the map and paint round the area like a brush, then let go. The shape closes itself. Not happy? Just paint again. <button type="button" id="dUndo">Clear stroke</button> Esc cancels.</p>':'<p class="note">Drag a town to move it. Drag a mission building to place it. <b>Draw area</b> gives you a brush to paint a new outline; <b>Edit corners</b> shows handles (drag a corner, click a small dot to add one, double-click a corner to delete it). Drawn outlines keep their size when you use the size sliders.</p>')+'<p class="note">Spread <b id="vs">'+a.spread+'</b>%<br><input type="range" min="40" max="160" value="'+a.spread+'" data-zs="spread"></p><p class="note">All zones, size <b id="vz">'+a.size+'</b>%<br><input type="range" min="30" max="250" value="'+a.size+'" data-zs="size"></p>'+
    '<p class="note"><label><input type="checkbox" data-zopt="subs"'+(a.subs?' checked':'')+'> Show the areas inside each location</label><br><label><input type="checkbox" data-zopt="route"'+(a.route?' checked':'')+'> Show the route north (1 to 6)</label></p>'+
    (on.length>1?'<p class="note">Route length, straight-line: <b>'+mi(tot)+' mi</b>, about '+Math.round(tot/1609.344/35*60)+' min at 35 mph.</p>':'')+
-   '<p class="note">Outlines and colours are from the <a href="../../docs/world/maps/delta-loop-map.html">Delta Loop map</a>. Memphis is never reached, so it sits on the top edge.</p><p><button type="button" id="zReset">Reset the layout</button> <button type="button" id="zCopy">Copy layout</button> <button type="button" id="zPaste">Paste layout</button> <span class="note">Each location also has its own size box, so one town can grow without the rest.</span></p></div>'}
+   '<p class="note">Outlines and colours are from the <a href="../../docs/world/maps/delta-loop-map.html">Delta Loop map</a>. Memphis is never reached, so it sits on the top edge.</p><p><button type="button" id="zReset">Reset the layout</button> <button type="button" id="zSave" style="font-weight:bold">Save layout to project</button> <button type="button" id="zCopy">Copy layout</button> <button type="button" id="zPaste">Paste layout</button> <span class="note">Each location also has its own size box, so one town can grow without the rest.</span></p></div>'}
 function legend(){return `<div class="card"><b>Legend</b><p class="note"><i class="sw" style="background:#9aa3b5"></i>Highway · <i class="sw" style="background:#b3b6bf"></i>Main road · <i class="sw" style="background:#ebdfb6"></i>Street or lane · <i class="sw" style="background:#7b6f49"></i>Dirt track · <i class="sw" style="background:#8dbcc0"></i>Creek or pool · <i class="sw" style="background:#a3b284"></i>Swamp · <i class="sw" style="background:#e9dfc0;border-color:#4b3f2e"></i>Rail · <span style="color:#a3263a">●</span> Junction · <span style="color:#e8a33a">●</span> Street lamp · <i class="sw" style="background:#6b685e;height:4px"></i>Highway barrier · <i class="sw" style="background:#3f5a3a;height:8px"></i>Cypress · <i class="sw" style="background:#8a7a2e;height:4px"></i>Reeds</p></div>`}
 function render(){
   let h='<b>Areas</b>'
@@ -215,6 +215,15 @@ side.addEventListener('change',e=>{const t=e.target,a=zArea()
   else if(t.dataset.zopt)a[t.dataset.zopt]=t.checked
   else return
   zsave();render()})
+// Save button: writes layouts/<area>.json in the project folder. Chrome asks once which folder (pick viewer/road-template/layouts) and remembers it.
+const idb=(m,v)=>new Promise((ok,no)=>{const q=indexedDB.open('road-map',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('kv',m==='get'?'readonly':'readwrite'),st=t.objectStore('kv'),r=m==='get'?st.get('dir'):st.put(v,'dir');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}})
+async function saveLayout(){const a=zArea(),txt=JSON.stringify(a,null,1),name=cur+'.json'
+  if(window.showDirectoryPicker){try{let h=null;try{h=await idb('get')}catch(e){}
+      if(h&&(await h.queryPermission({mode:'readwrite'}))!=='granted'&&(await h.requestPermission({mode:'readwrite'}))!=='granted')h=null
+      if(!h){alert('Pick the folder  viewer/road-template/layouts  in the next window, then press "Edit files" to allow saving. You only do this once.');h=await showDirectoryPicker({mode:'readwrite',id:'rt-layouts'});try{await idb('put',h)}catch(e){}}
+      const w=await (await h.getFileHandle(name,{create:true})).createWritable();await w.write(txt);await w.close();alert('Saved '+name+' in the project folder ('+h.name+'). Tell Claude to rebuild and commit it.');return
+    }catch(e){if(e.name==='AbortError')return;console.error(e)}}
+  const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;l.click();alert('This browser cannot save into the project, so '+name+' went to your Downloads folder. Move it into viewer/road-template/layouts.')}
 function finishDraw(){if(!draw)return;if(draw.pts.length<3){draw=null;render();return}const a=zArea(),pp=draw.pts,c=[pp.reduce((t,q)=>t+q[0],0)/pp.length,pp.reduce((t,q)=>t+q[1],0)/pp.length];a.pos[draw.id]=c;a.shape[draw.id]=pp.map(q=>[q[0]-c[0],q[1]-c[1]]);delete a.bpos[draw.id];if(!a.on.includes(draw.id))a.on.push(draw.id);draw=null;zsave();render()}
 side.addEventListener('click',e=>{const t=e.target,a=zArea()
   if(t.id==='zReset'){delete zs[cur];draw=edit=null;zsave();render()}
@@ -223,6 +232,7 @@ side.addEventListener('click',e=>{const t=e.target,a=zArea()
   else if(t.dataset.dshape){delete a.shape[t.dataset.dshape];zsave();render()}
   else if(t.dataset.dbld){delete a.bpos[t.dataset.dbld];zsave();render()}
     else if(t.id==='dUndo'){if(draw){draw.pts=[];redraw()}}
+  else if(t.id==='zSave')saveLayout()
   else if(t.id==='zCopy'){const txt=JSON.stringify(a);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>alert('Layout copied. Paste it into a file or a message to keep it.'),()=>prompt('Copy this layout:',txt))}
   else if(t.id==='zPaste'){const txt=prompt('Paste a copied layout here:');if(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.on))throw 0;zs[cur]=o;zsave();render()}catch(err){alert('That did not look like a layout.')}}}})
 box.addEventListener('dblclick',e=>{if(draw)return;const v=e.target.closest('.vtx');if(v){const a=zArea(),id=v.dataset.z,pp=a.shape[id];if(pp&&pp.length>3){pp.splice(+v.dataset.v,1);zsave();render()}}})
