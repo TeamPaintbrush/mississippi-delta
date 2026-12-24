@@ -69,7 +69,7 @@ function segHash(lines,cell=40){
 
 export async function templateWorld(canvas,hud){
   const area=new URLSearchParams(location.search).get('area')||'clarksdale'
-  const data=await (await fetch((import.meta.env?.BASE_URL||'/')+'road-templates/'+area+'.json')).json()
+  const data=await (await fetch(new URL('./'+area+'/road-template.json',import.meta.url))).json()
   const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2))
   renderer.toneMapping=T.ACESFilmicToneMapping
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -101,7 +101,7 @@ export async function templateWorld(canvas,hud){
   for(const w of waters){ribbon(wo,w.pts,16,.08,40);ribbon(mo,w.pts,30,.04,40)}
   const mudRib=new T.Mesh(geoOf(mo),mud),waterRib=new T.Mesh(geoOf(wo),water);mudRib.renderOrder=-9;waterRib.renderOrder=-8;scene.add(mudRib,waterRib)
   // Swamp pools, cypress and reeds come from <area>-swamp.json, made by build_road_map.py, so this page and the planning map show the same ones.
-  const sw=await fetch((import.meta.env?.BASE_URL||'/')+'road-templates/'+area+'-swamp.json').then(r=>r.ok?r.json():null).catch(()=>null)||{pools:[],cypress:[],reeds:[]}
+  const sw=await fetch(new URL('./'+area+'/swamp.json',import.meta.url)).then(r=>r.ok?r.json():null).catch(()=>null)||{pools:[],cypress:[],reeds:[]}
   const pools=sw.pools,wet=pools.filter(p=>p[4])
   const pg=new T.CircleGeometry(1,28);pg.rotateX(-Math.PI/2)
   const poolMesh=new T.InstancedMesh(pg,water,wet.length),mudMesh=new T.InstancedMesh(pg,mud,pools.length),m4=new T.Matrix4(),noRot=new T.Quaternion()

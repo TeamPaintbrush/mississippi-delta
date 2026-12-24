@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game and road-template level: feature comparison</title>
+<style>
+:root{--bg:#1d231f;--card:#262e29;--line:#3a453d;--ink:#eadfc4;--dim:#a79f88;--gold:#e8a33a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Georgia,serif;padding:18px 22px 60px}
+a{color:var(--gold)}
+h1{margin:6px 0 4px;font-size:26px}
+h2{margin:30px 0 8px;font-size:19px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.sub{color:var(--dim);max-width:900px;margin:0 0 12px}
+.top a{margin-right:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.bar button,.bar input,select,textarea{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 10px;font:inherit}
+.bar button{cursor:pointer}
+.bar button.on{border-color:var(--gold);color:var(--gold)}
+.bar input{min-width:220px}
+.counts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.counts span{padding:3px 10px;border-radius:12px;font-size:13px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:6px;overflow:hidden}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);background:#212922}
+td.f{font-weight:bold;width:17%}
+td.g,td.t{width:26%}
+td.s{width:11%}
+td.n{width:20%}
+.src{display:block;color:var(--dim);font-size:12px;font-family:Consolas,monospace;margin-top:2px}
+.sw{display:inline-block;width:13px;height:13px;border:1px solid #0008;border-radius:3px;vertical-align:-2px;margin-right:4px}
+select.st{width:100%}
+.st-match{border-color:#6fae6b!important;color:#9fd69a}
+.st-close{border-color:#a9b45c!important;color:#d6dd8d}
+.st-differs{border-color:#e0954a!important;color:#f0b980}
+.st-game-only{border-color:#6f9fd0!important;color:#9cc4ea}
+.st-template-only{border-color:#b98bd6!important;color:#d6b3ec}
+.st-unknown{border-color:#8a8a8a!important;color:#c9c9c9}
+textarea{width:100%;min-height:36px;resize:vertical;font-size:13px}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.panel div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px}
+iframe{width:100%;height:520px;border:1px solid var(--line);background:#000;border-radius:4px}
+.urlrow{display:flex;gap:6px;margin-bottom:6px}.urlrow input{flex:1}
+.note{color:var(--dim);font-size:13px}
+code{font-family:Consolas,monospace;font-size:13px;color:#d9c79a}
+@media(max-width:900px){.panel{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<p class="top"><a href="README.md">About the level</a><a href="road-map.html">Planning map</a><a href="index.html">Drive the level</a></p>
+<h1>Game and road-template level: feature comparison</h1>
+<p class="sub">Left is the game's own district and town code. Right is this level (<code>viewer/road-template/</code>). The rows were filled in on <b id="when"></b> by reading the code, not by playing both side by side, and each row names the file it came from. Change a row's status or notes below and the page keeps your edits in this browser. To change the starting text, edit the <code>ROWS</code> list near the bottom of this file.</p>
+
+<div class="counts" id="counts"></div>
+<div class="bar" id="filters"></div>
+<div class="bar"><input id="q" type="search" placeholder="Search features, files, notes"><button id="exp">Copy as Markdown</button><button id="reset">Reset my edits</button></div>
+
+<div id="tables"></div>
+
+<h2>Live side by side</h2>
+<p class="note">Needs the dev server (<code>cd viewer &amp;&amp; npm run dev</code>). Paths are relative to this page, so they also work on the dev server's address. Edit a box and press Enter to load a different page, for example the game with <code>?mission=combat</code> or the level with <code>?area=tunica&amp;time=night</code>.</p>
+<div class="panel">
+  <div><div class="urlrow"><input id="ug" value="../town.html"><button data-go="fg">Load</button></div><iframe id="fg" title="Game"></iframe></div>
+  <div><div class="urlrow"><input id="ut" value="./index.html?area=clarksdale"><button data-go="ft">Load</button></div><iframe id="ft" title="Level"></iframe></div>
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Edit this list to change the rows. status is one of:
+//   match, close, differs, game-only, template-only, unknown
+// g = what the game does, t = what this level does, src = where it was read,
+// sw = optional [gameColour, levelColour] swatches, n = starting note.
+// ---------------------------------------------------------------------------
+const CHECKED='2026-12-24';
+const ROWS=[
+// ---- Lighting and look
+{c:'Lighting and look',f:'Sky and ground light',g:'Hemisphere light 0xffeed8 over 0x786451, strength 1.85 (district drive scene)',t:'Same colours and strength at golden hour',s:'match',src:'town/drive-town.js:47, road-template/template-world.js TIMES',sw:['#ffeed8','#ffeed8']},
+{c:'Lighting and look',f:'Sun',g:'Directional 0xffd29b, strength 2',t:'Same colour and strength at golden hour. Shadow box follows the car',s:'match',src:'town/drive-town.js:47',sw:['#ffd29b','#ffd29b']},
+{c:'Lighting and look',f:'Tone mapping and shadows',g:'ACES filmic, exposure 1.17, soft shadows',t:'Same, exposure 1.17 at golden hour',s:'match',src:'town/app.js:48-51'},
+{c:'Lighting and look',f:'Background and fog colour',g:'Background 0x94795b, fog 0x9e907e',t:'Same colours',s:'match',src:'town/drive-town.js:50-51',sw:['#94795b','#94795b']},
+{c:'Lighting and look',f:'Fog density',g:'FogExp2 0.012 (short view in a small yard)',t:'0.007 so the long roads fade out further away',s:'differs',src:'drive-town.js:51, template-world.js TIMES',n:'Deliberate: the level is miles wide'},
+{c:'Lighting and look',f:'Main-town light rig',g:'A second rig for the town: hemisphere #b2c9c9 over #3e3d2c at 1.4, sun #ffd2a0 at 3.1, fog density 0.009',t:'Not used. The level copies the district drive rig only',s:'differs',src:'town/weather.js:11-23'},
+{c:'Lighting and look',f:'Sky',g:'Dome shader: warm horizon to teal sky by day, dark blue with stars at night',t:'Flat background colour',s:'differs',src:'town/weather.js:24-36'},
+{c:'Lighting and look',f:'Time of day',g:'Automatic 24 hour clock, two game minutes per second, shifts and routines follow it',t:'Three presets on T: golden hour, dusk, night. No clock',s:'differs',src:'town/README.md, template-world.js'},
+{c:'Lighting and look',f:'Rain',g:'Rain layer, reflective puddles with splash rings, rain sound',t:'Thin line rain on R, no puddles, no sound',s:'differs',src:'town/weather.js:37-62,191, template-world.js:273'},
+{c:'Lighting and look',f:'Storm lightning',g:'Flash and echo, linked to rain level',t:'None',s:'game-only',src:'town/weather.js:3-7'},
+{c:'Lighting and look',f:'Fireflies',g:'Not found in any game file I searched',t:'Fireflies over the swamp at dusk and night',s:'template-only',src:'template-world.js'},
+// ---- Ground, roads and street furniture
+{c:'Ground and roads',f:'Ground',g:'Flat 0x424c35 slab',t:'Flat 0x424c35 plane',s:'match',src:'drive-town.js:54',sw:['#424c35','#424c35']},
+{c:'Ground and roads',f:'Asphalt and lane dashes',g:'0x38383a with gold dashes 0xb89656',t:'Same colours',s:'match',src:'drive-town.js:55-62',sw:['#38383a','#38383a']},
+{c:'Ground and roads',f:'Road layout',g:'Small hand-made grid: 4 columns by 3 rows, about 107 x 75 m, straight two-way roads',t:'Real OpenStreetMap shapes, names removed. 7 areas, each about 1.9 x 1.8 miles',s:'differs',src:'town/grid.js:2, road-template/<area>/road-template.json'},
+{c:'Ground and roads',f:'Road classes',g:'One road type',t:'Highway, main road, street, service lane, dirt track, with lane markings per class',s:'template-only',src:'template-world.js kindOf, CLASS'},
+{c:'Ground and roads',f:'Junction corners',g:'Square crossings',t:'Rounded kerb corners at T-junctions, with crosswalk and stop line',s:'template-only',src:'template-world.js mouths and fillets'},
+{c:'Ground and roads',f:'Crosswalks',g:'Cream bars at every junction (0xe2d3b2)',t:'Cream crosswalk and stop line at side-road mouths',s:'close',src:'drive-town.js:70-72',sw:['#e2d3b2','#e2d3b2']},
+{c:'Ground and roads',f:'Sidewalks and kerbs',g:'Concrete pads only in front of the six shops',t:'Sidewalk strip along every paved road',s:'template-only',src:'drive-town.js:79, template-world.js'},
+{c:'Ground and roads',f:'Dead ends',g:'Gravel exits (levee road, mill road)',t:'Round turnaround pad with a kerb',s:'differs',src:'town/grid.js exits, template-world.js deads'},
+{c:'Ground and roads',f:'Highway barriers',g:'None in the files I read',t:'Concrete barriers along highways with gaps at side roads. Solid. B toggles',s:'template-only',src:'template-world.js barriers'},
+{c:'Ground and roads',f:'Traffic signals',g:'Signal heads at every junction, green and red phases',t:'None',s:'game-only',src:'drive-town.js:63-73, roads.js:6'},
+{c:'Ground and roads',f:'Street lamps',g:'Point lights in the town scenes, lit at night',t:'Posts and glow pools on the bigger roads (about 500 to 1100 per area)',s:'close',src:'town/world.js:302, template-world.js lamps',sw:['#272625','#272625']},
+// ---- Scenery
+{c:'Scenery',f:'Ordinary tree',g:'0.52 x 4 x 0.65 trunk and three icosahedron crowns',t:'Same shape and the same three crown colours',s:'match',src:'drive-town.js:96-102',sw:['#384026','#384026']},
+{c:'Scenery',f:'Cypress',g:'Textured leaf cards and Spanish moss strands, flared trunk and knees',t:'Plain low-poly: flared trunk, knees, flat crown and moss cones',s:'differs',src:'town/trees.js, wetlands.js, template-world.js'},
+{c:'Scenery',f:'Reeds and cattails',g:'Cattail models placed by hand along pools and verges',t:'Clump of seven blades with two cattail heads, ringing each pool',s:'close',src:'town/wetlands.js:25, template-world.js'},
+{c:'Scenery',f:'Water and mud',g:'Pools with muddy banks and sedges, made by hand in the swamp scenes',t:'Flat teal creek ribbon and pools with mud margins. No ripple',s:'close',src:'town/wetlands.js:13-53, template-world.js'},
+{c:'Scenery',f:'Swamp placement',g:'Hand placed, a few dozen items',t:'Generated from creek lines, saved in swamp.json and shown on the planning map too',s:'template-only',src:'build_road_map.py, <area>/swamp.json'},
+{c:'Scenery',f:'Buildings',g:'Six shop blocks in the drive scene, a full Main Street in the town',t:'None, by design',s:'game-only',src:'drive-town.js:75-95, town/world.js'},
+// ---- Vehicle and driving
+{c:'Vehicle and driving',f:'Car model',g:'Fleet models (county cruiser, municipal, SUV, pickup, transport, unmarked sedan)',t:'The county cruiser only, loaded from the game',s:'close',src:'fleet/vehicles.js'},
+{c:'Vehicle and driving',f:'Camera',g:'Fixed angled top-down, 24 m up and 15 m back',t:'Chase view, high view and overhead (C)',s:'differs',src:'drive-town.js:190'},
+{c:'Vehicle and driving',f:'Controls',g:'W and S drive, mouse or A and D steer, Space brake, L lights and siren',t:'WASD or arrows, Space brake. No lights or siren keys',s:'differs',src:'drive-town.js:30'},
+{c:'Vehicle and driving',f:'Speed readout',g:'MPH',t:'MPH',s:'match',src:'drive-town.js:198'},
+{c:'Vehicle and driving',f:'Collisions',g:'Bumper checks between cars and with the street edge',t:'Solid trees, lamps, cypress and barriers (circles). No other cars',s:'differs',src:'roads.js:18-27, template-world.js collide'},
+{c:'Vehicle and driving',f:'Other cars and traffic',g:'Traffic, municipal and motor units, patrol bikes',t:'None',s:'game-only',src:'town/grid.js kinds, roads.js'},
+{c:'Vehicle and driving',f:'Pursuit, backup and exits',g:'Staged backup, pursuit, two exits',t:'None',s:'game-only',src:'pursuit.js, backup.js, drive-town.js:102'},
+{c:'Vehicle and driving',f:'Fuel, cash, clock',g:'In the HUD, tied to duty and money',t:'None',s:'game-only',src:'drive-town.js:197'},
+// ---- Sound and interface
+{c:'Sound and interface',f:'Engine sound and music',g:'Engine audio and a music director with chase cues',t:'None',s:'game-only',src:'drive-town.js:191-194'},
+{c:'Sound and interface',f:'Map overlay',g:'No minimap found in the game files',t:'M shows the area map with a red arrow for the car',s:'template-only',src:'index.html'},
+{c:'Sound and interface',f:'Save and progress',g:'Per-officer saves, shifts, dispatch, case files',t:'None. Nothing is saved',s:'game-only',src:'town/README.md'},
+// ---- Data and tools
+{c:'Data and tools',f:'Planning map',g:'Swamp Crossing planning map (A-M by 1-10, in metres)',t:'Road-template map for 7 areas (A-T by 1-20, 500 ft cells, miles and feet)',s:'differs',src:'docs/world/locations/swamp-crossing/maps, road-map.html',n:'Units differ: Swamp Crossing still uses metres'},
+{c:'Data and tools',f:'Licence and names',g:'All original, fictional places',t:'OpenStreetMap shapes (ODbL), names removed. Templates only, not game places',s:'differs',src:'README.md, AGENTS.md'}
+];
+
+// ---------------------------------------------------------------------------
+const STATUS=['match','close','differs','game-only','template-only','unknown'];
+const LABEL={match:'Matches',close:'Close',differs:'Differs','game-only':'Game only','template-only':'Level only',unknown:'Not checked'};
+const KEY='road-template-compare.v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const id=r=>r.c+'|'+r.f;
+const get=r=>saved[id(r)]||{};
+const status=r=>get(r).s||r.s;
+const note=r=>get(r).n!==undefined?get(r).n:(r.n||'');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(saved));
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+document.getElementById('when').textContent=CHECKED;
+let filter='all',query='';
+
+function draw(){
+  const rows=ROWS.filter(r=>(filter==='all'||status(r)===filter)&&(!query||(r.c+' '+r.f+' '+r.g+' '+r.t+' '+r.src+' '+note(r)).toLowerCase().includes(query)));
+  const cats=[...new Set(ROWS.map(r=>r.c))];
+  document.getElementById('tables').innerHTML=cats.map(c=>{
+    const rs=rows.filter(r=>r.c===c);if(!rs.length)return'';
+    return `<h2>${esc(c)}</h2><table><tr><th>Feature</th><th>Game</th><th>Road-template level</th><th>Status</th><th>Notes</th></tr>`+rs.map(r=>{
+      const sw=r.sw?(i=>`<span class="sw" style="background:${r.sw[i]}"></span>`):(()=>'');
+      return `<tr><td class="f">${esc(r.f)}<span class="src">${esc(r.src)}</span></td><td class="g">${sw(0)}${esc(r.g)}</td><td class="t">${sw(1)}${esc(r.t)}</td>`+
+      `<td class="s"><select class="st st-${status(r)}" data-id="${esc(id(r))}">${STATUS.map(s=>`<option value="${s}"${s===status(r)?' selected':''}>${LABEL[s]}</option>`).join('')}</select></td>`+
+      `<td class="n"><textarea data-note="${esc(id(r))}" placeholder="Add a note">${esc(note(r))}</textarea></td></tr>`}).join('')+'</table>'}).join('')||'<p class="note">No rows match.</p>';
+  const n={};for(const r of ROWS)n[status(r)]=(n[status(r)]||0)+1;
+  document.getElementById('counts').innerHTML=`<span>${ROWS.length} features</span>`+STATUS.map(s=>`<span class="st-${s}">${LABEL[s]}: ${n[s]||0}</span>`).join('');
+  document.getElementById('filters').innerHTML=['all',...STATUS].map(s=>`<button data-f="${s}" class="${filter===s?'on':''}">${s==='all'?'All':LABEL[s]}</button>`).join('');
+}
+const byId=s=>ROWS.find(r=>id(r)===s);
+document.addEventListener('change',e=>{
+  if(e.target.dataset.id){const r=byId(e.target.dataset.id);(saved[id(r)]=get(r)).s=e.target.value;save();draw()}
+});
+document.addEventListener('input',e=>{
+  if(e.target.dataset.note){const r=byId(e.target.dataset.note);(saved[id(r)]=get(r)).n=e.target.value;save()}
+  if(e.target.id==='q'){query=e.target.value.toLowerCase();draw()}
+});
+document.addEventListener('click',e=>{
+  if(e.target.dataset.f){filter=e.target.dataset.f;draw()}
+  if(e.target.id==='reset'&&confirm('Clear your status and note edits in this browser?')){saved={};save();draw()}
+  if(e.target.id==='exp'){
+    const md='| Feature | Game | Level | Status | Notes |\n| --- | --- | --- | --- | --- |\n'+ROWS.map(r=>`| ${r.c}: ${r.f} | ${r.g} | ${r.t} | ${LABEL[status(r)]} | ${note(r)} |`).join('\n');
+    navigator.clipboard.writeText(md).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy as Markdown',1500)})}
+  const go=e.target.dataset.go;if(go)load(go)
+});
+function load(f){document.getElementById(f).src=document.getElementById(f==='fg'?'ug':'ut').value}
+for(const [i,f] of [['ug','fg'],['ut','ft']])document.getElementById(i).addEventListener('keydown',e=>{if(e.key==='Enter')load(f)});
+// the frames load only when the page is served over http, so opening the file directly does not show errors
+if(location.protocol.startsWith('http')){load('fg');load('ft')}
+draw();
+</script>
+</body>
+</html>

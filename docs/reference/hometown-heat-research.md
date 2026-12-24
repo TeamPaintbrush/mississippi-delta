@@ -2,7 +2,7 @@
 
 A reference study of one browser game, used for high-level ideas on top-down night pursuits. It is not a target. Do not copy its HUD, art, heat meter, names, branding, prices or numbers. Our story, towns and look stay original ([AGENTS.md](../../AGENTS.md)).
 
-The six screenshots are kept in `local-only/hometown-heat/` and are not in Git.
+The six screenshots are kept in `references/hometown-heat/` and are not in Git (the folder is untracked on purpose).
 
 ## Sources
 
@@ -67,7 +67,7 @@ The site text was read through a fetch tool. What it says about gameplay is the 
 - **Small repeating detail.** Crosswalks, drain covers, kerb lines and lamps along the kerb.
 - **Same geometry day and night.** Only the light layer and tint change.
 
-What we took from this, without copying anything: the real-road templates in docs/world/maps/real-road-template/ (names removed, shapes only, OpenStreetMap credit kept) and the drivable 3D study in viewer/road-template.html. That study has the road classes, sidewalks, rounded junction corners, crosswalks and stop lines, dead-end turnarounds, street lamps and highway barriers. The screenshots themselves stay out of Git.
+What we took from this, without copying anything: the real-road templates in viewer/road-template/ (names removed, shapes only, OpenStreetMap credit kept) and the drivable 3D study in viewer/road-template/index.html. That study has the road classes, sidewalks, rounded junction corners, crosswalks and stop lines, dead-end turnarounds, street lamps and highway barriers. The screenshots themselves stay out of Git.
 
 ## What we already do
 

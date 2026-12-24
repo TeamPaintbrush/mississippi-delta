@@ -18,11 +18,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="map"><div id="maphelp" class="box">YOU ARE THE RED ARROW · north is up · 500 ft grid · <kbd>M</kbd> or click to close</div><div id="mapbox"><img id="mapimg" alt="Area map"><div id="me"><svg viewBox="-12 -12 24 24"><path d="M0 -11 L8 9 L0 5 L-8 9 Z" fill="#e0242e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
 <div class="box" id="speed"><span id="kmh">0</span><small>MPH</small></div>
 <script type="module">
-import {templateWorld} from './town/template-world.js'
-document.getElementById('area').textContent=(new URLSearchParams(location.search).get('area')||'clarksdale').toUpperCase().replace('-',' ')+' AREA SHAPES'
+import {templateWorld} from './template-world.js'
+const NAMES={indianola:'DELTA ROW'},areaId=new URLSearchParams(location.search).get('area')||'clarksdale'
+document.getElementById('area').textContent=(NAMES[areaId]||areaId.toUpperCase().replace('-',' ')+' AREA')+' SHAPES'
 const $=id=>document.getElementById(id)
 const area=new URLSearchParams(location.search).get('area')||'clarksdale'
-$('mapimg').src='./road-templates/'+area+'.png'
+$('mapimg').src='./'+area+'/road-template.png'
 const toggle=()=>$('map').classList.toggle('on')
 $('mapbtn').onclick=e=>{e.target.blur();toggle()};$('map').onclick=toggle
 const CELL=152.4*20,X0=-1500,Z0=-1450,me=$('me')

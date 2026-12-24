@@ -1,5 +1,28 @@
 # Open tasks
 
+## Today's plan (2026-12-24)
+
+Planning first, then work with the Opus model. Everything below is for the road-template level in [viewer/road-template/](viewer/road-template/README.md), now called Delta Row on its first area (folder `indianola/`).
+
+**Housekeeping**
+- [ ] Commit the folder move, `compare.html`, the Delta Row rename and the Hometown Heat path fix. Then push `main` from a normal VS Code terminal.
+- [ ] Confirm the other six areas load in 3D, and the map page's "Drive this area in 3D" link works.
+- [ ] Decide whether Delta Row becomes the default area in the 3D page.
+- [ ] Decide whether the Swamp Crossing map and docs switch from metres to miles and feet (road-template maps already use miles).
+
+**Night look, closer to the Hometown Heat reference** (mood only, no copied art or HUD; see [the research note](docs/reference/hometown-heat-research.md))
+- [ ] Make top-down night in rain the default view for this level.
+- [ ] Change the street-lamp pools from pale white to warm amber.
+- [ ] Add wet-road reflections and a few puddles.
+- [ ] Add a little bloom and a slight blue-purple tint.
+- [ ] Make the cruiser's red and blue lights spill onto the road.
+- [ ] Re-check against the screenshots in `references/hometown-heat/` (untracked on purpose).
+
+**Delta Row work**
+- [ ] Use the map page's game-plan layer to lay out the towns on Delta Row (drag them, set the real sizes for Town at the Water, Levee Road, Rest Stops and Memphis, which are guesses now).
+- [ ] Decide what comes first on Delta Row: a custom layout over the template, buildings, or something else.
+- [ ] Walk through [compare.html](viewer/road-template/compare.html) and mark which differences are intended and which should be closed.
+
 ## Recent map and vehicle work
 
 - [x] Connect Gin Road to a larger Swamp Crossing and Bayou Point exterior study with a local map.
@@ -30,7 +53,7 @@ Music Studio and the adaptive score have working first versions. Recorded stems,
 
 Keep Chapter One as the current milestone. These follow-ups apply to Play and Explore Town. Check marks cover the existing prototype only.
 
-Source: derived from six night-pursuit screenshots of another game kept in `local-only/hometown-heat/` (not in Git). They are a high-level reference for camera, lighting, GPS and dispatch ideas only. Do not copy that game's HUD, art, heat meter, branding or metrics. Escalation here comes from witnesses, officer visibility and corruption history.
+Source: derived from six night-pursuit screenshots of another game kept in `references/hometown-heat/` (not in Git). They are a high-level reference for camera, lighting, GPS and dispatch ideas only. Do not copy that game's HUD, art, heat meter, branding or metrics. Escalation here comes from witnesses, officer visibility and corruption history.
 
 ### Maps and navigation
 

@@ -11,15 +11,14 @@ from xml.sax.saxutils import escape
 
 HERE = Path(__file__).resolve().parent
 AREAS = [  # id, folder, title, nearest town, what it is good for
-    ('clarksdale', '', 'Clarksdale area', 'Clarksdale', 'Diagonal highway, y-junction and a cloverleaf interchange, with a creek and a rail line.'),
+    ('indianola', 'indianola', 'Delta Row', 'Indianola', 'A highway, a creek through the grid and a rail line. A mid-size town.'),
+    ('clarksdale', 'clarksdale', 'Clarksdale area', 'Clarksdale', 'Diagonal highway, y-junction and a cloverleaf interchange, with a creek and a rail line.'),
     ('tunica', 'tunica', 'Tunica area', 'Tunica', 'A highway through a small grid town, long straight county roads and drainage ditches. The most rural one.'),
     ('rolling-fork', 'rolling-fork', 'Rolling Fork area', 'Rolling Fork', 'A highway with ramps, a creek through town, a bayou-side road and farm roads. A Swamp Crossing candidate.'),
     ('rosedale', 'rosedale', 'Rosedale area', 'Rosedale', 'A main street spine with curving levee and river-bank roads and dirt tracks. Levee Road shapes.'),
     ('cleveland', 'cleveland', 'Cleveland area', 'Cleveland', 'A dense town grid with a rail corridor and a creek. A Main Street feel.'),
-    ('indianola', 'indianola', 'Indianola area', 'Indianola', 'A highway, a creek through the grid and a rail line. A mid-size town.'),
     ('greenville', 'greenville', 'Greenville area', 'Greenville', 'A dense diagonal river-town grid. Probably too big for one location.'),
 ]
-OUT = HERE.parent.parent.parent.parent / 'viewer' / 'public' / 'road-templates'   # the 3D page reads its swamp data from here
 CELL = 152.4                    # metres per planning cell = 500 ft (the Swamp Crossing map uses 96 x 80 m)
 BX, BZ = 1500, 1450             # the template boxes are +-1500 x +-1450 m
 COLS, ROWS = 20, 20             # A..T, 1..20
@@ -215,7 +214,7 @@ def build(aid, folder, title, town, good):
         L['cypress'].append(f'<g transform="translate({X(x):.1f} {Y(z):.1f})"><circle r="{9*S:.1f}" fill="#3f5a3a" stroke="#22331f" stroke-width="1.2"/><circle r="{4.2*S:.1f}" fill="#8a8a4a"/><path d="M-4 3 l-1 5 M0 4 l0 6 M4 3 l1 5" stroke="#a39a6b" stroke-width="1.2" fill="none"/></g>')
     for x, z in reeds:
         L['reeds'].append(f'<path d="M{X(x):.1f} {Y(z):.1f} l-2 -6 M{X(x):.1f} {Y(z):.1f} l0 -7 M{X(x):.1f} {Y(z):.1f} l2 -6" stroke="#8a7a2e" stroke-width="1.1" fill="none"/><circle cx="{X(x):.1f}" cy="{Y(z)-7:.1f}" r="1.3" fill="#4a3a26"/>')
-    (OUT / (aid + '-swamp.json')).write_text(json.dumps(dict(note='Swamp pools [x, z, rx, rz, hasWater], cypress and reeds [x, z], local metres. Made by build_road_map.py; the map and the 3D page both read this.', pools=patches, cypress=cypress, reeds=reeds), separators=(',', ':')), encoding='utf-8')
+    (HERE / folder / 'swamp.json').write_text(json.dumps(dict(note='Swamp pools [x, z, rx, rz, hasWater], cypress and reeds [x, z], local metres. Made by build_road_map.py; the map and the 3D page both read this.', pools=patches, cypress=cypress, reeds=reeds), separators=(',', ':')), encoding='utf-8')
 
     # grid and labels
     for c in range(COLS + 1): L['grid'].append(f'<line x1="{c*CELL*S:.0f}" y1="0" x2="{c*CELL*S:.0f}" y2="{H:.0f}" stroke="#35422c" stroke-width="{1.6 if c % 5 == 0 else .8}" stroke-opacity=".6" {"" if c % 5 == 0 else "stroke-dasharray=\"6 5\""}/>')
@@ -276,6 +275,24 @@ for a in AREAS:
     print(a[0], info['stats'])
 tpl = (HERE / 'road-map-template.html').read_text(encoding='utf-8')
 grid = dict(x0=X0, z0=Z0, cell=CELL, s=S, cols=COLS, rows=ROWS)
-page = tpl.replace('__SVGS__', '\n'.join(svgs)).replace('__DATA__', json.dumps(dict(areas=areas, grid=grid), separators=(',', ':')))
+# the game's own town (Bayou Main Street), read from the game file so the map can show it at true size
+lay = json.loads((HERE.parent / 'town' / 'layout.json').read_text(encoding='utf-8'))
+town = dict(roads=[[r[0], r[1], [[round(x), round(z)] for x, z in r[2]]] for r in lay['roads']],
+            lots=[[l[0], l[1], l[2], l[3], l[4], l[5] if len(l) > 5 else ''] for l in lay['lots']],
+            bayou=[[round(x), round(z)] for x, z in lay['bayou']])
+# the six game locations: colours, names and outlines come from the Delta Loop map script, so the two never disagree
+dl = (HERE.parent.parent / 'docs' / 'world' / 'maps' / 'build_delta_loop_map.py').read_text(encoding='utf-8')
+ns = {'math': math}
+exec(dl[dl.index('def smooth_closed'):dl.index('def inside')], ns)
+exec(dl[dl.index('KX, KZ ='):dl.index('\nloop = ')], ns)
+def outline(pts):
+    pts = ns['smooth_closed'](pts, 4) if len(pts) > 4 else pts
+    return pts
+zones = []
+for k, v in sorted(ns['LOC'].items(), key=lambda kv: kv[1]['num']):
+    cx, cz = v['c']; rel = lambda pts: [[round(x - cx), round(z - cz)] for x, z in outline(pts)]
+    zones.append(dict(id=k, num=v['num'], name=v['name'], gang=v['gang'], color=v['color'], n=v['n'], c=[round(cx), round(cz)], pts=rel(v['pts']),
+                      sub=[dict(name=s[0], pts=rel(s[1]), n=s[2]) for s in v.get('sub', [])], extra=[rel(e) for e in v.get('extra', [])]))
+page = tpl.replace('__SVGS__', '\n'.join(svgs)).replace('__DATA__', json.dumps(dict(areas=areas, grid=grid, town=town, zones=zones), separators=(',', ':')))
 (HERE / 'road-map.html').write_text(page, encoding='utf-8')
 print('wrote road-map.html', len(page) // 1024, 'KB')

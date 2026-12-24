@@ -30,3 +30,7 @@ The red dashed line is the route north, 1 to 6.
 **How the roads were drawn:** from the Delta Loop concept image (`references/concepts/Mississippi Delta_ Delta Loop Map-1.png`), traced over and over until they matched. The highway loop is hand-traced. The county and dirt roads come from the image's beige roads (found by [trace_reference_roads.py](trace_reference_roads.py), saved in [delta-loop-roads.json](delta-loop-roads.json), then joined by hand). [delta-loop-road-check.jpg](delta-loop-road-check.jpg) draws our roads over the image: red is the highway, yellow is county roads, cyan is dirt roads, white outlines are the location boundaries. The rivers, lakes and bay are traced from the image's blue-green water too ([delta-loop-water.json](delta-loop-water.json)), with gaps hidden by trees joined up. Bridges sit where the image shows them.
 
 **To rebuild:** `python build_delta_loop_map.py` in this folder. For the picture, use headless Edge on the HTML file.
+
+## Real road templates
+
+The real-road templates, their planning map and the drivable 3D level all live in [viewer/road-template/](../../../viewer/road-template/README.md). They moved out of this folder so the whole level is in one place.
