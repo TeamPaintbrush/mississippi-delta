@@ -12,7 +12,8 @@ import {playRun} from './play-run.js'
 import {combat} from '../combat/game.js'
 import {fleet} from '../fleet/vehicles.js'
 import {beacon} from '../fleet/road-light.js'
-import {advanceTraffic,drive,exitPoint,clearLane,carPoint} from './patrol.js'
+import {streetCrashes} from './street-crashes.js'
+import {exitPoint,clearLane,carPoint} from './patrol.js'
 import {dispatch} from './dispatch.js'
 import {visitors,roomLighting} from './visitors.js'
 import {optimizeActor} from './batch.js'
@@ -56,7 +57,7 @@ function loadModels(){
   const loader=new GLTFLoader()
   return Promise.all(['./officer.glb','./investigator.glb'].map(path=>loader.loadAsync(path)))
 }
-if(mission==='roads')driveTown(scene,renderer)
+if(mission==='roads')driveTown(scene,renderer,loadModels)
 else if(mission==='run')await playRun(scene,renderer,loadModels)
 else if(mission==='combat'){
   await combat(scene,renderer,makeWorld,loadModels)
@@ -77,6 +78,7 @@ const beam=new T.SpotLight(0xffe6b2,0,16,.48,.65)
 beam.position.set(2.6,.85,0);beam.target.position.set(10,0,0)
 world.patrol.add(spill,beam,beam.target)
 function toggleCar(){
+  if(cruiser.slide||cruiser.disabled)return announce('Vehicle disabled · G for recovery')
   if(indoors||ride)return
   if(cases.transporting){
     if(!cases.deliver(cruiser.x,cruiser.speed,cruiser.z))return announce('Stop beside Moss Motor · R for a tow')
@@ -303,6 +305,7 @@ if([6,7,8].includes(cases.call.stage)||(cases.call.stage>=9&&cases.call.stage<=1
   if(cases.call.stage>=9&&inTransportBay(cruiser))Object.assign(player,{x:intakeDoor.x,z:intakeDoor.z})
   if(cases.call.stage===8)Object.assign(player,spot||{x:35,z:-5.55})
 }
+const crashes=streetCrashes(cruiser,car,wagon,world.obstacles,cases,'delta.wrecks.main.v1.'+actor+'.'+story,announce)
 const refreshBoards=investigation(popup,cases,()=>radio,actor,resume,()=>sites.places,()=>indoors?world.places[building]:player,life)
 const objective=$('objective'),bearing=$('bearing')
 $('environment').addEventListener('toggle',()=>{
@@ -806,6 +809,7 @@ function loop(now){
       signal=(signal+1)%3
       announce(['Emergency lights off','Emergency lights','Lights and siren'][signal])
     }
+    if(input.consume('KeyG')&&!indoors)crashes.recover(player)
     if(input.consume('KeyV'))toggleCar()
     if(ride){
       ride.left-=dt
@@ -818,7 +822,17 @@ function loop(now){
     if(controls){
       if(!cases.bags.fuel)controls.throttle=0
       if(cases.transporting&&cases.records.tow[3].details.condition==='Damaged')controls.throttle*=.55
-      fuelDistance+=drive(cruiser,controls,dt,world.obstacles,[car,wagon])
+    }
+    const sky=life.tick(dt,$('autoDay').checked)
+    day.value=life.minutes/14.4
+    if($('autoRain').checked)rain.value=Math.round(life.rain*100)
+    const night=sky.night,wet=Number(rain.value)/100
+    const pedestrian=indoors?{x:0,z:100}:player
+    const yielding=life.incident.travel>0||signal===2
+    car.cruise=trafficSpeed(4.2,sky.period,wet,yielding)
+    wagon.cruise=trafficSpeed(5.1,sky.period,wet,yielding)
+    fuelDistance+=crashes.step(dt,controls,pedestrian,audio)
+    if(controls){
       if(fuelDistance>=10){
         fuelDistance-=10
         if(!fuelPaused&&cases.spend('drive')&&!cases.bags.fuel)announce('Out of fuel · I for emergency reserve')
@@ -843,10 +857,6 @@ function loop(now){
     details(time,activeMotion,reduced.checked)
     fadeLeft-=dt
     if(previousAction&&fadeLeft<=0){previousAction.stop();previousAction=null;actions[activeMotion].stopFading().setEffectiveWeight(1)}
-    const sky=life.tick(dt,$('autoDay').checked)
-    day.value=life.minutes/14.4
-    if($('autoRain').checked)rain.value=Math.round(life.rain*100)
-    const night=sky.night,wet=Number(rain.value)/100
     updateLabels()
     if(!indoors){road.update(player);sites.update(dt,player)}
     nearest=driving||ride?null:nearestPlace(player,indoors?room.places:world.places)
@@ -870,14 +880,7 @@ function loop(now){
     briefing()
     motorInn()
     if(paused)return
-    const pedestrian=indoors?{x:0,z:100}:player
-    const yielding=life.incident.travel>0||signal===2
-    car.cruise=trafficSpeed(4.2,sky.period,wet,yielding)
-    wagon.cruise=trafficSpeed(5.1,sky.period,wet,yielding)
-    advanceTraffic(car,pedestrian,cruiser,dt)
-    advanceTraffic(wagon,pedestrian,cruiser,dt)
-    world.wagon.position.set(wagon.x,.04,wagon.z)
-    world.pickup.position.set(car.x,.04,car.z)
+    world.crashPose(car,wagon)
     const atmosphere=weather.update(time,dt,player,night,wet,reduced.checked,quality.value==='low',flashRequest,sky.sun)
     if(indoors)nearby=room.updates.map(update=>update(dt,sky.period,time))
     else nearby=residents(dt,time,night,wet,atmosphere.thunderCount,player,quality.value==='low',radio.call.stage>0&&radio.call.stage<5,signal,[car,wagon,cruiser],intent.run&&distance>.001,sky.period)
@@ -910,7 +913,7 @@ function loop(now){
     $('vehiclePrompt').hidden=!nearVehicle
     if(nearVehicle)$('vehiclePrompt').textContent='V · Enter '+fleet[unit.selectedIndex][0]
     const roadName=player.z>210?locationName(player):player.x>265?region(player.x):''
-    $('district').textContent=driving?(roadName?roadName+' · ':'')+(cruiser.speed<-.01?'Reverse · ':'Patrol · ')+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:locationName(player)
+    $('district').textContent=cruiser.disabled?'Vehicle disabled · G for recovery':driving?(roadName?roadName+' · ':'')+(cruiser.speed<-.01?'Reverse · ':'Patrol · ')+Math.round(Math.abs(cruiser.speed)*2.237)+' mph'+['',' · Lights',' · Siren'][signal]:indoors?room.title:locationName(player)
   }
   if(model){
     model.visible=!driving||!!ride

@@ -1,5 +1,9 @@
 # Memory
 
+Main Street and District Roads share impacts.js and recovery.js. Main Street uses street-crashes.js for the patrol vehicle, pickup and wagon. District intersections allow civilian crashes without player contact. G requests a timed recovery. Saved disabled vehicles are local to the current browser and actor, separated by story mode on Main Street and ride class on District Roads. Suspects and responding units are session actors. A rollover leaves a vehicle on its roof. Recovery leaves mechanical damage intact. Run python3 viewer/town/tests/roads.py normally, with --recovery and with --pit after packaging.
+
+District roads only — the mill exit now goes through the northwest corner. The eastern freight loop triggers under close pressure with lights off. After three seconds without a sighting the HUD tracks a fixed last position until the cruiser or a responder regains visual contact. Moss 41 and the ambulance are traffic models, separate from mission recovery and dispatch.
+
 M opens the local map with a Regional map toggle. Keep Bayou's original visual key across maps. Retain the eastern loop for later expansion. See the map and pursuit reference checklist in opentask.md before adding buildings or chase systems.
 
 Gin Road continues south over the plank bridge to Swamp Crossing. Use crossing-plan.js for the map and layout and crossing.js for its dedicated exterior kit. The 160 lots include Bayou Point and exceed the early concept counts. Preserve the two clear lanes on the causeway and both piers.

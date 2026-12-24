@@ -25,6 +25,10 @@ Planning first, then work with the Opus model. Everything below is for the road-
 
 ## Recent map and vehicle work
 
+- [x] District Roads prototype with synthesized crash and tire sounds, physical spins, PIT contact, local mesh damage, chain impacts, driver exit and surrender, and rollovers.
+- [x] Share impacts, skid audio, dents and timed G recovery with Main Street patrol and moving traffic. Persist settled disabled vehicles locally and allow independent civilian collisions at district intersections.
+- [ ] Tune audio and impact thresholds on target hardware. Add a physical tow arrival and winch animation, controller shortcut for recovery, collisions with scenery vehicles, district pursuit logic in the other towns and walk-up custody.
+
 - [x] Connect Gin Road to a larger Swamp Crossing and Bayou Point exterior study with a local map.
 - [ ] Decide Swamp Crossing mission base placement from the [planning map](docs/world/locations/swamp-crossing/mission-bases.md): school bus spot, ghost hamlet side, lodge size, and the four missing buildings.
 - [ ] Drive through Swamp Crossing on target hardware and review performance, storefront readability and transitions at both ends of the causeway.
@@ -77,16 +81,19 @@ Source: derived from six night-pursuit screenshots of another game kept in `refe
 - [ ] Detail turn lanes, worn lane paint, stop bars, crosswalks, drains, sidewalks, signals, utility poles, gravel shoulders and parking entrances. Keep rural roads and plank crossings appropriate to each location.
 - [ ] Add speed-sensitive overhead camera framing with turn look-ahead, safe margins for nearby units, building occlusion handling and smooth recovery after reversing or a U-turn.
 - [x] District roads now carry a state trooper, a patrol motor unit, a county bus, a delivery motorcycle, a work van, a farm pickup and an older sedan. They are in the developer gallery.
-- [ ] Still to add: unmarked and municipal variants beyond the first, tow trucks in traffic, buses on Main Street, emergency traffic such as ambulances and fire units, a police bicycle and armored van. Carry the new models onto Main Street and review them in the rain on the target PC.
+- [x] Add Moss 41 and a county ambulance to district traffic and the developer gallery.
+- [ ] Add more municipal and unmarked variants, fire units, a police bicycle and armored van. Bring buses and the new traffic models onto Main Street. Review in rain on the target PC. Add emergency call responses for EMS.
 - [ ] Finish vehicle interiors, driver visibility, damage states, abandoned wrecks, tire and engine effects, recovery and repair visuals. Check each vehicle's turning clearance and collision footprint.
 
 ### Traffic, dispatch and pursuit gameplay
 
 - [ ] Bring district traffic, working junction signals and stops into the connected world. Test lane changes, queues, traffic density by time and weather, yielding to sirens, pedestrians with umbrellas and safe intersection clearance.
 - [x] District roads stage backup: local units join and trail, B calls county and state units that arrive unseen and set a roadblock, then every unit stands down.
-- [ ] Still to add: lost-sight search, interception that reacts to the officer's own route, backup that crosses town boundaries, and tuning of arrival times and roadblock spacing in live play.
+- [x] Hide live pursuit markers during lost sight, show the last reported position and restore tracking when a unit makes visual contact. Avoid reinforcement entries directly in the officer's path when alternatives exist.
+- [ ] Add coordinated search sectors, predictive interception and cross-town backup. Tune arrival times and roadblock spacing in live play.
 - [x] District roads have a levee road to a boat ramp (the suspect bails out) and a mill service road that rejoins the loop.
-- [ ] Still to add: alleys, lots and yards, muddy shoulders, bridges, crashes, surrender and the walk-up arrest on foot. Take the exits into Main Street and the other towns.
+- [x] Add a freight-yard detour east of the district grid, correct the mill corner and route followers along exit roads.
+- [ ] Add alleys, lots, muddy shoulders, bridges and the walk-up arrest on foot. Take the exits into Main Street and the other towns.
 - [ ] Review the [Hometown Heat note](docs/reference/hometown-heat-research.md) and pick ideas: a visible seen-or-not feed, pursuit levels that change unit behaviour, a search phase after lost sight, and radio lines.
 - [ ] Connect escalation to witnesses, officer visibility, gunfire, reported violations and corruption history. Distinguish a suspect pursuit from the player's law and street suspicion.
 - [ ] Design a sheriff dispatch HUD with street, district, time, weather, unit status, MPH, vehicle condition, player health, relevant cash, escalation and incident notices. Show contextual controls for exit, handbrake, horn and map. Keep the view clear during combat.

@@ -1021,7 +1021,7 @@ test('district intersections cycle, collision transfers speed and pursuit leads 
   for(const p of junctions)assert.notEqual(green(p,0),green(p,6))
   const a={x:0,z:0,speed:12,angle:0},b={x:4,z:0,speed:3,angle:0}
   assert.equal(crash(a,b),9)
-  assert.ok(a.speed<0&&b.speed<3)
+  assert.ok(a.slide.vx<12&&b.slide.vx>3)
   const load=precinct(),sim=roads(load())
   assert.ok(sim.pursuit())
   for(let i=0;i<113;i++)sim.tick(.05,{throttle:i<37?1:0,steer:0,brake:i>=78})

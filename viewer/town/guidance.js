@@ -34,7 +34,10 @@ export function guidance(panel,settings,audio,embedded=false){
   const point=new Vector3()
   const map=document.querySelector('#districtRoads aside')
   let mapBounds
-  if(map)new ResizeObserver(()=>{mapBounds=map.getBoundingClientRect()}).observe(map)
+  if(map){
+    new ResizeObserver(()=>{mapBounds=null}).observe(map)
+    window.addEventListener('resize',()=>{mapBounds=null})
+  }
   let advance=reminder()
   function setMode(mode){
     if(!Object.hasOwn(modes,mode))return
@@ -74,7 +77,8 @@ export function guidance(panel,settings,audio,embedded=false){
     const w=innerWidth/2,h=innerHeight/2
     const x=point.x*w*(behind?-1:1),y=-point.y*h*(behind?-1:1)
     let scale=Math.min(1,(w-38)/Math.abs(x),(h-66)/Math.abs(y))
-    if(map&&!mapBounds)mapBounds=map.getBoundingClientRect()
+    if(map?.hidden)mapBounds=null
+    else if(map&&!mapBounds)mapBounds=map.getBoundingClientRect()
     if(mapBounds&&x>0&&w+scale*x>mapBounds.left-22&&h+scale*y<mapBounds.bottom+22){
       scale=Math.min(scale,Math.max(.15,(mapBounds.left-22-w)/x))
     }

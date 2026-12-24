@@ -94,7 +94,9 @@ with sync_playwright() as pw:
     page.select_option('#quality','low')
     page.click('#environment summary')
     if patrol:
-        assert page.locator('#unit option').count()==6
+        assert page.locator('#unit option').all_text_contents()==[
+            'County cruiser','Municipal interceptor','County utility SUV','Levee patrol pickup',
+            'Prisoner transport','Unmarked sedan','Highway interceptor','County rescue pickup']
         page.select_option('#unit',label='Municipal interceptor')
     page.click('#enter')
     page.wait_for_function("townStudy.getState().nearest")

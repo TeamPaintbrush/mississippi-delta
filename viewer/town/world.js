@@ -1,3 +1,4 @@
+import {crumple} from './crumple.js'
 import {officeExterior} from './office.js'
 import {storeStock} from './retail.js'
 import {wrecker} from '../fleet/wrecker.js'
@@ -512,6 +513,14 @@ export function makeWorld(scene,expanded=false){
     const mesh=new T.Mesh(merged,material);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
     for(const g of geos)g.dispose()
   }
-  return {town,selectUnit,unitLights,cruiser,doors,courier,finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,wagon,train,waterMat,updateMoss}
+  function crashPose(car,van){
+    for(const [a,model,group,y] of [[cruiser,unit,patrol,.06],[car,truckModel,pickup,.04],[van,wagonModel,wagon,.04]]){
+      const roll=a.roll||0
+      group.rotation.set(roll,-a.angle,0,'YXZ')
+      group.position.set(a.x,y+.94*(1-Math.cos(roll))+.95*Math.abs(Math.sin(roll)),a.z)
+      if(a.dents)crumple(model,a.dents)
+    }
+  }
+  return {town,crashPose,selectUnit,unitLights,cruiser,doors,courier,finish,road:mats.road,root,patrol,sampleBench,obstacles,places,windows,lamps,signLights,pickup,wagon,train,waterMat,updateMoss}
 }
 const pi2=Math.PI*2

@@ -20,7 +20,7 @@ export function transact(b,key,value){
   const heat=(law,street,trust=0)=>{
     b.suspicion=meter(b.suspicion+law);b.street=meter(b.street+street);b.trust=meter(b.trust+trust)
   }
-  const car=b.ride
+  const car=key==='patrolImpact'?0:b.ride
   const stash=value==='porch'?'eastStash':'stash'
   const stored=value==='porch'?'eastCash':'reserveCash'
   switch(key){
@@ -86,6 +86,7 @@ export function transact(b,key,value){
         b.fleet|=1<<value
       }
       b.ride=value;break
+    case 'patrolImpact':
     case 'impact':
       if(!Number.isFinite(value)||value<1)return false
       b['engine'+car]=meter(b['engine'+car]+Math.round(value*2))

@@ -1,4 +1,4 @@
-import {fleet,crewCars,vehicle,coupe,stateTrooper,olderSedan,workVan,farmPickup,stationWagon,countyBus,delivery,patrolBike} from '../fleet/vehicles.js'
+import {fleet,crewCars,vehicle,coupe,stateTrooper,olderSedan,workVan,farmPickup,stationWagon,countyBus,delivery,patrolBike,towTruck,ambulance} from '../fleet/vehicles.js'
 import {roadVehicle} from '../fleet/riders.js'
 import {supplies,motorcycle,helicopter} from './collection.js'
 import {makeShop} from '../town/shops.js'
@@ -22,7 +22,7 @@ export function studio(renderer,templates){
     scene.add(object,sun,new T.HemisphereLight(0xffffed,0x888888,1.8))
     items.push({name,scene,x:0,y,z:0,size,category,update})
   }
-  for(const spec of [...fleet,...crewCars,coupe,stateTrooper,olderSedan,workVan,farmPickup,stationWagon,countyBus,delivery,patrolBike]){
+  for(const spec of [...fleet,...crewCars,coupe,stateTrooper,olderSedan,workVan,farmPickup,stationWagon,countyBus,delivery,patrolBike,towTruck,ambulance]){
     const v=roadVehicle(spec)
     exhibit(spec[0],v.root,1,spec[1]==='bus'?13:spec[1]==='bike'?3.4:6.65,1,(t,dt)=>v.update(t,0,dt,.35,true,true))
   }

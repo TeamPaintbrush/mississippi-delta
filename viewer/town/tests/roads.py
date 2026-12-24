@@ -1,5 +1,6 @@
 """Exercise the district drive from the packaged duty menu."""
 from pathlib import Path
+from sys import argv
 from shutil import which
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
@@ -30,20 +31,55 @@ with sync_playwright() as pw:
     page.keyboard.press('i')
     page.locator('#decisions button').filter(has_text='Drive district').click()
     page.wait_for_function('!!window.roadStudy',polling=100)
+    if '--recovery' in argv:
+        page.evaluate('''() => {
+          const {car,traffic}=roadStudy.state
+          Object.assign(car,{x:0,z:0,angle:0,speed:0})
+          Object.assign(traffic[0],{x:0,z:3,angle:-Math.PI/2,speed:22,
+              points:[{x:0,z:3},{x:0,z:-30}],next:1})
+          tick(36)
+        }''')
+        assert page.evaluate('roadStudy.state.car.overturned')
+        page.reload()
+        page.wait_for_function('!!window.roadStudy',polling=100)
+        assert page.evaluate('roadStudy.state.car.overturned')
+        page.keyboard.press('g')
+        page.evaluate('tick(65)')
+        assert page.evaluate('!roadStudy.state.car.disabled && roadStudy.state.car.roll===0')
+        assert not errors,errors
+        browser.close()
+        print('District rollover, reload and recovery passed')
+        raise SystemExit
     page.keyboard.press('p')
     page.keyboard.press('Tab')
-    page.keyboard.down('w')
-    page.evaluate('tick(37)')
-    assert not errors,errors
-    pointer=page.locator('#guidePointer').bounding_box()
-    assert pointer and pointer['x']+pointer['width']<page.locator('#districtRoads aside').bounding_box()['x'],pointer
-    page.screenshot(path=root/'viewer/town-dist/roads.jpg')
-    page.keyboard.up('w')
-    page.evaluate('tick(41)')
-    page.keyboard.down('Space')
-    page.evaluate('tick(35)')
-    assert page.evaluate('!!roadStudy.state.stop')
-    page.keyboard.up('Space')
+    if '--pit' in argv:
+        page.evaluate('tick()')
+        page.evaluate('''() => {
+          const {car,target}=roadStudy.state
+          Object.assign(target,{speed:8,x:-22,z:2})
+          Object.assign(car,{speed:11,x:-25.4,z:3.7,angle:-.1})
+          tick()
+        }''')
+        assert page.evaluate('roadStudy.state.notice.includes("PIT")')
+        page.evaluate('roadStudy.driverReady.then(()=>true)')
+        page.keyboard.down('Space')
+        page.evaluate('tick(60)')
+        assert page.evaluate('roadStudy.driverReady.then(a=>a.model.visible && roadStudy.state.target.bailed)')
+        page.screenshot(path=root/'viewer/town-dist/pit.jpg')
+        page.keyboard.up('Space')
+    else:
+        page.keyboard.down('w')
+        page.evaluate('tick(37)')
+        assert not errors,errors
+        pointer=page.locator('#guidePointer').bounding_box()
+        assert pointer and pointer['x']+pointer['width']<page.locator('#districtRoads aside').bounding_box()['x'],pointer
+        page.screenshot(path=root/'viewer/town-dist/roads.jpg')
+        page.keyboard.up('w')
+        page.evaluate('tick(41)')
+        page.keyboard.down('Space')
+        page.evaluate('tick(35)')
+        assert page.evaluate('!!roadStudy.state.stop')
+        page.keyboard.up('Space')
     page.keyboard.press('e')
     page.evaluate('tick()')
     page.wait_for_function('window.townStudy?.getState().call===12',polling=100)

@@ -19,6 +19,7 @@ M: open the Bayou Main Street map. Gold marks your position. Esc returns.
 WASD / arrows: walk
 T: talk to a nearby resident or staff member
 V: enter a nearby cruiser or exit when stopped. W/S forward and reverse, A/D steer while moving, Space brake. Hold a turn in clear space for a U-turn.
+G: stop and request recovery of your disabled vehicle or a wreck within 14 m. Allow three seconds.
 L: cycle emergency lights, lights with siren, and off while driving.
 R: dispatch and reports in Play and Explore Town. E: work the call at Bayou Picture House.
 R also offers traffic stops and queued combat arrests. E at the brown sedan checks ID.
@@ -27,6 +28,10 @@ I opens duty bags, payroll, contacts and the motor pool. Use it outside Willow C
 the Porch on Main to store cash or product. Arrest records appear in the Detective Notebook.
 Between calls use I to drive district roads. W/S drive, A/D steer, Space brakes.
 P starts a pursuit near the station. Stay within 11 m for two seconds with lights on.
+During a pursuit, a glancing front-to-rear quarter collision can spin out the fleeing car.
+Wait for the driver to surrender, brake within 12 m and press E for custody. R repairs your cruiser.
+B requests county and state units. An amber ring marks the last sighting during a search.
+Watch the freight yard on the east side, the mill road on the west and the levee to the boat ramp.
 L lights, E traffic stop or vehicle interaction, R repair, F fuel, Esc return.
 Personal booking: bring the cruiser east, verify the warrant, cuff and search with E.
 E at the cruiser loads the passenger. V enters, S reverses west. Stop at the office.
