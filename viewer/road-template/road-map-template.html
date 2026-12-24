@@ -92,15 +92,9 @@ function planCard(){const ap=areaPlan(),all=sites(),on=all.filter(isOn)
 const Z=D.zones,ZK='road-map.zones.v3';let zs={};try{zs=JSON.parse(localStorage.getItem(ZK)||'{}')}catch(e){}
 const zsave=()=>localStorage.setItem(ZK,JSON.stringify(zs))
 // Mission buildings per location (docs/world/locations/mission-buildings.md). area is the reserved footprint in square metres.
-// Swamp Crossing sizes are from its mission-bases table; the rest use 15,360 m2 (about 124 m square), bosses 30,720 m2 (about 175 m square).
+// Sizes come from viewer/mission-buildings/plots.json. Each entry here is [name, square metres, boss, width, depth in metres].
 const LOT_M=[10,9] // an ordinary game building lot, metres
-const AR={
- water:[['Cold storage pier',30720,1],['Fuel dock office',15360],['Boat repair shed',15360],['Closed mill',15360],["Constable's post",15360]],
- swamp:[['Gas station',16320],['Tire and junk row',15360],['Old main street',15360],['Sunken quarter',23040],['Hunting lodge',30720,1],['Ghost hamlet',15360],['Bayou Point',46656]],
- main:[["Sheriff's Office",15360],['Moss Motor',15360],['Picture House',15360],['Laundry yards, narrow cut',15360],['Warehouse 41, loading yard',15360],['Freight depot',15360]],
- levee:[['Floodwall garage',30720,1],['Cotton gin',15360],['Grain elevator',15360],['Pump house',15360],['Barn pair',15360]],
- rest:[['Truck stop diner and store',15360],['Motel',15360],['Repair bay',15360],['Weigh office',15360],['Restroom block, north',15360]],
- memphis:[['Rail yard',30720,1],['Boxcar rows',15360],['Highway overpass',15360],['Broken bridge ramp',15360],['Closed weigh station',15360]]}
+const AR=Object.fromEntries(Object.entries(D.plots).map(([k,l])=>[k,l.map(p=>[p[0],p[1]*p[2]*.09290304,p[4]||0,p[1]*.3048,p[2]*.3048])]))
 const zArea=()=>{const a=zs[cur]||(zs[cur]=D.layouts&&D.layouts[cur]?JSON.parse(JSON.stringify(D.layouts[cur])):{on:['water','swamp','main'],pos:{},spread:100,size:100,zs:{},subs:false,route:true,arena:'big'});a.shape=a.shape||{};a.bpos=a.bpos||{};return a}
 // drawing and editing: draw = {id,pts} while the person is clicking out a new outline; edit = id of the town whose corners show as handles
 let draw=null,edit=null
@@ -135,9 +129,9 @@ function zonesSvg(svg){
     h+='<polygon points="'+zpts(z).map(Q).join(' ')+'" fill="'+z.color+'" fill-opacity=".38" stroke="'+z.color+'" stroke-width="3.5" stroke-linejoin="round"/>'
     if(a.subs)for(const s of z.sub)h+='<polygon points="'+s.pts.map(q=>P(z,q)).join(' ')+'" fill="'+z.color+'" fill-opacity=".18" stroke="'+z.color+'" stroke-width="2" stroke-dasharray="6 4"/><text x="'+(s.pts.reduce((t,q)=>t+q[0],0)/s.pts.length*zk(z)*S)+'" y="'+(s.pts.reduce((t,q)=>t+q[1],0)/s.pts.length*zk(z)*S)+'" font-size="10" fill="#1d1d14" text-anchor="middle" stroke="#f3ecd2" stroke-width="3" paint-order="stroke">'+esc(s.name.replace(/ \(.*/,''))+'</text>'
     const mode=document.getElementById('arenaMode').value
-    if(mode!=='off')for(const {m,i,ox,oz} of arenaLayout(z,mode)){const side=Math.sqrt(m[1]),w=(mode==='big'?side:LOT_M[0])*S,d=(mode==='big'?side:LOT_M[1])*S
+    if(mode!=='off')for(const {m,i,ox,oz} of arenaLayout(z,mode)){const w=(mode==='big'?m[3]:LOT_M[0])*S,d=(mode==='big'?m[4]:LOT_M[1])*S
       h+='<g class="bld" data-z="'+z.id+'" data-i="'+i+'" style="cursor:grab"><rect x="'+(ox*S-w/2)+'" y="'+(oz*S-d/2)+'" width="'+w+'" height="'+d+'" rx="'+(mode==='big'?6:1)+'" fill="'+(m[2]?'#ffcf5a':'#fff6dc')+'" fill-opacity="'+(mode==='big'?.5:1)+'" stroke="#1d1d14" stroke-width="'+(m[2]?2.5:1.4)+'"/>'
-      if(mode==='big')h+='<text x="'+(ox*S)+'" y="'+(oz*S-2)+'" font-size="10" font-weight="bold" fill="#1d1d14" text-anchor="middle" stroke="#fff6dc" stroke-width="3" paint-order="stroke">'+esc(m[0])+'</text><text x="'+(ox*S)+'" y="'+(oz*S+10)+'" font-size="9" fill="#1d1d14" text-anchor="middle" stroke="#fff6dc" stroke-width="3" paint-order="stroke">'+Math.round(side*3.28084)+' x '+Math.round(side*3.28084)+' ft</text>'
+      if(mode==='big')h+='<text x="'+(ox*S)+'" y="'+(oz*S-2)+'" font-size="10" font-weight="bold" fill="#1d1d14" text-anchor="middle" stroke="#fff6dc" stroke-width="3" paint-order="stroke">'+esc(m[0])+'</text><text x="'+(ox*S)+'" y="'+(oz*S+10)+'" font-size="9" fill="#1d1d14" text-anchor="middle" stroke="#fff6dc" stroke-width="3" paint-order="stroke">'+Math.round(m[3]*3.28084)+' x '+Math.round(m[4]*3.28084)+' ft</text>'
       h+='</g>'}
     if(edit===z.id){const pp=zpts(z);pp.forEach((q,j)=>{const n=pp[(j+1)%pp.length];h+='<circle class="mid" data-z="'+z.id+'" data-v="'+j+'" cx="'+((q[0]+n[0])/2*S)+'" cy="'+((q[1]+n[1])/2*S)+'" r="4" fill="#fff" stroke="'+z.color+'" stroke-width="1.5" opacity=".8" style="cursor:copy"/>'});pp.forEach((q,j)=>{h+='<circle class="vtx" data-z="'+z.id+'" data-v="'+j+'" cx="'+(q[0]*S)+'" cy="'+(q[1]*S)+'" r="7" fill="#fff" stroke="#1d1d14" stroke-width="2" style="cursor:crosshair"/>'})}
     h+='<circle r="9" fill="'+z.color+'" stroke="#fff" stroke-width="2"/><text y="4" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">'+z.num+'</text>'

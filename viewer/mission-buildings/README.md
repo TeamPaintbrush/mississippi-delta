@@ -15,6 +15,8 @@ mission-buildings/
     shell.js        the side panel
     textures.js     brick, tin, wood, plaster, tile (all drawn in code)
     props.js        desks, cells, shelves, gun racks, fences, signs
+    main-street.js  the dirt street, back alley and swamp every Main Street building stands on
+    cars.js         cars from the game's fleet, parked and solid
     nature.js       cypress, reeds, puddles, worn ground
   <town>/<building>/
     index.html      the page
@@ -28,6 +30,7 @@ mission-buildings/
 | --- | --- | --- |
 | [Sheriff's Office](bayou-main-street/sheriffs-office/README.md) | Bayou Main Street | Built |
 | [Moss Motor](bayou-main-street/moss-motor/README.md) | Bayou Main Street | Built |
+| [Picture House](bayou-main-street/picture-house/README.md) | Bayou Main Street | Built |
 | Fuel dock office | Town at the Water | Rough draft, made before the shared kit. To be redone |
 | Everything else | | Not built |
 

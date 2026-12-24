@@ -3,7 +3,7 @@ import { T, mat } from '../../shared/stage.js'
 import { worldMat, art, rnd } from '../../shared/textures.js'
 import { signArt } from '../../shared/props.js'
 import { vehicle, coupe, farmPickup, workVan, olderSedan } from '../../../fleet/vehicles.js'
-import { car } from './inside.js'
+import { car } from '../../shared/cars.js'
 import { FY, LY, BAYS, PIT } from './size.js'
 
 export function outside(c, P, X) {

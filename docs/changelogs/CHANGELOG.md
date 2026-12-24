@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Mission building plots are now sized to each building instead of one 407 ft square for all: Main Street plots are about 260 x 230 ft, boss sites are larger, and the Memphis rail yard is 2,400 x 900 ft. One list, viewer/mission-buildings/plots.json, feeds the building pages list and the planning map.
+- Added the third mission building page, the Picture House (sloped auditorium with about 240 seats, a film running on the screen, balcony, projection booth, backstage, marquee roof, fire stair, 24 working doors). The shared kit now has the Main Street ground and parked cars, and shades the backs of thin sheets correctly.
 - Added the second mission building page, Moss Motor (three service bays, inspection pit, loft hideout, fuel canopy, scrap yard and alley gate, 19 working doors). The shared kit now has roll-up doors, pits, upper floors and non-repeating worn paint. The garage in the game is unchanged.
 - Added viewer/mission-buildings/: one standalone page per mission building, with a shared kit for surfaces, props, cameras and walking. First building: the Sheriff's Office on Bayou Main Street (13 rooms, four cells, 23 working doors, rooftop, prisoner yard). It is separate from the game, whose own office is unchanged.
 - Added Levee Road mission buildings: five buildings in play order (pump house, cotton gin, grain elevator, barn pair, floodwall garage) with mission type, interiors, exits and who can catch you. Proposal only.

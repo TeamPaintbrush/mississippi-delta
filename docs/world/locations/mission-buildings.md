@@ -41,7 +41,7 @@ Already set out in [mission-bases.md](swamp-crossing/mission-bases.md): gas stat
 | --- | --- | --- |
 | Sheriff's Office | Hub for dispatch, custody and reports. A larger mission version is a [standalone page](../../../viewer/mission-buildings/bayou-main-street/sheriffs-office/README.md), not yet in the town | built |
 | Moss Motor | Chapter One. Eli Brooks hides here. The first ambush. A larger mission version is a [standalone page](../../../viewer/mission-buildings/bayou-main-street/moss-motor/README.md), not yet in the town | built |
-| Picture House | The alarm call with the four-person crew | built |
+| Picture House | The alarm call with the four-person crew. A larger mission version is a [standalone page](../../../viewer/mission-buildings/bayou-main-street/picture-house/README.md), not yet in the town | built |
 | Laundry yards and the narrow cut | Alley shootouts, ambushes from both side alleys | built (combat stretches) |
 | Warehouse 41 and its loading yard | Where the freight is packed. The last Chapter One fight | built (combat stretches) |
 | Freight depot on the rail line | The Outlaws' storage on the freight line. Later chapters | proposed |
@@ -83,6 +83,20 @@ Full detail for each building is in [levee-road/mission-buildings.md](levee-road
 - Build the **first three** buildings in each table first. They give a base, a middle fight and a place to be caught.
 - Keep the rest as free lots, as Swamp Crossing does.
 - Counts: Town at the Water 5, Swamp Crossing 7, Bayou Main Street 6, Levee Road 5, Rest Stops 5, Memphis 5.
+
+## Plot sizes
+
+Each plot is sized to its building and mission, including yard, parking and street. The full list is in [plots.json](../../../viewer/mission-buildings/plots.json); the planning map and the building list both read it.
+
+| Kind | Plots (width x depth) |
+| --- | --- |
+| Small | Constable's post 200 x 180 ft, pump house 180 x 180 ft, restroom block 200 x 150 ft |
+| Main Street | About 260 x 230 ft each |
+| Large, with a yard | 300 to 600 ft wide, such as Warehouse 41 (400 x 320 ft) and the freight depot (600 x 300 ft) |
+| Boss sites | Cold storage pier 800 x 600 ft, floodwall garage 750 x 550 ft, hunting lodge 630 x 525 ft |
+| Memphis | **Rail yard 2,400 x 900 ft**, highway overpass 1,200 x 300 ft, boxcar rows 1,000 x 400 ft, broken bridge ramp 1,000 x 250 ft |
+
+Swamp Crossing keeps the ground its own [mission bases](swamp-crossing/mission-bases.md) already reserve, because that town is playable.
 
 ## On the Delta Row map
 

@@ -4,17 +4,17 @@
 
 Held by the **Levee Kings** (Otis Vale), who tax the long road north with tolls, protection and fenced farm equipment. This is open country, so the missions are about **distance, sightlines and the toll**. Buildings sit far apart with empty field between them, and the drive between missions is part of the level.
 
-Sizes are the master-build footprints on the [planning map](../../../../viewer/road-template/road-map.html#zones) (about 407 x 407 ft for an ordinary mission building, 575 x 575 ft for the boss site). They are plot sizes. Yard, fields and ditches around each building count as the arena.
+Sizes are the master-build footprints on the [planning map](../../../../viewer/road-template/road-map.html#zones) (one list for all of them: [plots.json](../../../../viewer/mission-buildings/plots.json)). They are plot sizes. Yard, fields and ditches around each building count as the arena.
 
 ## The five buildings, in play order
 
 | # | Building | Plot | Mission type | Enterable | Who can catch you here |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Pump house | 407 ft | The toll handover, a tense meeting | Yes, one small room | The collector and a lookout on the levee crest |
-| 2 | Cotton gin | 407 ft | Large indoor fight, loft and machinery | Yes, two floors | Gin crew; anyone on the loft rail |
-| 3 | Grain elevator | 407 ft | Sniper lane over the fields, then a climb | Yes, base and stair tower | Spotters in the tower, who see headlights for miles |
-| 4 | Barn pair on the farm grid | 407 ft | Ambush from ditches and crop rows, a farmer who will not pay | Barns yes, farmhouse facade only | Kings collecting tolls; the farmer, if scared enough |
-| 5 | Floodwall garage (boss) | 575 ft | Boss fight and the stolen machinery | Yes, garage, parts shed, office | Otis Vale's crew, a fenced lot, one gate |
+| 1 | Pump house | 180 x 180 ft | The toll handover, a tense meeting | Yes, one small room | The collector and a lookout on the levee crest |
+| 2 | Cotton gin | 450 x 350 ft | Large indoor fight, loft and machinery | Yes, two floors | Gin crew; anyone on the loft rail |
+| 3 | Grain elevator | 500 x 400 ft | Sniper lane over the fields, then a climb | Yes, base and stair tower | Spotters in the tower, who see headlights for miles |
+| 4 | Barn pair on the farm grid | 700 x 500 ft | Ambush from ditches and crop rows, a farmer who will not pay | Barns yes, farmhouse facade only | Kings collecting tolls; the farmer, if scared enough |
+| 5 | Floodwall garage (boss) | 750 x 550 ft | Boss fight and the stolen machinery | Yes, garage, parts shed, office | Otis Vale's crew, a fenced lot, one gate |
 
 ## 1. Pump house
 

@@ -8,6 +8,6 @@ table{width:100%;border-collapse:collapse}td,th{padding:.4rem .5rem;border-botto
 <div id="list"></div>
 <script type="module">
 import {TOWNS} from './buildings.js'
-const row=b=>`<tr><td><b>${b.n}. ${b.name}</b>${b.boss?' <span class="note">(boss)</span>':''}<br><span class="note">${b.what}</span></td><td>${b.plot} ft</td><td>${b.status==='built'?`<span class="b built">built</span>`:b.status==='draft'?`<span class="b todo">rough draft</span>`:'<span class="b todo">not built</span>'}</td><td>${b.path?`<a href="./${b.path}/">Open</a>`+(b.status==='built'?` · <a href="./${b.path}/README.md">Build sheet</a>`:''):''}</td></tr>`
+const row=b=>`<tr><td><b>${b.n}. ${b.name}</b>${b.boss?' <span class="note">(boss)</span>':''}<br><span class="note">${b.what}</span></td><td>${b.w.toLocaleString()} x ${b.d.toLocaleString()} ft</td><td>${b.status==='built'?`<span class="b built">built</span>`:b.status==='draft'?`<span class="b todo">rough draft</span>`:'<span class="b todo">not built</span>'}</td><td>${b.path?`<a href="./${b.path}/">Open</a>`+(b.status==='built'?` · <a href="./${b.path}/README.md">Build sheet</a>`:''):''}</td></tr>`
 document.getElementById('list').innerHTML=[...TOWNS].sort((a,b)=>b.buildings.some(x=>x.status==='built')-a.buildings.some(x=>x.status==='built')).map(t=>`<h2>${t.name} <span class="note">· ${t.gang}</span></h2><table><tr><th>Building</th><th>Plot</th><th>Status</th><th></th></tr>${t.buildings.map(row).join('')}</table>`).join('')
 </script></main></body></html>

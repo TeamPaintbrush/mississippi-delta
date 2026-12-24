@@ -64,7 +64,7 @@ export async function stage(o) {
 
   const pm = new T.PMREMGenerator(renderer), skyScene = new T.Scene(); let env = null
   const root = new T.Group(); root.userData.layer = true; scene.add(root)
-  const [PW, PD] = o.plot || [124, 124], land = o.land || { x0: -PW / 2, z0: -PD / 2, x1: PW / 2, z1: PD / 2 }
+  const [PW, PD] = o.plot || [124, 124], [PX, PZ] = o.plotAt || [0, 0], land = o.land || { x0: PX - PW / 2, z0: PZ - PD / 2, x1: PX + PW / 2, z1: PZ + PD / 2 } // plotAt: the middle of the plot, when the building is not in the middle
   if (!o.customGround) { // river bed, land slab, and (if o.water) a water sheet beyond the shore at land.z1
     const shore = o.water ? land.z1 : 700, add = (g, m, x, y, z, r) => { const p = new T.Mesh(g, m); if (r) p.rotation.x = -Math.PI / 2; p.position.set(x, y, z); p.receiveShadow = true; p.userData.dynamic = true; scene.add(p) }
     add(new T.PlaneGeometry(1400, 1400), mat(0x3a3a2a), 0, -1.6, 0, true); add(new T.BoxGeometry(1400, 1.6, shore + 700), mat(PAL.ground), 0, -.8, (shore - 700) / 2)
@@ -130,7 +130,7 @@ export async function stage(o) {
   const sprite = (lines, bg, fg = '#fff8df', scale = 1) => { const c = document.createElement('canvas'), g = c.getContext('2d'); g.font = 'bold 40px system-ui'; const w = Math.max(...lines.map((t, i) => { g.font = (i ? '30px' : 'bold 40px') + ' system-ui'; return g.measureText(t).width })) + 40, h = 20 + lines.length * 44; c.width = w; c.height = h; g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, w, h, 12); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; lines.forEach((t, i) => { g.font = (i ? '30px' : 'bold 40px') + ' system-ui'; g.fillText(t, w / 2, 48 + i * 40) }); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, toneMapped: false, fog: false })); s.scale.set(w / 100 * scale, h / 100 * scale, 1); s.renderOrder = 9; return s }
   if (rooms.length) { const g = new T.Group(); for (const r of rooms) { const s = sprite([r.name, `${ft(r.x1 - r.x0)} x ${ft(r.z1 - r.z0)} ft`], '#1a2119dd', '#fff8df', 1.05); s.position.set((r.x0 + r.x1) / 2, r.y + .85, (r.z0 + r.z1) / 2); g.add(s) } scene.add(reg('n', 'Room names and sizes', g, false)) }
   if (marks.length) { const g = new T.Group(), COL = { way: '#2f7d4fee', cover: '#3f6fa8ee', view: '#8a5bb0ee', goal: '#c58a1fee', risk: '#b03a2aee' }; for (const m of marks) { const s = sprite([m.text], COL[m.kind], '#fff', .62); s.position.set(m.x, m.y + .95, m.z); g.add(s); const d = new T.Mesh(new T.RingGeometry(.35, .55, 24), new T.MeshBasicMaterial({ color: COL[m.kind].slice(0, 7), side: T.DoubleSide, depthTest: false, transparent: true, toneMapped: false })); d.rotation.x = -Math.PI / 2; d.position.set(m.x, m.y + .06, m.z); g.add(d) } scene.add(reg('x', 'Level plan (ways in, cover, goals)', g, false)) }
-  scene.add(reg('p', `Plot outline (${ft(PW)} x ${ft(PD)} ft)`, line([[-PW / 2, .15, -PD / 2], [PW / 2, .15, -PD / 2], [PW / 2, .15, PD / 2], [-PW / 2, .15, PD / 2]], 0xffd34a), false))
+  scene.add(reg('p', `Plot outline (${ft(PW)} x ${ft(PD)} ft)`, line([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [PX + a * PW / 2, .15, PZ + b * PD / 2]), 0xffd34a), false))
   const Z = o.zone; if (Z) scene.add(reg('l', 'Camera-lock zone', line([[Z.x0, .2, Z.z0], [Z.x1, .2, Z.z0], [Z.x1, .2, Z.z1], [Z.x0, .2, Z.z1]], 0xff5038), false))
   const grid = new T.GridHelper(121.92, 40, 0, 0); grid.material.transparent = true; grid.material.opacity = .28; grid.position.y = .06; scene.add(reg('g', 'Grid (10 ft squares)', grid, false))
   const plane = new T.Plane(new T.Vector3(0, -1, 0), o.cutHeight || 1.8); let cut = false
@@ -146,7 +146,7 @@ export async function stage(o) {
 
   // ---- picture: soft contact shading and a little bloom
   const target = new T.WebGLRenderTarget(4, 4, { samples: 4, type: T.HalfFloatType }), composer = new EffectComposer(renderer, target)
-  composer.addPass(new RenderPass(scene, cam)); const ao = new GTAOPass(scene, cam, 4, 4); ao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 12 }); composer.addPass(ao)
+  composer.addPass(new RenderPass(scene, cam)); const ao = new GTAOPass(scene, cam, 4, 4); ao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 12 }); composer.addPass(ao); ao.normalMaterial.side = T.DoubleSide // so the back of a sheet or curtain counts too
   // glass, light halos, labels and fences must not cast contact shading
   ao._overrideVisibility = function () { const cache = this._visibilityCache; scene.traverse(x => { const m = x.material; if (x.visible && (x.isPoints || x.isLine || x.isSprite || (m && !Array.isArray(m) && (m.transparent || m.blending !== T.NormalBlending)) || x === sky)) { cache.set ? cache.set(x, true) : cache.push(x); x.visible = false } }) }
   ao._restoreVisibility = function () { const cache = this._visibilityCache; cache.forEach((v, k) => { (cache.set ? k : v).visible = true }); cache.clear ? cache.clear() : cache.length = 0 }
@@ -172,7 +172,7 @@ export async function stage(o) {
   cv.addEventListener('pointermove', e => { if (mode === 'walk' && drag) { me.yaw -= (e.clientX - drag[0]) * .005; me.pitch = Math.max(-1.3, Math.min(1.3, me.pitch - (e.clientY - drag[1]) * .005)); drag = [e.clientX, e.clientY] } }); cv.addEventListener('pointerup', () => drag = null)
   let last = null
   const setCut = c => { cut = c; $('cutbox').checked = c; renderer.clippingPlanes = c ? [plane] : []; if (roof && c) roof.obj.visible = false; sync(); refresh() }
-  function setMode(m) { if (mode === 'orbit' && m !== 'orbit') last = [cam.position.clone(), orbit.target.clone()]; if (m === 'orbit' && last) { cam.position.copy(last[0]); orbit.target.copy(last[1]) } mode = m; orbit.enabled = m === 'orbit'; $('mode').textContent = NAMES[m]; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); if (m !== 'orbit' && cut) setCut(false); if (m !== 'game' && roof && !cut) roof.obj.visible = true; if (m !== 'game' && upper) upper.obj.visible = true; body.visible = m === 'game'; cam.fov = m === 'walk' ? 68 : 50; cam.updateProjectionMatrix(); first = true; sync(); refresh() }
+  function setMode(m) { if (mode === 'orbit' && m !== 'orbit') last = [cam.position.clone(), orbit.target.clone()]; if (m === 'orbit' && last) { cam.position.copy(last[0]); orbit.target.copy(last[1]) } mode = m; orbit.enabled = m === 'orbit'; $('mode').textContent = NAMES[m]; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); if (m !== 'orbit' && cut) setCut(false); if (m !== 'game' && roof && !cut) roof.obj.visible = true; if (m !== 'game' && upper) upper.obj.visible = true; body.visible = m === 'game'; cam.fov = m === 'walk' ? 68 : 50; cam.near = m === 'walk' ? .08 : .4; cam.updateProjectionMatrix(); first = true; sync(); refresh() }
 
   // ---- side panel
   $('title').textContent = o.title; $('sub').innerHTML = o.sub || ''; document.title = o.title + ' · Mission building'

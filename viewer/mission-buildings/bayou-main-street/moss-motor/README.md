@@ -14,7 +14,7 @@ A cream brick garage with a curved tin roof, a fuel canopy and an old coupe on a
 | Bay doors | 12.5 ft wide, 11 ft high |
 | Loft | 33 x 36 ft, 11 ft up |
 | Scrap yard | 92 x 53 ft |
-| Plot | 407 x 407 ft |
+| Plot | 240 x 230 ft, with the street, the alley and the parking lot |
 
 ## Rooms
 

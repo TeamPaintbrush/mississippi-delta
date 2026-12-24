@@ -2,13 +2,11 @@
 import { T, mat } from '../../shared/stage.js'
 import { worldMat, art, rnd } from '../../shared/textures.js'
 import { props, signArt } from '../../shared/props.js'
+import { car } from '../../shared/cars.js'
 import { vehicle, stationWagon, olderSedan } from '../../../fleet/vehicles.js'
 import { wrecker } from '../../../fleet/wrecker.js'
 import { FY, LY, BAYS, PIT } from './size.js'
 import { garage } from './garage-props.js'
-
-// a car from the game's own fleet (read only), with its light halos hidden
-export const car = (v, x, y, z, a, parent) => { v.userData.dynamic = true; v.position.set(x, y, z); v.rotation.y = a; v.traverse(o => { if (o.isMesh) { o.castShadow = !o.material.transparent; if (o.material.blending !== T.NormalBlending) o.visible = false } }); parent.add(v); return v }
 
 export function inside(c, P, X) {
   const { box, cyl, ball, pic, bar } = c, { M, G } = P, { A, U, up } = X, y = FY

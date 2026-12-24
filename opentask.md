@@ -24,9 +24,11 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [x] Moss Motor, Bayou Main Street: garage, pit, loft, canopy roof, scrap yard and build sheet.
 - [ ] Review Moss Motor and list changes.
 - [ ] Choose the county name, seal and badge, then put them on the signs.
-- [ ] Build the Picture House next, then the laundry yards, Warehouse 41 and the freight depot.
+- [x] Picture House, Bayou Main Street: auditorium, balcony, projection booth, backstage, marquee and build sheet.
+- [ ] Review the Picture House and list changes.
+- [ ] Build the laundry yards next, then Warehouse 41 and the freight depot.
 - [ ] Redo the fuel dock office draft with the shared kit.
-- [ ] Decide how the larger Sheriff's Office and Moss Motor fit the town, since the game's own lots are smaller.
+- [ ] Decide how the larger Sheriff's Office, Moss Motor and Picture House fit the town, since the game's own lots are smaller.
 
 **Delta Row work**
 - [ ] Use the map page's game-plan layer to lay out the towns on Delta Row (drag them, set the real sizes for Town at the Water, Levee Road, Rest Stops and Memphis, which are guesses now).

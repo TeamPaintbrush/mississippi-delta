@@ -12,7 +12,7 @@ A 1920s brick county jail that never stopped being used. Built from the room lis
 | Ceilings | 10.5 ft |
 | Clock tower | 36 ft to the peak |
 | Rear yard | 92 x 56 ft |
-| Plot | 407 x 407 ft |
+| Plot | 260 x 230 ft, with the street, the alley and the parking lot |
 
 ## Rooms
 

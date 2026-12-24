@@ -319,6 +319,7 @@ for k, v in sorted(ns['LOC'].items(), key=lambda kv: kv[1]['num']):
     zones.append(dict(id=k, num=v['num'], name=v['name'], gang=v['gang'], color=v['color'], n=v['n'], c=[round(cx), round(cz)], pts=rel(v['pts']),
                       sub=[dict(name=s[0], pts=rel(s[1]), n=s[2]) for s in v.get('sub', [])], extra=[rel(e) for e in v.get('extra', [])]))
 layouts = {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in sorted((HERE / 'layouts').glob('*.json'))}
-page = tpl.replace('__SVGS__', '\n'.join(svgs)).replace('__DATA__', json.dumps(dict(areas=areas, grid=grid, town=town, zones=zones, layouts=layouts), separators=(',', ':')))
+plots = {k: v for k, v in json.loads((HERE.parent / 'mission-buildings' / 'plots.json').read_text(encoding='utf-8')).items() if k != 'note'}
+page = tpl.replace('__SVGS__', '\n'.join(svgs)).replace('__DATA__', json.dumps(dict(areas=areas, grid=grid, town=town, zones=zones, layouts=layouts, plots=plots), separators=(',', ':')))
 (HERE / 'road-map.html').write_text(page, encoding='utf-8')
 print('wrote road-map.html', len(page) // 1024, 'KB')

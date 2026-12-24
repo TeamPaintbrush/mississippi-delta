@@ -4,17 +4,17 @@
 
 Held by the **Black Bayou Reapers** (Vera Holt), who run a working dock business over a river-smuggling trade. This is where product arrives, so the missions here are about **watching, following and taking something**, more than a single big brawl until the pier at the end.
 
-Sizes are the master-build footprints on the [planning map](../../../../viewer/road-template/road-map.html#zones) (about 407 x 407 ft for an ordinary mission building, 575 x 575 ft for the boss site). They are plot sizes, not building sizes. The building sits inside with yard, docks and cover around it.
+Sizes are the master-build footprints on the [planning map](../../../../viewer/road-template/road-map.html#zones) (one list for all of them: [plots.json](../../../../viewer/mission-buildings/plots.json)). They are plot sizes, not building sizes. The building sits inside with yard, docks and cover around it.
 
 ## The five buildings, in play order
 
 | # | Building | Plot | Mission type | Enterable | Who can catch you here |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Fuel dock office | 407 ft | Investigation, then a short chase | Yes, office and back room | Dock workers who know every face; the Reaper on the fuel pump |
-| 2 | Constable's post | 407 ft | Social mission, one choice | Yes, front room only | The constable himself, who may be bought |
-| 3 | Boat repair shed | 407 ft | Shootout with boats as cover | Yes, one big room plus loft | Reapers working the slip |
-| 4 | Closed mill | 407 ft | Large multi-floor fight, a meeting in the dark | Yes, three floors | Lookouts on the roof; Reapers who come in by boat |
-| 5 | Cold storage pier (boss) | 575 ft | Boss fight and the ledger | Yes, office and cold rooms | Vera Holt's crew, floodlights, one walkway in |
+| 1 | Fuel dock office | 450 x 350 ft | Investigation, then a short chase | Yes, office and back room | Dock workers who know every face; the Reaper on the fuel pump |
+| 2 | Constable's post | 200 x 180 ft | Social mission, one choice | Yes, front room only | The constable himself, who may be bought |
+| 3 | Boat repair shed | 350 x 300 ft | Shootout with boats as cover | Yes, one big room plus loft | Reapers working the slip |
+| 4 | Closed mill | 500 x 450 ft | Large multi-floor fight, a meeting in the dark | Yes, three floors | Lookouts on the roof; Reapers who come in by boat |
+| 5 | Cold storage pier (boss) | 800 x 600 ft | Boss fight and the ledger | Yes, office and cold rooms | Vera Holt's crew, floodlights, one walkway in |
 
 ## 1. Fuel dock office
 

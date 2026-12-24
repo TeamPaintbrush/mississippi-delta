@@ -13,13 +13,13 @@ import { outside } from './outside.js'
 export const options = {
   title: 'Moss Motor',
   sub: 'Bayou Main Street · Chapter One, the first ambush. <a href="./README.md">Build sheet</a>',
-  plot: [124, 124], customGround: true, land: { x0: -60, z0: -33.4, x1: 60, z1: 60 }, cutHeight: FY + 1.5, upperY: LY, shadowRadius: 40,
+  plot: [73.15, 70.1], plotAt: [-9.4, 1.6], customGround: true, cutHeight: FY + 1.5, upperY: LY, shadowRadius: 40,
   cam: [-17, 9, 34], look: [1.5, 3, 2], spawn: [2, 24, 0], zone: { x0: -26, x1: 26, z0: -33, z1: 27 },
   views: [
     ['Front', [[-17, 9, 34], [1.5, 3, 2]]], ['Street level', [[-9, 1.8, 26], [2, 4.2, 6]]], ['Fuel canopy', [[-22, 4.5, 21], [-7, 2.2, 9]]], ['Scrap yard', [[24, 14, -33], [2, 1, -12]]], ['Canopy roof', [[-22, 11, 17], [-7, 3.5, 2]]],
     ['Floor plan', [[0, 40, .01], [0, 0, -1]], { cut: true }], ['Rooms from above', [[0, 21, 21], [0, 0, -1.5]], { cut: true }], ['Service hall', [[5, 13, 17], [5, .5, -1.5]], { hide: ['r'] }], ['Loft, roof off', [[-15, 13, 9], [-7.5, 3.6, -5]], { hide: ['r'] }], ['Pit and lift', [[9.4, 6.2, 5.6], [3.4, .6, -1]], { cut: false, hide: ['r'] }],
   ],
-  facts: [['Building', '87 x 61 ft'], ['Service hall', '52 x 59 ft, three bays'], ['Bay doors', '12.5 ft wide, 11 ft high'], ['Curved roof', '29 ft at the front peak'], ['Rooms you can enter', '9 on two floors, plus the pit'], ['Loft', '33 x 36 ft, 11 ft up'], ['Ways in', '3 bay doors, 4 doors, and the loft door from the roof'], ['Scrap yard', '92 x 53 ft, fenced'], ['Plot', '407 x 407 ft']],
+  facts: [['Building', '87 x 61 ft'], ['Service hall', '52 x 59 ft, three bays'], ['Bay doors', '12.5 ft wide, 11 ft high'], ['Curved roof', '29 ft at the front peak'], ['Rooms you can enter', '9 on two floors, plus the pit'], ['Loft', '33 x 36 ft, 11 ft up'], ['Ways in', '3 bay doors, 4 doors, and the loft door from the roof'], ['Scrap yard', '92 x 53 ft, fenced'], ['Plot', '240 x 230 ft']],
   parts: ['Cream brick garage with a curved tin roof and an arched painted front', 'Three roll-up bays: a car on the lift, a car over the pit, and an empty tow bay', 'Inspection pit you can climb down into and fight from', 'Customer counter, office, parts store, machine shop, washroom, stair hall', 'Loft with an overlook on the hall, and the back room where the driver hides', 'Loft door onto the flat roof and the top of the fuel canopy', 'Fuel island with two pumps, and an old coupe on a pole as the sign', 'Fenced scrap yard with stacked cars and a gate to the back alley'],
   checklist: [['Building shell, curved roof, canopy and sign', true], ['All rooms and the loft built and furnished', true], ['Bay doors roll up, doors swing', true], ['Pit, stair and loft can be walked', true], ['Yard, back gate and alley for the chase', true], ['Day, dusk and night lighting', true], ['Game camera opens the roof, then the loft', true], ['Eli, the mechanic and the three attackers', false], ['Lift, hoist and pumps that work', false], ['Breakable windows, doors and cover', false], ['Sound', false], ['Mission script', false], ['Placed in the town', false]],
 

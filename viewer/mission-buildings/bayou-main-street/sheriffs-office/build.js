@@ -12,13 +12,13 @@ const X0 = -14, X1 = 14, Z0 = -11, Z1 = 9              // inside faces of the ou
 export const options = {
   title: "Sheriff's Office",
   sub: 'Bayou Main Street · hub and mission building. <a href="./README.md">Build sheet</a>',
-  plot: [124, 124], customGround: true, land: { x0: -60, z0: -33.4, x1: 60, z1: 60 }, cutHeight: FY + 1.45, shadowRadius: 40,
+  plot: [79.25, 70.1], plotAt: [9.0, 1.6], customGround: true, cutHeight: FY + 1.45, shadowRadius: 40,
   cam: [-27, 13, 33], look: [-1, 2, 0], spawn: [2.5, 22, .1], zone: { x0: -26, x1: 26, z0: -30, z1: 25 },
   views: [
     ['Front', [[-27, 13, 33], [-1, 2, 0]]], ['Street level', [[9, 1.9, 24], [-2, 3.6, 4]]], ['Side stair', [[31, 11, 17], [6, 2.5, 0]]], ['Prisoner yard', [[-25, 14, -33], [0, 1, -10]]], ['Rooftop', [[13, 12, 19], [-3, 4, -1]]],
     ['Floor plan', [[0, 41, .01], [0, 0, -1]], { cut: true }], ['Rooms from above', [[0, 21, 21], [0, 0, -1.5]], { cut: true }], ['Cells and booking', [[-3, 11, -.5], [-4, .5, -8]], { cut: true }], ['Sheriff and dispatch', [[-9, 9.5, 14.5], [-9.6, .8, 4.6]], { cut: true }],
   ],
-  facts: [['Building', '94 x 68 ft'], ['Ceiling height', '10.5 ft'], ['Clock tower', '36 ft to the peak'], ['Rooms you can enter', '13, plus the roof'], ['Holding cells', '4, each 10 x 12 ft'], ['Ways in', '4 doors, and a stair to the roof'], ['Rear yard', '92 x 56 ft, fenced'], ['Plot', '407 x 407 ft']],
+  facts: [['Building', '94 x 68 ft'], ['Ceiling height', '10.5 ft'], ['Clock tower', '36 ft to the peak'], ['Rooms you can enter', '13, plus the roof'], ['Holding cells', '4, each 10 x 12 ft'], ['Ways in', '4 doors, and a stair to the roof'], ['Rear yard', '92 x 56 ft, fenced'], ['Plot', '260 x 230 ft']],
   parts: ['Brick jail block with a stepped front, stone trim, corner clock tower and heron weathervane', 'Covered porch, steps, ramp, benches and notice lamp', 'Lobby, dispatch, sheriff, briefing, bullpen, interview, observation, break room', 'Booking, 4 barred cells, evidence cage, armory, back hall', '23 working doors and gates', 'Roof you can fight on: skylight, radio mast, AC units, parapet cover', 'Prisoner yard: canopy, transport van, impound car, boat, kennel, generator', 'Dirt street frontage, angled parking, two cruisers, swamp behind'],
   checklist: [['Building shell, tower, porch and roof', true], ['All rooms built and furnished', true], ['Weathered brick, tin, wood, plaster and tile surfaces', true], ['Doors and cell gates open', true], ['Walk mode: collision, stairs, rooftop', true], ['Day, dusk and night lighting', true], ['Game camera locks and opens the roof', true], ['County name, seal and badge (not chosen yet)', false], ['People, prisoners and dialogue', false], ['Breakable windows, doors and cover', false], ['Sound', false], ['Mission script', false], ['Placed in the town', false]],
 
