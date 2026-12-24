@@ -4,7 +4,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
-- Road-template map: you can now draw each town's area by clicking out corners ("Draw area"), edit its corners (drag, add, delete), and drag each mission building to where you want it. Layouts save per area in the browser and can be copied/pasted.
+- Road-template map: you can now draw each town's area by painting round it with a freehand brush ("Draw area"), edit its corners (drag, add, delete), and drag each mission building to where you want it. Layouts save per area in the browser and can be copied/pasted.
 - Road-template map: three towns (Town at the Water, Swamp Crossing, Bayou Main Street) now sit along the Delta Row creek, with each town's mission buildings drawn at master-build size and scattered, plus a switch to show them at ordinary lot size and a closest-pair spread check.
 
 - Added a mission-buildings proposal for the six locations (3 to 6 each, for shootouts and story missions), with a note on what the location files already state.
