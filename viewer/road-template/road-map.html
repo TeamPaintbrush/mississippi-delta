@@ -308,6 +308,8 @@ side.addEventListener('change',e=>{const t=e.target,a=zArea()
 // Save button: writes layouts/<area>.json in the project folder. Chrome asks once which folder (pick viewer/road-template/layouts) and remembers it.
 const idb=(m,v)=>new Promise((ok,no)=>{const q=indexedDB.open('road-map',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('kv',m==='get'?'readonly':'readwrite'),st=t.objectStore('kv'),r=m==='get'?st.get('dir'):st.put(v,'dir');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}})
 async function saveLayout(){const a=zArea(),txt=JSON.stringify(a,null,1),name=cur+'.json'
+  try{const r=await fetch('http://127.0.0.1:5174/save/'+cur,{method:'POST',body:txt}),j=await r.json();if(j.ok){alert('Saved to the project: viewer/road-template/'+j.file+'. The page is rebuilding with it. Tell Claude to commit.');return}alert('The save server refused it: '+(j.error||r.status));return}catch(e){}
+  if(!confirm('The save server is not running, so this cannot go to the project backend.\n\nStart it with:  node viewer/road-template/save-server.cjs\nthen press Save again.\n\nPress OK to save a file by hand instead (folder or download), Cancel to stop.'))return
   if(window.showDirectoryPicker){try{let h=null;try{h=await idb('get')}catch(e){}
       if(h&&(await h.queryPermission({mode:'readwrite'}))!=='granted'&&(await h.requestPermission({mode:'readwrite'}))!=='granted')h=null
       if(!h){alert('Pick the folder  viewer/road-template/layouts  in the next window, then press "Edit files" to allow saving. You only do this once.');h=await showDirectoryPicker({mode:'readwrite',id:'rt-layouts'});try{await idb('put',h)}catch(e){}}
