@@ -53,6 +53,8 @@ mission-buildings/
 | [Fuel dock office](town-at-the-water/fuel-dock-office/README.md) | Town at the Water | Built, with a wave plan |
 | [Boat repair shed](town-at-the-water/boat-repair-shed/README.md) | Town at the Water | Built, with a wave plan |
 | [Constable's post](town-at-the-water/constables-post/README.md) | Town at the Water | Built in three versions. No waves |
+| [Closed mill](town-at-the-water/closed-mill/README.md) | Town at the Water | Built, with a wave plan |
+| [Cold storage pier](town-at-the-water/cold-storage-pier/README.md) | Town at the Water, boss site | Built, with a wave plan |
 | [Swamp lake](town-at-the-water/swamp-lake/README.md) | Town at the Water | Built. The lake the town stands on |
 | Everything else | | Not built |
 

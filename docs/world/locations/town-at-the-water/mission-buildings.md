@@ -1,6 +1,6 @@
 # Town at the Water: mission buildings
 
-**Status:** Proposal for discussion. Only the cold storage pier is stated elsewhere. The rest are suggestions that fit the [town file](town-at-the-water.md) and the [Reapers](../gangs-and-territory.md). The fuel dock office, the constable's post, the boat repair shed and the [swamp lake](../../../../viewer/mission-buildings/town-at-the-water/swamp-lake/README.md) the town stands on are built as standalone pages. The rest is not built.
+**Status:** Proposal for discussion. Only the cold storage pier is stated elsewhere. The rest are suggestions that fit the [town file](town-at-the-water.md) and the [Reapers](../gangs-and-territory.md). All five buildings and the [swamp lake](../../../../viewer/mission-buildings/town-at-the-water/swamp-lake/README.md) the town stands on are built as standalone pages. None is placed in the town yet.
 
 Held by the **Black Bayou Reapers** (Vera Holt), who run a working dock business over a river-smuggling trade. This is where product arrives, so the missions here are about **watching, following and taking something**, more than a single big brawl until the pier at the end.
 
@@ -55,6 +55,8 @@ A big open shed over a slip, with hulls on stands, outboards on racks and a cran
 
 ## 4. Closed mill
 
+**Built:** [build sheet](../../../../viewer/mission-buildings/town-at-the-water/closed-mill/README.md).
+
 Empty since the floods. One mill, two warehouses and outbuildings. High-water marks on every wall.
 
 - **Mission:** a meeting that goes wrong, or a drop that has to be watched from the dark. The biggest fight before the pier.
@@ -64,6 +66,8 @@ Empty since the floods. One mill, two warehouses and outbuildings. High-water ma
 - **Why here:** one of the few places where the Reapers are not at home. The Gator Boys' side of the story can also touch it from the log road.
 
 ## 5. Cold storage pier (boss site)
+
+**Built:** [build sheet](../../../../viewer/mission-buildings/town-at-the-water/cold-storage-pier/README.md).
 
 The Reapers' base, at the end of a long dock. Ice and fish by day, loads by night. One walkway in, and water on three sides.
 
