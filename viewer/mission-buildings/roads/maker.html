@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Curve maker · Mississippi Delta</title></head><body>
+<script type="module">
+import {shell} from '../shared/shell.js'
+import {stage,T,FT} from '../shared/stage.js'
+import {props} from '../shared/props.js'
+import {nature} from '../shared/nature.js'
+import {reseed,worldMat,rnd} from '../shared/textures.js'
+import {roadKit,path,at,side,TYPES} from './road.js'
+import {vehicle,fleet} from '../../fleet/vehicles.js'
+const q=new URLSearchParams(location.search)
+// id, label, low, high, step, start, unit
+const S=[['lead','Straight before',50,600,10,160,'ft'],['turn1','First bend',-180,180,5,60,'°'],['r1','First bend radius',45,900,5,180,'ft'],['mid','Straight between',0,400,10,40,'ft'],['turn2','Second bend',-180,180,5,0,'°'],['r2','Second bend radius',45,900,5,180,'ft'],['bank','Lean into the turn',0,10,1,3,'%']]
+const PRE={'Easy bend':{turn1:45,r1:260,turn2:0,type:'county'},'Tight corner':{turn1:90,r1:80,turn2:0,type:'county',edge:'guard'},'S-curve':{turn1:55,r1:150,mid:30,turn2:-55,r2:150,type:'main'},'Hairpin':{turn1:180,r1:55,turn2:0,bank:0,type:'dirt'},'Highway sweep':{turn1:50,r1:460,turn2:0,bank:5,lead:260,type:'highway',edge:'concrete'},'Highway ramp':{turn1:170,r1:150,turn2:0,bank:6,lead:120,type:'ramp',edge:'guard'}}
+const v={type:q.get('type')||'county',edge:q.get('edge')||'none',lamps:q.get('lamps')==='1'};for(const s of S)v[s[0]]=q.has(s[0])?+q.get(s[0]):s[5]
+shell('../index.html#roads','All roads',`<style>.sl{display:grid;grid-template-columns:1fr auto;font-size:.85rem;margin:.35rem 0}.sl input{grid-column:1/3;width:100%;accent-color:#d8b25a}select{background:#2a3024;color:#f1e8c8;border:1px solid #6b6a45;border-radius:3px;padding:.25rem;width:100%}</style>
+<h2>Start from</h2><div id="pre">${Object.keys(PRE).map(k=>`<button>${k}</button>`).join('')}</div>
+<h2>Your road</h2><label>Kind of road<select id="type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('')}</select></label><label>Along the edge<select id="edge"><option value="none">Nothing</option><option value="concrete">Concrete barriers</option><option value="guard">Guard rail</option></select></label><label><input type="checkbox" id="lamps"> Street lights</label>
+${S.map(s=>`<label class="sl"><span>${s[1]}</span><b id="o_${s[0]}"></b><input type="range" id="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></label>`).join('')}
+<p class="note">Bends: to the right is a right turn, to the left is a left turn. The link in the address bar keeps your road, so you can bookmark it.</p><button id="copy">Copy this road</button> <span id="said" class="note"></span>`)
+const $=id=>document.getElementById(id);let api,ctx,P,G,K,car,road,s0=0
+function build(fit=true){if(!ctx)return
+  G.traverse(o=>{if(o.geometry)o.geometry.dispose()});G.clear();K.used.length=0;reseed(77)
+  const m=x=>x/FT,seg=[['line',m(v.lead)]];if(v.turn1)seg.push(['arc',m(v.r1),v.turn1]);if(v.turn2){if(v.mid)seg.push(['line',m(v.mid)]);seg.push(['arc',m(v.r2),v.turn2])}seg.push(['line',m(v.lead)])
+  const probe=path(seg),bx=[Math.min(...probe.map(p=>p.x)),Math.max(...probe.map(p=>p.x)),Math.min(...probe.map(p=>p.z)),Math.max(...probe.map(p=>p.z))]
+  road=path(seg,{x:-(bx[0]+bx[1])/2,z:-(bx[2]+bx[3])/2,bank:v.bank/100})
+  const o={barrier:v.edge==='none'?undefined:v.type==='ramp'?'left':'both',rail:v.edge==='guard'?'guard':undefined},r=K.road(road,v.type,o);if(v.lamps)for(let s=10,i=0;s<road.total;s+=26,i++)K.lamp(road,s,(i%2?1:-1)*(r.W+.5))
+  const N=nature({...ctx,root:G}),R=Math.max(bx[1]-bx[0],bx[3]-bx[2],60)/2
+  N.blades(4500,()=>{const x=rnd(-R-12,R+12),z=rnd(-R-12,R+12);return K.free(x,z)?[x,z]:null},{color:0x6c7640,tall:.34,tip:0xa99a5c});N.treeline(120,()=>{for(let i=0;i<20;i++){const a=rnd(6.28),d=rnd(R*1.1,R*1.1+110),x=Math.cos(a)*d,z=Math.sin(a)*d;if(K.free(x,z,6)&&!(z>0&&Math.abs(x)<R*1.3))return[x,z,-.1]}return[0,320,0]})
+  s0=Math.min(s0,road.total);car.lane=r.lanes[r.lanes.length-1][0]
+  const tight=Math.min(v.turn1?v.r1:9e9,v.turn2?v.r2:9e9),mph=tight>8e9?null:Math.sqrt(15*tight*(v.bank/100+(['dirt','gravel'].includes(v.type)?.1:.16)))
+  $('facts').innerHTML=[['Length',Math.round(road.total*FT).toLocaleString()+' ft'],['Surface width',Math.round(r.H*2*FT)+' ft'],['Comfortable speed',mph?'about '+Math.round(mph/5)*5+' mph':'any'],['Tightest bend',tight>8e9?'none':tight+' ft radius']].map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('')
+  for(const s of S){$(s[0]).value=v[s[0]];$('o_'+s[0]).textContent=(s[0].startsWith('turn')&&v[s[0]]?Math.abs(v[s[0]])+'° '+(v[s[0]]>0?'right':'left'):v[s[0]]+(s[6]==='ft'?' ft':s[6]))}$('type').value=v.type;$('edge').value=v.edge;$('lamps').checked=v.lamps
+  const u=new URLSearchParams();for(const s of S)u.set(s[0],v[s[0]]);u.set('type',v.type);u.set('edge',v.edge);if(v.lamps)u.set('lamps','1');for(const k of ['pr','panel','fx','time'])if(q.has(k))u.set(k,q.get(k));history.replaceState(null,'','?'+u)
+  if(api){if(fit){const d=api.cam.position.clone().sub(api.orbit.target).normalize();api.orbit.target.set(0,0,0);api.cam.position.copy(d.multiplyScalar(Math.min(158,R*1.35+14)))}api.refresh()}}
+const o={kind:'Road',title:'Curve maker',sub:'Shape your own curved road. Drag the sliders and it rebuilds.',plot:[600,600],customGround:true,shadowRadius:110,fogNear:150,cam:[-46,40,62],look:[0,0,0],spawn:[0,20,0],parts:['Bends, straights and lean','Seven kinds of road','Barriers, guard rail and lights'],checklist:[['Shape a road',true],['Save it to the project or the map',false]],
+  build(c){ctx=c;P=props(c);const g=new T.Mesh(new T.PlaneGeometry(1200,1200),worldMat('grass',6));g.rotation.x=-Math.PI/2;g.receiveShadow=true;c.root.add(g);G=new T.Group();G.userData.dynamic=true;c.root.add(G);K=roadKit(c,P,G);const m=vehicle(fleet[0]).root;m.userData.dynamic=true;m.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;if(o.material.blending!==T.NormalBlending)o.visible=false}});c.root.add(m);car={m,lane:1.7};build(false)
+    c.tick((t,dt)=>{s0=(s0+dt*13)%road.total;const p=at(road,s0),[x,z]=side(p,car.lane);m.position.set(x,p.y+p.b*car.lane+Math.abs(p.b)*6+.04,z);m.rotation.y=-p.h})}}
+stage(o).then(a=>{api=a;build()
+  for(const s of S)$(s[0]).oninput=e=>{v[s[0]]=+e.target.value;build()};for(const k of ['type','edge'])$(k).onchange=e=>{v[k]=e.target.value;build();e.target.blur()};$('lamps').onchange=e=>{v.lamps=e.target.checked;build()}
+  $('pre').onclick=e=>{const p=PRE[e.target.textContent];if(!p)return;for(const s of S)v[s[0]]=s[5];v.edge='none';Object.assign(v,p);build();e.target.blur()}
+  $('copy').onclick=()=>{const t=location.href;navigator.clipboard.writeText(t).then(()=>$('said').textContent='Link copied',()=>prompt('Copy this link:',t))}
+}).catch(e=>{const l=$('load');if(l)l.textContent='Failed: '+e.message;console.error(e)})
+</script></body></html>

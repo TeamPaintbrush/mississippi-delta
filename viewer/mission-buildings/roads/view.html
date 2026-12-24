@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Road · Mississippi Delta</title></head><body>
+<script type="module">
+import {shell} from '../shared/shell.js'
+import {stage} from '../shared/stage.js'
+import {props} from '../shared/props.js'
+import {nature} from '../shared/nature.js'
+import {reseed} from '../shared/textures.js'
+import {ALL} from './catalog.js'
+import {PIECES} from './pieces.js'
+import {roadKit} from './road.js'
+import {openCountry} from './ground.js'
+const id=new URLSearchParams(location.search).get('id')||ALL[0].id,i=ALL.findIndex(a=>a.id===id),item=ALL[i],n=ALL[(i+1)%ALL.length],b=ALL[(i+ALL.length-1)%ALL.length]
+shell('../index.html#roads','All roads',`<p><a href="?id=${b.id}">&lsaquo; ${b.name}</a> &nbsp; <a href="?id=${n.id}">${n.name} &rsaquo;</a></p>`)
+const o={kind:'Road piece',title:item.name,sub:item.group+' · '+item.what,plot:[300,300],customGround:true,cutHeight:40,shadowRadius:64,spawn:[0,12,0],fogNear:110,facts:[['Size',item.size]],
+  parts:[item.what],checklist:[['Built to real size',true],['Can be walked on',true],['Placed on the map',false]],views:[]}
+o.build=c=>{reseed(500+i);const P=props(c),N=nature(c),K=roadKit(c,P),r=PIECES[id]({c,P,N,K})||{};openCountry(c,N,K.free,r);o.cam=r.cam;o.look=r.look;if(r.shadow)o.shadowRadius=r.shadow;const [x,,z]=r.look;o.views.push(['Overview',[r.cam,r.look]],['From above',[[x,Math.hypot(...r.cam)*1.25,z+.1],r.look]],['Driver height',[[r.cam[0]*1.1,1.6,1.8],[r.look[0]+10,1.2,r.look[2]+1.8]]])}
+stage(o).catch(e=>{const l=document.getElementById('load');if(l)l.textContent='Failed: '+e.message;console.error(e)})
+</script></body></html>

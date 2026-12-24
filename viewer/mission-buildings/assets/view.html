@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Asset · Mississippi Delta</title></head><body>
+<script type="module">
+import {shell} from '../shared/shell.js'
+import {stage,T,mat} from '../shared/stage.js'
+import {props} from '../shared/props.js'
+import {nature} from '../shared/nature.js'
+import {reseed,rnd,worldMat} from '../shared/textures.js'
+import {ALL} from './catalog.js'
+import {SHOW} from './show.js'
+import {wallKit} from './walls.js'
+import {swampKit} from './swamp.js'
+import {streetKit} from './street.js'
+const id=new URLSearchParams(location.search).get('id')||ALL[0].id,i=ALL.findIndex(a=>a.id===id),item=ALL[i],n=ALL[(i+1)%ALL.length],b=ALL[(i+ALL.length-1)%ALL.length]
+shell('../index.html#assets','All assets',`<p><a href="?id=${b.id}">&lsaquo; ${b.name}</a> &nbsp; <a href="?id=${n.id}">${n.name} &rsaquo;</a></p>`)
+const o={kind:'Asset',title:item.name,sub:item.group+' · '+item.what,plot:[60,60],customGround:true,cutHeight:40,shadowRadius:20,spawn:[1.5,6,0],facts:[['Size',item.size]],parts:[item.what],checklist:[['Built to real size',true],['Solid where it should be',true],['Used in a building',false]],views:[]}
+o.build=c=>{reseed(900+i);const P=props(c),N=nature(c),W=wallKit(c,P),S=swampKit(c,P,N),Y=streetKit(c,P),r=SHOW[id]({c,P,N,W,S,Y}),R=c.root
+  const flat=(w,y,m)=>{const g=new T.Mesh(new T.PlaneGeometry(w,w),m);g.rotation.x=-Math.PI/2;g.position.y=y;g.receiveShadow=true;R.add(g)}
+  if(r.ground==='water'){flat(700,0,mat(0x3f4a35,{roughness:.12,metalness:.25}));N.blades(1500,()=>[rnd(-26,26),rnd(-19,-12)-Math.abs(rnd(-2,2)),-.2],{color:0x74803f,tall:2});if(r.at)o.spawn=[...r.at,0]}
+  else{flat(700,0,worldMat('grass',6));const p=r.ground==='pad'?Math.max(3.4,r.d*.62):0;if(p){const s=worldMat('concrete',3);c.box(p*2,.03,p*2,0,-.012,0,s,R,false)}N.blades(2600,()=>{const x=rnd(-24,24),z=rnd(-24,24);return(p?Math.abs(x)<p+.2&&Math.abs(z)<p+.2:Math.abs(x)<4.6&&Math.abs(z)<1.2)?null:[x,z]},{color:0x6c7640,tall:.34,tip:0xa99a5c})}
+  N.treeline(70,()=>{const a=rnd(-2.9,-.24),d=rnd(38,90);return[Math.cos(a)*d,Math.sin(a)*d,-.2]})
+  // a six-foot person beside it, for scale
+  const M=c.layer('h','Person for scale (6 ft)',true),k=mat(0x9aa39a),px=Math.min(r.d*.44,5.4),pz=-r.d*.06;for(const s of[-1,1]){c.box(.15,.84,.18,px+s*.1,0,pz,k,M);c.box(.11,.6,.14,px+s*.29,.84,pz,k,M)}c.box(.44,.62,.25,px,.84,pz,k,M);c.ball(.13,px,1.68,pz,k,M,14);if(r.ground==='water')c.box(.8,.06,.8,px,-.05,pz,P.M.old,M)
+  const d=r.d,L=[0,r.h,0];o.look=L;o.cam=[-d*.5,r.h+d*.3,d*.8];o.views.push(['Overview',[o.cam,L]],['Front',[[0,r.h+.2,d*.95],L]],['Side',[[d*.95,r.h+d*.12,.01],L]],['Back',[[d*.45,r.h+d*.3,-d*.8],L]],['From above',[[0,r.h+d*1.05,.01],L]])}
+stage(o).catch(e=>{const l=document.getElementById('load');if(l)l.textContent='Failed: '+e.message;console.error(e)})
+</script></body></html>

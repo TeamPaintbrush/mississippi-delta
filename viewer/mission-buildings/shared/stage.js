@@ -57,7 +57,7 @@ export async function stage(o) {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .08, 900)
   const hemi = new T.HemisphereLight(), sun = new T.DirectionalLight()
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); const sc = sun.shadow.camera, sr = o.shadowRadius || 46; sc.left = sc.bottom = -sr; sc.right = sc.top = sr; sc.near = 1; sc.far = 260; sun.shadow.bias = -.0003; sun.shadow.normalBias = .035
-  scene.add(hemi, sun, sun.target); scene.fog = new T.Fog(0xffffff, 45, 300)
+  scene.add(hemi, sun, sun.target); scene.fog = new T.Fog(0xffffff, o.fogNear || 45, 300)
   const sky = new T.Mesh(new T.SphereGeometry(700, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new T.Color() }, low: { value: new T.Color() }, sun: { value: new T.Vector3() }, glow: { value: new T.Color() } },
     vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'varying vec3 d;uniform vec3 top,low,sun,glow;void main(){vec3 n=normalize(d);float h=clamp(n.y,0.,1.);vec3 c=mix(low,top,pow(h,.55));c+=glow*pow(max(dot(n,sun),0.),18.)*.35;gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); sky.userData.dynamic = true; scene.add(sky)
@@ -75,6 +75,7 @@ export async function stage(o) {
   const asMat = m => typeof m === 'number' ? mat(m) : m
   const put = (b, x, y, z, parent, shadow = true) => { b.position.set(x, y, z); b.castShadow = shadow; b.receiveShadow = true; parent.add(b); return b }
   const ctx = {
+    clear: o.clear || [], // [x0, z0, x1, z1] where grass and trees must not grow, such as a parking lot
     T, scene, root, PAL, mat, ft, land, lights, colliders, floors, reg, rooms,
     layer(key, label, on = true) { const g = new T.Group(); g.userData.layer = true; root.add(g); return reg(key, label, g, on) },
     tick(fn) { ticks.push(fn) },
@@ -130,7 +131,7 @@ export async function stage(o) {
   const sprite = (lines, bg, fg = '#fff8df', scale = 1) => { const c = document.createElement('canvas'), g = c.getContext('2d'); g.font = 'bold 40px system-ui'; const w = Math.max(...lines.map((t, i) => { g.font = (i ? '30px' : 'bold 40px') + ' system-ui'; return g.measureText(t).width })) + 40, h = 20 + lines.length * 44; c.width = w; c.height = h; g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, w, h, 12); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; lines.forEach((t, i) => { g.font = (i ? '30px' : 'bold 40px') + ' system-ui'; g.fillText(t, w / 2, 48 + i * 40) }); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, toneMapped: false, fog: false })); s.scale.set(w / 100 * scale, h / 100 * scale, 1); s.renderOrder = 9; return s }
   if (rooms.length) { const g = new T.Group(); for (const r of rooms) { const s = sprite([r.name, `${ft(r.x1 - r.x0)} x ${ft(r.z1 - r.z0)} ft`], '#1a2119dd', '#fff8df', 1.05); s.position.set((r.x0 + r.x1) / 2, r.y + .85, (r.z0 + r.z1) / 2); g.add(s) } scene.add(reg('n', 'Room names and sizes', g, false)) }
   if (marks.length) { const g = new T.Group(), COL = { way: '#2f7d4fee', cover: '#3f6fa8ee', view: '#8a5bb0ee', goal: '#c58a1fee', risk: '#b03a2aee' }; for (const m of marks) { const s = sprite([m.text], COL[m.kind], '#fff', .62); s.position.set(m.x, m.y + .95, m.z); g.add(s); const d = new T.Mesh(new T.RingGeometry(.35, .55, 24), new T.MeshBasicMaterial({ color: COL[m.kind].slice(0, 7), side: T.DoubleSide, depthTest: false, transparent: true, toneMapped: false })); d.rotation.x = -Math.PI / 2; d.position.set(m.x, m.y + .06, m.z); g.add(d) } scene.add(reg('x', 'Level plan (ways in, cover, goals)', g, false)) }
-  scene.add(reg('p', `Plot outline (${ft(PW)} x ${ft(PD)} ft)`, line([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [PX + a * PW / 2, .15, PZ + b * PD / 2]), 0xffd34a), false))
+  if (!o.kind) scene.add(reg('p', `Plot outline (${ft(PW)} x ${ft(PD)} ft)`, line([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [PX + a * PW / 2, .15, PZ + b * PD / 2]), 0xffd34a), false))
   const Z = o.zone; if (Z) scene.add(reg('l', 'Camera-lock zone', line([[Z.x0, .2, Z.z0], [Z.x1, .2, Z.z0], [Z.x1, .2, Z.z1], [Z.x0, .2, Z.z1]], 0xff5038), false))
   const grid = new T.GridHelper(121.92, 40, 0, 0); grid.material.transparent = true; grid.material.opacity = .28; grid.position.y = .06; scene.add(reg('g', 'Grid (10 ft squares)', grid, false))
   const plane = new T.Plane(new T.Vector3(0, -1, 0), o.cutHeight || 1.8); let cut = false
@@ -175,14 +176,14 @@ export async function stage(o) {
   function setMode(m) { if (mode === 'orbit' && m !== 'orbit') last = [cam.position.clone(), orbit.target.clone()]; if (m === 'orbit' && last) { cam.position.copy(last[0]); orbit.target.copy(last[1]) } mode = m; orbit.enabled = m === 'orbit'; $('mode').textContent = NAMES[m]; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); if (m !== 'orbit' && cut) setCut(false); if (m !== 'game' && roof && !cut) roof.obj.visible = true; if (m !== 'game' && upper) upper.obj.visible = true; body.visible = m === 'game'; cam.fov = m === 'walk' ? 68 : 50; cam.near = m === 'walk' ? .08 : .4; cam.updateProjectionMatrix(); first = true; sync(); refresh() }
 
   // ---- side panel
-  $('title').textContent = o.title; $('sub').innerHTML = o.sub || ''; document.title = o.title + ' · Mission building'
+  $('title').textContent = o.title; $('sub').innerHTML = o.sub || ''; document.title = o.title + ' · ' + (o.kind || 'Mission building')
   $('facts').innerHTML = (o.facts || []).map(f => `<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('') + `<tr><td>Separate pieces modelled</td><td>${pieces.toLocaleString()}</td></tr>`
   $('parts').innerHTML = (o.parts || []).map(p => `<li>${p}</li>`).join(''); $('todo').innerHTML = (o.checklist || []).map(c => `<li class="${c[1] ? 'done' : ''}">${c[0]}</li>`).join('')
   function sync() { $('toggles').innerHTML = toggles.map(t => `<label><input type="checkbox" data-k="${t.key}" ${t.obj.visible ? 'checked' : ''}> ${t.label} <kbd>${t.key.toUpperCase()}</kbd></label>`).join('') }
   $('toggles').onchange = e => { const t = toggles.find(t => t.key === e.target.dataset.k); if (t) t.obj.visible = e.target.checked; refresh(); e.target.blur() }
   $('cutbox').onchange = e => { setCut(e.target.checked); e.target.blur() }; $('fxbox').checked = fancy; $('fxbox').onchange = e => { fancy = e.target.checked; e.target.blur() }
   document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setMode(b.dataset.mode); b.blur() }); $('timebtn').onclick = e => { tIx = (tIx + 1) % order.length; setTime(); e.currentTarget.blur() }; $('doorbtn').onclick = e => { const any = doors.some(d => !d.open); doors.forEach(d => swing(d, any)); e.currentTarget.blur() }; if (!doors.length) $('doorbtn').style.display = 'none'
-  const go = ([, [pos, tgt], opt = {}]) => { if (mode !== 'orbit') setMode('orbit'); cam.position.set(...pos); orbit.target.set(...tgt); setCut(!!opt.cut); if (roof) roof.obj.visible = !(opt.cut || (opt.hide || []).includes('r')); if (upper) upper.obj.visible = !(opt.hide || []).includes('u'); sync(); orbit.update(); refresh() }
+  const go = ([, [pos, tgt], opt = {}]) => { if (mode !== 'orbit') setMode('orbit'); cam.position.set(...pos); orbit.target.set(...tgt); setCut(!!opt.cut); if (roof) roof.obj.visible = !(opt.cut || (opt.hide || []).includes('r')); if (upper) upper.obj.visible = !(opt.hide || []).includes('u'); if (opt.set) for (const t of toggles) if (t.key in opt.set) t.obj.visible = opt.set[t.key]; sync(); orbit.update(); refresh() }
   for (const v of o.views || []) { const b = document.createElement('button'); b.textContent = v[0]; b.onclick = () => { go(v); b.blur() }; $('views').appendChild(b) }
   let first = true; setMode(mode); { const v = (o.views || []).find(x => q.get('shot') && x[0].toLowerCase().startsWith(q.get('shot').toLowerCase())); if (v) go(v) }
   for (const t of toggles) if (q.has(t.key)) t.obj.visible = q.get(t.key) === '1'; if (q.get('cut') === '1') setCut(true); if (q.get('doors') === '1') doors.forEach(d => swing(d, true)); if (q.get('cam')) { const n = q.get('cam').split(',').map(Number); cam.position.set(n[0], n[1], n[2]); orbit.target.set(n[3], n[4], n[5]) } sync()
@@ -207,7 +208,7 @@ export async function stage(o) {
       if (mode === 'walk') { cam.position.set(me.x, me.eye + 1.65, me.z); cam.rotation.set(me.pitch, me.yaw, 0, 'YXZ') }
       else { const locked = Z && $('lockon').checked && me.x > Z.x0 && me.x < Z.x1 && me.z > Z.z0 && me.z < Z.z1; if (roof && roof.obj.visible === inside) { roof.obj.visible = !inside; sync(); refresh() } if (upper) { const show = !inside || me.y > o.upperY - 1; if (upper.obj.visible !== show) { upper.obj.visible = show; sync(); refresh() } } renderer.clippingPlanes = []
         if (locked) banner = inside ? 'CAMERA LOCKED · inside' : 'CAMERA LOCKED · mission area'
-        if (inside) { goal.set(me.x, me.eye + 11.5, me.z + 7); eyeAt.set(me.x, me.eye + .8, me.z) } else if (locked) { goal.set(me.x * .55, me.eye + 17, Math.max(me.z, -4) + 17); eyeAt.set(me.x * .8, me.eye + 1, me.z - 2) } else { goal.set(me.x, me.eye + 9, me.z + 10); eyeAt.set(me.x, me.eye + 1, me.z) }
+        if (inside) { goal.set(me.x, me.eye + 11.5, me.z + 7); eyeAt.set(me.x, me.eye + .8, me.z) } else if (locked && o.wide) { goal.set(me.x, me.eye + 17, me.z + 15); eyeAt.set(me.x, me.eye + 1, me.z - 1.5) } /* wide: a site too big for one fixed view */ else if (locked) { goal.set(me.x * .55, me.eye + 17, Math.max(me.z, -4) + 17); eyeAt.set(me.x * .8, me.eye + 1, me.z - 2) } else { goal.set(me.x, me.eye + 9, me.z + 10); eyeAt.set(me.x, me.eye + 1, me.z) }
         cam.position.lerp(goal, first ? 1 : Math.min(1, dt * 3.2)); (frame.look ||= eyeAt.clone()).lerp(eyeAt, first ? 1 : Math.min(1, dt * 5)); cam.lookAt(frame.look); first = false; body.position.set(me.x, me.eye, me.z); body.rotation.y = me.face; refresh() }
       const r = rooms.find(r => me.x > r.x0 && me.x < r.x1 && me.z > r.z0 && me.z < r.z1 && me.y > r.y - .3 && me.y < r.y + r.h); $('pos').textContent = `${r ? r.name : me.y > 2 ? 'Up top' : 'Outside'} · ${(me.y * FT).toFixed(1)} ft up${hint ? ' · ' + hint : ''}`
     }
@@ -219,5 +220,5 @@ export async function stage(o) {
     if (fancy) composer.render(); else renderer.render(scene, cam); requestAnimationFrame(frame)
   }
   requestAnimationFrame(frame); $('load').remove()
-  return window.stage = { scene, cam, me, renderer, doors, colliders, floors, rooms, floorAt, hit, pieces, setMode }
+  return window.stage = { scene, cam, orbit, refresh, me, renderer, doors, colliders, floors, rooms, floorAt, hit, pieces, setMode }
 }

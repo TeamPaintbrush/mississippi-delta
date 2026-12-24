@@ -2,6 +2,8 @@
 
 **Status:** Proposal for discussion. It picks 3 to 6 buildings per location for story missions and shootouts, so each level has a short list to build first. Every building named here comes from that location's own building table, except where marked *new*. Nothing here is built unless it says so.
 
+Every town also has a small [sheriff's sub station](sheriffs-sub-stations.md). Those and the main Sheriff's Office are places to work from, not wave fights.
+
 ## What the location files already say
 
 | Location | Names its mission or shootout buildings? | Where |
@@ -42,9 +44,9 @@ Already set out in [mission-bases.md](swamp-crossing/mission-bases.md): gas stat
 | Sheriff's Office | Hub for dispatch, custody and reports. A larger mission version is a [standalone page](../../../viewer/mission-buildings/bayou-main-street/sheriffs-office/README.md), not yet in the town | built |
 | Moss Motor | Chapter One. Eli Brooks hides here. The first ambush. A larger mission version is a [standalone page](../../../viewer/mission-buildings/bayou-main-street/moss-motor/README.md), not yet in the town | built |
 | Picture House | The alarm call with the four-person crew. A larger mission version is a [standalone page](../../../viewer/mission-buildings/bayou-main-street/picture-house/README.md), not yet in the town | built |
-| Laundry yards and the narrow cut | Alley shootouts, ambushes from both side alleys | built (combat stretches) |
-| Warehouse 41 and its loading yard | Where the freight is packed. The last Chapter One fight | built (combat stretches) |
-| Freight depot on the rail line | The Outlaws' storage on the freight line. Later chapters | proposed |
+| Laundry yards and the narrow cut | Alley shootouts, ambushes from both side alleys. A larger mission version is a [standalone page](../../../viewer/mission-buildings/bayou-main-street/laundry-yards/README.md), not yet in the town | built (combat stretches) |
+| Warehouse 41 and its loading yard | Where the freight is packed. The last Chapter One fight. A larger mission version is a [standalone page](../../../viewer/mission-buildings/bayou-main-street/warehouse-41/README.md), not yet in the town | built (combat stretches) |
+| Freight depot on the rail line | The Outlaws' storage on the freight line. Later chapters. A mission version is a [standalone page](../../../viewer/mission-buildings/bayou-main-street/freight-depot/README.md), not yet in the town | proposed |
 
 ### 4. Levee Road (Levee Kings, Otis Vale)
 
@@ -82,7 +84,7 @@ Full detail for each building is in [levee-road/mission-buildings.md](levee-road
 
 - Build the **first three** buildings in each table first. They give a base, a middle fight and a place to be caught.
 - Keep the rest as free lots, as Swamp Crossing does.
-- Counts: Town at the Water 5, Swamp Crossing 7, Bayou Main Street 6, Levee Road 5, Rest Stops 5, Memphis 5.
+- Counts: Town at the Water 5, Swamp Crossing 7, Bayou Main Street 6, Levee Road 5, Rest Stops 5, Memphis 5, plus a sub station each for Swamp Crossing, Levee Road, Rest Stops and Memphis. Town at the Water uses its constable's post.
 
 ## Plot sizes
 

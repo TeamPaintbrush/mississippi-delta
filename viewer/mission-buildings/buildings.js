@@ -9,21 +9,21 @@ const built = path => ({ status: 'built', path })
 export const TOWNS = [
   town('town-at-the-water', 'water', 'Town at the Water', 'Black Bayou Reapers', [
     ['Fuel dock office', 'Investigation, then a short chase along the dock', { status: 'draft', path: 'town-at-the-water/fuel-dock-office' }],
-    ["Constable's post", 'One-room post. Honest, bought or scared'], ['Boat repair shed', 'First full shootout, boats as cover'],
+    ["Constable's post", "This town's sheriff's sub station. One-room post. Honest, bought or scared"], ['Boat repair shed', 'First full shootout, boats as cover'],
     ['Closed mill', 'Three floors, a meeting that goes wrong'], ['Cold storage pier', 'Boss site and the ledger']]),
   town('levee-road', 'levee', 'Levee Road', 'Levee Kings', [
     ['Pump house', 'The toll handover'], ['Cotton gin', 'Large indoor fight with a loft'], ['Grain elevator', 'Sniper lane, then a climb'],
-    ['Barn pair', 'Ambush from ditches and crop rows'], ['Floodwall garage', 'Boss site, stolen machinery']]),
+    ['Barn pair', 'Ambush from ditches and crop rows'], ['Floodwall garage', 'Boss site, stolen machinery'], ["Sheriff's sub station", 'Curved steel hut against the levee, with a radio mast']]),
   town('swamp-crossing', 'swamp', 'Swamp Crossing', 'Gator Boys', [
     ['Gas station', 'Mission base 1'], ['Tire and junk row', 'Mission base 2'], ['Old main street', 'Mission base 3'], ['Sunken quarter', 'Mission base 4'],
-    ['Hunting lodge', 'Boss base'], ['Ghost hamlet', 'Optional side base'], ['Bayou Point', 'Back-water piers']]),
+    ['Hunting lodge', 'Boss base'], ['Ghost hamlet', 'Optional side base'], ['Bayou Point', 'Back-water piers'], ["Sheriff's sub station", 'Stilt cabin with a boat ramp. A place to save, book and resupply']]),
   town('bayou-main-street', 'main', 'Bayou Main Street', 'Piney Woods Outlaws', [
     ["Sheriff's Office", 'Hub for dispatch, custody and evidence. 13 rooms, roof and prisoner yard', built('bayou-main-street/sheriffs-office')],
     ['Moss Motor', 'Chapter One: the driver hides here, then the first ambush. Three bays, a pit, a loft and a scrap yard', built('bayou-main-street/moss-motor')],
     ['Picture House', 'The alarm call with the four-person crew. Auditorium with a film running, balcony, projection booth and backstage', built('bayou-main-street/picture-house')],
-    ['Laundry yards', 'Alley shootouts and the narrow cut'], ['Warehouse 41', 'Where the freight is packed. The last Chapter One fight'], ['Freight depot', "The Outlaws' storage on the freight line"]]),
+    ['Laundry yards', 'Chapter One: the narrow cut, then the shooter behind the sheets. Steam laundry, drying loft, mending shop and three sheet yards', built('bayou-main-street/laundry-yards')], ['Warehouse 41', 'The last Chapter One fight. Dock, loading yard, crate rows, catwalk, shipping office and a rail siding', built('bayou-main-street/warehouse-41')], ['Freight depot', "The Outlaws' base on the freight line. Depot with a cellar, four tracks, goods shed, engine shed, truck shop and signal tower", built('bayou-main-street/freight-depot')]]),
   town('rest-stops', 'rest', 'Highway Rest Stops', 'Long Haulers', [
-    ['Truck stop diner and store', 'The meeting place, with a regular booth'], ['Motel', 'The Big Meeting'], ['Repair bay', 'Trucks and trailers as walls'], ['Weigh office', 'Checks and records'], ['Restroom block', 'A quiet stop with civilians close by']]),
+    ['Truck stop diner and store', 'The meeting place, with a regular booth'], ['Motel', 'The Big Meeting'], ['Repair bay', 'Trucks and trailers as walls'], ['Weigh office', 'Checks and records'], ['Restroom block', 'A quiet stop with civilians close by'], ["Sheriff's sub station", 'Old filling station turned into a deputy\'s office']]),
   town('memphis', 'memphis', 'Memphis', 'The Caller', [
-    ['Rail yard', 'The finale. Tracks, signal tower and station house, nearly half a mile long'], ['Boxcar rows', 'Maze of cover'], ['Highway overpass', 'The shootout moves along the highway'], ['Broken bridge ramp', 'The way out, ending on the water'], ['Closed weigh station', 'Last stand on the highway']]),
+    ['Rail yard', 'The finale. Tracks, signal tower and station house, nearly half a mile long'], ['Boxcar rows', 'Maze of cover'], ['Highway overpass', 'The shootout moves along the highway'], ['Broken bridge ramp', 'The way out, ending on the water'], ['Closed weigh station', 'Last stand on the highway'], ["Sheriff's sub station", 'Command trailer and awnings on a gravel lot']]),
 ]

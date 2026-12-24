@@ -26,9 +26,18 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [ ] Choose the county name, seal and badge, then put them on the signs.
 - [x] Picture House, Bayou Main Street: auditorium, balcony, projection booth, backstage, marquee and build sheet.
 - [ ] Review the Picture House and list changes.
-- [ ] Build the laundry yards next, then Warehouse 41 and the freight depot.
+- [x] Assets and Roads tabs on the mission buildings page, with a curve maker and three parking lots.
+- [ ] Review the assets and roads and list changes. Do not change the three finished buildings.
+- [ ] Move Closed mill on the planning map: it was never placed, so it lands inside Swamp Crossing.
+- [ ] Use the new walls, roads and parking lots in the next buildings.
+- [x] Laundry yards, Warehouse 41 and Freight depot, Bayou Main Street: buildings, yards and build sheets. All six Main Street buildings are now built.
+- [ ] Review the laundry yards, Warehouse 41 and the freight depot, and list changes.
+- [x] Wave plan on the Warehouse 41 page.
+- [ ] Review the Warehouse 41 wave plan, then plan waves for Moss Motor, the Picture House, the laundry yards and the freight depot. The Sheriff's Office has none.
+- [ ] Build the [sheriff's sub stations](docs/world/locations/sheriffs-sub-stations.md): Swamp Crossing, Levee Road, Rest Stops, Memphis, and the constable's post at Town at the Water.
+- [ ] Check frame rate on the freight depot and Warehouse 41 pages. They are the heaviest so far.
 - [ ] Redo the fuel dock office draft with the shared kit.
-- [ ] Decide how the larger Sheriff's Office, Moss Motor and Picture House fit the town, since the game's own lots are smaller.
+- [ ] Decide how the six larger Main Street buildings fit the town, since the game's own lots are smaller.
 
 **Delta Row work**
 - [ ] Use the map page's game-plan layer to lay out the towns on Delta Row (drag them, set the real sizes for Town at the Water, Levee Road, Rest Stops and Memphis, which are guesses now).

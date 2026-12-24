@@ -87,7 +87,19 @@ function fence() {
   const S = 128, [c, g] = canvas(S); g.strokeStyle = '#b9b7aa'; g.lineWidth = 5; for (let i = -S; i <= S * 2; i += S / 2) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + S, S); g.moveTo(i, 0); g.lineTo(i - S, S); g.stroke() } return { map: tex(c), bump: null }
 }
 
+// concrete blocks, 16 x 8 in. One tile is 1.6 m
+function cinder({ base = 0xa3a096, paint = null } = {}) {
+  const S = 1024, [c, g] = canvas(S), [bc, b] = canvas(S), rows = 8, cols = 4, h = S / rows, w = S / cols; g.fillStyle = css(0x86837a); g.fillRect(0, 0, S, S); b.fillStyle = '#444'; b.fillRect(0, 0, S, S)
+  for (let r = 0; r < rows; r++) for (let i = 0; i <= cols; i++) { const x = (i - (r % 2) / 2) * w, k = i % cols, s = Math.sin((r * 31 + k * 77) * 12.9) * 43758, u = s - Math.floor(s); g.fillStyle = css(base, .84 + u * .26); g.fillRect(x + 4, r * h + 4, w - 8, h - 8); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x + 4, r * h + h - 9, w - 8, 5); b.fillStyle = '#ccc'; b.fillRect(x + 4, r * h + 4, w - 8, h - 8) }
+  for (let i = 0; i < 5200; i++) { g.fillStyle = `rgba(${rnd() > .5 ? '40,38,34' : '225,220,205'},${rnd(.1, .4)})`; g.fillRect(rnd(S), rnd(S), rnd(1, 4), rnd(1, 4)) }
+  if (paint !== null) { g.fillStyle = css(paint, 1, .8); g.fillRect(0, 0, S, S); peel(g, S, base, .6, 5) }
+  weather(g, S, { dark: .3, grain: 16, cells: 3 }); return { map: tex(c), bump: tex(bc, false) }
+}
+const stones = n => (g, S) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${rnd() > .55 ? '176,170,158' : '30,29,28'},${rnd(.12, .4)})`; g.fillRect(rnd(S), rnd(S), rnd(1, 3.4), rnd(1, 3.4)) } }
+
 const cacheT = {}, MAKE = {
+  asphalt: () => speckle({ base: 0x5d5c59, S: 1024, dark: .2, grain: 20, cells: 3, extra: stones(9000) }), asphaltOld: () => speckle({ base: 0x7b776d, S: 1024, dark: .3, grain: 24, cells: 3, cracks: 9, extra: stones(12000) }),
+  mud: () => speckle({ base: 0x54462f, S: 512, dark: .4, grain: 18, cells: 4 }), cinder: () => cinder(), cinderPaint: () => cinder({ paint: 0x8fa79a }),
   brick: () => brick(), brickCream: () => brick({ paint: 0xd9cdae }), brickDark: () => brick({ base: 0x6d3a2e, mortar: 0x7d705f }),
   floorboards: () => boards({ base: 0x8b6843 }), porch: () => boards({ base: 0x8d8674, vary: .22 }), furniture: () => boards({ base: 0x7b4d2c, n: 3, vary: .12, gap: 0x51301a, len: 0 }), oldwood: () => boards({ base: 0x9a9281, n: 8 }), mintwood: () => boards({ coat: 0x8fa89a, n: 6, len: 0 }), ceiling: () => boards({ coat: 0xddd6bd, n: 8, len: 0, peelAt: .71 }), creamwood: () => boards({ coat: 0xd9cdae, n: 6, len: 0, peelAt: .64 }),
   tin: () => tin(), tinRust: () => tin({ base: 0x8c7a6a, amount: .42 }), concrete: () => speckle({ base: 0xa8a190, cracks: 5 }), concreteDark: () => speckle({ base: 0x77736a, cracks: 7, dark: .42 }), roofTar: () => speckle({ base: 0x5a564e, dark: .4, grain: 34, cracks: 3 }),

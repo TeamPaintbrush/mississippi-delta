@@ -14,7 +14,7 @@ A closed 1930s movie house in dark brick, with a lit marquee and a tall blade si
 | Screen | 37 x 16 ft |
 | Balcony | 62 x 19 ft, up to 14 ft high |
 | Blade sign | 42 ft to the top |
-| Plot | 260 x 230 ft, with the street, the alley and the parking lot |
+| Plot | 260 x 230 ft, with the street and room beside it for a parking lot |
 
 ## Rooms
 
