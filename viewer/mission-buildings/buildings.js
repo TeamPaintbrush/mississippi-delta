@@ -8,9 +8,9 @@ const town = (id, key, name, gang, list) => ({ id, name, gang, buildings: list.m
 const built = path => ({ status: 'built', path })
 export const TOWNS = [
   town('town-at-the-water', 'water', 'Town at the Water', 'Black Bayou Reapers', [
-    ['Fuel dock office', 'Investigation, then a short chase along the dock', { status: 'draft', path: 'town-at-the-water/fuel-dock-office' }],
-    ["Constable's post", "This town's sheriff's sub station. One-room post. Honest, bought or scared"], ['Boat repair shed', 'First full shootout, boats as cover'],
-    ['Closed mill', 'Three floors, a meeting that goes wrong'], ['Cold storage pier', 'Boss site and the ledger']]),
+    ['Fuel dock office', 'Read the day book unseen, then get out. Office with an upstairs lookout, boathouse with a loft, long fuel dock, island hideout and three waves', built('town-at-the-water/fuel-dock-office')],
+    ["Constable's post", "This town's sheriff's sub station. One-room post. Honest, bought or scared"], ['Boat repair shed', 'First full shootout. Large lot of old and broken boats as cover'],
+    ['Closed mill', 'Three floors, a meeting that goes wrong'], ['Cold storage pier', 'Boss site and the ledger'], ['Swamp lake', 'Not a building: the lake the town stands on. Boardwalks, five islands, stilt cabins and a fish camp you can go into', built('town-at-the-water/swamp-lake')]]),
   town('levee-road', 'levee', 'Levee Road', 'Levee Kings', [
     ['Pump house', 'The toll handover'], ['Cotton gin', 'Large indoor fight with a loft'], ['Grain elevator', 'Sniper lane, then a climb'],
     ['Barn pair', 'Ambush from ditches and crop rows'], ['Floodwall garage', 'Boss site, stolen machinery'], ["Sheriff's sub station", 'Curved steel hut against the levee, with a radio mast']]),

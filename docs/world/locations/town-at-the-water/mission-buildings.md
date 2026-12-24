@@ -1,6 +1,6 @@
 # Town at the Water: mission buildings
 
-**Status:** Proposal for discussion. Only the cold storage pier is stated elsewhere. The rest are suggestions that fit the [town file](town-at-the-water.md) and the [Reapers](../gangs-and-territory.md). Nothing here is built.
+**Status:** Proposal for discussion. Only the cold storage pier is stated elsewhere. The rest are suggestions that fit the [town file](town-at-the-water.md) and the [Reapers](../gangs-and-territory.md). The fuel dock office and the [swamp lake](../../../../viewer/mission-buildings/town-at-the-water/swamp-lake/README.md) the town stands on are built as standalone pages. The rest is not built.
 
 Held by the **Black Bayou Reapers** (Vera Holt), who run a working dock business over a river-smuggling trade. This is where product arrives, so the missions here are about **watching, following and taking something**, more than a single big brawl until the pier at the end.
 
@@ -12,11 +12,13 @@ Sizes are the master-build footprints on the [planning map](../../../../viewer/r
 | --- | --- | --- | --- | --- | --- |
 | 1 | Fuel dock office | 450 x 350 ft | Investigation, then a short chase | Yes, office and back room | Dock workers who know every face; the Reaper on the fuel pump |
 | 2 | Constable's post | 200 x 180 ft | Social mission, one choice | Yes, front room only | The constable himself, who may be bought |
-| 3 | Boat repair shed | 350 x 300 ft | Shootout with boats as cover | Yes, one big room plus loft | Reapers working the slip |
+| 3 | Boat repair shed | 600 x 450 ft | Shootout with boats as cover | Yes, one big room plus loft | Reapers working the slip |
 | 4 | Closed mill | 500 x 450 ft | Large multi-floor fight, a meeting in the dark | Yes, three floors | Lookouts on the roof; Reapers who come in by boat |
 | 5 | Cold storage pier (boss) | 800 x 600 ft | Boss fight and the ledger | Yes, office and cold rooms | Vera Holt's crew, floodlights, one walkway in |
 
 ## 1. Fuel dock office
+
+**Built:** [build sheet](../../../../viewer/mission-buildings/town-at-the-water/fuel-dock-office/README.md).
 
 Where loads are logged. A small tin-roofed office at the head of the fuel dock, with a pump, a hose reel and a skiff always tied up.
 
@@ -41,6 +43,7 @@ A one-room post on the back road, next to the little church. The only law in tow
 A big open shed over a slip, with hulls on stands, outboards on racks and a crane rail overhead.
 
 - **Mission:** a straight shootout. Hulls and engine blocks are cover; the water is a flank.
+- **Lot:** a large parking lot crowded with old and broken boats: hulls on stands, split and burnt boats, boats on flat-tyred trailers, engine parts. Most of the outdoor cover is here.
 - **Outside:** slip ramp, stacked pallets, two boats in the water the Reapers can use to come round.
 - **Inside:** one long room, a loft with a rail, a paint locker.
 - **Exits:** ramp to the water, side door to Dock Road.

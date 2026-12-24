@@ -4,6 +4,9 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added a swamp lake for Town at the Water, with its own page: curved shore, moving water, shallows you can wade, five islands, boardwalks, three stilt cabins, a four-room fish camp, wildlife, mist and fireflies. New shared kit, lake.js. It is on the building list and the planning map.
+- Rebuilt the Fuel dock office as a full mission level, replacing the rough draft: 19 rooms and areas, upstairs lookout, walkable roof, boathouse with a loft and catwalk, long fuel dock, island hideout, tank yard, 10 parking spaces, and a plan for three waves (3, 3 and 4 people). A plan only, no combat.
+- Boat repair shed plot grew from 350 x 300 to 600 x 450 ft to fit a large lot of old and broken boats. Not built yet.
 - Warehouse 41 page: added a wave plan. Three waves (3, 4 and 5 people, as in the game) with start points, running routes, cover, triggers and warnings, on keys 1 to 3 and in the side panel. A plan only, no combat.
 - Every town now has a sheriff's sub station on the building list and planning map, each with its own look. Town at the Water uses its constable's post. Proposal only, none built.
 - Finished the Bayou Main Street mission building pages. Laundry yards: steam laundry, drying loft, mending shop, the narrow cut and three yards of moving sheets (14 rooms). Warehouse 41: loading dock, crate rows, catwalk, shipping office, rail siding, fenced yard and 20 parking spaces (10 rooms). Freight depot: two-storey depot with a cellar, four tracks of cars, goods shed, engine shed, truck shop, signal tower and 20 parking spaces (18 rooms). Two new shared kits, build-kit.js and freight.js. The first three buildings are unchanged.

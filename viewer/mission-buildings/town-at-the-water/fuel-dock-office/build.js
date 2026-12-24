@@ -1,124 +1,78 @@
-// Fuel dock office, Town at the Water. Mission 1 of 5 (investigation, then a short chase).
-// Build sheet: ./README.md. Units are metres; the panel shows feet.
-import { T, mat, PAL, FT } from '../../shared/stage.js'
-
-function plankTex(base = '#9b7c55', line = '#5b4528') {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')
-  g.fillStyle = base; g.fillRect(0, 0, 128, 128)
-  for (let i = 0; i < 8; i++) { g.fillStyle = `rgba(0,0,0,${.03 + Math.random() * .07})`; g.fillRect(0, i * 16, 128, 16); g.fillStyle = line; g.fillRect(0, i * 16, 128, 1.5); g.fillStyle = 'rgba(60,40,20,.5)'; g.fillRect((i * 37) % 128, i * 16, 1.5, 16) }
-  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; return t
-}
-function signTex(lines, bg = '#2f4a52', fg = '#f1e6bd') {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d')
-  g.fillStyle = bg; g.fillRect(0, 0, 512, 128); g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(8, 8, 496, 112)
-  g.fillStyle = fg; g.textAlign = 'center'; g.font = 'bold 54px Georgia,serif'; g.fillText(lines[0], 256, 62); g.font = 'italic 34px Georgia,serif'; g.fillText(lines[1], 256, 104)
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t
-}
+// The fuel dock office, Town at the Water. Build sheet: ./README.md
+// This file is the office building and the boathouse. inside.js furnishes them, outside.js does the docks, yard and lake, waves.js is the fight plan.
+// x runs west to east, z runs north to south. The lake is north (-z), the road is south. Metres.
+import { T, mat } from '../../shared/stage.js'
+import { worldMat, reseed } from '../../shared/textures.js'
+import { props, signArt } from '../../shared/props.js'
+import { nature } from '../../shared/nature.js'
+import { buildKit } from '../../shared/build-kit.js'
+import { lakeKit } from '../../shared/lake.js'
+import { swampKit } from '../../assets/swamp.js'
+import { waves, waveViews } from '../../shared/waves.js'
+import { FY, LY, EV, H, O, B } from './size.js'
+import { dock } from './dock-props.js'
+import { inside } from './inside.js'
+import { outside } from './outside.js'
+import { PLAN, CAMS } from './waves.js'
 
 export const options = {
-  title: 'Fuel dock office',
-  sub: 'Town at the Water · mission 1 of 5 · Black Bayou Reapers. Rough draft',
-  plot: [124, 124],                         // 407 x 407 ft plot from the planning map
-  land: { x0: -120, z0: -62, x1: 120, z1: 8 },
-  water: true,
-  cam: [24, 11, 30], look: [0, 2, 6], spawn: [0, 6, 0],
-  zone: { x0: -14, x1: 12, z0: -14, z1: 26, cam: [-24, 15, 34] },
+  title: 'Fuel Dock Office', sub: 'Town at the Water · Read the day book, then get out. <a href="./README.md">Build sheet</a>',
+  plot: [137.16, 106.68], plotAt: [0, -6], customGround: true, cutHeight: FY + 1.5, upperY: LY, shadowRadius: 72, wide: true, fogNear: 70,
+  clear: [[-22, -14, 12, 14], [-46, 4, -28, 18], [12, -30, 38, 0], [-50, -40, -42, -28]],
+  cam: [-40, 20, 40], look: [2, 1, -8], spawn: [2, 26, 0], zone: { x0: -50, x1: 52, z0: -52, z1: 30 },
   views: [
-    ['Front', [[22, 8, 24], [0, 2, 0]]],
-    ['From the water', [[-12, 5, 62], [0, 1.5, 14]]],
-    ['Top down', [[.1, 78, 8], [0, 0, 8]]],
-    ['Inside (roof off)', [[6, 8.5, 0.5], [0, 1.4, -6]], { hide: ['r'] }],
-  ],
-  facts: [['Office', '26 x 20 ft'], ['Floor height', '4 ft above the ground'], ['Dock', '105 ft long, 13 ft wide'], ['Dock head', '52 x 13 ft'], ['Rooms', '2 (counter room, back room)'], ['Doors / windows', '2 / 5'], ['Plot', '407 x 407 ft']],
-  parts: ['Raised office on piers: counter room and back room, door between', 'Front deck, steps, tin awning with painted sign', 'Gable tin roof (toggle with R)', 'Counter, cash tin, notice board, desk, day book, safe, stove, shelf', 'Long fuel dock on pilings with a T-head and a side finger', 'Two fuel pumps, hose reel, drums, tank, bait cooler, bench, crates', 'Skiff tied to the finger', 'Bank reeds, cypress trees, two lamps'],
-  checklist: [['Massing and footprint', true], ['Walls, doors, windows, roof', true], ['Both rooms furnished (first pass)', true], ['Dock, pumps and skiff', true], ['Walk mode with collision and camera-lock zone', true], ['Night lamps', true], ['Hand-painted textures (only planks and sign so far)', false], ['Interior clutter pass (papers, tools, trash)', false], ['Door that opens', false], ['High-water marks and weathering decals', false], ['People, audio, mission script', false], ['Lock-zone camera tuned with the mission', false]],
+    ['Front', [[-40, 20, 40], [2, 1, -8]]], ['Street level', [[-9, 2, 24], [-3, 3.6, 6]]], ['From the lake', [[-34, 9, -50], [4, 2, -10]]], ['Fuel dock', [[7, 3.4, -34], [-3, 1.8, -49]]], ['Boathouse', [[4, 9, -36], [24, 2.5, -15]]], ['Island hideout', [[-30, 5, -24], [-45, 1.6, -36]]], ['Tank yard', [[34, 6, 26], [48, 1.4, 11]]],
+    ['Floor plan', [[-2, 66, -10], [-2, 0, -10.1]], { cut: true }], ['Office rooms', [[-5, 19, 17], [-5, 1, 0]], { cut: true }], ['Upstairs, roof off', [[-11, 14, 14], [-11, 4.4, 0]], { hide: ['r'] }], ['Boathouse, roof off', [[25, 20, -34], [25, 1, -15]], { hide: ['r'] }], ...waveViews(PLAN.list, CAMS)],
+  facts: [['Office', '72 x 46 ft, two floors on the west side'], ['Boathouse', '59 x 66 ft, with a slip, loft and catwalk'], ['Fuel dock', '138 ft out, with a 92 ft end'], ['Dock height', '3 ft above the ground'], ['Rooms and areas you can enter', '19'], ['Upper floor', '14 ft up, with a walkable roof next to it'], ['Ways in', '8 doors, 2 outside stairs and 3 boardwalks'], ['Fight', '3 waves: 3, 3 and 4'], ['Plot', '450 x 350 ft'], ['Parking', '10 spaces and the forecourt']],
+  parts: ['Office: counter, back room with the day book, tackle and net store, bait room, cold room', 'Upstairs: bunk room and a lookout with a radio and a telescope over the lake', 'Flat roof you can walk, with a stair down to the forecourt', 'Fuel dock with two pumps under a canopy, a cash hut, hose reels and stacked drums', 'One lamp halfway along the dock, so there is a dark stretch each side of it', 'Boathouse: work boat in the slip, hoist, workbench, engine room, loft and catwalk', 'Island hideout reached by boardwalk', 'Tank yard, pump house and net shed', 'Gravel parking for 10, with the cruiser on the forecourt', 'The swamp lake all along the north side: wade the shallows, or take the skiff'],
+  checklist: [['Office, boathouse, docks and yard built', true], ['Rooms furnished', true], ['Doors swing, stairs, roof, loft and catwalk can be walked', true], ['Wave plan: starts, routes, cover and triggers', true], ['Moving water, boats and wildlife', true], ['Day, dusk and night lighting', true], ['The fight itself', false], ['The skiff escape', false], ['Dock hand and pump watcher who see you', false], ['Sound', false], ['Mission script', false], ['Placed in the town', false]],
   async build(c) {
-    const { box, cyl, wall, gable, lamp, floor, block, reg, root } = c
-    const plank = mat(0xffffff, { map: plankTex() }), plankDk = mat(0xffffff, { map: plankTex('#6e5a3d', '#35281a') })
-    const siding = mat(PAL.white), sidingB = mat(PAL.yellow), trim = mat(0xf4efe0), tin = mat(PAL.tin, { metalness: .35, roughness: .55 }), rustTin = mat(PAL.rust, { metalness: .3, roughness: .65 })
-    const FY = 1.2, WH = 3.0, X0 = -4, X1 = 4, Z0 = -9, Z1 = -3, TH = .12
+    reseed(6107)
+    const { box, cyl, pic, bar, room, floor, block, light } = c, P = props(c), M = P.M, N = nature(c), K = buildKit(c, P), L = lakeKit(c, P, N), S = swampKit(c, P, N), D = dock(c, P, K), up = c.layer('u', 'Upper floors, loft and catwalk'), roof = c.layer('r', 'Roofs and ceilings'), U = c.on(up), V = c.on(roof), PU = props(U); U.P = PU; const DU = dock(U, PU, K)
+    const siding = worldMat('oldwood', 1.5, { coat: [0xe6dcae, .82, 2] }), blue = worldMat('oldwood', 1.5, { coat: [0x6f8ea0, .74, 1.9] }), trim = worldMat('creamwood', 1.4), tin = worldMat('tinRust', 2.4, { metalness: .3, roughness: .62, side: T.DoubleSide }), plank = worldMat('oldwood', 1.4), boards = worldMat('floorboards', 1.5, { roughness: .8 }), ceil = worldMat('ceiling', 1.4), tar = worldMat('roofTar', 5), conc = worldMat('concrete', 3, { color: 0xb9b8a8, roughness: .5 }), pl = (n, y, h) => { const m = worldMat(n, [4, h]).clone(); m.map = m.map.clone(); m.map.offset.y = -y / h; return m }, warm = pl('plasterWarm', FY, H), bl = pl('plasterBlue', FY, H), wu = pl('plasterWarm', LY, EV - LY), silver = mat(0xc4cccd, { metalness: .35, roughness: .45 })
+    const X = { P, M, N, K, L, S, D, U, V, PU, DU, up, roof, siding, blue, trim, tin, plank, boards, ceil, conc, warm }
+    const Dr = (k, w = 1, h = 2.12) => ({ c: k, w, h }), W = (k, w, h, y, o) => ({ c: k, w, h, y, win: true, o }), wo = { sill: trim, sash: trim }, { x0, z0, x1, z1 } = O
 
-    // ground by the bank: packed dirt apron
-    box(30, .04, 26, 0, 0, -6, mat(PAL.dirt), root, false)
-    // office floor, piers, deck, steps
-    box(8.4, .22, 6.4, 0, FY - .22, -6, plank); floor(X0 - .2, Z0 - .2, X1 + .2, Z1 + .2, FY)
-    box(8.4, .22, 2.4, 0, FY - .22, -1.8, plank); floor(X0 - .2, Z1 + .2, X1 + .2, -.6, FY)
-    for (const x of [-3.8, 0, 3.8]) for (const z of [-8.8, -6, -3.2, -.8]) { const pier = cyl(.16, FY - .2, x, 0, z, PAL.wood, root, 8); pier.castShadow = true }
-    box(3, .16, .7, 0, .62, -.35, plankDk); floor(-1.5, -.7, 1.5, 0, .8)
-    box(3, .16, .7, 0, .22, .3, plankDk); floor(-1.5, 0, 1.5, .65, .4)
-    block(-4.3, -.7, -4.1, -.5, FY, FY + 1); block(4.1, -.7, 4.3, -.5, FY, FY + 1) // deck rail posts (rails are the blocks)
-    for (const x of [-4.2, 4.2]) cyl(.05, 1, x, FY, -.6, PAL.white, root, 6)
-    // rails on the deck sides and front ends
-    for (const sx of [-1, 1]) box(.06, .08, 2.2, sx * 4.2, FY + .95, -1.8, trim)
-    box(2.7, .08, .06, -2.9, FY + .95, -.6, trim); box(2.7, .08, .06, 2.9, FY + .95, -.6, trim)
-    block(-4.2, -3, -4.15, -.6, FY, FY + 1); block(4.15, -3, 4.2, -.6, FY, FY + 1); block(-4.2, -.65, -1.5, -.55, FY, FY + 1); block(1.5, -.65, 4.2, -.55, FY, FY + 1)
+    // ================================================================== the office
+    K.shell({ x0, z0, x1, z1, fy: FY, y: FY, h: LY - FY, t: .2, m: siding, win: wo, line: { m: warm, h: H }, holes: { s: [W(-13.4, 1.5, 1.2, .95), W(-9, 1.5, 1.2, .95), W(-3.5, 2.4, 1.6, .7, { nx: 3 }), Dr(0, 1.1, 2.25), W(3.4, 2.4, 1.6, .7, { nx: 3 })], n: [Dr(-13, 1.1), Dr(-4, 1), W(.6, 2.2, 1.3, .9, { nx: 4 }), Dr(4.6, 1)], w: [Dr(4, 1.9, 2.5), W(-3, .9, .7, 1.7, { bars: 1 })], e: [W(-3, 1.3, 1.2, .95)] } })
+    box(x1 - x0, .04, z1 - z0, -5, FY - .05, 1, plank); box(x1 - x0 - .4, .02, z1 - z0 - .4, -5, FY - .01, 1, boards, undefined, false); box(12, .012, 8, 0, FY + .001, 4, worldMat('lobbyTile', 2.6, { roughness: .45 }), undefined, false); box(5.9, .012, 5.8, -13, FY + .001, -3, conc, undefined, false); floor(x0, z0, x1, z1, FY); block(x0, z0, x1, z1, -1.5, FY - .35)
+    for (let x = x0 + .3; x <= x1; x += 3.08) for (const z of [-5.8, -1.2, 3.4, 7.8]) cyl(.19, 2.9, x, -2.05, z, M.old, undefined, 9); for (const [a, b, z] of [[x0, x1, z1 + .02]]) for (let i = 0; i < 3; i++) box(b - a, .2, .04, (a + b) / 2, .1 + i * .26, z, plank); for (const x of [x0 - .02, x1 + .02]) for (let i = 0; i < 3; i++) box(.04, .2, 12.6, x, .1 + i * .26, 1.6, plank)
+    for (const [x, z] of [[x0, z0], [x0, z1], [x1, z0], [x1, z1], [-6, z1]]) box(.26, LY - FY, .26, x, FY, z, trim)
+    const w = (ax, a, b, at, m, h = []) => K.wall(ax, a, b, at, FY, H, m, h), e = .2
+    w('z', e, z1 - e, -6, warm, [{ c: 4.2, w: 1.1 }]); w('x', -6, x1 - e, 0, warm, [{ c: -4 }, { c: 1.6 }]); w('z', z0 + e, 0, -2, bl, [{ c: -2.4 }]); w('z', z0 + e, 0, -6, bl, [{ c: -1.2 }]); w('x', x0 + e, -6, 0, bl, [{ c: -11.8, w: 1.1 }, { c: -7.2 }]); w('z', z0 + e, 0, -10, bl); w('z', -3.2, 0, -12.6, bl); w('x', x0 + e, -12.6, -3.2, bl, [{ c: -14.4, w: .95 }])
+    room('Counter', -6, 0, x1 - e, z1 - e, FY, H); room('Back room', -2, z0 + e, x1 - e, 0, FY, H); room('Passage', -6, z0 + e, -2, 0, FY, H); room('Tackle and net store', x0 + e, 0, -6, z1 - e, FY, H); room('Bait room', x0 + e, z0 + e, -10, -3.2, FY, H); room('Cold room', x0 + e, -3.2, -12.6, 0, FY, H); room('Stair hall', -10, z0 + e, -6, 0, FY, H)
+    // stair, upper floor with its opening, flat roof over the east half
+    const sx = -9.34, top = K.stair({ x: sx, z: -.45, dir: 'n', y0: FY, y1: LY, w: 1.06, run: .25, rails: [-1] })[1]
+    for (const [a, b, p, q] of [[x0, 0, -6, z1], [-8.78, z0, -6, 0], [x0, z0, -9.9, 0], [-9.9, z0, -8.78, top], [-9.9, -.4, -8.78, 0]]) { K.deck(a, b, p, q, LY, boards, { to: U }); U.box(p - a, .04, q - b, (a + p) / 2, LY - .1, (b + q) / 2, ceil) } K.deck(-6, z0, x1, z1, LY, tar, { to: V }); V.box(11.8, .04, 13.8, 0, LY - .1, 1, ceil); K.rail([-8.76, top], [-8.76, -.4], LY, { to: U, wood: true, m: M.old }); K.rail([-9.9, -.42], [-8.76, -.42], LY, { to: U, wood: true, m: M.old })
+    K.shell({ x0, z0, x1: -6, z1, fy: LY, y: LY, h: EV - LY, t: .2, m: siding, to: U, win: wo, line: { m: wu }, holes: { s: [W(-13.6, 1.3, 1.2, .8), W(-8.6, 1.3, 1.2, .8)], n: [W(-13.6, 2.2, 1.3, .75, { nx: 4 }), W(-8.4, 2.6, 1.3, .75, { nx: 4 })], w: [W(5, 1.2, 1.2, .8), W(-3, 2.4, 1.3, .75, { nx: 4 })], e: [Dr(-3, 1, 2.05), W(4, 1.6, 1.2, .8)] } }); K.wall('x', x0 + .2, -6.2, 0, LY, EV - LY, wu, [{ c: -7.4 }], { to: U }); room('Bunk room', x0 + .2, 0, -6.2, z1 - .2, LY, 2.7); room('Lookout', x0 + .2, z0 + .2, -6.2, 0, LY, 2.7)
+    K.roof({ x0, x1: -6, z0, z1, y: EV, rise: 2.1, over: .6, end: .5, axis: 'z', m: tin, gable: siding, trusses: 5, to: V }); V.box(9.6, .04, 13.6, -11, EV, 1, ceil)
+    // parapet round the flat roof; low enough to shoot over
+    for (const [a, b, p, q] of [[-6, z1 - .2, x1, z1], [-6, z0, x1, z0 + .2], [x1 - .2, z0, x1, -1.5], [x1 - .2, 0, x1, z1]]) { U.box(p - a, .8, q - b, (a + p) / 2, LY, (b + q) / 2, siding); U.box(p - a + .1, .06, q - b + .1, (a + p) / 2, LY + .8, (b + q) / 2, trim); block(a, b, p, q, LY, LY + .86) }
+    K.stair({ x: 6.85, z: 6.5, dir: 'n', y0: 0, y1: LY, w: 1.2, m: plank }); { const zt = 6.5 - Math.ceil(LY / .19) * .28; K.deck(6, -1.5, 7.5, zt, LY, plank, { to: U }); K.rail([7.45, -1.5], [7.45, zt], LY, { to: U, wood: true, m: M.old }); K.rail([6, -1.5], [7.45, -1.5], LY, { to: U, wood: true, m: M.old }); for (const z of [-1.4, zt - .1]) cyl(.09, LY, 7.4, 0, z, M.old, undefined, 9) }
+    // sign on the flat roof, readable from road and water
+    for (const s of [-1, 1]) { const z = s > 0 ? 7.6 : -5.6; U.box(8, 1.2, .08, 0, LY + 1, z, trim); U.pic(7.8, 1.06, 0, LY + 1.6, z + s * .05, s > 0 ? 's' : 'n', signArt(1500, 204, [['FUEL  ·  ICE  ·  BAIT', .54, .6]], { bg: 0x355d80, fg: 0xe9e2c8, amount: 400 })); for (const x of [-3.6, 0, 3.6]) U.box(.1, 1.1, .1, x, LY, z - s * .06, M.old) } U.light(0, LY + 2.6, 8.6, 0xffb35c, 0, 16, 10)
+    // porch, front steps, loading steps
+    K.deck(-6, 8, 6, 10.6, FY, plank); block(-6, 8.05, 6, 10.55, 0, FY - .35); K.stair({ x: 0, z: 12, dir: 'n', y0: 0, y1: FY, w: 2.6 }); for (const x of [-5.9, -2, 2, 5.9]) cyl(.08, 2.75, x, FY, 10.45, M.old, undefined, 9); { const r = V.box(12.8, .05, 3.2, 0, 0, 9.4, tin); r.position.y = 3.72; r.rotation.x = .12 } for (const [a, b] of [[-5.9, -1.5], [1.5, 5.9]]) K.rail([a, 10.5], [b, 10.5], FY, { wood: true, m: M.old }); for (const x of [-5.95, 5.95]) K.rail([x, 8.1], [x, 10.5], FY, { wood: true, m: M.old }); for (const z of [8.5, 10.3]) for (const x of [-5.6, -2, 2, 5.6]) cyl(.13, FY, x, 0, z, M.old, undefined, 8)
+    K.deck(-18.2, 2.4, -16, 5.6, FY, plank); block(-18.15, 2.45, -16, 5.55, 0, FY - .35); K.stair({ x: -19.6, z: 4, dir: 'e', y0: 0, y1: FY, w: 2.4 }); K.rail([-18.15, 2.45], [-16.1, 2.45], FY, { wood: true, m: M.old })
 
-    // walls (front, back, left, right, partition)
-    wall('x', X0, X1, Z1, FY, WH, TH, siding, [{ at: .8, w: 1.4, h: 1.1, y: 1 }, { at: 3.2, w: 1.4, h: 1.1, y: 1 }, { at: 5.5, w: 1, h: 2.1 }])
-    wall('x', X0, X1, Z0, FY, WH, TH, siding, [{ at: 3.2, w: 1.4, h: 1.1, y: 1 }])
-    wall('z', Z0, Z1, X0, FY, WH, TH, sidingB, [{ at: 3.8, w: 1.2, h: 1.1, y: 1 }])
-    wall('z', Z0, Z1, X1, FY, WH, TH, sidingB, [{ at: 1.2, w: 1.0, h: 1.1, y: 1 }])
-    wall('x', X0, X1, -6, FY, WH, .1, mat(PAL.yellow), [{ at: 1, w: 1, h: 2.1 }])
-    // window frames and a wide sill so they read from outside
-    for (const [x, z, w, rotY] of [[-2.9, Z1, 1.4, 0], [-.1, Z1, 1.4, 0], [-.1, Z0, 1.4, 0]]) { box(w + .16, .06, .2, x, FY + 1, z, trim); box(w + .16, .06, .2, x, FY + 2.1, z, trim) }
-    // roof (toggle R): gable tin + porch awning
-    const roof = new T.Group(); root.add(roof); reg('r', 'Roof', roof, true)
-    gable(X0, Z0, X1, Z1, FY + WH, 1.5, .55, tin, roof)
-    box(8.8, .05, .12, 0, FY + WH + 1.5, -6, rustTin, roof)
-    const awn = new T.Mesh(new T.BoxGeometry(8.6, .07, 2.4), rustTin); awn.position.set(0, FY + WH + .1, -1.7); awn.rotation.x = .12; awn.castShadow = true; roof.add(awn)
-    for (const x of [-4.1, 4.1]) cyl(.06, WH + .1, x, FY, -.5, PAL.white, roof, 6)
-    const sign = new T.Mesh(new T.PlaneGeometry(4, 1), new T.MeshBasicMaterial({ map: signTex(['FUEL · ICE · BAIT', 'open at first light']) })); sign.position.set(0, FY + WH + .45, -.4); sign.rotation.x = -.05; roof.add(sign)
-    box(4.1, 1.1, .05, 0, FY + WH - .05, -.43, mat(PAL.dark), roof, false)
+    // ================================================================== the boathouse: a slip in the middle, floor on three sides
+    { const b = B, h = b.top - FY; K.shell({ x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, fy: FY, y: FY, h, t: .2, m: blue, win: wo, open: { n: true }, holes: { w: [Dr(-8, 1.9, 2.5), W(-14, 1.6, 1.3, .9, { panes: 1 }), W(-20, 1.6, 1.3, .9, { panes: 1 })], e: [W(-9, 1.4, 1.2, .9), W(-15, 1.6, 1.3, .9, { panes: 1 }), W(-21, 1.6, 1.3, .9, { panes: 1 })], s: [W(19, 1.6, 1.3, .9), Dr(25, 1.1), W(30.6, 1.6, 1.3, .9), W(19.4, 1.4, 1.2, 4), W(30.6, 1.4, 1.2, 4)] } })
+      const top = 22.6, far = 27.4; L.pier(b.x0, b.z0, top, -10, FY); L.pier(far, b.z0, b.x1, -10, FY); L.pier(b.x0, -10, b.x1, b.z1, FY); for (const x of [b.x0 + .1, b.x1 - .1]) box(.28, h + 2.6, .28, x, -1.7, b.z0, M.old); for (const x of [top + .15, far - .15]) for (const z of [b.z0 + .2, -20, -14.6]) cyl(.15, b.top + 2, x, -2, z, M.old, undefined, 9); box(18, .5, .2, 25, b.top - .5, b.z0 + .1, M.old); box(17.8, 1.7, .1, 25, b.top - 1.7, b.z0 + .02, blue)
+      K.roof({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, y: b.top, rise: 3.2, over: .7, end: .6, axis: 'z', m: tin, gable: blue, trusses: 6, to: V }); pic(8, 1.4, 25, b.top - .95, b.z0 - .05, 'n', K.painted(1300, 230, [['BOATS HAULED AND MENDED', .54, .5, 'rgba(236,230,208,.95)']], { wear: 260 }))
+      // engine room in the south-east corner, loft over the south end, catwalk along the east wall
+      K.wall('z', -11, b.z1 - .2, 28.4, FY, b.loft - FY - .1, plank, [{ c: -9.4, w: 1.1 }]); K.wall('x', 28.4, b.x1 - .2, -11, FY, b.loft - FY - .1, plank, [{ c: 31.2, w: 1.2 }]); room('Boathouse', b.x0 + .2, b.z0, b.x1 - .2, b.z1 - .2, FY, 6); room('Engine room', 28.4, -11, b.x1 - .2, b.z1 - .2, FY, 3.3); room('Sail loft', b.x0 + .2, -11.3, b.x1 - .2, b.z1 - .2, b.loft, 2.7)
+      const st = K.stair({ x: 17, z: -16.8, dir: 's', y0: FY, y1: b.loft, w: 1.1, rails: [1] })[1]; K.deck(b.x0 + .2, st, b.x1 - .2, b.z1 - .2, b.loft, plank, { to: U }); for (const x of [19, 22, 25, 28]) box(.22, .3, 5.2, x, b.loft - .38, -8.8, M.old); for (const x of [18.4, 22.6]) box(.24, b.loft - FY, .24, x, FY, st + .2, M.old); K.rail([17.65, st + .05], [32.2, st + .05], b.loft, { to: U, wood: true, m: M.old }); K.deck(32.2, -25.6, b.x1 - .2, st, b.loft, plank, { to: U }); K.rail([32.25, -25.6], [32.25, st], b.loft, { to: U, wood: true, m: M.old }); K.rail([32.25, -25.6], [33.8, -25.6], b.loft, { to: U, wood: true, m: M.old }); for (const z of [-24, -19, -14]) U.bar([33.8, b.loft - 1, z], [32.3, b.loft - .1, z], .06, M.old); room('Catwalk', 32.2, -25.6, b.x1 - .2, -11.4, b.loft, 2.7)
+      L.pier(24, -6, 26, -2.5, FY, { rails: 'ew' }); K.stair({ x: 25, z: -1.1, dir: 'n', y0: 0, y1: FY, w: 1.8 }) }
 
-    // inside, counter room (z -6..-3)
-    box(4, 1.05, .5, -1.4, FY, -4.5, mat(PAL.wood)); block(-3.4, -4.75, .6, -4.25, FY, FY + 1.05)
-    box(4.1, .06, .62, -1.4, FY + 1.05, -4.5, plank); box(.3, .12, .2, -2.8, FY + 1.11, -4.5, mat(PAL.rust)) // cash tin
-    box(.5, .02, .35, -.6, FY + 1.11, -4.45, mat(0xf3ecd2)) // receipt pad
-    box(1.1, .7, .03, -3.9, FY + 1.5, -4.3, mat(0x7b6a4a)); box(.9, .5, .02, -3.88, FY + 1.6, -4.28, mat(0xf0e7c8)) // notice board
-    box(.4, 1.4, .4, 3.5, FY, -3.5, mat(PAL.black)); cyl(.05, .6, 3.5, FY + 1.4, -3.5, PAL.black, root, 6) // stove + pipe
-    block(3.3, -3.7, 3.7, -3.3, FY, FY + 1.4)
-    // back room (z -9..-6)
-    box(2, .08, .9, -2.6, FY + .72, -8.35, mat(PAL.wood)); for (const x of [-3.4, -1.8]) for (const z of [-8.7, -8]) box(.08, .72, .08, x, FY, z, mat(PAL.wood))
-    block(-3.6, -8.8, -1.6, -7.9, FY, FY + .8)
-    box(.5, .04, .36, -2.6, FY + .8, -8.3, mat(PAL.red)); box(.3, .02, .22, -2.0, FY + .8, -8.4, mat(0xf3ecd2)) // the day book
-    box(.5, .5, .5, -1.0, FY, -7.5, mat(PAL.wood)) // chair
-    box(.9, .9, .8, 3.3, FY, -8.4, mat(PAL.steel)); block(2.85, -8.8, 3.75, -8, FY, FY + .9) // safe
-    box(2.4, .05, .35, 1.2, FY + 1.5, -8.8, mat(PAL.wood)); box(2.4, .05, .35, 1.2, FY + 1.05, -8.8, mat(PAL.wood)) // shelf
-    for (let i = 0; i < 6; i++) box(.22, .3, .22, .2 + i * .38, FY + 1.55, -8.8, mat([PAL.red, PAL.blue, 0xd2c27a][i % 3]))
+    // ------------------------------------------------------------------ doors
+    const wd = P.leafWood(), gl = P.leafWood(mat(0x355d80, { roughness: .6 }), true), st = P.leafSteel(M.gray, false), bdr = P.leafWood(M.old)
+    K.doors([[0, 7.9, 'x', -1, -1, 'Front door', gl, 1.08, 2.23], [-4, -5.9, 'x', 1, 1, 'Passage wharf door', wd, .98, 2.1], [4.6, -5.9, 'x', -1, 1, 'Back room wharf door', st, .98, 2.1], [-13, -5.9, 'x', 1, 1, 'Bait room wharf door', wd, 1.08, 2.1], [1.6, 0, 'x', -1, 1, 'Back room door', wd], [-4, 0, 'x', 1, 1, 'Passage door', wd], [-2, -2.4, 'z', 1, 1, 'Back room side door', wd], [-6, -1.2, 'z', -1, -1, 'Stair hall door', wd], [-6, 4.2, 'z', 1, -1, 'Store door', wd, 1.08], [-11.8, 0, 'x', -1, 1, 'Bait room door', wd, 1.08], [-14.4, -3.2, 'x', 1, 1, 'Cold room door', D.coldDoor, .93], [-7.2, 0, 'x', 1, 1, 'Store stair door', wd], [25, -6.1, 'x', -1, -1, 'Boathouse land door', st, 1.08, 2.1], [28.4, -9.4, 'z', 1, 1, 'Engine room door', bdr, 1.08], [31.2, -11, 'x', 1, 1, 'Engine room dock door', bdr, 1.18]], FY)
+    for (const s of [-1, 1]) { K.doors([[-15.9, 4 + s * .475, 'z', s, 1, 'Store cart doors', st, .94, 2.48], [16.1, -8 + s * .475, 'z', s, 1, 'Boathouse doors', bdr, .94, 2.48]], FY) } K.doors([[-6.1, -3, 'z', -1, -1, 'Roof door', wd, .98, 2.03], [-7.4, 0, 'x', 1, 1, 'Bunk room door', wd]], LY, U)
 
-    // dock: walkway, pumps, head, finger
-    const DY = .6
-    const dock = (x0, z0, x1, z1) => { box(x1 - x0, .18, z1 - z0, (x0 + x1) / 2, DY - .18, (z0 + z1) / 2, plank); floor(x0, z0, x1, z1, DY) }
-    box(4, .15, 1, 0, .18, 1.5, plankDk); floor(-2, 1, 2, 2, .3)
-    dock(-2, 2, 2, 31); dock(-8, 31, 8, 34); dock(2, 15.5, 9, 18.5)
-    for (let z = 3; z <= 33; z += 3) for (const x of [-2, 2]) cyl(.17, 2.9, x, -1.6, z, PAL.wood, root, 8)
-    for (const x of [-8, 8]) for (const z of [31, 34]) cyl(.17, 2.9, x, -1.6, z, PAL.wood, root, 8)
-    for (const z of [16, 18.4]) cyl(.17, 2.9, 9, -1.6, z, PAL.wood, root, 8)
-    for (const z of [6, 12, 25]) for (const x of [-1.9, 1.9]) { cyl(.1, .5, x, DY, z, PAL.dark, root, 8) } // bollards
-    // dock rails along the walkway
-    for (const x of [-1.95, 1.95]) { box(.06, .06, 12, x, DY + .95, 8, trim); box(.06, .06, 11, x, DY + .95, 23, trim) }
-    // fuel pumps on the walkway
-    for (const [x, z, col] of [[-1.1, 14, PAL.red], [-1.1, 22, PAL.blue]]) { box(.7, 1.6, .45, x, DY, z, mat(col)); box(.5, .3, .02, x, DY + 1.0, z + .24, mat(0xf3ecd2)); cyl(.03, 1.3, x + .55, DY + .1, z + .1, PAL.black, root, 6); block(x - .35, z - .23, x + .35, z + .23, DY, DY + 1.6) }
-    // hose reel, drums, bait cooler, bench, crates on the dock and apron
-    cyl(.4, .22, 1.2, DY, 11, PAL.dark, root, 14); block(.8, 10.6, 1.6, 11.4, DY, DY + .6)
-    for (const [x, z, col] of [[-3, 1.8, PAL.rust], [-3.7, 2.6, PAL.blue], [-3.2, 3.5, PAL.red], [6, -1, PAL.blue], [6.8, -1.5, PAL.rust]]) { cyl(.3, .85, x, 0, z, col, root, 12); block(x - .3, z - .3, x + .3, z + .3, 0, .85) }
-    box(1.1, .6, .6, 5.8, DY, 17, mat(0xdde6e6)); block(5.2, 16.65, 6.4, 17.35, DY, DY + .6) // bait cooler
-    box(1.8, .08, .4, -5.5, .45, -1.2, plank); box(.08, .45, .4, -6.3, 0, -1.2, PAL.wood); box(.08, .45, .4, -4.7, 0, -1.2, PAL.wood); block(-6.4, -1.4, -4.6, -1, 0, .9) // bench
-    for (const [x, z] of [[6.5, -4], [7.4, -4.6], [6.8, -5.2]]) { box(.7, .5, .6, x, 0, z, plank); block(x - .35, z - .3, x + .35, z + .3, 0, .5) }
-    cyl(1.4, 2.6, 9.5, 0, -9, 0x6f726c, root, 18) ; { const t = cyl(1.4, 2.6, 9.5, 0, -9, 0x6f726c, root, 18); t.rotation.z = Math.PI / 2; t.position.y = 1.7 }
-    block(8, -10.5, 11, -7.5, 0, 3)
-    // skiff tied to the finger
-    { const sh = new T.Shape(); sh.moveTo(-2.3, -.8); sh.lineTo(1.5, -.8); sh.quadraticCurveTo(2.5, -.6, 3.1, 0); sh.quadraticCurveTo(2.5, .6, 1.5, .8); sh.lineTo(-2.3, .8); sh.closePath()
-      const hull = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .6, bevelEnabled: false }), mat(0xcfd6d0, { roughness: .6 })); hull.rotation.x = -Math.PI / 2; hull.position.set(6, -.95, 21.3); hull.rotation.z = 0.05; hull.castShadow = true; root.add(hull)
-      box(1.4, .5, 1.1, 5, -.4, 21.3, mat(PAL.dark)); box(.5, .12, 1.4, 6.6, -.35, 21.3, plank); box(.5, .12, 1.4, 4.2, -.35, 21.3, plank) } // outboard + seats
-    box(.3, .45, .3, 3.6, -.35, 21.3, mat(PAL.black))
-    // lamps (night)
-    lamp(-4.3, 0, 1.2); lamp(0, DY, 32.5)
-    // bank reeds and cypress
-    const reedM = mat(PAL.reed), blade = new T.ConeGeometry(.05, 1.6, 4); const reeds = new T.InstancedMesh(blade, reedM, 900), m4 = new T.Matrix4(); let n = 0
-    for (let i = 0; i < 150; i++) { const x = -110 + Math.random() * 220, z = 7.5 + Math.random() * 3.5 - 1; if (Math.abs(x) < 3 && z > 0) continue; for (let k = 0; k < 6; k++) { m4.compose(new T.Vector3(x + Math.random() * .5, -.1 + .8, z + Math.random() * .5), new T.Quaternion().setFromEuler(new T.Euler((Math.random() - .5) * .3, 0, (Math.random() - .5) * .3)), new T.Vector3(1, .7 + Math.random() * .8, 1)); reeds.setMatrixAt(n++, m4) } }
-    reeds.count = n; reeds.castShadow = true; root.add(reeds)
-    const mossM = mat(0x93a37a)
-    for (const [x, z, h] of [[-22, 7, 12], [24, 6, 10], [-38, 3, 14], [40, 2, 11], [-10, -34, 11], [18, -30, 13]]) { cyl(.9, h, x, -1, z, 0x5a4f3d, root, 8, .45); const cr = new T.Mesh(new T.SphereGeometry(5.5, 10, 6), mossM); cr.scale.y = .42; cr.position.set(x, h - .6, z); cr.castShadow = true; root.add(cr) }
+    // ------------------------------------------------------------------ lights
+    const A = 0xffb168, C = 0xdcebdc, bulb = (x, y, z, d, n, r, k = A) => { P.bulb(x, y, z, .4, y > LY ? roof : up); light(x, y - .7, z, k, d, n, r) }; P.shade(0, LY - .1, 4, .5, up, .32); light(0, 3.2, 4, A, 5, 12, 9); P.shade(1.6, LY - .1, -3, .8, up, .28); light(1.6, 2.9, -3, A, 4, 11, 7); bulb(-4, LY - .1, -3, 2, 6, 5); bulb(-8, LY - .1, -4, 2, 5, 5); P.tube(-11, LY - .12, 4, 'x', 1.5, up); light(-11, 3.4, 4, C, 5, 10, 9); P.tube(-13, LY - .12, -4.6, 'x', 1.2, up); light(-13, 3.4, -4.6, C, 3, 7, 6); light(-14.3, 3, -1.6, 0xb8d8f0, 3, 6, 4); bulb(-11, EV, 4, 3, 8, 8); bulb(-10, EV, -3, 2, 6, 8)
+    for (const z of [-22, -15]) { P.shade(25, B.top + .4, z, 1, roof, .42); light(25, 6, z, C, 6, 15, 13) } bulb(31, B.loft - .1, -8.6, 3, 8, 6); bulb(22, B.top + .3, -8.6, 3, 8, 9)
+    inside(c, X); outside(c, X); waves(c, PLAN)
+    for (const [k, x, z, t, y = FY] of [['way', 0, 12.4, 'Front steps', 0], ['way', -20, 4, 'Loading steps', 0], ['way', 6.85, 7, 'Roof stair', 0], ['way', 25, -.6, 'Boathouse land door', 0], ['way', -31, -1, 'West boardwalk', 0], ['way', 24, 38, 'Dock road', 0], ['goal', .4, -4.6, 'The day book: copy a name'], ['goal', -11.6, -4.8, 'Radio and telescope: who is coming', LY], ['goal', -46, -36.6, 'Hideout: fuel slips under the bunk', 1.75], ['goal', 9, -48.8, 'Skiff: the way out if the road is blocked'], ['view', 0, 3, 'Flat roof: forecourt, wharf and dock', LY], ['view', 33, -20, 'Catwalk: the whole slip', B.loft], ['view', -9, -5, 'Lookout: they see you on the dock', LY], ['cover', -1.6, -22, 'Fuel drums. They burn'], ['cover', 4.5, -7.2, 'Ice chests on the wharf'], ['cover', 25, -17, 'Work boat deck', .8], ['cover', 47, 4, 'Tank yard wall', 0], ['risk', 2.8, -28, 'The one lamp: everyone sees you here'], ['risk', -4.4, 11.8, 'Dock hand on the bench. Talks too much', 0], ['risk', 3, -47.4, 'Reaper on the pump watches the dock']]) c.mark(k, x, y, z, t)
   },
 }

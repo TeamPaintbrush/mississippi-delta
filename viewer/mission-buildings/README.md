@@ -18,6 +18,7 @@ mission-buildings/
     props.js        desks, cells, shelves, gun racks, fences, signs
     main-street.js  the dirt street, back alley and swamp every Main Street building stands on
     build-kit.js    shells, windows, stairs, rails, truss roofs and ground for the larger sites
+    lake.js         a swamp lake: shore, islands, moving water, piers, work boat, skiffs, wildlife
     freight.js      boxcars, tracks, trailers, crate stacks, forklifts, a yard engine
     waves.js        wave plan overlay: starts, routes, cover and triggers
     cars.js         cars from the game's fleet, parked and solid
@@ -48,7 +49,8 @@ mission-buildings/
 | [Laundry yards](bayou-main-street/laundry-yards/README.md) | Bayou Main Street | Built |
 | [Warehouse 41](bayou-main-street/warehouse-41/README.md) | Bayou Main Street | Built |
 | [Freight depot](bayou-main-street/freight-depot/README.md) | Bayou Main Street | Built |
-| Fuel dock office | Town at the Water | Rough draft, made before the shared kit. To be redone |
+| [Fuel dock office](town-at-the-water/fuel-dock-office/README.md) | Town at the Water | Built, with a wave plan |
+| [Swamp lake](town-at-the-water/swamp-lake/README.md) | Town at the Water | Built. The lake the town stands on |
 | Everything else | | Not built |
 
 ## Using the pieces
