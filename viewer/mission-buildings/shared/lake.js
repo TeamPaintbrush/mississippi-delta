@@ -15,8 +15,8 @@ export function lakeKit(c, P, N) {
   const { box, cyl, ball, bar } = c, M = P.M, plank = worldMat('oldwood', 1.4), dyn = (g) => { g.userData.dynamic = true; return g }
   const L = {
     /** The water, the bank and the land round it. outer: how far the land reaches. */
-    lake({ coast, islands = [], y = -.3, outer = 340, grass = worldMat('grass', 6), mud = worldMat('mud', 4) }) {
-      const R = c.root, curve = new T.CatmullRomCurve3(coast.map(p => new T.Vector3(p[0], 0, p[1])), true, 'centripetal'), n = 420; let pts = curve.getSpacedPoints(n).slice(0, n).map(p => [p.x, p.z]); let area = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1] }); if (area < 0) pts = pts.reverse()
+    lake({ coast, islands = [], y = -.3, outer = 340, n = 420, grass = worldMat('grass', 6), mud = worldMat('mud', 4) }) {
+      const R = c.root, curve = new T.CatmullRomCurve3(coast.map(p => new T.Vector3(p[0], 0, p[1])), true, 'centripetal'); let pts = curve.getSpacedPoints(n).slice(0, n).map(p => [p.x, p.z]); let area = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1] }); if (area < 0) pts = pts.reverse()
       const nor = pts.map((p, i) => { const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l] }) // points into the water
       const shape = (list, holes = []) => { const s = new T.Shape(list.map(p => new T.Vector2(p[0], -p[1]))); s.holes = holes.map(h => new T.Path(h.map(p => new T.Vector2(p[0], -p[1])))); return s }, lay = (s, yy, m) => { const g = new T.Mesh(new T.ShapeGeometry(s), m); g.rotation.x = -Math.PI / 2; g.position.y = yy; g.receiveShadow = true; return g }
       R.add(lay(shape([[-outer, -outer], [outer, -outer], [outer, outer], [-outer, outer]], [pts]), 0, grass))

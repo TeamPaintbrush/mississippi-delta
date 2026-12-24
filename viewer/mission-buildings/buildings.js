@@ -9,7 +9,7 @@ const built = path => ({ status: 'built', path })
 export const TOWNS = [
   town('town-at-the-water', 'water', 'Town at the Water', 'Black Bayou Reapers', [
     ['Fuel dock office', 'Read the day book unseen, then get out. Office with an upstairs lookout, boathouse with a loft, long fuel dock, island hideout and three waves', built('town-at-the-water/fuel-dock-office')],
-    ["Constable's post", "This town's sheriff's sub station. One-room post. Honest, bought or scared"], ['Boat repair shed', 'First full shootout. Large lot of old and broken boats as cover'],
+    ["Constable's post", "This town's sheriff's sub station. One-room post. Honest, bought or scared"], ['Boat repair shed', 'First full shootout. Large lot of old and broken boats, open shed over a slip, loft on two sides, two docks and three waves', built('town-at-the-water/boat-repair-shed')],
     ['Closed mill', 'Three floors, a meeting that goes wrong'], ['Cold storage pier', 'Boss site and the ledger'], ['Swamp lake', 'Not a building: the lake the town stands on. Boardwalks, five islands, stilt cabins and a fish camp you can go into', built('town-at-the-water/swamp-lake')]]),
   town('levee-road', 'levee', 'Levee Road', 'Levee Kings', [
     ['Pump house', 'The toll handover'], ['Cotton gin', 'Large indoor fight with a loft'], ['Grain elevator', 'Sniper lane, then a climb'],

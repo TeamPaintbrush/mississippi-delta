@@ -1,6 +1,6 @@
 # Town at the Water: mission buildings
 
-**Status:** Proposal for discussion. Only the cold storage pier is stated elsewhere. The rest are suggestions that fit the [town file](town-at-the-water.md) and the [Reapers](../gangs-and-territory.md). The fuel dock office and the [swamp lake](../../../../viewer/mission-buildings/town-at-the-water/swamp-lake/README.md) the town stands on are built as standalone pages. The rest is not built.
+**Status:** Proposal for discussion. Only the cold storage pier is stated elsewhere. The rest are suggestions that fit the [town file](town-at-the-water.md) and the [Reapers](../gangs-and-territory.md). The fuel dock office, the boat repair shed and the [swamp lake](../../../../viewer/mission-buildings/town-at-the-water/swamp-lake/README.md) the town stands on are built as standalone pages. The rest is not built.
 
 Held by the **Black Bayou Reapers** (Vera Holt), who run a working dock business over a river-smuggling trade. This is where product arrives, so the missions here are about **watching, following and taking something**, more than a single big brawl until the pier at the end.
 
@@ -39,6 +39,8 @@ A one-room post on the back road, next to the little church. The only law in tow
 - **Why here:** this is the place the player can be caught by someone with a badge. It ties into the suspicion rule for the story: who can catch the dirty cop, and where.
 
 ## 3. Boat repair shed
+
+**Built:** [build sheet](../../../../viewer/mission-buildings/town-at-the-water/boat-repair-shed/README.md).
 
 A big open shed over a slip, with hulls on stands, outboards on racks and a crane rail overhead.
 

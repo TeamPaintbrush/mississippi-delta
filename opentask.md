@@ -35,11 +35,12 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [x] Wave plan on the Warehouse 41 page.
 - [ ] Review the Warehouse 41 wave plan, then plan waves for Moss Motor, the Picture House, the laundry yards and the freight depot. The Sheriff's Office has none.
 - [ ] Build the [sheriff's sub stations](docs/world/locations/sheriffs-sub-stations.md): Swamp Crossing, Levee Road, Rest Stops, Memphis, and the constable's post at Town at the Water.
-- [ ] Check frame rate on the freight depot, Warehouse 41, swamp lake and fuel dock pages. They are the heaviest so far.
+- [ ] Check frame rate on the freight depot, Warehouse 41, swamp lake and fuel dock and boat repair shed pages. They are the heaviest so far.
 - [x] Swamp lake for Town at the Water, with its own page and a shared lake kit.
 - [x] Fuel dock office, Town at the Water: full interior level with three waves. Replaces the draft.
 - [ ] Review the swamp lake and the fuel dock office, and list changes.
-- [ ] Boat repair shed: needs a large parking lot full of old and broken boats (asked for on 2026-12-24). The plot is now 600 x 450 ft to fit it.
+- [x] Boat repair shed, Town at the Water: large lot full of old and broken boats, shed, slip, loft, docks and three waves.
+- [ ] Review the boat repair shed and list changes.
 - [ ] Then the constable's post, the closed mill and the cold storage pier. Interiors and waves as on the fuel dock; the constable's post has none unless wanted.
 - [ ] Decide how the six larger Main Street buildings fit the town, since the game's own lots are smaller.
 
