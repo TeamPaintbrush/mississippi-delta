@@ -48,6 +48,8 @@ Already set out in [mission-bases.md](swamp-crossing/mission-bases.md): gas stat
 
 ### 4. Levee Road (Levee Kings, Otis Vale)
 
+Full detail for each building is in [levee-road/mission-buildings.md](levee-road/mission-buildings.md).
+
 | Building | Why it is a mission building | Status |
 | --- | --- | --- |
 | Floodwall garage | The Levee Kings' base against the flood wall. Stolen machinery repainted here | stated |

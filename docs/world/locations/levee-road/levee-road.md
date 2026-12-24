@@ -25,6 +25,10 @@ Spread far apart. 24 structures for discussion.
 | Farm grid | 6 | 3 farmhouses, 3 barns, on straight roads between crop fields (see below) |
 | **Total** | **24** | |
 
+## Mission buildings
+
+Five mission buildings, in play order, are in [mission-buildings.md](mission-buildings.md).
+
 ## Key site: floodwall garage
 
 The Levee Kings' base, built against the flood wall. Stolen machinery is repainted and sold here.
