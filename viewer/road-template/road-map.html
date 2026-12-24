@@ -179,35 +179,37 @@ function planCard(){const ap=areaPlan(),all=sites(),on=all.filter(isOn)
    (on.length>1?'<p><b>Distances</b> <span class="note">(straight line; drive time at 35 / 55 mph)</span></p><table>'+legs+'<tr><td><b>Total</b></td><td class="n"><b>'+mi(tot)+' mi</b></td><td class="n">'+Math.round(tot/1609.344/35*60)+' / '+Math.round(tot/1609.344/55*60)+' min</td></tr></table>':'')+
    '<p class="note">'+on.length+' town'+(on.length==1?'':'s')+' placed, covering '+one+'% of this map.</p><p><button type="button" id="planAdd">Add a town</button> <button type="button" id="planCopy">Copy plan as text</button> <button type="button" id="planClear">Clear this area</button></p></div>'}
 // ---- the six locations as colour zones (UI layout only). Outlines are the Delta Loop map's, spread out and drawn larger.
-const Z=D.zones,ZK='road-map.zones.v1';let zs={};try{zs=JSON.parse(localStorage.getItem(ZK)||'{}')}catch(e){}
+const Z=D.zones,ZK='road-map.zones.v2';let zs={};try{zs=JSON.parse(localStorage.getItem(ZK)||'{}')}catch(e){}
 const zsave=()=>localStorage.setItem(ZK,JSON.stringify(zs))
-const zArea=()=>zs[cur]||(zs[cur]={on:Z.map(z=>z.id),pos:{},spread:100,size:150,subs:true,route:true})
+const zArea=()=>zs[cur]||(zs[cur]={on:Z.map(z=>z.id),pos:{},spread:140,size:100,zs:{},subs:true,route:true})
+const ZDEF={water:180,swamp:170,main:190,levee:165,rest:150,memphis:70} // each zone's starting size in percent, so the towns reach out over the farmland and swamp
+const zk=z=>zArea().size/100*((zArea().zs[z.id]??ZDEF[z.id]??100)/100)
 const zDefault=z=>z.id==='memphis'?[0,-1330]:[(z.c[0]-1300)*1.05*zArea().spread/100,(z.c[1]-850)*1.3*zArea().spread/100]
 const zPos=z=>zArea().pos[z.id]||zDefault(z)
 function zonesSvg(svg){
   const S=G.s,old=svg.querySelector('#zoneslayer');if(old)old.remove()
   if(!document.getElementById('zonesOn').checked)return
-  const a=zArea(),k=a.size/100,P=(z,p)=>(p[0]*k*S)+','+(p[1]*k*S);let h='<g id="zoneslayer">'
+  const a=zArea(),P=(z,p)=>(p[0]*zk(z)*S)+','+(p[1]*zk(z)*S);let h='<g id="zoneslayer">'
   const on=Z.filter(z=>a.on.includes(z.id)),real=on.filter(z=>z.id!=='memphis')
   if(a.route&&on.length>1){h+='<polyline points="'+on.map(z=>{const p=zPos(z);return ((p[0]-G.x0)*S)+','+((p[1]-G.z0)*S)}).join(' ')+'" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="12 8" opacity=".85"/>'}
   for(const z of on){const p=zPos(z),gx=(p[0]-G.x0)*S,gz=(p[1]-G.z0)*S
     h+='<g class="zone" data-id="'+z.id+'" style="cursor:move" transform="translate('+gx+' '+gz+')">'
     for(const e of z.extra)h+='<polygon points="'+e.map(q=>P(z,q)).join(' ')+'" fill="'+z.color+'" fill-opacity=".3" stroke="'+z.color+'" stroke-width="2" stroke-dasharray="6 4"/>'
     h+='<polygon points="'+z.pts.map(q=>P(z,q)).join(' ')+'" fill="'+z.color+'" fill-opacity=".38" stroke="'+z.color+'" stroke-width="3.5" stroke-linejoin="round"/>'
-    if(a.subs)for(const s of z.sub)h+='<polygon points="'+s.pts.map(q=>P(z,q)).join(' ')+'" fill="'+z.color+'" fill-opacity=".18" stroke="'+z.color+'" stroke-width="2" stroke-dasharray="6 4"/><text x="'+(s.pts.reduce((t,q)=>t+q[0],0)/s.pts.length*k*S)+'" y="'+(s.pts.reduce((t,q)=>t+q[1],0)/s.pts.length*k*S)+'" font-size="10" fill="#1d1d14" text-anchor="middle" stroke="#f3ecd2" stroke-width="3" paint-order="stroke">'+esc(s.name.replace(/ \(.*/,''))+'</text>'
+    if(a.subs)for(const s of z.sub)h+='<polygon points="'+s.pts.map(q=>P(z,q)).join(' ')+'" fill="'+z.color+'" fill-opacity=".18" stroke="'+z.color+'" stroke-width="2" stroke-dasharray="6 4"/><text x="'+(s.pts.reduce((t,q)=>t+q[0],0)/s.pts.length*zk(z)*S)+'" y="'+(s.pts.reduce((t,q)=>t+q[1],0)/s.pts.length*zk(z)*S)+'" font-size="10" fill="#1d1d14" text-anchor="middle" stroke="#f3ecd2" stroke-width="3" paint-order="stroke">'+esc(s.name.replace(/ \(.*/,''))+'</text>'
     h+='<circle r="9" fill="'+z.color+'" stroke="#fff" stroke-width="2"/><text y="4" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">'+z.num+'</text>'
     h+='<text y="'+(-14)+'" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle" stroke="'+z.color+'" stroke-width="5" paint-order="stroke" font-family="Georgia,serif">'+esc(z.name)+'</text>'
     h+='<text y="'+(30)+'" font-size="11" fill="#1d1d14" text-anchor="middle" stroke="#f3ecd2" stroke-width="3" paint-order="stroke" font-family="Georgia,serif">'+esc(z.gang)+(z.n?' · '+z.n+' buildings':'')+'</text></g>'}
   svg.insertAdjacentHTML('beforeend',h+'</g>')
 }
 function zonesCard(){const a=zArea(),on=Z.filter(z=>a.on.includes(z.id));let rows='',tot=0
-  for(const z of Z){rows+='<tr><td><input type="checkbox" data-z="'+z.id+'"'+(a.on.includes(z.id)?' checked':'')+'></td><td><span class="chip" style="background:'+z.color+'"></span> <b>'+z.num+'. '+esc(z.name)+'</b><br><span class="note">'+esc(z.gang)+(z.n?' · '+z.n+' buildings':'')+'</span></td></tr>'}
+  for(const z of Z){rows+='<tr><td><input type="checkbox" data-z="'+z.id+'"'+(a.on.includes(z.id)?' checked':'')+'></td><td><span class="chip" style="background:'+z.color+'"></span> <b>'+z.num+'. '+esc(z.name)+'</b><br><span class="note">'+esc(z.gang)+(z.n?' · '+z.n+' buildings':'')+' · size <input class="sz" data-zsz="'+z.id+'" value="'+(a.zs[z.id]??ZDEF[z.id]??100)+'" style="width:46px">%</span></td></tr>'}
   for(let i=1;i<on.length;i++){const p=zPos(on[i-1]),q=zPos(on[i]);tot+=Math.hypot(p[0]-q[0],p[1]-q[1])}
   return '<div class="card"><h3>The six locations</h3><table>'+rows+'</table>'+
-   '<p class="note">Spread <b id="vs">'+a.spread+'</b>%<br><input type="range" min="40" max="160" value="'+a.spread+'" data-zs="spread"></p><p class="note">Zone size <b id="vz">'+a.size+'</b>%<br><input type="range" min="50" max="300" value="'+a.size+'" data-zs="size"></p>'+
+   '<p class="note">Spread <b id="vs">'+a.spread+'</b>%<br><input type="range" min="40" max="160" value="'+a.spread+'" data-zs="spread"></p><p class="note">All zones, size <b id="vz">'+a.size+'</b>%<br><input type="range" min="30" max="250" value="'+a.size+'" data-zs="size"></p>'+
    '<p class="note"><label><input type="checkbox" data-zopt="subs"'+(a.subs?' checked':'')+'> Show the areas inside each location</label><br><label><input type="checkbox" data-zopt="route"'+(a.route?' checked':'')+'> Show the route north (1 to 6)</label></p>'+
    (on.length>1?'<p class="note">Route length, straight-line: <b>'+mi(tot)+' mi</b>, about '+Math.round(tot/1609.344/35*60)+' min at 35 mph.</p>':'')+
-   '<p class="note">Outlines and colours are from the <a href="../../docs/world/maps/delta-loop-map.html">Delta Loop map</a>. Memphis is never reached, so it sits on the top edge.</p><p><button type="button" id="zReset">Reset the layout</button></p></div>'}
+   '<p class="note">Outlines and colours are from the <a href="../../docs/world/maps/delta-loop-map.html">Delta Loop map</a>. Memphis is never reached, so it sits on the top edge.</p><p><button type="button" id="zReset">Reset the layout</button> <span class="note">Each location also has its own size box, so one town can grow without the rest.</span></p></div>'}
 function legend(){return `<div class="card"><b>Legend</b><p class="note"><i class="sw" style="background:#9aa3b5"></i>Highway · <i class="sw" style="background:#b3b6bf"></i>Main road · <i class="sw" style="background:#ebdfb6"></i>Street or lane · <i class="sw" style="background:#7b6f49"></i>Dirt track · <i class="sw" style="background:#8dbcc0"></i>Creek or pool · <i class="sw" style="background:#a3b284"></i>Swamp · <i class="sw" style="background:#e9dfc0;border-color:#4b3f2e"></i>Rail · <span style="color:#a3263a">●</span> Junction · <span style="color:#e8a33a">●</span> Street lamp · <i class="sw" style="background:#6b685e;height:4px"></i>Highway barrier · <i class="sw" style="background:#3f5a3a;height:8px"></i>Cypress · <i class="sw" style="background:#8a7a2e;height:4px"></i>Reeds</p></div>`}
 function render(){
   let h='<b>Areas</b>'
@@ -247,6 +249,7 @@ box.addEventListener('pointerup',()=>{if(zdrag){zsave();zdrag=null;render()}})
 side.addEventListener('input',e=>{const t=e.target;if(!t.dataset.zs)return;const a=zArea();a[t.dataset.zs]=+t.value;document.getElementById(t.dataset.zs==='spread'?'vs':'vz').textContent=t.value;if(t.dataset.zs==='spread')a.pos={};zsave();redraw()})
 side.addEventListener('change',e=>{const t=e.target,a=zArea()
   if(t.dataset.z){const i=a.on.indexOf(t.dataset.z);if(t.checked&&i<0)a.on.push(t.dataset.z);if(!t.checked&&i>=0)a.on.splice(i,1);a.on=Z.map(z=>z.id).filter(id=>a.on.includes(id))}
+  else if(t.dataset.zsz)a.zs[t.dataset.zsz]=Math.max(20,Math.min(800,+t.value||100))
   else if(t.dataset.zopt)a[t.dataset.zopt]=t.checked
   else return
   zsave();render()})
