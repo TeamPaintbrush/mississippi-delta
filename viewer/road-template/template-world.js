@@ -319,7 +319,7 @@ export async function templateWorld(canvas,hud){
     // on the better roads a glancing scrape along a barrier only rubs off a little speed; head-on still stops you
     if(hit)st.v*=better&&head<.75?.992:.82
   }
-  const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')st.view=(st.view+1)%3;if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='Space')e.preventDefault()})
+  const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')st.view=(st.view+1)%3;if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()})
   addEventListener('keyup',e=>keys[e.code]=0)
 
   // time of day
@@ -339,6 +339,8 @@ export async function templateWorld(canvas,hud){
 
   function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
   addEventListener('resize',resize);resize()
+  Object.assign(st,{turn:0,camH:st.h,camY:better?st.y:0,settle:0,lastView:st.view})
+  addEventListener('blur',()=>{for(const k in keys)keys[k]=0})   // no stuck keys after switching windows
   const cam=new T.Vector3(),look=new T.Vector3(),clock=new T.Clock()
   camera.position.set(st.x-Math.cos(st.h)*13,5.5,st.z+Math.sin(st.h)*13)
   let tt=0
@@ -347,12 +349,15 @@ export async function templateWorld(canvas,hud){
     // drive
     const thr=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),str=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)
     const gap=better?better.onRoad(st.x,st.z):nearRoad(st.x,st.z,6),surf=gap<0?1:0,wd=nearWater(st.x,st.z,12),inWater=wd<0&&!surf
-    const vmax=surf?44:inWater?5:15
-    st.v+=(thr>0?(st.v<vmax?15:0):thr<0?(st.v>0?-34:-9):0)*dt
+    const fast=keys.ShiftLeft||keys.ShiftRight,vmax=surf?(fast?56:31.4):inWater?5:15   // 70 mph on the gas alone, 125 with Shift held
+    st.v+=(thr>0?(st.v<vmax?(fast?13:11)-(fast?7.5:6.5)*Math.max(0,st.v)/vmax:0):thr<0?(st.v>0?-34:-9):0)*dt
     if(keys.Space)st.v-=Math.sign(st.v)*Math.min(Math.abs(st.v),36*dt)
     st.v*=Math.exp(-(surf?.06:inWater?1.6:.55)*dt)
-    if(st.v>vmax)st.v-=(st.v-vmax)*Math.min(1,2*dt)
-    st.steer+=(str*Math.max(.12,.55-Math.abs(st.v)*.011)-st.steer)*(1-Math.exp(-9*dt))
+    if(st.v>vmax)st.v-=(st.v-vmax)*Math.min(1,(surf?.8:2)*dt)
+    // Steering: the wheel winds on while a key is held and straightens when let go. The faster you go, the less it turns,
+    // so the sideways pull stays near 1 g (more with the brake held, for tight corners).
+    {const to=str,step=(to===0||Math.sign(to)!==Math.sign(st.turn||to)?5:3.6)*dt;st.turn+=Math.max(-step,Math.min(step,to-st.turn))
+     const grip=keys.Space?15:10.5,most=Math.min(.58,Math.atan(2.8*grip/Math.max(1,st.v*st.v)));st.steer+=(st.turn*most*(.55+.45*Math.abs(st.turn))-st.steer)*(1-Math.exp(-14*dt))}
     st.h+=st.v/2.8*Math.tan(st.steer)*dt
     st.x+=Math.cos(st.h)*st.v*dt;st.z-=Math.sin(st.h)*st.v*dt
     collide();const lim=SIZE/2-60;st.x=Math.max(-lim,Math.min(lim,st.x));st.z=Math.max(-lim,Math.min(lim,st.z))
@@ -370,10 +375,14 @@ export async function templateWorld(canvas,hud){
     head1.target.position.set(st.x+fx*40+px*3,hy,st.z+fz*40+pz*3);head2.target.position.set(st.x+fx*40-px*3,hy,st.z+fz*40-pz*3)
     sun.position.set(st.x-21*3,102,st.z+15*3);sun.target.position.set(st.x,0,st.z)
     // camera: 0 chase, 1 high top-down (like the reference), 2 wide
+    {let d=st.h-st.camH;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;st.camH+=d*(1-Math.exp(-5*dt));st.camY+=((better?st.y:0)-st.camY)*(1-Math.exp(-9*dt))}
+    const cfx=Math.cos(st.camH),cfz=-Math.sin(st.camH)
     const v=st.view,back=[13,5,34][v],up=[5.5,40,60][v],ahead=[8,7,4][v]
-    const base=better?st.y:0,lid=better&&!v?Math.min(better.roof(st.x,st.z,st.y),better.roof(st.x-fx*back,st.z-fz*back,st.y),better.roof(st.x-fx*6,st.z-fz*6,st.y)):1e9
-    cam.set(st.x-fx*back,Math.min(base+up,lid-.5),st.z-fz*back);look.set(st.x+fx*ahead,base,st.z+fz*ahead)
-    if(!st.snapped){camera.position.copy(cam);st.snapped=1}else camera.position.lerp(cam,1-Math.exp(-5*dt));camera.lookAt(look)
+    const base=st.camY,lid=better&&!v?Math.min(better.roof(st.x,st.z,st.y),better.roof(st.x-cfx*back,st.z-cfz*back,st.y),better.roof(st.x-cfx*6,st.z-cfz*6,st.y)):1e9
+    cam.set(st.x-cfx*back,Math.min(base+up,lid-.5),st.z-cfz*back);look.set(st.x+cfx*ahead,base,st.z+cfz*ahead)
+    // the camera rides at a fixed distance and swings round behind the car; only its height and view changes ease in
+    if(!st.snapped||v===st.lastView&&st.settle<=0){const y=camera.position.y;camera.position.copy(cam);if(st.snapped)camera.position.y=y+(cam.y-y)*(1-Math.exp(-12*dt));st.snapped=1}else{if(v!==st.lastView)st.settle=.7;st.settle-=dt;camera.position.lerp(cam,1-Math.exp(-10*dt))}
+    st.lastView=v;camera.lookAt(look)
     if(fixed){camera.position.set(...fixed[0]);camera.lookAt(...fixed[1])}      // &cam=x,y,z&look=x,y,z holds the camera still, for checking a spot
     // rain follows the camera
     if(rainOn){for(let i=0;i<RN;i++){const d=drops[i];d[1]-=38*dt;if(d[1]<0){d[1]=40;d[0]=(rnd()-.5)*90;d[2]=(rnd()-.5)*90}
