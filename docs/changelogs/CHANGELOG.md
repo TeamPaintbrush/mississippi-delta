@@ -4,6 +4,11 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Fixed the first backup officer in the alley chase and motor inn: each of their shots caused an error that skipped the muzzle flash and part of that frame's drawing.
+- Packaged builds never include the unlicensed local sounds. Building on a computer that had them used to put them in `Deputy.zip` and `Town.zip`. The dev server still plays them.
+- Distances on Main Street and the town driving page show in feet instead of metres.
+- Robbery at Delta General starts from the sidewalk again, instead of after walking into the shop.
+- Chapter One browser tests match the current game: a scripted player fights through all five chase stages with key and mouse input, and shop clues are taken at the counter.
 - Built the town of Swamp Crossing on the Delta Row 3D page: the eight finished mission places set off the roads with their own tracks in, about 390 homes, 36 shops and public buildings with parking lots, five farms, crop and hay fields, woods, creek docks, power lines, billboards and night lights. Buildings, trees and parked cars are solid. The middle streets now have sidewalks and parking, and one small road loop under the Sunken quarter is gone. The planning map shows the new positions. You cannot get out and walk inside from this page yet.
 - Delta Row 3D page: four roads that ran across other roads just past the map edge now curve away from them, and carry traffic.
 - Traffic uses all 12 Delta Row interstate ramps (3D page): cars leave the interstate for the frontage roads and join it from them, wait for a gap, let you by, and pull over for the siren on the ramp. Patrol cars no longer appear as civilian traffic.

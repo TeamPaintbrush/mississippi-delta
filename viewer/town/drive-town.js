@@ -1,3 +1,4 @@
+import {feet} from './units.js'
 import {residentFactory} from './residents.js'
 import {crumple} from './crumple.js'
 import {playerMusic} from '../music/player.js'
@@ -243,11 +244,11 @@ export function driveTown(scene,renderer,loadModels){
     el('footer .eyebrow').textContent=(s.lights?'EMERGENCY LIGHTS   /   ':'')+(signal||'DISTRICT ROUTE')
     el('footer strong').textContent=s.timer?s.notice:car.overturned?'Overturned · G for recovery':s.driver?'Driver surrendered · Stop nearby and press E for custody':s.stop?'Brake near the sedan · E for curbside handoff':s.searching?
       'Search last sighting · '+Math.ceil(s.remaining)+' s · '+s.backup.length+' backup':s.target?
-      'Pursuit · '+Math.ceil(distance(car,s.target))+' m · Hold within 11 m for 2 s · '+Math.ceil(s.remaining)+' s · '+s.backup.length+' backup'+(sim.backupCalled()?'':' · B county and state'):
+      'Pursuit · '+feet(distance(car,s.target))+' ft · Hold within 36 ft for 2 s · '+Math.ceil(s.remaining)+' s · '+s.backup.length+' backup'+(sim.backupCalled()?'':' · B county and state'):
       b.ride?'Personal vehicle · Esc to return':s.lights?'E behind brown sedan · Traffic stop':'P pursuit at station · Green dots are parked cars'
     const dest=s.stop||(s.searching?s.lastSeen:s.target)||(!b.ride?{x:-34,z:2}:null)
     const goal=s.stop?'Approach the stopped vehicle':s.searching?'Search last sighting':s.target?'Follow the suspect with lights on':b.ride?'Explore the district':'Sheriff’s office · P to start a pursuit'
-    el('#roadGuide').textContent=goal+(dest?' · '+Math.ceil(distance(car,dest))+' m':'')
+    el('#roadGuide').textContent=goal+(dest?' · '+feet(distance(car,dest))+' ft':'')
     const called=input.consume('objective')
     if(called)el('aside').hidden=el('footer').hidden=!el('aside').hidden
     guide.update(now,goal,called,reduce,camera,dest&&distance(car,dest)>4?dest:null)

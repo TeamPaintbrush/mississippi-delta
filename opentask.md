@@ -86,11 +86,11 @@ Planning first, then work with the Opus model. Everything below is for the road-
 
 The Last Delivery and its connected calls have playable first versions. The work left before calling Chapter One complete is:
 
-1. [ ] Play the full chapter manually with both leads on the target PC. Check every clue, arrest, retry, handoff and all three Reception outcomes, including a save and reload during an unfinished side story.
-2. [ ] Review the five-stage pursuit pacing, escape and recovery paths, tow truck outcomes, and final evidence artwork. Adjust any confusing or broken transitions found in that review.
+1. [ ] Play the full chapter manually with both leads on the target PC. Check every clue, arrest, retry, handoff and all three Reception outcomes, including a save and reload during an unfinished side story. (Automated runs with both leads passed on 2026-12-25, with all three endings. Playing it by hand is still to do.)
+2. [ ] Review the five-stage pursuit pacing, escape and recovery paths, tow truck outcomes, and final evidence artwork. Adjust any confusing or broken transitions found in that review. (Found on 2026-12-25: the five stages share almost the same yard layout, and going down in any stage restarts the chase from stage 1.)
 3. [ ] Review gunfire, dialogue, explosions and music on PC speakers and headphones. Check the indoor combat mix and tune levels where needed.
 4. [ ] Test Chapter One with physical Xbox and PlayStation controllers. Verify the new controls guide against the game, especially combat movement, D-pad commands, aiming, firing and menus.
-5. [ ] Run the packaged Chapter One playthrough and regression checks after any fixes, then verify each officer's save progress and the developer tools separation.
+5. [ ] (Playthrough, regression checks and saves passed 2026-12-25. Developer tools separation still to check.) Run the packaged Chapter One playthrough and regression checks after any fixes, then verify each officer's save progress and the developer tools separation.
 
 Music Studio and the adaptive score have working first versions. Recorded stems, a continuous music clock between arenas and additional gang scoring are saved for a later audio pass. The broader roadmap below remains recorded for work after Chapter One.
 

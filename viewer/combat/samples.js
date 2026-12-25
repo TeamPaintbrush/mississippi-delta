@@ -1,6 +1,7 @@
 // Downloaded effects whose licence is not confirmed, so they stay out of Git.
 // Without the files every call returns false and the built-in tones are used.
-const files=import.meta.glob('./sounds/local/*.{mp3,wav}',{eager:true,query:'?inline',import:'default'})
+// Only the dev server uses them: a packaged build must never carry them.
+const files=import.meta.env?.DEV?import.meta.glob('./sounds/local/*.{mp3,wav}',{eager:true,query:'?inline',import:'default'}):{}
 
 export function samples(audio){
   const clips=new Map()

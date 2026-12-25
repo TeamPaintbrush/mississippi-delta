@@ -92,6 +92,7 @@ with sync_playwright() as pw:
         assert page.evaluate("townStudy.getState().actor")==lead
     page.click('#environment summary')
     page.select_option('#quality','low')
+    if chase or '--follow' in sys.argv:page.select_option('#objectiveMode','minimal')
     page.click('#environment summary')
     if patrol:
         assert page.locator('#unit option').all_text_contents()==[
@@ -132,6 +133,18 @@ with sync_playwright() as pw:
           }finally{input([]);window.walking=false}
         }""",[x,z])
         if patrol:page.evaluate('window.walking=true')
+    def shop(*choices):
+        # Shop doors open straight in. The clues are waiting at the counter.
+        page.keyboard.press('KeyE')
+        page.wait_for_function('townStudy.getState().indoors')
+        walk(0,-.8)
+        page.evaluate('window.walking=true')
+        for choice in choices:action(choice)
+        walk(0,3.75)
+        page.evaluate('window.walking=true')
+        page.keyboard.press('KeyE')
+        page.click('#transfer')
+        page.wait_for_function('!townStudy.getState().indoors')
     if review:
         for officer in ['deputy','investigator']:
             for ending in range(3):
@@ -227,76 +240,109 @@ with sync_playwright() as pw:
         print('West lot, witness, unit response, saved statement, midnight and relief staff passed')
         b.close()
         sys.exit(0)
+    # The chase opens straight into each stretch, so there is no briefing to click through.
+    # A stretch is played by chase_player.js: waves, vehicles, backup and the gate at the end.
+    player=(Path(__file__).parent/'chase_player.js').read_text(encoding='utf-8')
+    player=player[player.index('({ticks'):]
+    def scene_for(leg):
+        page.wait_for_selector(f'#garage[src*="leg={leg}&"]')
+        for _ in range(600):
+            scene=next((f for f in page.frames if 'scene=chase' in f.url and f'leg={leg}&' in f.url),None)
+            if scene and scene.evaluate("document.body?.dataset.ready==='true'&&!!window.combatStudy"):return scene
+            page.wait_for_timeout(100)
+        raise AssertionError(f'Leg {leg} never loaded')
+    def shot(scene,name):
+        scene.evaluate('window.walking=false;tick();window.walking=true')
+        page.screenshot(path=root/f'viewer/town-dist/{name}.jpg',type='jpeg',quality=85)
+    def play(scene,ticks=4000,**how):
+        for _ in range(ticks//100):
+            result=scene.evaluate(player,{'ticks':100,'depot':False,'wait':False,'stop':'',**how})
+            if result:return result
+        raise AssertionError(scene.evaluate("""()=>{const {player:p,foes,chase,police,elapsed}=combatStudy.getState()
+          return JSON.stringify([p.x,p.z,p.hp,p.ammo,p.reserve,elapsed,chase,police.clear,foes.filter(f=>f.hostile).map(f=>[f.mode,f.x,f.z])])}"""))
+    def saved(actor):
+        return page.evaluate("actor=>JSON.parse(localStorage.getItem('delta.shift.v1.'+actor))",actor)
     def follow(chase,actor):
-        for leg,order in enumerate([[],[0,1],[0],[0,1],[0,2,1]]):
-            page.wait_for_selector(f'#garage[src*="leg={leg}"]')
+        leg,downs,render=0,0,'--render' in sys.argv
+        first=True
+        while leg<5:
+            scene=scene_for(leg)
             frame=page.frame_locator('#garage')
-            if leg==0:frame.locator('#objectiveMode').select_option('minimal')
-            frame.locator('#begin:enabled').click()
-            scene=next(f for f in page.frames if 'scene=chase' in f.url)
-            print('Leg',leg,flush=True)
-            assert frame.locator('#objectiveMode').input_value()=='minimal'
-            assert scene.evaluate("getComputedStyle(document.querySelector('#fightGuide')).opacity==='0'")
-            page.keyboard.press('Tab')
-            if '--render' in sys.argv:
-                scene.evaluate('window.walking=false;tick();window.walking=true')
-                page.screenshot(path=root/f'viewer/town-dist/chase-{leg}.jpg')
-            else:scene.evaluate('tick()')
-            assert scene.evaluate("getComputedStyle(document.querySelector('#fightGuide')).opacity==='1'&&!combatStudy.getState().paused")
-            if '--timeout' in sys.argv:
-                scene.evaluate('tick(1300)')
-                assert scene.evaluate('combatStudy.getState().result')=='Trail lost'
-                frame.locator('#begin').click()
-                page.wait_for_selector('#garage',state='detached')
-                assert page.evaluate("JSON.parse(localStorage.getItem('delta.shift.v1.deputy')).chase.lost")
-                action()
-                page.wait_for_function('townStudy.getState().indoors')
-                assert not errors,errors
-                print('Lost trail to reception passed')
-                sys.exit()
-            if leg==1 and '--down' in sys.argv:
-                scene.evaluate('tick(660)')
-                assert scene.evaluate('combatStudy.getState().result')=='Officer down'
-                frame.locator('#begin').click()
-                page.wait_for_selector('#garage[src*="leg=0"]')
-                frame.locator('#begin:enabled').click()
-                retry=next(f for f in page.frames if 'scene=chase' in f.url)
+            assert scene.evaluate("document.querySelector('#introFight').hidden&&!combatStudy.getState().paused")
+            if first:
+                assert scene.evaluate("document.querySelector('#objectiveMode').value")=='minimal'
+                scene.evaluate('tick()')
+                assert scene.evaluate("getComputedStyle(document.querySelector('#fightGuide')).opacity==='0'")
+                page.keyboard.press('Tab')
+                scene.evaluate('tick()')
+                assert scene.evaluate("getComputedStyle(document.querySelector('#fightGuide')).opacity==='1'")
+                first=False
+            if '--down' in sys.argv:
+                # Standing still in the open puts the officer down.
+                assert play(scene,wait=True)=='Officer down'
+                scene.evaluate('tick(22)')
+                more=frame.locator('.exitChoice').filter(has_text='Call for more backup')
+                assert more.count()==downs
+                if not downs:
+                    downs=1
+                    frame.locator('#begin').click()
+                    page.wait_for_selector('#garage[src*="downs=1"]')
+                    continue
+                more.click()
+                page.wait_for_selector('#garage[src*="help=1"]')
+                retry=scene_for(0)
                 page.keyboard.press('Escape')
                 retry.evaluate('tick()')
-                frame.locator('.exitChoice').click()
+                frame.locator('.exitChoice').filter(has_text='Break off').click()
                 page.wait_for_selector('#garage',state='detached')
-                saved=page.evaluate("JSON.parse(localStorage.getItem('delta.shift.v1.deputy'))")
-                assert saved['chase']['lost'] and not saved['chase']['legs']
-                assert saved['step']==4 and saved['rescue'][2]=='Escaped'
+                data=saved(actor)
+                assert data['chase']['lost'] and not data['chase']['legs']
+                assert data['step']==4 and data['rescue'][2]=='Escaped'
                 assert not errors,errors
-                print('Officer down, retry and withdrawal passed')
+                print('Officer down, retry, extra backup and withdrawal passed')
                 sys.exit()
-            if leg==2:scene.evaluate('tick(56)')
-            for i in order:
-                point=scene.evaluate(f'combatStudy.getState().foes[{i}].screen')
-                page.mouse.move(point['x'],point['y'])
-                page.keyboard.press('x')
-                scene.evaluate('tick(24)')
+            if render and play(scene,depot=chase=='depot',stop='fight')=='fight':shot(scene,f'chase-{leg}')
+            result=play(scene,depot=chase=='depot',stop='clear')
+            if result=='clear':
+                if render:shot(scene,f'chase-{leg}-clear')
+                if '--timeout' in sys.argv:
+                    # The runner's lead only grows once the last wave is down.
+                    assert play(scene,wait=True)=='Trail lost'
+                    scene.evaluate('tick(22)')
+                    frame.locator('#begin').click()
+                    page.wait_for_selector('#garage',state='detached')
+                    assert saved(actor)['chase']['lost']
+                    action()
+                    page.wait_for_function('townStudy.getState().indoors')
+                    assert not errors,errors
+                    print('Lost trail to reception passed')
+                    sys.exit()
+                result=play(scene,depot=chase=='depot')
+            stats=scene.evaluate("()=>{const s=combatStudy.getState();return [Math.round(s.elapsed),Math.round(s.player.hp),s.foes.length]}")
+            print('Leg',leg,result,'seconds/health/gunmen',stats,flush=True)
+            if result=='Officer down':
+                # Going down starts the chase again; the second time offers more officers.
+                downs+=1
+                assert downs<12,'The chase could not be finished'
+                scene.evaluate('tick(22)')
+                more=frame.locator('.exitChoice').filter(has_text='Call for more backup')
+                target=more if more.count() else frame.locator('#begin')
+                target.click()
+                page.wait_for_selector(f'#garage[src*="downs={downs}"]')
+                leg=0
+                continue
+            assert result=='Street secured',result
             if leg==4:
-                page.keyboard.press('Enter')
-            else:
-                scene.evaluate("""depot=>{
-                  const key=(code,on)=>window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code}))
-                  for(let i=0;i<160&&!combatStudy.getState().result;i++){
-                    const {x}=combatStudy.getState().player
-                    key(depot?'KeyS':'KeyW',true)
-                    key('KeyD',x<-.3)
-                    key('KeyA',x>.3)
-                    tick()
-                  }
-                }""",chase=='depot')
-            scene.evaluate('tick(22)')
-            assert scene.evaluate('combatStudy.getState().result')=='Street secured',scene.evaluate('''()=>{const {player,foes,chase,result}=combatStudy.getState();return [player.x,player.z,chase,result,foes.map(f=>[f.outcome,f.morale,f.x,f.z])]}''')
-            frame.locator('#begin').click()
+                scene.evaluate('tick(22)')
+                assert frame.locator('#fightTitle').inner_text()=='Action Report'
+                if render:shot(scene,'chase-report')
+                frame.locator('#begin').click()
+            else:scene.evaluate('try{tick(22)}catch{}')
+            leg+=1
         page.wait_for_selector('#garage',state='detached')
-        assert page.evaluate("actor=>JSON.parse(localStorage.getItem('delta.shift.v1.'+actor)).chase.legs.length===5",actor)
+        assert len(saved(actor)['chase']['legs'])==5
         assert not errors,errors
-        print(chase,'pursuit passed',flush=True)
+        print(chase,'pursuit passed after',downs,'retries',flush=True)
     if chase:
         action()
         follow(chase,'deputy')
@@ -325,7 +371,7 @@ with sync_playwright() as pw:
         walk(20,-6.66)
         action()
         walk(3,-6.66)
-        action()
+        shop(0)
         page.keyboard.press('Escape')
         page.click('#pausePanel nav button:nth-child(2)')
         tow=page.locator('#caseSheet article').filter(has_text='The Missing Tow Truck')
@@ -380,16 +426,14 @@ with sync_playwright() as pw:
         print('Plate check and diner lane passed',flush=True)
         track('Disturbance at Magnolia Diner')
         walk(3,-6.66)
-        action()
-        action()
-        action(1)
+        shop(0,0,1)
         page.keyboard.press('r')
         page.click('#decisions button')
         track('Robbery at Delta General')
         walk(-14,-6.66)
         action()
         clear('robbery')
-        action()
+        shop(0)
         page.keyboard.press('r')
         page.click('#decisions button')
         assert page.evaluate('townStudy.getState().records.robbery.length===3')
@@ -631,7 +675,7 @@ with sync_playwright() as pw:
         page.locator('#caseSheet article').filter(has_text='The Porch Light').get_by_role('button',name='Track lead').click()
         walk(-30,-6.66)
         walk(-14,-6.66)
-        action(1)
+        shop(1)
         walk(20,-6.66)
         walk(20,12.1)
         action()

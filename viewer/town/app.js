@@ -36,6 +36,7 @@ import {region} from './landing.js'
 import {makeWorld} from './world.js'
 import {makeWeather} from './weather.js'
 import {legs} from './pursuit.js'
+import {feet} from './units.js'
 import {KeyboardInput} from './input.js'
 import {makeShop} from './shops.js'
 import {MOTEL_GATE} from './parcels.js'
@@ -102,7 +103,7 @@ function toggleCar(){
     survey=false
     $('survey').textContent='Survey the block'
     announce('W / S drive · A / D steer · Space brake · L lights and siren · V exit')
-  }else announce('Cruiser · '+Math.ceil(Math.hypot(player.x-cruiser.x,player.z-cruiser.z))+' m away')
+  }else announce('Cruiser · '+feet(Math.hypot(player.x-cruiser.x,player.z-cruiser.z))+' ft away')
   input.clear()
 }
 function radioPanel(title,text,options){
@@ -342,7 +343,7 @@ function briefing(){
   const {tracked,job,porch}=cases
   if(cases.transporting){
     hudTitle.textContent='Moss 41 · '+cases.records.tow[3].details.condition
-    objective.textContent=Math.abs(cruiser.x-20)<=4&&Math.abs(cruiser.z)<7?'Stop · V deliver · R handoff':'Return to Moss Motor · '+Math.ceil(Math.hypot(cruiser.x-20,cruiser.z))+' m · R handoff'
+    objective.textContent=Math.abs(cruiser.x-20)<=4&&Math.abs(cruiser.z)<7?'Stop · V deliver · R handoff':'Return to Moss Motor · '+feet(Math.hypot(cruiser.x-20,cruiser.z))+' ft · R handoff'
     waypoint.visible=false
     return
   }
@@ -354,7 +355,7 @@ function briefing(){
     const goal=indoors&&(building!==0||call.stage<9||call.stage>=12)?'Exit to Main Street':call.stage===8?(driving?(escort.nearOffice()?'Stop · V to exit':Math.hypot(cruiser.x-target.x,cruiser.z-target.z)<4?'Align in bay · leave door clear':'Drive to west intake or station curb'):escort.nearOffice()?'Remove passenger':'V · Drive cruiser to station'):
       call.stage>=9&&call.stage<=11&&!indoors?(target===intakeDoor?'Enter secure intake':'Enter sheriff’s office'):call.goal
     const distance=Math.hypot(target.x-player.x,target.z-player.z)
-    objective.textContent=!cases.bags.fuel&&driving?'I · Request fuel':goal+' · '+(target===nearest?'E':Math.ceil(distance)+' m')
+    objective.textContent=!cases.bags.fuel&&driving?'I · Request fuel':goal+' · '+(target===nearest?'E':feet(distance)+' ft')
     const label=call.title+' · '+call.people.length+(call.backup?' · Backup':'')
     if(hudTitle.textContent!==label)hudTitle.textContent=label
     const parent=indoors?room.scene:scene
@@ -389,7 +390,7 @@ function briefing(){
   bearing.hidden=false
   bearing.classList.toggle('navigate',target!==nearest)
   bearing.style.setProperty('--angle',direction+'rad')
-  bearing.textContent=target===nearest?'Press E to interact':Math.ceil(distance)+' m'+(driving?' · V to exit':'')
+  bearing.textContent=target===nearest?'Press E to interact':feet(distance)+' ft'+(driving?' · V to exit':'')
   const goal=counter?'Check the counter':here?beat.goal:indoors?'Exit to Main Street':'Enter the sheriff’s office'
   objective.textContent=goal
   const parent=indoors?room.scene:scene
@@ -538,7 +539,9 @@ function describe(place){
     return announce(cases.call.goal)
   }
   // Shop doors let you straight in. The clues and jobs are waiting at the counter.
-  if(!indoors&&[1,2].includes(world.places.indexOf(place)))return changeArea(true,world.places.indexOf(place))
+  // The robbery is the exception: it is staged from the sidewalk, before anyone goes in.
+  const holdup=cases.records.robbery?.length===0&&sites.target('robbery')?.place===place
+  if(!indoors&&!holdup&&[1,2].includes(world.places.indexOf(place)))return changeArea(true,world.places.indexOf(place))
   const choices=$('decisions')
   choices.replaceChildren()
   $('placeTitle').textContent=place.title
@@ -563,6 +566,7 @@ function describe(place){
   const porchHere=!station&&porch.current?.place===stop
   const at=station?null:indoors?world.places[stop]:place
   const matches=Object.keys(cases.records).filter(id=>at&&sites.target(id)?.place===at)
+  if(!indoors&&holdup)return activity('robbery')
   if(matches.includes(cases.tracked))return activity(cases.tracked)
   if(matches.length&&!mainHere&&!porchHere)return activity(matches[0])
   if(porchHere&&(!mainHere||cases.tracked==='porch')){

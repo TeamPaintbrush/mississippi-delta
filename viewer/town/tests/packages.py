@@ -21,7 +21,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('requestfailed', lambda request: errors.append(request.url[:100]))
     base = 'http://localhost:3456/'
-    files = {base + str(path.relative_to(temp)): path for path in Path(temp).glob('*/*.html')}
+    files = {base + path.relative_to(temp).as_posix(): path for path in Path(temp).glob('*/*.html')}
 
     def serve(route):
         file = files.get(route.request.url.split('?')[0])

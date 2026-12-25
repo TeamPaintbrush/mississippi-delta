@@ -55,7 +55,7 @@ The town build embeds eight MP3 takes via Vite. Check [provenance](../../viewer/
 | Garage entrances | `python3 viewer/town/tests/mission.py --entrances` checks both starting positions with and without advance backup. |
 | Reception review | `python3 viewer/town/tests/mission.py --review` seeds the return trip for both officers, cancels and confirms each ending, reloads the notebook and checks a radio handoff. Use `--deputy --ending=2` separately to start from Play as the deputy. |
 | Packaged Chapter One | `python3 viewer/town/tests/mission.py --follow --ending=0` runs Play through the alley pursuit and Reception. Use `--ending=1` or `--ending=2` for the other decisions. |
-| Pursuit checkpoints | `python3 viewer/town/tests/mission.py --chase=depot` starts after rescue. Routes are `alley`, `depot` and `contain`. Add `--render` for screenshots. Use `--chase=alley --timeout` for trail loss or `--chase=alley --down` for officer down, restart and withdrawal. |
+| Pursuit checkpoints | `python3 viewer/town/tests/mission.py --chase=depot` starts after rescue. Routes are `alley`, `depot` and `contain`. Add `--render` for screenshots. Use `--chase=alley --timeout` for trail loss or `--chase=alley --down` for officer down, restart and withdrawal. `chase_player.js` plays each stage with key and mouse input. |
 | Tow return | `python3 viewer/town/tests/mission.py --drive` drives the wrecker. `--activities` covers dispatch recovery. |
 | Build | `npm --prefix viewer run build` and `build:town` |
 

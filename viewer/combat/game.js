@@ -723,7 +723,7 @@ export async function combat(scene,renderer,makeWorld,loadModels){
       const heard=theirs&&effectsAudio.play(theirs.sound,.9/(1+.07*Math.hypot(event.a.x-player.x,event.a.z-player.z)))
       if(heard&&theirs.pump)effectsAudio.play('pump',.6,.45)
       if(!heard)shots.play(own?player.gun.name:null,event.a,player,own?player.gun.pitch:.78)
-      effects.emit((helpers[game.state.support.indexOf(event.a)]??models[units.indexOf(event.a)]).muzzle,event.path,own,stage)
+      effects.emit((event.a===game.state.police.partner?partner:helpers[game.state.support.indexOf(event.a)]??models[units.indexOf(event.a)]).muzzle,event.path,own,stage)
       deflections+=event.path.length-1
       if(allowShake)shake=Math.max(shake,own?.085*player.gun.impulse:event.end.hit?.17:.026)
     }
