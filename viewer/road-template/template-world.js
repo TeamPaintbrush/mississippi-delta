@@ -31,6 +31,10 @@ function roadTexture(kind,renderer){
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping
   t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t
 }
+function smokeTexture(){
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32)
+  r.addColorStop(0,'rgba(255,255,255,.8)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)
+}
 function glowTexture(){
   const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d')
   const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,205,120,1)');r.addColorStop(.35,'rgba(255,170,70,.35)');r.addColorStop(1,'rgba(255,150,50,0)')
@@ -309,17 +313,29 @@ export async function templateWorld(canvas,hud){
   const three=k=>(q.get(k)||'').split(',').map(Number),fixed=q.get('cam')&&q.get('look')?[three('cam'),three('look')]:null
   if(fixed){for(const b of document.querySelectorAll('.box'))b.style.display='none';st.x=fixed[1][0];st.z=fixed[1][2]}
   const OB2=new Map();for(const [x,z] of barrierPts){const k=okey(Math.floor(x/ocell),Math.floor(z/ocell));(OB2.get(k)||OB2.set(k,[]).get(k)).push([x,z,.55])}
-  function collide(){
-    let hit=0,head=0,fx=Math.cos(st.h),fz=-Math.sin(st.h)
+  // Hits. The car is three circles; the hardest contact each step decides what happens.
+  function collide(dt){
+    const fx=Math.cos(st.h),fz=-Math.sin(st.h);let best=null,closing=.3
     for(const o of [-1.5,0,1.5]){
       let cx=st.x+fx*o,cz=st.z+fz*o
       for(let i=Math.floor((cx-4)/ocell);i<=Math.floor((cx+4)/ocell);i++)for(let j=Math.floor((cz-4)/ocell);j<=Math.floor((cz+4)/ocell);j++)
-        for(const [ox,oz,r,y0,y1] of [...(OB.get(okey(i,j))||[]),...(barrierOn?OB2.get(okey(i,j))||[]:[]),...(OBY.get(okey(i,j))||[]),...(i===Math.floor(cx/ocell)&&j===Math.floor(cz/ocell)?cars:[])]){if(y1!==undefined&&(st.y>y1-.1||st.y+1.4<y0))continue;const dx=cx-ox,dz=cz-oz,d=Math.hypot(dx,dz),m=r+1.05
-          if(d<m&&d>1e-4){const p=m-d;st.x+=dx/d*p;st.z+=dz/d*p;cx+=dx/d*p;cz+=dz/d*p;hit=1;head=Math.max(head,-(dx*fx+dz*fz)/d*Math.sign(st.v||1))}}}
-    // on the better roads a glancing scrape along a barrier only rubs off a little speed; head-on still stops you
-    if(hit)st.v*=better&&head<.75?.992:.82
+        for(const [ox,oz,r,y0,y1,ref] of [...(OB.get(okey(i,j))||[]),...(barrierOn?OB2.get(okey(i,j))||[]:[]),...(OBY.get(okey(i,j))||[]),...(i===Math.floor(cx/ocell)&&j===Math.floor(cz/ocell)?cars:[])]){if(y1!==undefined&&(st.y>y1-.1||st.y+1.4<y0))continue;const dx=cx-ox,dz=cz-oz,d=Math.hypot(dx,dz),m=r+1.05
+          if(d<m&&d>1e-4){const p=m-d,nx=dx/d,nz=dz/d;st.x+=nx*p;st.z+=nz*p;cx+=nx*p;cz+=nz*p;st.touch=0
+            const c=-((fx*st.v-(ref?.vx||0))*nx+(fz*st.v-(ref?.vz||0))*nz);if(c>closing){closing=c;best={nx,nz,ref,o}}}}}
+    if(!best)return
+    const {nx,nz,ref,o}=best,face=nx*fx+nz*fz,yaw=-Math.sin(st.h)*nx-Math.cos(st.h)*nz,push=Math.max(-1.7,Math.min(1.7,Math.sign(o)*yaw*closing*.07))
+    if(ref){better.crash(ref.v,nx,nz,closing,ref.o);st.v+=closing*.5*face;st.spin+=push;bump(closing)}      // another car: both take the hit
+    else if(Math.abs(face)>.6){bump(closing);st.v*=closing>3?-.18:0;st.spin+=push*.6}                        // square on: bounce back
+    else{if(closing>4&&st.scrape>.4)bump(closing*.6);st.scrape=0;st.v*=Math.exp(-(.5+2.5*Math.abs(face))*dt);st.h+=yaw*2.6*dt}   // glancing: rub along and straighten up
   }
-  const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')st.view=(st.view+1)%3;if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()})
+  function bump(c){if(c<2)return;st.shake=Math.max(st.shake,Math.min(1,c/16));st.damage=Math.min(100,st.damage+Math.max(0,c-4)*1.6);hud.damage?.(Math.round(st.damage))}
+  // F puts the car back on the road where it last drove cleanly. Press again within three seconds to go further back.
+  const trail=[]
+  function rescue(){
+    if(tt-st.rescued>3)st.back=1;else st.back+=2
+    const p=trail[Math.max(0,trail.length-1-st.back)]||{...home};Object.assign(st,p,{v:0,turn:0,steer:0,spin:0,fall:0,shake:0,damage:0,rescued:tt,camH:p.h,camY:better?p.y:0,snapped:0});hud.damage?.(0)
+  }
+  const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')st.view=(st.view+1)%3;if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='KeyF'&&!e.repeat)rescue();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()})
   addEventListener('keyup',e=>keys[e.code]=0)
 
   // time of day
@@ -330,7 +346,7 @@ export async function templateWorld(canvas,hud){
   const ORDER=['golden hour','dusk','night']
   let timeName='golden hour',rainOn=0,nightK=0
   function cycleTime(){setTime(ORDER[(ORDER.indexOf(timeName)+1)%3])}
-  function setTime(n){if(!TIMES[n])n='golden hour';timeName=n;const t=TIMES[n];scene.background=new T.Color(t.sky);scene.fog=new T.FogExp2(t.fogc,(t.fog+(rainOn?.0008:0))*(fixed?.2:1))
+  function setTime(n){if(!TIMES[n])n='golden hour';timeName=n;const t=TIMES[n];scene.background=new T.Color(t.sky);scene.fog=new T.FogExp2(t.fogc,(t.fog+(rainOn?.0008:0))*(fixed?.2:1));st.fog=scene.fog.density
     hemi.intensity=t.hemi;hemi.color.setHex(t.hc);hemi.groundColor.setHex(t.hg);sun.intensity=t.sun;sun.color.setHex(t.sc)
     poolMat.opacity=.8*t.lamp;head.material.color.setHex(t.lamp>.3?0xffd9a0:0x8f8672)
     renderer.toneMappingExposure=t.exp;nightK=t.night;fmat.opacity=n==='golden hour'?0:.9;hud.time(n)}
@@ -339,28 +355,36 @@ export async function templateWorld(canvas,hud){
 
   function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
   addEventListener('resize',resize);resize()
-  Object.assign(st,{turn:0,camH:st.h,camY:better?st.y:0,settle:0,lastView:st.view})
+  const home={x:st.x,z:st.z,h:st.h,y:st.y}
+  Object.assign(st,{spin:0,shake:0,damage:0,touch:9,scrape:9,rescued:-9,back:1,quick:0,turn:0,camH:st.h,camY:better?st.y:0,settle:0,lastView:st.view})
   addEventListener('blur',()=>{for(const k in keys)keys[k]=0})   // no stuck keys after switching windows
   const cam=new T.Vector3(),look=new T.Vector3(),clock=new T.Clock()
   camera.position.set(st.x-Math.cos(st.h)*13,5.5,st.z+Math.sin(st.h)*13)
-  let tt=0
+  let tt=0,crumb=0
+  // smoke from the hood once the car is badly knocked about
+  const puffs=Array.from({length:12},(_,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:smokeTexture(),color:0x55524d,transparent:true,depthWrite:false,opacity:0}));s.userData.t=i/12;s.visible=false;scene.add(s);return s})
   renderer.setAnimationLoop(()=>{
     const dt=Math.min(clock.getDelta(),.05);tt+=dt
     // drive
     const thr=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),str=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)
     const gap=better?better.onRoad(st.x,st.z):nearRoad(st.x,st.z,6),surf=gap<0?1:0,wd=nearWater(st.x,st.z,12),inWater=wd<0&&!surf
-    const fast=keys.ShiftLeft||keys.ShiftRight,vmax=surf?(fast?56:31.4):inWater?5:15   // 70 mph on the gas alone, 125 with Shift held
-    st.v+=(thr>0?(st.v<vmax?(fast?13:11)-(fast?7.5:6.5)*Math.max(0,st.v)/vmax:0):thr<0?(st.v>0?-34:-9):0)*dt
-    if(keys.Space)st.v-=Math.sign(st.v)*Math.min(Math.abs(st.v),36*dt)
+    const fast=keys.ShiftLeft||keys.ShiftRight,hurt=1-.3*Math.max(0,st.damage-50)/50,vmax=(surf?(fast?56:31.4):inWater?5:15)*hurt   // 70 mph on the gas alone, 125 with Shift held
+    // what the tires can hold: dry road, wet road, grass
+    const hold=(surf?1:.7)*(rainOn?.66:1)
+    st.v+=(thr>0?(st.v<vmax?((fast?13:11)-(fast?7.5:6.5)*Math.max(0,st.v)/vmax)*(rainOn?.85:1):0):thr<0?(st.v>0?-Math.min(st.v/dt,10.5*hold):st.v>-12?-6:0):0)*dt
+    if(keys.Space)st.v-=Math.sign(st.v)*Math.min(Math.abs(st.v),(thr<0&&st.v>0?3.5:14)*hold*dt)
     st.v*=Math.exp(-(surf?.06:inWater?1.6:.55)*dt)
     if(st.v>vmax)st.v-=(st.v-vmax)*Math.min(1,(surf?.8:2)*dt)
     // Steering: the wheel winds on while a key is held and straightens when let go. The faster you go, the less it turns,
     // so the sideways pull stays near 1 g (more with the brake held, for tight corners).
     {const to=str,step=(to===0||Math.sign(to)!==Math.sign(st.turn||to)?5:3.6)*dt;st.turn+=Math.max(-step,Math.min(step,to-st.turn))
-     const grip=keys.Space?15:10.5,most=Math.min(.58,Math.atan(2.8*grip/Math.max(1,st.v*st.v)));st.steer+=(st.turn*most*(.55+.45*Math.abs(st.turn))-st.steer)*(1-Math.exp(-14*dt))}
+     const grip=(keys.Space?15:10.5)*hold,most=Math.min(.58,Math.atan(2.8*grip/Math.max(1,st.v*st.v)));st.steer+=(st.turn*most*(.55+.45*Math.abs(st.turn))-st.steer)*(1-Math.exp(-14*dt))}
     st.h+=st.v/2.8*Math.tan(st.steer)*dt
-    st.x+=Math.cos(st.h)*st.v*dt;st.z-=Math.sin(st.h)*st.v*dt
-    collide();const lim=SIZE/2-60;st.x=Math.max(-lim,Math.min(lim,st.x));st.z=Math.max(-lim,Math.min(lim,st.z))
+    st.h+=st.spin*dt;st.spin*=Math.exp(-3*dt);st.shake*=Math.exp(-4.5*dt);st.touch+=dt;st.scrape+=dt
+    // move in short steps, so nothing solid can be jumped over at speed
+    for(let n=Math.max(1,Math.ceil(Math.abs(st.v)*dt/.6)),k=0;k<n;k++){st.x+=Math.cos(st.h)*st.v*dt/n;st.z-=Math.sin(st.h)*st.v*dt/n;collide(dt/n)}
+    if((crumb+=dt)>.5&&surf&&st.touch>1&&Math.abs(st.v)>3&&Math.abs(st.spin)<.1){crumb=0;trail.push({x:st.x,z:st.z,h:st.h,y:st.y});if(trail.length>60)trail.shift()}
+    const lim=SIZE/2-60;st.x=Math.max(-lim,Math.min(lim,st.x));st.z=Math.max(-lim,Math.min(lim,st.z))
     if(better){better.tick(tt,dt,st,nightK);cars=better.moving()
       // stand on whatever is underfoot: road, bridge, bank or grass. Drop off an edge and you fall.
       const g=inWater&&!surf?-.05:better.ground(st.x,st.z,st.y);if(g<st.y-.35){st.fall+=20*dt;st.y=Math.max(g,st.y-st.fall*dt)}else{st.fall=0;st.y+=(g-st.y)*(1-Math.exp(-35*dt))}
@@ -376,13 +400,18 @@ export async function templateWorld(canvas,hud){
     sun.position.set(st.x-21*3,102,st.z+15*3);sun.target.position.set(st.x,0,st.z)
     // camera: 0 chase, 1 high top-down (like the reference), 2 wide
     {let d=st.h-st.camH;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;st.camH+=d*(1-Math.exp(-5*dt));st.camY+=((better?st.y:0)-st.camY)*(1-Math.exp(-9*dt))}
-    const cfx=Math.cos(st.camH),cfz=-Math.sin(st.camH)
-    const v=st.view,back=[13,5,34][v],up=[5.5,40,60][v],ahead=[8,7,4][v]
+    const cfx=Math.cos(st.camH),cfz=-Math.sin(st.camH),ease3=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)}
+    const v=st.view,rush=ease3((Math.abs(st.v)-18)/36)
+    st.quick+=(rush-st.quick)*(1-Math.exp(-2.5*dt))      // at speed the camera drops back, looks further ahead and the haze thins
+    const K=st.quick,back=[13+3.5*K,5+4*K,34][v],up=[5.5+1.2*K,40+16*K,60][v],ahead=[8+16*K,7+20*K,4+16*K][v]
+    if(!fixed)scene.fog.density=st.fog*(1-.45*K);{const f=55+9*K;if(Math.abs(camera.fov-f)>.02){camera.fov=f;camera.updateProjectionMatrix()}}
     const base=st.camY,lid=better&&!v?Math.min(better.roof(st.x,st.z,st.y),better.roof(st.x-cfx*back,st.z-cfz*back,st.y),better.roof(st.x-cfx*6,st.z-cfz*6,st.y)):1e9
     cam.set(st.x-cfx*back,Math.min(base+up,lid-.5),st.z-cfz*back);look.set(st.x+cfx*ahead,base,st.z+cfz*ahead)
     // the camera rides at a fixed distance and swings round behind the car; only its height and view changes ease in
     if(!st.snapped||v===st.lastView&&st.settle<=0){const y=camera.position.y;camera.position.copy(cam);if(st.snapped)camera.position.y=y+(cam.y-y)*(1-Math.exp(-12*dt));st.snapped=1}else{if(v!==st.lastView)st.settle=.7;st.settle-=dt;camera.position.lerp(cam,1-Math.exp(-10*dt))}
     st.lastView=v;camera.lookAt(look)
+    if(st.shake>.01){const a=st.shake*st.shake,w=tt*47;camera.position.x+=Math.sin(w)*a*.45;camera.position.y+=Math.sin(w*1.3+1)*a*.35;camera.rotation.z+=Math.sin(w*.9+2)*a*.035}
+    for(const s of puffs){s.visible=st.damage>55;if(!s.visible)continue;const u=s.userData;u.t+=dt*.7;if(u.t>1){u.t%=1;u.x=st.x+fx*1.7+(rnd()-.5)*.6;u.z=st.z+fz*1.7+(rnd()-.5)*.6;u.y=st.y+1}if(u.x===undefined){s.visible=false;continue}s.position.set(u.x,u.y+.4+u.t*3.6,u.z);s.scale.setScalar(1+u.t*3);s.material.opacity=(1-u.t)*Math.min(.9,(st.damage-35)/50)}
     if(fixed){camera.position.set(...fixed[0]);camera.lookAt(...fixed[1])}      // &cam=x,y,z&look=x,y,z holds the camera still, for checking a spot
     // rain follows the camera
     if(rainOn){for(let i=0;i<RN;i++){const d=drops[i];d[1]-=38*dt;if(d[1]<0){d[1]=40;d[0]=(rnd()-.5)*90;d[2]=(rnd()-.5)*90}

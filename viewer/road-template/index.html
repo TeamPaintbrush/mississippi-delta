@@ -5,7 +5,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .box{position:fixed;background:#0a1016d9;border:1px solid #ffffff22;padding:.7rem 1rem;border-radius:4px}
 #title{left:1rem;top:1rem}#title b{display:block;font-size:1.1rem;letter-spacing:.05em}#title small{color:#9ab}
 #speed{right:1rem;bottom:1rem;text-align:right;font-size:2.4rem;font-weight:700}#speed small{display:block;font-size:.75rem;color:#9ab;font-weight:400}
-#keys{left:1rem;bottom:1rem;color:#bcd}kbd{background:#223;border:1px solid #556;border-radius:3px;padding:0 .35em;margin-right:.3em}
+#keys{left:1rem;bottom:1rem;max-width:calc(100vw - 15rem);color:#bcd}kbd{background:#223;border:1px solid #556;border-radius:3px;padding:0 .35em;margin-right:.3em}
 #map{position:fixed;inset:0;display:none;place-items:center;background:#070c12ee}#map.on{display:grid}#mapbox{position:relative;margin-top:2.6rem;height:min(86vh,92vw);aspect-ratio:1;border:2px solid #4b2a1d;box-shadow:0 0 40px #000}#mapbox img{width:100%;height:100%;display:block}#me{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none}#me svg{width:100%;height:100%;filter:drop-shadow(0 0 3px #fff)}#maphelp{position:fixed;top:1rem;left:50%;transform:translateX(-50%);color:#bcd}button.m{background:#223;color:#e8e2d0;border:1px solid #556;border-radius:3px;padding:.15rem .6rem;font:inherit;cursor:pointer;margin-left:.6rem}
 #credit{right:1rem;top:1rem;font-size:.72rem;color:#8a9;max-width:20rem;text-align:right}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:1.2rem;background:#070c12}
@@ -14,9 +14,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="load">Building the swamp…</div>
 <div class="box" id="title"><b>ROAD TEMPLATE · <span id="area"></span></b><small>Roads, swamp, water, trees and lamps only. No buildings. <span id="stats"></span></small></div>
 <div class="box" id="credit">Road shapes from OpenStreetMap contributors (ODbL). Names removed. All places in the game are fictional.</div>
-<div class="box" id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: <kbd>A</kbd> left, <kbd>D</kbd> right &nbsp; <kbd>Shift</kbd> hold to speed &nbsp; <kbd>Space</kbd> brake &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>T</kbd> time: <span id="time">night</span> &nbsp; <kbd>R</kbd> rain: <span id="rain">on</span> &nbsp; <kbd>B</kbd> barriers: <span id="bar">on</span><button class="m" id="mapbtn"><kbd>M</kbd>Map</button></div>
+<div class="box" id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: <kbd>A</kbd> left, <kbd>D</kbd> right &nbsp; <kbd>Shift</kbd> hold to speed &nbsp; <kbd>Space</kbd> hard brake &nbsp; <kbd>F</kbd> back on road &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>T</kbd> time: <span id="time">night</span> &nbsp; <kbd>R</kbd> rain: <span id="rain">on</span> &nbsp; <kbd>B</kbd> barriers: <span id="bar">on</span><button class="m" id="mapbtn"><kbd>M</kbd>Map</button></div>
 <div id="map"><div id="maphelp" class="box">YOU ARE THE RED ARROW · north is up · 500 ft grid · <kbd>M</kbd> or click to close</div><div id="mapbox"><img id="mapimg" alt="Area map"><div id="me"><svg viewBox="-12 -12 24 24"><path d="M0 -11 L8 9 L0 5 L-8 9 Z" fill="#e0242e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-<div class="box" id="speed"><span id="kmh">0</span><small>MPH</small></div>
+<div class="box" id="speed"><span id="kmh">0</span><small>MPH<span id="dmg"></span></small></div>
 <script type="module">
 import {templateWorld} from './template-world.js'
 const NAMES={indianola:'DELTA ROW'},areaId=new URLSearchParams(location.search).get('area')||'clarksdale'
@@ -28,7 +28,7 @@ const toggle=()=>$('map').classList.toggle('on')
 $('mapbtn').onclick=e=>{e.target.blur();toggle()};$('map').onclick=toggle
 const CELL=152.4*20,X0=-1500,Z0=-1450,me=$('me')
 if(new URLSearchParams(location.search).get('map'))toggle()
-templateWorld($('c'),{toggleMap:toggle,pos:(x,z,h)=>{me.style.left=(x-X0)/CELL*100+'%';me.style.top=(z-Z0)/CELL*100+'%';me.style.transform='rotate('+(90-h*180/Math.PI)+'deg)'},speed:v=>$('kmh').textContent=v,time:n=>$('time').textContent=n,rain:v=>$('rain').textContent=v?'on':'off',barriers:v=>$('bar').textContent=v?'on':'off'})
+templateWorld($('c'),{toggleMap:toggle,pos:(x,z,h)=>{me.style.left=(x-X0)/CELL*100+'%';me.style.top=(z-Z0)/CELL*100+'%';me.style.transform='rotate('+(90-h*180/Math.PI)+'deg)'},speed:v=>$('kmh').textContent=v,damage:v=>$('dmg').textContent=v?' · damage '+v+'%':'',time:n=>$('time').textContent=n,rain:v=>$('rain').textContent=v?'on':'off',barriers:v=>$('bar').textContent=v?'on':'off'})
  .then(w=>{window.world=w;$('load').remove();$('stats').textContent=w.stats.miles?`${w.stats.miles} miles of road · ${w.stats.junctions} junctions · ${w.stats.bridges} interstate bridges · ${w.stats.creek} creek bridges · ${w.stats.rail} rail crossings`:`${w.stats.roads} roads · ${w.stats.lamps} lamps · ${w.stats.trees} trees`;window.ready=1})
  .catch(e=>{$('load').textContent='Failed: '+e.message;console.error(e)})
 </script></body></html>

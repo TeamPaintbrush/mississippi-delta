@@ -221,7 +221,7 @@ export async function betterRoads(url,data,scene){
   const specs=[olderSedan,farmPickup,stationWagon,workVan,coupe,fleet[6]],lights=new Set()
   const models=specs.map(s=>{const r=vehicle(s).root;r.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;if(o.material.blending!==T.NormalBlending)o.visible=false}});const b=bake(r,0,false);b.traverse(o=>{const m=o.material;if(m&&m.emissive&&m.emissive.getHex()&&'emissiveIntensity'in m)lights.add(m)});return b})
   const traffic=[],cars=[],corners=near(discs)
-  for(let i=0;i<20;i++){const car=models[i%models.length].clone(),dir=i%2?1:-1,lane=i%4<2?7.7:4;scene.add(car);cars.push(car);traffic.push({car,dir,lane,s:I.total*((i*.381)%1),v0:lane>5?22+i%3:27+i%4,v:24})}
+  for(let i=0;i<20;i++){const car=models[i%models.length].clone(),dir=i%2?1:-1,lane=i%4<2?7.7:4;scene.add(car);cars.push(car);traffic.push({car,dir,lane,s:I.total*((i*.381)%1),v0:lane>5?22+i%3:27+i%4,v:24,o:0,oh:0,lv:0,sp:0,crash:0,fx:1,fz:0})}
   for(const R of roads)if(R.t.park)for(const sd of [-1,1])for(let s=5.2;s<R.P.total-5;s+=6.4)if(rnd()<.3){const p=at(R.P,s),[x,z]=side(p,sd*(half(R.t)-1.25));if(corners(x,z,6)<3)continue;const car=models[rnd(models.length)|0].clone();car.position.set(x,Y0+.03,z);car.rotation.y=-p.h+(sd>0?0:Math.PI);scene.add(car);cars.push(car);for(const o of [-1.3,1.3])solids.push([x+Math.cos(p.h)*o,z+Math.sin(p.h)*o,.95,0,1.6])}
 
   // one quieter grass everywhere: banks, medians and the open ground
@@ -243,10 +243,18 @@ export async function betterRoads(url,data,scene){
     stats:{roads:roads.length,miles:Math.round((roads.reduce((n,r)=>n+Math.min(r.P.total,1e4),0)+I.total)/160.9344)/10,junctions:discs.length-deads.length,bridges:spans.length,creek:bridgeCount,rail:crossed,signals:signalled,stops:signs.stop.length},
     tick(t,dt,st,night){
       const k=t%16;LAMP.forEach((L,ph)=>{const q=(k+ph*8)%16,on=q<6.5?2:q<8?1:0;L.forEach((m,i)=>m.emissiveIntensity=i===on?3:0)});for(const m of lights)m.emissiveIntensity=night*2.2
-      for(const v of traffic){const p=at(I,v.dir>0?v.s:I.total-v.s),[x,z]=side(p,v.dir*v.lane);let want=v.v0
+      for(const v of traffic){
+        if(v.crash>0){       // knocked loose: slide, spin and stop, then sit a while before pulling away
+          const slow=(q,by)=>Math.sign(q)*Math.max(0,Math.abs(q)-by*dt);v.v=slow(v.v,6);v.lv=slow(v.lv,6);v.sp*=Math.exp(-1.6*dt);v.o+=v.lv*dt;v.oh+=v.sp*dt
+          const lo=1.6-v.lane,hi=EDGE-1.3-v.lane;if(v.o<lo||v.o>hi){v.o=Math.max(lo,Math.min(hi,v.o));v.lv*=-.3;v.v*=.8}
+          if(Math.abs(v.v)+Math.abs(v.lv)<.2&&(v.crash-=dt)<=0){v.crash=0;v.oh=Math.atan2(Math.sin(v.oh),Math.cos(v.oh));v.lv=v.sp=0}}
+        else if(v.o||v.oh){const k=Math.exp(-dt*Math.min(1.2,.25+v.v*.12));v.o*=k;v.oh*=k;if(Math.abs(v.o)+Math.abs(v.oh)<.01)v.o=v.oh=0}
+        const p=at(I,v.dir>0?v.s:I.total-v.s),[x,z]=side(p,v.dir*(v.lane+v.o));let want=v.v0
         for(const o of traffic)if(o!==v&&o.dir===v.dir&&o.lane===v.lane){const g=((o.s-v.s)%I.total+I.total)%I.total;if(g<24)want=Math.min(want,g<9?0:o.v)}
         const fx=Math.cos(p.h)*v.dir,fz=Math.sin(p.h)*v.dir,ax=st.x-x,az=st.z-z,f=ax*fx+az*fz;if(f>0&&f<30&&Math.abs(-ax*fz+az*fx)<2.4&&Math.abs(st.y-p.y)<2)want=f<9?0:Math.min(want,Math.max(0,(f-8)*1.2))
-        v.v+=Math.max(-14*dt,Math.min(4*dt,want-v.v));v.s=(v.s+v.v*dt)%I.total;const e=at(I,v.dir>0?v.s+3:I.total-v.s-3);v.car.position.set(x,p.y+.04,z);v.car.rotation.set(0,-p.h+(v.dir>0?0:Math.PI),Math.atan2(e.y-p.y,3))}
-      for(const q of cars)q.visible=(q.position.x-st.x)**2+(q.position.z-st.z)**2<420*420},
-    moving:()=>traffic.flatMap(v=>[-1.3,1.3].map(o=>[v.car.position.x+Math.cos(v.car.rotation.y)*o,v.car.position.z-Math.sin(v.car.rotation.y)*o,.95,v.car.position.y,v.car.position.y+1.5]))}
+        if(!v.crash)v.v+=Math.max(-9*dt,Math.min(4*dt,want-v.v));v.s=((v.s+v.v*dt)%I.total+I.total)%I.total;const e=at(I,v.dir>0?v.s+3:I.total-v.s-3);v.car.position.set(x,p.y+.04,z);v.car.rotation.set(0,-p.h+(v.dir>0?0:Math.PI)-v.oh,v.oh?0:Math.atan2(e.y-p.y,3));v.fx=fx;v.fz=fz}
+      for(const q of cars)q.visible=(q.position.x-st.x)**2+(q.position.z-st.z)**2<640*640},
+    moving:()=>traffic.flatMap(v=>[-1.3,1.3].map(o=>[v.car.position.x+Math.cos(v.car.rotation.y)*o,v.car.position.z-Math.sin(v.car.rotation.y)*o,.95,v.car.position.y,v.car.position.y+1.5,{v,o,vx:v.fx*v.v-v.fz*v.lv,vz:v.fz*v.v+v.fx*v.lv}])),
+    /** The player hit traffic car v. n points from it to the player; c is the closing speed; o is front (+) or back (-). */
+    crash(v,nx,nz,c,o){const along=-(nx*v.fx+nz*v.fz)*c*.55,across=-(-nx*v.fz+nz*v.fx)*c*.55;v.v+=along;v.lv+=across;v.sp=Math.max(-3,Math.min(3,v.sp+o*across*.22));if(c>2.5)v.crash=7}}
 }
