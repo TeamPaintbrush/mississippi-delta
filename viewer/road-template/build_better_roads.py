@@ -13,7 +13,10 @@ PLAN = {
     'indianola': dict(
         through=[-777.6, -128.0, 439.4, 1321.2],   # crossroads the interstate bridges over (x of the old crossing)
         exits={-777.6: 1, 439.4: 2, 1321.2: 3},    # of those, the ones with ramps, and the exit number
-        town='main', core=640),                    # streets this near the middle of that town get sidewalks and parking
+        town='main', core=640,                     # streets this near the middle of that town get sidewalks and parking
+        streets=[(700, -660, 1150, -435)],         # so do roads wholly inside these boxes: the middle of Swamp Crossing
+        open=[(1067, -517, 12)],                   # kerbs kept clear of parked cars [x, z, metres]: the mouth of Old main street
+        drop=[(1437.6, -591.4)]),                  # roads left out, by a point on them: the loop under the Sunken quarter
 }
 F = 34.0          # frontage road, middle to the middle of the interstate
 DECK = 6.6        # road height on the bridges: clears 17 ft
@@ -96,7 +99,7 @@ def build(area, plan):
         s = C.locate((a[0] + (b[0] - a[0]) * lo, a[1] + (b[1] - a[1]) * lo))[0]; return round(s, 1), R1(C.at(round(s, 1), o))
     lines = []; dropped = 0
     for r in roads:
-        if r['kind'] == 'trunk': continue
+        if r['kind'] == 'trunk' or any(dist(v, k) < 1 for v in r['pts'] for k in plan.get('drop', [])): continue
         q = [tuple(v) for v in r['pts']]; o = [C.locate(v)[1] for v in q]; t = TYPE[r['kind']]
         keep = any(abs(v[0] - x) < 3 and abs(u) < 14 for v, u in zip(q, o) for x in plan['through']) and t != 'drive'
         if min(map(abs, o)) >= F: lines.append((t, q, [])); continue
@@ -172,6 +175,7 @@ def build(area, plan):
             for u, v in zip(q, q[1:]): seen.add((u, v)); seen.add((v, u))
             t = adj[a][b]
             if t == 'county' and mid and all(dist(v, mid) < plan['core'] and (not shape or inside(v, shape)) for v in q): t = 'street'
+            if t == 'county' and any(all(x0 <= v[0] <= x1 and z0 <= v[1] <= z1 for v in q) for x0, z0, x1, z1 in plan.get('streets', [])): t = 'street'
             edges.append(dict(type=t, a=nodes.get(q[0], -1), b=nodes.get(q[-1], -1), pts=[list(v) for v in q]))
     for e in edges:                     # keep one-way frontage running its own way
         if e['type'] == 'frontage' and (e['pts'][-1][0] - e['pts'][0][0]) * (1 if C.locate(e['pts'][0])[1] > 0 else -1) < 0: e['pts'].reverse(); e['a'], e['b'] = e['b'], e['a']
@@ -183,6 +187,7 @@ def build(area, plan):
     out = dict(source='OpenStreetMap contributors, ODbL', note='Made by build_better_roads.py from road-template.json. Local metres: x east, z south. pts in interstate and ramps are [x, z, height].',
                interstate=dict(pts=inter, bridges=[dict(s=round(s, 1), x=x, exit=plan['exits'].get(x, 0)) for x, s in sx.items()], frontage=F), ramps=ramps,
                nodes=[list(v) for v in nodes], edges=edges, roads=[r for r in flat if len(r['pts']) > 1])
+    if plan.get('open'): out['open'] = plan['open']
     (HERE / area / 'better-roads.json').write_text(json.dumps(out, separators=(',', ':')), encoding='utf-8')
     mi = {}
     for e in edges: mi[e['type']] = mi.get(e['type'], 0) + length(e['pts']) / 1609.344

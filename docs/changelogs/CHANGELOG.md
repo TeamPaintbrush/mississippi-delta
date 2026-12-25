@@ -4,6 +4,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Built the town of Swamp Crossing on the Delta Row 3D page: the eight finished mission places set off the roads with their own tracks in, about 390 homes, 36 shops and public buildings with parking lots, five farms, crop and hay fields, woods, creek docks, power lines, billboards and night lights. Buildings, trees and parked cars are solid. The middle streets now have sidewalks and parking, and one small road loop under the Sunken quarter is gone. The planning map shows the new positions. You cannot get out and walk inside from this page yet.
 - Delta Row 3D page: four roads that ran across other roads just past the map edge now curve away from them, and carry traffic.
 - Traffic uses all 12 Delta Row interstate ramps (3D page): cars leave the interstate for the frontage roads and join it from them, wait for a gap, let you by, and pull over for the siren on the ramp. Patrol cars no longer appear as civilian traffic.
 - Moving traffic on the Delta Row town streets, main roads, county roads and frontage roads (3D page): up to 44 cars near you keep to the lights and stop signs, give way, turn, follow each other, go round a parked patrol car, pull over for the siren and react to being hit. Driveways and dirt roads have none.

@@ -231,7 +231,7 @@ export async function betterRoads(url,data,scene){
   const models=specs.map(s=>{const r=vehicle(s).root;r.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;if(o.material.blending!==T.NormalBlending)o.visible=false}});const b=bake(r,0,false);b.traverse(o=>{const m=o.material;if(m&&m.emissive&&m.emissive.getHex()&&'emissiveIntensity'in m)lights.add(m)});return b})
   const traffic=[],cars=[],corners=near(discs)
   for(let i=0;i<20;i++){const car=models[i%5].clone(),dir=i%2?1:-1,lane=i%4<2?7.7:4;scene.add(car);traffic.push({car,dir,lane,s:I.total*((i*.381)%1),v0:lane>5?22+i%3:27+i%4,v:24,o:0,oh:0,lv:0,sp:0,crash:0,fx:1,fz:0,pull:false,notice:0,rest:0,react:.3+(i*.37)%1.1,me:null})}
-  for(const R of roads)if(R.t.park)for(const sd of [-1,1])for(let s=5.2;s<R.P.total-5;s+=6.4)if(rnd()<.3){const p=at(R.P,s),[x,z]=side(p,sd*(half(R.t)-1.25));if(corners(x,z,6)<3)continue;const car=models[rnd(models.length)|0].clone();car.position.set(x,Y0+.03,z);car.rotation.y=-p.h+(sd>0?0:Math.PI);scene.add(car);cars.push(car);R.parked.push([s,sd]);for(const o of [-1.3,1.3])solids.push([x+Math.cos(p.h)*o,z+Math.sin(p.h)*o,.95,0,1.6])}
+  for(const R of roads)if(R.t.park)for(const sd of [-1,1])for(let s=5.2;s<R.P.total-5;s+=6.4)if(rnd()<.3){const p=at(R.P,s),[x,z]=side(p,sd*(half(R.t)-1.25));if(corners(x,z,6)<3||net.open?.some(o=>Math.hypot(x-o[0],z-o[1])<o[2]))continue;const car=models[rnd(models.length)|0].clone();car.position.set(x,Y0+.03,z);car.rotation.y=-p.h+(sd>0?0:Math.PI);scene.add(car);cars.push(car);R.parked.push([s,sd]);for(const o of [-1.3,1.3])solids.push([x+Math.cos(p.h)*o,z+Math.sin(p.h)*o,.95,0,1.6])}
   const town=townTraffic({roads,juncs,net,models:models.slice(0,5),scene,finish,crossings,freeway:{I,traffic,lane:7.7,ramps:ramps.map(r=>({...r,t:TYPE.ramp}))}})   // no patrol cars in the civilian mix
 
   // one quieter grass everywhere: banks, medians and the open ground
@@ -248,7 +248,7 @@ export async function betterRoads(url,data,scene){
   const roof=(x,z,y)=>Math.min(1e9,...levels(x,z).filter(l=>l>y+3))-1.35    // underside of a bridge overhead
   const startP=at(I,I.total*.36),[sx,sz]=side(startP,7.7)
   let here=[]
-  return{net,town,lamps,solids,deads,barriers:barrierMesh,ground,roof,verge:K.verge,
+  return{net,roads,town,lamps,solids,deads,barriers:barrierMesh,ground,roof,verge:K.verge,
     clear:[...flatRoads,...discs,...ramps.map(r=>({pts:flat(r.P),r:RW+1})),{pts:flat(I).filter((_,i)=>i%4===0||i===I.length-1),r:net.interstate.frontage},...data.rail.map(p=>({pts:p,r:3}))],
     onRoad:(x,z)=>all(x,z,6),start:{x:sx,z:sz,h:-startP.h},
     stats:{roads:roads.length,miles:Math.round((roads.reduce((n,r)=>n+Math.min(r.P.total,1e4),0)+I.total)/160.9344)/10,junctions:discs.length-deads.length,bridges:spans.length,creek:bridgeCount,rail:crossed,signals:signalled,stops:signs.stop.length},

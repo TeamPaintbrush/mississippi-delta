@@ -6,6 +6,9 @@ import {vehicle,fleet} from '../fleet/vehicles.js'
 import {betterRoads} from './better-roads.js'
 import {DriveAudio} from './drive-audio.js'
 
+// Areas with a town built on them. Add &town=0 for the bare roads.
+const TOWNS={indianola:()=>Promise.all([import('./swamp-crossing.js'),fetch(new URL('./layouts/indianola.json',import.meta.url)).then(r=>r.json())]).then(([m,layout])=>o=>m.swampCrossing({...o,layout}))}
+
 // Areas with a <area>/better-roads.json are drawn by better-roads.js. The rest use the plain drawing below. Add &roads=old to see an area the old way.
 const BETTER=['indianola']
 
@@ -108,9 +111,20 @@ export async function templateWorld(canvas,hud){
     for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=.72+noise(x/210+50,z/210+50)*.34+noise(x/60,z/60)*.2,d=noise(x/130+9,z/130)*.12;col.set([k+d,k,k-d*.6],i*3);u.setXY(i,x/tu,z/tv)}ground.setAttribute('color',new T.BufferAttribute(col,3))}
   groundMesh.receiveShadow=true;groundMesh.renderOrder=-10;scene.add(groundMesh)
 
+  // the town: buildings, yards and their own ponds. Its ground takes over from this one inside each plot that has water.
+  const townOf=better&&new URLSearchParams(location.search).get('town')!=='0'&&TOWNS[area]&&await TOWNS[area]()
+  const groundColour=(g,ox,oz)=>{const c=ground.attributes.color,n=151,cell=SIZE/150,p=g.attributes.position,u=g.attributes.uv,[tu,tv]=better.verge.userData.tile,a=new Float32Array(p.count*3)
+    for(let i=0;i<p.count;i++){const x=p.getX(i)+ox,z=p.getZ(i)+oz,gx=(x+SIZE/2)/cell,gz=(z+SIZE/2)/cell,ix=Math.min(n-2,Math.floor(gx)),iz=Math.min(n-2,Math.floor(gz)),fx=gx-ix,fz=gz-iz,q=[iz*n+ix,iz*n+ix+1,(iz+1)*n+ix,(iz+1)*n+ix+1],w=[(1-fx)*(1-fz),fx*(1-fz),(1-fx)*fz,fx*fz]
+      for(let k=0;k<3;k++)a[i*3+k]=q.reduce((t,j,m)=>t+c.array[j*3+k]*w[m],0);u.setXY(i,x/tu,z/tv)}g.setAttribute('color',new T.BufferAttribute(a,3))}
+  const place=townOf?await townOf({better,data,scene,renderer,groundMat:groundMesh.material.clone(),groundColour,say:t=>hud.loading?.(t)}):null
+  // nothing of the open country is drawn inside those plots
+  const cutOut=m=>{if(!place?.holes.length)return;m.onBeforeCompile=q=>{q.uniforms.holes={value:place.holes.map(h=>new T.Vector4(...h))};q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vGround;').replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 gp=vec4(position,1.);\n#ifdef USE_INSTANCING\ngp=instanceMatrix*gp;\n#endif\nvGround=(modelMatrix*gp).xz;')
+    q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec2 vGround;uniform vec4 holes[${place.holes.length}];`).replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>\nfor(int i=0;i<${place.holes.length};i++)if(vGround.x>holes[i].x&&vGround.x<holes[i].z&&vGround.y>holes[i].y&&vGround.y<holes[i].w)discard;`)}}
+  cutOut(groundMesh.material)
+
   // water: ribbons along the waterways plus irregular swamp pools
   const water=new T.MeshStandardMaterial({color:0x2f4a52,roughness:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
-  const mud=new T.MeshStandardMaterial({color:0x353d2a,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),wo=bucket(),mo=bucket()
+  const mud=new T.MeshStandardMaterial({color:0x353d2a,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),wo=bucket(),mo=bucket();cutOut(water);cutOut(mud)
   for(const w of waters){ribbon(wo,w.pts,16,.08,40);ribbon(mo,w.pts,30,.04,40)}
   const mudRib=new T.Mesh(geoOf(mo),mud),waterRib=new T.Mesh(geoOf(wo),water);mudRib.renderOrder=-9;waterRib.renderOrder=-8;scene.add(mudRib,waterRib)
   // Swamp pools, cypress and reeds come from <area>-swamp.json, made by build_road_map.py, so this page and the planning map show the same ones.
@@ -241,10 +255,10 @@ export async function templateWorld(canvas,hud){
 
   // trees: cypress and live oak, thicker beside water. Reeds right at the water line.
   const reedMat=new T.MeshStandardMaterial({color:0x5a592b,roughness:1,flatShading:true})
-  const spots=[],reeds=sw.reeds
+  const spots=[],reeds=place?sw.reeds.filter(([x,z])=>!place.inside(x,z,1)):sw.reeds
   for(let tries=0;tries<42000;tries++){
     const x=(rnd()-.5)*(SIZE-200),z=(rnd()-.5)*(SIZE-200)
-    if(nearRoad(x,z,14)<5)continue
+    if(nearRoad(x,z,14)<5||place?.inside(x,z,3))continue
     const wd=nearWater(x,z,60)
     if(wd<-1)continue
     const p=wd<60?.75-wd/110:.16+noise(x/260,z/260)*.22
@@ -266,7 +280,7 @@ export async function templateWorld(canvas,hud){
   for(const m of [trunks,...crowns])m.castShadow=true
   scene.add(trunks,...crowns,reedMesh)
   // bald cypress: flared trunk, knees round the base, flat feathery crown, hanging moss. Stand in the pools and along the creeks.
-  const cyps=sw.cypress
+  const cyps=place?sw.cypress.filter(([x,z])=>!place.inside(x,z,4)):sw.cypress
   const cyp=(geo,hex)=>new T.InstancedMesh(geo,new T.MeshStandardMaterial({color:hex,roughness:1,flatShading:true}),cyps.length)
   const cTrunk=cyp(new T.CylinderGeometry(.7,1.7,8,7).translate(0,4,0),0x5a4a38)
   const cCrownA=cyp(new T.IcosahedronGeometry(4.4,0).scale(1,.5,1).translate(0,8.4,0),0x6d6a2f)
@@ -323,6 +337,8 @@ export async function templateWorld(canvas,hud){
         for(const [ox,oz,r,y0,y1,ref] of [...(OB.get(okey(i,j))||[]),...(barrierOn?OB2.get(okey(i,j))||[]:[]),...(OBY.get(okey(i,j))||[]),...(i===Math.floor(cx/ocell)&&j===Math.floor(cz/ocell)?cars:[])]){if(y1!==undefined&&(st.y>y1-.1||st.y+1.4<y0))continue;const dx=cx-ox,dz=cz-oz,d=Math.hypot(dx,dz),m=r+1.05
           if(d<m&&d>1e-4){const p=m-d,nx=dx/d,nz=dz/d;st.x+=nx*p;st.z+=nz*p;cx+=nx*p;cz+=nz*p;st.touch=0
             const c=-((fx*st.v-(ref?.vx||0))*nx+(fz*st.v-(ref?.vz||0))*nz);if(c>closing){closing=c;best={nx,nz,ref,o}}}}}
+    if(place)for(const o of [-1.5,0,1.5]){const cx=st.x+fx*o,cz=st.z+fz*o;for(const b of place.solid.near(cx,cz)){if(st.y>b[7]-.15||st.y+1.35<b[6])continue;const p=place.solid.push(b,st.x+fx*o,st.z+fz*o,1.02);if(!p)continue
+      const [d,nx,nz]=p;st.x+=nx*d;st.z+=nz*d;st.touch=0;const c=-(fx*st.v*nx+fz*st.v*nz);if(c>closing){closing=c;best={nx,nz,o}}}}
     if(!best)return
     const {nx,nz,ref,o}=best,face=nx*fx+nz*fz,yaw=-Math.sin(st.h)*nx-Math.cos(st.h)*nz,push=Math.max(-1.7,Math.min(1.7,Math.sign(o)*yaw*closing*.07))
     if(ref){better.crash(ref.v,nx,nz,closing,ref.o);st.v+=closing*.5*face;st.spin+=push;bump(closing)}      // another car: both take the hit
@@ -371,7 +387,7 @@ export async function templateWorld(canvas,hud){
     const dt=Math.min(clock.getDelta(),.05);tt+=dt
     // drive
     const thr=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),str=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)
-    const gap=better?better.onRoad(st.x,st.z):nearRoad(st.x,st.z,6),surf=gap<0?1:0,wd=nearWater(st.x,st.z,12),inWater=wd<0&&!surf
+    const gap=better?better.onRoad(st.x,st.z):nearRoad(st.x,st.z,6),surf=gap<0?1:0,wd=nearWater(st.x,st.z,12),ponds=place&&!surf&&place.wet(st.x,st.z),deck=ponds?place.floor(st.x,st.z,st.y):0,inWater=(wd<0||ponds&&!deck)&&!surf
     const fast=keys.shift||keys.ShiftLeft||keys.ShiftRight,hurt=1-.3*Math.max(0,st.damage-50)/50,vmax=(surf?(fast?56:31.4):inWater?5:15)*hurt   // 70 mph on the gas alone, 125 with Shift held
     // what the tires can hold: dry road, wet road, grass
     const hold=(surf?1:.7)*(rainOn?.66:1)
@@ -391,7 +407,7 @@ export async function templateWorld(canvas,hud){
     const lim=SIZE/2-60;st.x=Math.max(-lim,Math.min(lim,st.x));st.z=Math.max(-lim,Math.min(lim,st.z))
     if(better){better.tick(tt,dt,st,nightK);cars=better.moving()
       // stand on whatever is underfoot: road, bridge, bank or grass. Drop off an edge and you fall.
-      const g=inWater&&!surf?-.05:better.ground(st.x,st.z,st.y);if(g<st.y-.35){st.fall+=20*dt;st.y=Math.max(g,st.y-st.fall*dt)}else{st.fall=0;st.y+=(g-st.y)*(1-Math.exp(-35*dt))}
+      const g=inWater&&!surf?(ponds?ponds.y-.25:-.05):Math.max(better.ground(st.x,st.z,st.y),place?place.floor(st.x,st.z,st.y):0);if(g<st.y-.35){st.fall+=20*dt;st.y=Math.max(g,st.y-st.fall*dt)}else{st.fall=0;st.y+=(g-st.y)*(1-Math.exp(-35*dt))}
       const cx=Math.cos(st.h)*1.5,cz=-Math.sin(st.h)*1.5,up=better.ground(st.x+cx,st.z+cz,st.y)-better.ground(st.x-cx,st.z-cz,st.y);st.pitch+=((Math.abs(up)<1.6?Math.atan2(up,3):0)-st.pitch)*(1-Math.exp(-12*dt))
       carRoot.rotation.set(0,st.h,st.pitch)}
     else{st.y+=((surf?ROAD_Y:inWater?-.05:0)-st.y)*(1-Math.exp(-14*dt));carRoot.rotation.y=st.h}
@@ -421,6 +437,7 @@ export async function templateWorld(canvas,hud){
     if(st.shake>.01){const a=st.shake*st.shake,w=tt*47;camera.position.x+=Math.sin(w)*a*.45;camera.position.y+=Math.sin(w*1.3+1)*a*.35;camera.rotation.z+=Math.sin(w*.9+2)*a*.035}
     for(const s of puffs){s.visible=st.damage>55;if(!s.visible)continue;const u=s.userData;u.t+=dt*.7;if(u.t>1){u.t%=1;u.x=st.x+fx*1.7+(rnd()-.5)*.6;u.z=st.z+fz*1.7+(rnd()-.5)*.6;u.y=st.y+1}if(u.x===undefined){s.visible=false;continue}s.position.set(u.x,u.y+.4+u.t*3.6,u.z);s.scale.setScalar(1+u.t*3);s.material.opacity=(1-u.t)*Math.min(.9,(st.damage-35)/50)}
     if(fixed){camera.position.set(...fixed[0]);camera.lookAt(...fixed[1])}      // &cam=x,y,z&look=x,y,z holds the camera still, for checking a spot
+    place?.tick(tt,camera,st,nightK)
     // rain follows the camera
     if(rainOn){for(let i=0;i<RN;i++){const d=drops[i];d[1]-=38*dt;if(d[1]<0){d[1]=40;d[0]=(rnd()-.5)*90;d[2]=(rnd()-.5)*90}
       const x=camera.position.x+d[0],z=camera.position.z+d[2];rp.set([x,d[1],z,x-.12,d[1]+1.1,z-.04],i*6)}
@@ -431,5 +448,5 @@ export async function templateWorld(canvas,hud){
     hud.pos?.(st.x,st.z,st.h);hud.speed(Math.round(Math.abs(st.v)*2.23694))
     renderer.render(scene,camera)
   })
-  return {st,better,sound,stats:{...better?.stats,barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
+  return {st,better,place,sound,renderer,stats:{...better?.stats,...(place?{lots:place.stats.lots}:{}),barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
 }

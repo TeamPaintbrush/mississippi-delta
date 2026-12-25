@@ -56,7 +56,10 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [x] Delta Row traffic: cars on the interstate ramps.
 - [x] Delta Row roads: four roads leaving the map no longer cross other roads past the edge.
 - [ ] Delta Row roads: review by driving, then decide the exits (which crossroads get ramps), exit names, and where town streets with sidewalks should run.
-- [ ] Move three mission plots off the interstate on the planning map: Old main street and Cold storage pier (both already touched the old highway) and Boat repair shed (touches the new north frontage road).
+- [x] Swamp Crossing built as a full town on the Delta Row 3D page: eight mission places, homes, shops with parking lots, farms, fields and woods. Old main street is off the interstate.
+- [ ] Drive through Swamp Crossing on Delta Row and list changes. The Hunting lodge sits north-east of its drawn spot because roads cover that spot.
+- [ ] Delta Row: get out of the car and walk into the Swamp Crossing buildings. The separate building pages already allow it.
+- [ ] Move two mission plots off the interstate on the planning map: Cold storage pier (already touched the old highway) and Boat repair shed (touches the new north frontage road).
 - [ ] Use the map page's game-plan layer to lay out the towns on Delta Row (drag them, set the real sizes for Town at the Water, Levee Road, Rest Stops and Memphis, which are guesses now).
 - [ ] Decide what comes first on Delta Row: a custom layout over the template, buildings, or something else.
 - [ ] Walk through [compare.html](viewer/road-template/compare.html) and mark which differences are intended and which should be closed.

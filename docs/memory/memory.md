@@ -92,6 +92,9 @@ Main Street now has playable versions of both Chapter One side stories, all four
 - Swamp Crossing now has a planning map and [mission bases note](../world/locations/swamp-crossing/mission-bases.md). 122 of 160 lots are free and room is reserved west, east and south. Bus and ghost hamlet side are still to decide.
 - The Swamp Crossing hunting lodge is a compound: twelve lodges, three with two storeys, some abandoned, with traps, dead ends and roadblocks (900 x 750 ft). All eight Swamp Crossing sites have standalone pages; the game's own town is unchanged.
 
+## Decisions since the last sync (2026-12-25)
+- Swamp Crossing is the first full town on Delta Row (the road-template 3D page, not the game): eight mission places plus homes, shops, farms and woods. Cars only so far, no walking inside. The game's own Swamp Crossing is unchanged.
+
 ## Still open
 - Names for the Deputy and the Investigator. The informant's name is a placeholder.
 - Who the Caller is, and Keaton's real name.
