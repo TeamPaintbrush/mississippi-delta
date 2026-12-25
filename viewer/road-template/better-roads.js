@@ -8,6 +8,7 @@ import {mat} from '../mission-buildings/shared/stage.js'
 import {worldMat,rnd,reseed} from '../mission-buildings/shared/textures.js'
 import {signArt} from '../mission-buildings/shared/props.js'
 import {vehicle,fleet,olderSedan,farmPickup,stationWagon,workVan,coupe} from '../fleet/vehicles.js'
+import {townTraffic} from './town-traffic.js'
 
 const D2R=Math.PI/180,Y0=.12        // every road sits this far above the ground, clear of the water and mud
 const ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)}
@@ -134,7 +135,7 @@ export async function betterRoads(url,data,scene){
 
   // ---- junctions
   const ways=net.nodes.map(()=>[]);net.edges.forEach((e,i)=>{if(e.a<0||e.b<0)return;ways[e.a].push([i,0]);ways[e.b].push([i,1])})
-  const len=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s},trim=net.edges.map(()=>[null,null]),discs=[],deads=[]
+  const len=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s},trim=net.edges.map(()=>[null,null]),discs=[],deads=[],juncs=[]
   let signalled=0
   const along=(p,left)=>{let q=p[1];for(let k=1;k<p.length;k++){const a=p[k-1],b=p[k],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>=left)return[a[0]+(b[0]-a[0])*left/l,a[1]+(b[1]-a[1])*left/l];left-=l;q=b}return q}
   const aim=(arms,x,z,r)=>{const point=(a,d)=>{const q=along(a.p,Math.min(Math.max(12,d),a.L*.6));a.a=(Math.atan2(q[1]-z,q[0]-x)/D2R+360)%360};for(const a of arms)point(a,14)
@@ -152,7 +153,7 @@ export async function betterRoads(url,data,scene){
     if(lights)signalled++
     if(arms.length>2)for(const a of arms){if(a.out||a.rank===0&&top>0&&a.kind!=='drive')continue;a.control=a.kind==='drive'?null:lights?'signal':big?'stop':free&&free.includes(a)?null:'stop';if(a.kind==='street'&&top===2&&arms.some(b=>b.kind==='street'&&b!==a))a.zebra=arms.length>3}
     const J=K.junction(x,z,arms,{r,y:Y0,surface:soil?'gravel':mains.length>1?'asphalt':'asphaltOld'})
-    for(const a of J)trim[a.ref[0]][a.ref[1]]={d:a.reach,a:a.a*D2R}
+    juncs[n]=J;for(const a of J)trim[a.ref[0]][a.ref[1]]={d:a.reach,a:a.a*D2R}
     discs.push({pts:[[x-.05,z],[x+.05,z]],r:Math.min(16,Math.max(...J.map(a=>a.reach))*.75)})
     if(kinds.has('frontage'))for(const a of J)if(a.kind!=='frontage'){const o=J.find(b=>b.out);if(o){const ux=Math.cos(a.a*D2R),uz=Math.sin(a.a*D2R);const w=wide(TYPE.frontage)+2,k=J.length>3?8.5:0;signs.oneway.push([x-ux*w+uz*k,0,z-uz*w-ux*k,turn(a.a),Math.sign(Math.cos(o.a*D2R)*Math.cos((a.a-90)*D2R)+Math.sin(o.a*D2R)*Math.sin((a.a-90)*D2R))])}}})
 
@@ -163,7 +164,7 @@ export async function betterRoads(url,data,scene){
       const l=Math.hypot(E[0]-P[0],E[1]-P[1])||1;if((E[0]-P[0])*E[0]+(E[1]-P[1])*E[1]<=0)return 'dead';const X=[E[0]+(E[0]-P[0])/l*280,E[1]+(E[1]-P[1])/l*280];end?q.push(X):q.unshift(X);return null})
     const L=len(q),ta=t0[0]?.d||0,tb=t0[1]?.d||0,list=[];if(L-ta-tb<1.5)return
     const from=(p,o)=>o?[p[0]+Math.cos(o.a)*o.d,p[1]+Math.sin(o.a)*o.d]:p;list.push(from(q[0],t0[0]));let s=0;for(let k=1;k<q.length-1;k++){s+=Math.hypot(q[k][0]-q[k-1][0],q[k][1]-q[k-1][1]);if(s>ta+5&&s<L-tb-5)list.push(q[k])}list.push(from(q[q.length-1],t0[1]))
-    let P=finish(rounded(list,BEND[e.type]));if(P.length<2)return;const R={e,t,P,W:wide(t),bridges:[],stops};roads.push(R)
+    let P=finish(rounded(list,BEND[e.type]));if(P.length<2)return;const R={i,e,t,P,W:wide(t),bridges:[],stops,parked:[]};roads.push(R)
     // creek bridges: the road humps up over the water where there is room to climb
     const hits=data.waterways.flatMap(w=>crossings(P,w)).filter(h=>h.sin>.3).sort((a,b)=>a.s-b.s)
     for(const h of hits){const l=(9.5+R.W*h.cos)/h.sin,b=R.bridges[R.bridges.length-1];if(b&&h.s-l<b.b+24){b.b=h.s+l;continue}R.bridges.push({a:h.s-l,b:h.s+l})}
@@ -222,7 +223,8 @@ export async function betterRoads(url,data,scene){
   const models=specs.map(s=>{const r=vehicle(s).root;r.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;if(o.material.blending!==T.NormalBlending)o.visible=false}});const b=bake(r,0,false);b.traverse(o=>{const m=o.material;if(m&&m.emissive&&m.emissive.getHex()&&'emissiveIntensity'in m)lights.add(m)});return b})
   const traffic=[],cars=[],corners=near(discs)
   for(let i=0;i<20;i++){const car=models[i%models.length].clone(),dir=i%2?1:-1,lane=i%4<2?7.7:4;scene.add(car);cars.push(car);traffic.push({car,dir,lane,s:I.total*((i*.381)%1),v0:lane>5?22+i%3:27+i%4,v:24,o:0,oh:0,lv:0,sp:0,crash:0,fx:1,fz:0,pull:false,notice:0,rest:0,react:.3+(i*.37)%1.1,me:null})}
-  for(const R of roads)if(R.t.park)for(const sd of [-1,1])for(let s=5.2;s<R.P.total-5;s+=6.4)if(rnd()<.3){const p=at(R.P,s),[x,z]=side(p,sd*(half(R.t)-1.25));if(corners(x,z,6)<3)continue;const car=models[rnd(models.length)|0].clone();car.position.set(x,Y0+.03,z);car.rotation.y=-p.h+(sd>0?0:Math.PI);scene.add(car);cars.push(car);for(const o of [-1.3,1.3])solids.push([x+Math.cos(p.h)*o,z+Math.sin(p.h)*o,.95,0,1.6])}
+  for(const R of roads)if(R.t.park)for(const sd of [-1,1])for(let s=5.2;s<R.P.total-5;s+=6.4)if(rnd()<.3){const p=at(R.P,s),[x,z]=side(p,sd*(half(R.t)-1.25));if(corners(x,z,6)<3)continue;const car=models[rnd(models.length)|0].clone();car.position.set(x,Y0+.03,z);car.rotation.y=-p.h+(sd>0?0:Math.PI);scene.add(car);cars.push(car);R.parked.push([s,sd]);for(const o of [-1.3,1.3])solids.push([x+Math.cos(p.h)*o,z+Math.sin(p.h)*o,.95,0,1.6])}
+  const town=townTraffic({roads,juncs,net,models:models.slice(0,5),scene,finish})   // no patrol cars in the civilian mix
 
   // one quieter grass everywhere: banks, medians and the open ground
   const grassMap=K.verge.map;root.traverse(o=>{if(o.isMesh&&o.material.map===grassMap)o.material.color.setHex(0xb2ae86)});K.verge.color.setHex(0xb2ae86)
@@ -237,7 +239,8 @@ export async function betterRoads(url,data,scene){
   const ground=(x,z,y)=>{let g=onRoad(x,z)<0?Y0+.03:0;for(const l of levels(x,z))if(l<=y+.9&&l>g)g=l;return g}
   const roof=(x,z,y)=>Math.min(1e9,...levels(x,z).filter(l=>l>y+3))-1.35    // underside of a bridge overhead
   const startP=at(I,I.total*.36),[sx,sz]=side(startP,7.7)
-  return{net,lamps,solids,deads,barriers:barrierMesh,ground,roof,verge:K.verge,
+  let here=[]
+  return{net,town,lamps,solids,deads,barriers:barrierMesh,ground,roof,verge:K.verge,
     clear:[...flatRoads,...discs,...ramps.map(r=>({pts:flat(r.P),r:RW+1})),{pts:flat(I).filter((_,i)=>i%4===0||i===I.length-1),r:net.interstate.frontage},...data.rail.map(p=>({pts:p,r:3}))],
     onRoad:(x,z)=>all(x,z,6),start:{x:sx,z:sz,h:-startP.h},
     stats:{roads:roads.length,miles:Math.round((roads.reduce((n,r)=>n+Math.min(r.P.total,1e4),0)+I.total)/160.9344)/10,junctions:discs.length-deads.length,bridges:spans.length,creek:bridgeCount,rail:crossed,signals:signalled,stops:signs.stop.length},
@@ -264,8 +267,9 @@ export async function betterRoads(url,data,scene){
          else{v.notice=0;if(v.pull&&(f>22||!siren||!here||f<-190)&&(v.rest-=dt)<=0)v.pull=false}
          if(v.crash)v.pull=false;if(v.pull)want=Math.min(want,Math.abs(SHOULDER-v.lane-v.o)<.35?0:11)}
         if(!v.crash)v.v+=Math.max(-9*dt,Math.min(4*dt,want-v.v));v.s=((v.s+v.v*dt)%I.total+I.total)%I.total;const e=at(I,v.dir>0?v.s+3:I.total-v.s-3);v.car.position.set(x,p.y+.04,z);v.car.rotation.set(0,-p.h+(v.dir>0?0:Math.PI)-v.oh,v.oh?0:Math.atan2(e.y-p.y,3));v.fx=fx;v.fz=fz}
-      for(const q of cars)q.visible=(q.position.x-st.x)**2+(q.position.z-st.z)**2<640*640},
-    moving:()=>traffic.flatMap(v=>[-1.3,1.3].map(o=>[v.car.position.x+Math.cos(v.car.rotation.y)*o,v.car.position.z-Math.sin(v.car.rotation.y)*o,.95,v.car.position.y,v.car.position.y+1.5,{v,o,vx:v.fx*v.v-v.fz*v.lv,vz:v.fz*v.v+v.fx*v.lv}])),
+      for(const q of cars)q.visible=(q.position.x-st.x)**2+(q.position.z-st.z)**2<640*640
+      town.tick(t,dt,st);here=town.near(st.x,st.z)},
+    moving:()=>[...traffic,...here].flatMap(v=>[-1.3,1.3].map(o=>[v.car.position.x+Math.cos(v.car.rotation.y)*o,v.car.position.z-Math.sin(v.car.rotation.y)*o,.95,v.car.position.y,v.car.position.y+1.5,{v,o,vx:v.fx*v.v-v.fz*v.lv,vz:v.fz*v.v+v.fx*v.lv}])),
     /** The player hit traffic car v. n points from it to the player; c is the closing speed; o is front (+) or back (-). */
     crash(v,nx,nz,c,o){const along=-(nx*v.fx+nz*v.fz)*c*.55,across=-(-nx*v.fz+nz*v.fx)*c*.55;v.v+=along;v.lv+=across;v.sp=Math.max(-3,Math.min(3,v.sp+o*across*.22));if(c>2.5)v.crash=7}}
 }
