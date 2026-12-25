@@ -4,6 +4,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Interstate traffic on the Delta Row 3D page pulls over for the siren: drivers ahead of you notice after a moment, wait for a gap, stop on the shoulder, and pull back out once you are past or the siren is off.
 - Added car sounds to the road-template 3D page, made in code with no sound files: a V8 with gear shifts, tires, wind, skids, rain and crashes. L cycles police lights and siren as in the game, with red and blue light on the road, and N mutes.
 - Five driving fixes on the road-template 3D page: F puts the car back on the road and repairs it; brakes stop from 70 mph in about 135 ft instead of under a second; crashes bounce, spin and shake, add damage and smoke, and knock interstate traffic loose before it recovers; rain and grass have less grip; and at speed the camera drops back and the haze thins.
 - Smoother driving on the road-template 3D page, in every area: steering winds on and straightens instead of snapping, turns less the faster you go, and tightens with the brake held. The chase camera swings round behind the car at a fixed distance, and speed builds more gradually. Keys no longer stick after switching windows. The gas alone tops out at 70 mph; hold Shift for up to 125 mph on roads.

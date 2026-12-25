@@ -221,7 +221,7 @@ export async function betterRoads(url,data,scene){
   const specs=[olderSedan,farmPickup,stationWagon,workVan,coupe,fleet[6]],lights=new Set()
   const models=specs.map(s=>{const r=vehicle(s).root;r.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;if(o.material.blending!==T.NormalBlending)o.visible=false}});const b=bake(r,0,false);b.traverse(o=>{const m=o.material;if(m&&m.emissive&&m.emissive.getHex()&&'emissiveIntensity'in m)lights.add(m)});return b})
   const traffic=[],cars=[],corners=near(discs)
-  for(let i=0;i<20;i++){const car=models[i%models.length].clone(),dir=i%2?1:-1,lane=i%4<2?7.7:4;scene.add(car);cars.push(car);traffic.push({car,dir,lane,s:I.total*((i*.381)%1),v0:lane>5?22+i%3:27+i%4,v:24,o:0,oh:0,lv:0,sp:0,crash:0,fx:1,fz:0})}
+  for(let i=0;i<20;i++){const car=models[i%models.length].clone(),dir=i%2?1:-1,lane=i%4<2?7.7:4;scene.add(car);cars.push(car);traffic.push({car,dir,lane,s:I.total*((i*.381)%1),v0:lane>5?22+i%3:27+i%4,v:24,o:0,oh:0,lv:0,sp:0,crash:0,fx:1,fz:0,pull:false,notice:0,rest:0,react:.3+(i*.37)%1.1,me:null})}
   for(const R of roads)if(R.t.park)for(const sd of [-1,1])for(let s=5.2;s<R.P.total-5;s+=6.4)if(rnd()<.3){const p=at(R.P,s),[x,z]=side(p,sd*(half(R.t)-1.25));if(corners(x,z,6)<3)continue;const car=models[rnd(models.length)|0].clone();car.position.set(x,Y0+.03,z);car.rotation.y=-p.h+(sd>0?0:Math.PI);scene.add(car);cars.push(car);for(const o of [-1.3,1.3])solids.push([x+Math.cos(p.h)*o,z+Math.sin(p.h)*o,.95,0,1.6])}
 
   // one quieter grass everywhere: banks, medians and the open ground
@@ -242,16 +242,27 @@ export async function betterRoads(url,data,scene){
     onRoad:(x,z)=>all(x,z,6),start:{x:sx,z:sz,h:-startP.h},
     stats:{roads:roads.length,miles:Math.round((roads.reduce((n,r)=>n+Math.min(r.P.total,1e4),0)+I.total)/160.9344)/10,junctions:discs.length-deads.length,bridges:spans.length,creek:bridgeCount,rail:crossed,signals:signalled,stops:signs.stop.length},
     tick(t,dt,st,night){
+      const siren=st.signal===2,SHOULDER=10.55
       const k=t%16;LAMP.forEach((L,ph)=>{const q=(k+ph*8)%16,on=q<6.5?2:q<8?1:0;L.forEach((m,i)=>m.emissiveIntensity=i===on?3:0)});for(const m of lights)m.emissiveIntensity=night*2.2
       for(const v of traffic){
         if(v.crash>0){       // knocked loose: slide, spin and stop, then sit a while before pulling away
           const slow=(q,by)=>Math.sign(q)*Math.max(0,Math.abs(q)-by*dt);v.v=slow(v.v,6);v.lv=slow(v.lv,6);v.sp*=Math.exp(-1.6*dt);v.o+=v.lv*dt;v.oh+=v.sp*dt
           const lo=1.6-v.lane,hi=EDGE-1.3-v.lane;if(v.o<lo||v.o>hi){v.o=Math.max(lo,Math.min(hi,v.o));v.lv*=-.3;v.v*=.8}
           if(Math.abs(v.v)+Math.abs(v.lv)<.2&&(v.crash-=dt)<=0){v.crash=0;v.oh=Math.atan2(Math.sin(v.oh),Math.cos(v.oh));v.lv=v.sp=0}}
-        else if(v.o||v.oh){const k=Math.exp(-dt*Math.min(1.2,.25+v.v*.12));v.o*=k;v.oh*=k;if(Math.abs(v.o)+Math.abs(v.oh)<.01)v.o=v.oh=0}
+        else{            // ease across to where it wants to be: its lane, or the shoulder. Waits for a gap before crossing a lane.
+          const go=(v.pull?SHOULDER-v.lane:0)-v.o,way=Math.sign(go);let clear=Math.abs(go)<.05
+          if(!clear){clear=true;for(const o of traffic)if(o!==v&&o.dir===v.dir&&!o.crash){const g=((o.s-v.s+I.total*1.5)%I.total)-I.total/2,d=(o.lane+o.o-v.lane-v.o)*way;if(d>.5&&d<3.4&&g>-14&&g<9)clear=false}
+            if(!v.pull&&v.me&&v.me.f>-22&&v.me.f<9)clear=false}      // do not pull out into the player
+          const rate=clear?way*Math.min(Math.abs(go)*1.6,Math.max(.35,Math.min(2.4,v.v*.2))):0;v.o+=rate*dt;if(Math.abs(go)<.03&&!v.pull)v.o=0
+          const aim=v.v>.5?Math.max(-.16,Math.min(.16,rate/Math.max(5,v.v))):0;v.oh+=(aim-v.oh)*(1-Math.exp(-3*dt));if(!rate&&Math.abs(v.oh)<.002)v.oh=0}
         const p=at(I,v.dir>0?v.s:I.total-v.s),[x,z]=side(p,v.dir*(v.lane+v.o));let want=v.v0
-        for(const o of traffic)if(o!==v&&o.dir===v.dir&&o.lane===v.lane){const g=((o.s-v.s)%I.total+I.total)%I.total;if(g<24)want=Math.min(want,g<9?0:o.v)}
+        for(const o of traffic)if(o!==v&&o.dir===v.dir&&Math.abs(o.lane+o.o-v.lane-v.o)<2.2){const g=((o.s-v.s)%I.total+I.total)%I.total;if(g<24)want=Math.min(want,g<9?0:o.v)}
         const fx=Math.cos(p.h)*v.dir,fz=Math.sin(p.h)*v.dir,ax=st.x-x,az=st.z-z,f=ax*fx+az*fz;if(f>0&&f<30&&Math.abs(-ax*fz+az*fx)<2.4&&Math.abs(st.y-p.y)<2)want=f<9?0:Math.min(want,Math.max(0,(f-8)*1.2))
+        // siren behind: each driver takes a moment to notice, slows, and stops on the shoulder until you are past or switch it off
+        {const lat=v.lane+v.o+(-ax*fz+az*fx),along=Math.cos(st.h)*fx-Math.sin(st.h)*fz,here=lat>0&&lat<14&&Math.abs(st.y-p.y)<3;v.me=here?{f}:null
+         if(siren&&here&&along>.3&&f<6&&f>-150){v.notice+=dt;v.rest=1.6;if(v.notice>v.react)v.pull=true}
+         else{v.notice=0;if(v.pull&&(f>22||!siren||!here||f<-190)&&(v.rest-=dt)<=0)v.pull=false}
+         if(v.crash)v.pull=false;if(v.pull)want=Math.min(want,Math.abs(SHOULDER-v.lane-v.o)<.35?0:11)}
         if(!v.crash)v.v+=Math.max(-9*dt,Math.min(4*dt,want-v.v));v.s=((v.s+v.v*dt)%I.total+I.total)%I.total;const e=at(I,v.dir>0?v.s+3:I.total-v.s-3);v.car.position.set(x,p.y+.04,z);v.car.rotation.set(0,-p.h+(v.dir>0?0:Math.PI)-v.oh,v.oh?0:Math.atan2(e.y-p.y,3));v.fx=fx;v.fz=fz}
       for(const q of cars)q.visible=(q.position.x-st.x)**2+(q.position.z-st.z)**2<640*640},
     moving:()=>traffic.flatMap(v=>[-1.3,1.3].map(o=>[v.car.position.x+Math.cos(v.car.rotation.y)*o,v.car.position.z-Math.sin(v.car.rotation.y)*o,.95,v.car.position.y,v.car.position.y+1.5,{v,o,vx:v.fx*v.v-v.fz*v.lv,vz:v.fz*v.v+v.fx*v.lv}])),
