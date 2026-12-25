@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Swamp Crossing on the Delta Row 3D page now shows itself: 16 businesses, two of them shopping plazas, line the main road; the drive starts at the town entrance; green boards at the corners and red name boards point to the eight mission places; `M` maps the whole town and jumps to any place, and `G` picks the next one to drive to.
+- Swamp Crossing parking lots on the Delta Row 3D page can be driven: every lot has clear driveways with in and out lanes, two on most lots, open lanes and free stalls. Poles, street lamps, kerb cars and signs no longer stand in a driveway.
 - Fixed the first backup officer in the alley chase and motor inn: each of their shots caused an error that skipped the muzzle flash and part of that frame's drawing.
 - Packaged builds never include the unlicensed local sounds. Building on a computer that had them used to put them in `Deputy.zip` and `Town.zip`. The dev server still plays them.
 - Distances on Main Street and the town driving page show in feet instead of metres.

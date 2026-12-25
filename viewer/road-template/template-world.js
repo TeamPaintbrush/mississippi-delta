@@ -233,7 +233,7 @@ export async function templateWorld(canvas,hud){
    mk(stripe,items,false);mk(line,lines,true)}
 
   // street lamps along the bigger roads, glow pools on the asphalt
-  const lamps=better?better.lamps:[]
+  const lamps=better?better.lamps.filter(([x,z])=>!place?.open(x,z)&&!place?.way.ends.some(e=>Math.hypot(e.x-x,e.z-z)<16)):[]
   for(const r of roads){if(!['wide','two','one'].includes(r.k)||r.width<7)continue
     const gap=r.k==='wide'?48:r.k==='two'?64:90;let carry=gap/2
     for(let i=0;i<r.pts.length-1;i++){const [ax,az]=r.pts[i],[bx,bz]=r.pts[i+1],dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz)
@@ -309,7 +309,7 @@ export async function templateWorld(canvas,hud){
   const main=[...roads].filter(r=>r.k==='wide'&&!r.kind.endsWith('_link')).sort((a,b)=>b.pts.length-a.pts.length)[0]||roads[0]
   const mid=main?Math.floor(main.pts.length/2):0,[sx,sz]=main?main.pts[mid]:[0,0],[ex,ez]=main?main.pts[mid+1]||main.pts[mid-1]:[1,0]
   const st={y:ROAD_Y,x:sx+3,z:sz,h:Math.atan2(-(ez-sz),ex-sx),v:0,steer:0,view:0,pitch:0,fall:0}
-  if(better)Object.assign(st,better.start)
+  if(better)Object.assign(st,place?.start||better.start)
   const q=new URLSearchParams(location.search)
   if(q.get('view'))st.view=+q.get('view')
   if(/^-?[\d.]+,-?[\d.]+$/.test(q.get('at')||'')){const p=q.get('at').split(',').map(Number);st.x=p[0];st.z=p[1]}
@@ -448,5 +448,7 @@ export async function templateWorld(canvas,hud){
     hud.pos?.(st.x,st.z,st.h);hud.speed(Math.round(Math.abs(st.v)*2.23694))
     renderer.render(scene,camera)
   })
-  return {st,better,place,sound,renderer,stats:{...better?.stats,...(place?{lots:place.stats.lots}:{}),barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
+  // stand the car where place i meets its road, nose to the gate
+  const goTo=i=>{const e=place.way.ends[i],p=place.places[i],l=p.links[0],[x,z]=l?[p.x+l[1][0],p.z+l[1][1]]:[p.x,p.z],a=Math.atan2(z-e.z,x-e.x);Object.assign(st,{x:e.x+Math.cos(a)*8.5,z:e.z+Math.sin(a)*8.5,h:-a,v:0,turn:0,steer:0,spin:0,fall:0,shake:0,damage:0,snapped:0,camH:-a});st.y=st.camY=better.ground(st.x,st.z,0);hud.damage?.(0)}
+  return {goTo,st,better,place,sound,renderer,stats:{...better?.stats,...(place?{lots:place.stats.lots}:{}),barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
 }

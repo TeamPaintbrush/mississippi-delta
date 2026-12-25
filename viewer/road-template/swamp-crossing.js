@@ -5,7 +5,7 @@
 import * as T from 'three'
 import {at,side,path,roadKit} from '../mission-buildings/roads/road.js'
 import {rnd,reseed} from '../mission-buildings/shared/textures.js'
-import {props} from '../mission-buildings/shared/props.js'
+import {props,signArt} from '../mission-buildings/shared/props.js'
 import {recorder,join,boxes,stamps} from './town-builder.js'
 import {lots} from './swamp-lots.js'
 import {options as gas} from '../mission-buildings/swamp-crossing/gas-station/build.js'
@@ -29,6 +29,8 @@ export const PLACES=[
   {name:'Bayou Point',o:bayou,x:1168,z:-346,keep:[-136,-81,116,80],links:[['gravel',[-135,-20],[-156.5,-20]]]},
   {name:"Sheriff's sub station",o:sub,x:650,z:-545,keep:[-30.5,-30,30.5,20],links:[]},
 ]
+// The main road off exit 2: which shops stand on it, north to south, [west side, east side]. A shop that does not fit a block waits for the next.
+const STRIP={x0:335,x1:545,z0:-1175,z1:-195,west:['motel','plaza2','burger','cars','liquor','market','parts','clinic','shopsB','garage','chicken','bank'],east:['plaza1','bank','diner','chicken','shops','parts','burger','market','cars','liquor','garage']}
 const FAR=430,CLOSE=90,CELL=110
 
 /** Distance from a point to a set of polylines, minus their half width. */
@@ -39,6 +41,26 @@ const inPoly=(x,z,p)=>{let k=false;for(let i=0,j=p.length-1;i<p.length;j=i++){co
 /** A turned rectangle: middle, axes and half sizes. */
 const rect=(x,z,a,hw,hd,back)=>{const c=Math.cos(a),s=Math.sin(a);return{x:x-s*back,z:z-c*back,ux:c,uz:-s,vx:s,vz:c,hw,hd}}
 const apart=(p,q)=>{for(const [ax,az] of [[p.ux,p.uz],[p.vx,p.vz],[q.ux,q.uz],[q.vx,q.vz]]){const r=o=>o.hw*Math.abs(o.ux*ax+o.uz*az)+o.hd*Math.abs(o.vx*ax+o.vz*az);if(Math.abs((p.x-q.x)*ax+(p.z-q.z)*az)>=r(p)+r(q))return true}return false}
+
+const miles=m=>(m/1609.344).toFixed(1)+' mi'
+/** Roads as a net: the way from anywhere to each place. ends: where each place meets its road. */
+function wayfinder(net,places){
+  const E=net.edges.map(e=>{const cum=[0];for(let i=1;i<e.pts.length;i++)cum.push(cum[i-1]+Math.hypot(e.pts[i][0]-e.pts[i-1][0],e.pts[i][1]-e.pts[i-1][1]));return{e,cum,L:cum[cum.length-1]}}),G=net.nodes.map(()=>[])
+  for(const q of E){G[q.e.a].push([q.e.b,q]);G[q.e.b].push([q.e.a,q])}
+  const nearest=(x,z,ok=()=>true)=>{let b=null,d=1e9;for(const q of E){if(!ok(q.e))continue;const p=q.e.pts;for(let i=0;i<p.length-1;i++){const dx=p[i+1][0]-p[i][0],dz=p[i+1][1]-p[i][1],t=Math.max(0,Math.min(1,((x-p[i][0])*dx+(z-p[i][1])*dz)/(dx*dx+dz*dz||1))),X=p[i][0]+dx*t,Z=p[i][1]+dz*t,D=Math.hypot(x-X,z-Z);if(D<d){d=D;b={q,edge:q.e,x:X,z:Z,s:q.cum[i]+t*Math.hypot(dx,dz)}}}}return b}
+  const ends=places.map(p=>{const l=p.links[0],[x,z]=l?[p.x+l[2][0],p.z+l[2][1]]:[p.x,p.z];return nearest(x,z,e=>e.type!=='drive')})
+  const maps=ends.map(t=>{const D=net.nodes.map(()=>1e9),via=[],left=new Set();for(const [n,d] of [[t.edge.a,t.s],[t.edge.b,t.q.L-t.s]]){D[n]=Math.min(D[n],d);left.add(n)}
+    while(left.size){let n=-1;for(const k of left)if(n<0||D[k]<D[n])n=k;left.delete(n);for(const [m,q] of G[n])if(D[n]+q.L<D[m]-.01){D[m]=D[n]+q.L;via[m]=[n,q];left.add(m)}}return{D,via}})
+  const along=(q,from)=>q.e.a===from?q.e.pts:[...q.e.pts].reverse()
+  const leave=(node,i)=>{const t=ends[i],v=maps[i].via[node];if(v)return along(v[1],node);return along(t.q,node)}
+  return{ends,
+    /** What a driver reads coming into a crossroads on heading h: [place, arrow, metres] for the places that mean turning there. */
+    turns(node,h,edge){return places.map((p,i)=>{const pts=leave(node,i),a=pts[0],b=pts[Math.min(pts.length-1,1)],d=Math.atan2(b[1]-a[1],b[0]-a[0])-h,k=Math.atan2(Math.sin(d),Math.cos(d)),v=maps[i].via[node];if(v?.[1].e===edge||!v&&ends[i].edge===edge)return null;return[i,Math.abs(k)<.7?'\u2191':k>0?'\u2192':'\u2190',maps[i].D[node]]}).filter(q=>q&&q[2]<1700).sort((a,b)=>a[2]-b[2])},
+    /** The way by road from a spot to place i: {m, path}. */
+    to(x,z,i){const t=ends[i],n=nearest(x,z),{D,via}=maps[i],path=[[x,z]],off=Math.hypot(n.x-x,n.z-z);if(n.edge===t.edge){path.push([n.x,n.z],[t.x,t.z]);return{m:off+Math.abs(n.s-t.s),path}}
+      const A=n.s+D[n.edge.a],B=n.q.L-n.s+D[n.edge.b];let k=A<B?n.edge.a:n.edge.b;path.push([n.x,n.z]);const cut=(q,s0,s1)=>q.e.pts.filter((p,j)=>q.cum[j]>Math.min(s0,s1)&&q.cum[j]<Math.max(s0,s1)),half=cut(n.q,n.s,A<B?0:n.q.L);path.push(...(A<B?half.reverse():half))
+      for(let g=0;via[k]&&g<900;g++){path.push(...along(via[k][1],k));k=via[k][0]}const h2=cut(t.q,k===t.edge.a?0:t.q.L,t.s);path.push(net.nodes[k],...(k===t.edge.a?h2:h2.reverse()),[t.x,t.z]);return{m:off+Math.min(A,B),path}}}
+}
 
 export async function swampCrossing({better,data,scene,renderer,layout,groundMat,groundColour,say=()=>{}}){
   const wait=t=>{say(t);return new Promise(r=>setTimeout(r,16))},t0=performance.now()
@@ -79,15 +101,24 @@ export async function swampCrossing({better,data,scene,renderer,layout,groundMat
   // ---- lay the lots along the roads
   reseed(77123);const roads=better.roads.filter(R=>['street','county','frontage'].includes(R.e.type)),I=better.net.interstate.pts
   const every=lines([...better.clear,...tracks]),water=lines(data.waterways.map(pts=>({pts,r:10})))
-  const inZone=(x,z)=>inPoly(x,z,zone),midI=x=>{let b=I[0];for(const p of I)if(Math.abs(p[0]-x)<Math.abs(b[0]-x))b=p;return b[1]}
+  const inZone=(x,z)=>inPoly(x,z,zone)||x>STRIP.x0&&x<STRIP.x1&&z>STRIP.z0&&z<STRIP.z1,midI=x=>{let b=I[0];for(const p of I)if(Math.abs(p[0]-x)<Math.abs(b[0]-x))b=p;return b[1]}
   const pads=[],placed=[],MID=[930,-560]
   const fits=r=>{for(const q of [...taken,...pads])if(!apart(r,q))return false
     for(let i=0;i<=Math.ceil(r.hw/2);i++)for(let j=0;j<=Math.ceil(r.hd/2);j++){const u=-r.hw+2*r.hw*i/Math.ceil(r.hw/2),v=-r.hd+2*r.hd*j/Math.ceil(r.hd/2),x=r.x+r.ux*u+r.vx*v,z=r.z+r.uz*u+r.vz*v;if(every(x,z)<.3||water(x,z)<2||!inZone(x,z))return false}return true}
   const spot=(R,s,sd,l,gap=1)=>{const p=at(R.P,s),off=R.W+.55,[x,z]=side(p,sd*off),nx=-Math.sin(p.h)*sd,nz=Math.cos(p.h)*sd;if(R.e.type==='frontage'&&(z-midI(x))*nz<0)return null
     const a=Math.atan2(-nx,-nz),r=rect(x,z,a,l.w/2+gap/2,l.d/2,l.d/2);if(Math.abs(at(R.P,Math.max(0,s-l.w/2)).h-at(R.P,Math.min(R.P.total,s+l.w/2)).h)>.22)return null;return fits(r)?{x,z,a,r}:null}
-  const put=(l,q)=>{pads.push(q.r);placed.push({name:l.name,x:q.x,z:q.z,a:q.a,as:l.as});S.put(l.name,q.x,0,q.z,q.a);solid.put(l.cols,l.floors,q.x,q.z,q.a);const ca=Math.cos(q.a),sa=Math.sin(q.a);for(const s of l.specs)lights.push({x:q.x+s.x*ca+s.z*sa,y:s.y,z:q.z-s.x*sa+s.z*ca,col:s.color,n:s.night,d:s.dist})}
+  const gates=[],put=(l,q)=>{for(const [gx,w] of l.gates||[])gates.push({x:q.x+gx*Math.cos(q.a),z:q.z-gx*Math.sin(q.a),w,a:q.a,lot:l.name});pads.push(q.r);placed.push({name:l.name,x:q.x,z:q.z,a:q.a,as:l.as});S.put(l.name,q.x,0,q.z,q.a);solid.put(l.cols,l.floors,q.x,q.z,q.a);const ca=Math.cos(q.a),sa=Math.sin(q.a);for(const s of l.specs)lights.push({x:q.x+s.x*ca+s.z*sa,y:s.y,z:q.z-s.x*sa+s.z*ca,col:s.color,n:s.night,d:s.dist})}
   const all=Object.values(kinds),missed=[]
   for(const l of all.filter(l=>l.at)){let best=null,score=1e9;for(const R of roads)for(const sd of [-1,1])for(let s=l.w/2+2;s<R.P.total-l.w/2-2;s+=3){const p=at(R.P,s),d=Math.hypot(p.x-l.at[0],p.z-l.at[1]);if(d>score||d>330)continue;const q=spot(R,s,sd,l,3);if(q){score=d;best=q}}if(best)put(l,best);else missed.push(l.name)}
+  // ---- the main road: name boards at its corners first, then shops and plazas down both sides
+  const way=wayfinder(better.net,PLACES),mains=better.roads.filter(R=>R.e.type==='main').map(R=>{const p=at(R.P,R.P.total/2);return{R,x:p.x,z:p.z,down:Math.cos(p.h)*0+Math.sin(p.h)>0}}).filter(m=>m.x>380&&m.x<500&&m.z>STRIP.z0&&m.z<STRIP.z1).sort((a,b)=>a.z-b.z)
+  const boards=[]
+  for(const {R,down} of mains)for(const south of [true,false]){if(R.P.total<30)continue
+    const end=south===down,s=end?R.P.total-3:3,p=at(R.P,s),h=p.h+(end?0:Math.PI),node=end?R.e.b:R.e.a,[x,z]=side(p,(end?1:-1)*(R.W+2.7)),list=way.turns(node,h,R.e)
+    if(!list.length)continue;boards.push({x,z,h,list});pads.push(rect(x,z,-h,1.2,1.2,0))}
+  for(const [k,sd0] of [['west',1],['east',-1]]){const line=[...STRIP[k]];for(const m of mains.filter(m=>m.z>-840)){const {R,down}=m,sd=down?sd0:-sd0;let s=2
+    while(s<R.P.total-12&&line.length){let hit=null;for(const name of line){const l=kinds[name],q=s+l.w<R.P.total-1&&spot(R,s+l.w/2,sd,l,1);if(q){hit=[name,l,q];break}}
+      if(hit){put({...hit[1],as:'shop'},hit[2]);line.splice(line.indexOf(hit[0]),1);s+=hit[1].w+2}else s+=3}}}
   const homes=all.filter(l=>l.as==='home'),used={},last=[]
   for(const R of [...roads].sort((a,b)=>Math.hypot(at(a.P,a.P.total/2).x-MID[0],at(a.P,a.P.total/2).z-MID[1])-Math.hypot(at(b.P,b.P.total/2).x-MID[0],at(b.P,b.P.total/2).z-MID[1])))for(const sd of [-1,1]){let s=6
     if(!inZone(at(R.P,0).x,at(R.P,0).z)&&!inZone(at(R.P,R.P.total).x,at(R.P,R.P.total).z)&&!inZone(at(R.P,R.P.total/2).x,at(R.P,R.P.total/2).z))continue
@@ -103,16 +134,28 @@ export async function swampCrossing({better,data,scene,renderer,layout,groundMat
     for(const l of all.filter(l=>l.as==='land'))for(let i=0,n=0;i<l.tries&&n<l.max;i++){const x=rnd(x0,x1),z=rnd(z0,z1),a=(rnd(4)|0)*Math.PI/2+rnd(-.12,.12);if(!inZone(x,z)||every(x,z)<4)continue;const q={x:x+Math.sin(a)*l.d/2,z:z+Math.cos(a)*l.d/2,a,r:rect(x,z,a,l.w/2,l.d/2,0)};if(fits(q.r)){put(l,q);n++}}}
 
   // ---- power lines, benches, hydrants, billboards and docks
-  const wires=[],free=(x,z,r=.6)=>every(x,z)>.15&&!pads.some(q=>!apart(rect(x,z,0,r,r,0),{...q,hd:q.hd-1.4,x:q.x-q.vx*1.5,z:q.z-q.vz*1.5}))&&!taken.some(q=>!apart(rect(x,z,0,r,r,0),q)),thing=(name,x,z,a)=>{const l=kinds[name];S.put(name,x,0,z,a);solid.put(l.cols,l.floors,x,z,a);const ca=Math.cos(a),sa=Math.sin(a);for(const s of l.specs)lights.push({x:x+s.x*ca+s.z*sa,y:s.y,z:z-s.x*sa+s.z*ca,col:s.color,n:s.night,d:s.dist})}
-  for(const R of roads){if(R.e.type==='frontage'||R.P.total<40)continue;const sd=R.i%2?1:-1;let was=null;for(let s=8;s<R.P.total;s+=38){let ok=null;for(const o of [0,3,-3,6,-6]){const p=at(R.P,s+o),[x,z]=side(p,sd*(R.W+(R.t.walk?-.35:.75)));if(!inZone(x,z)||water(x,z)<1)continue;if(R.t.walk?better.onRoad(x,z)<-2.6:!free(x,z,.25))continue;ok=[x,z,-p.h+Math.PI/2];break}
+  const wires=[],open=(x,z,m=1.6)=>gates.some(g=>Math.hypot(g.x-x,g.z-z)<g.w/2+m),free=(x,z,r=.6)=>every(x,z)>.15&&!open(x,z)&&!way.ends.some(e=>Math.hypot(e.x-x,e.z-z)<15)&&!pads.some(q=>!apart(rect(x,z,0,r,r,0),{...q,hd:q.hd-1.4,x:q.x-q.vx*1.5,z:q.z-q.vz*1.5}))&&!taken.some(q=>!apart(rect(x,z,0,r,r,0),q)),thing=(name,x,z,a)=>{const l=kinds[name];S.put(name,x,0,z,a);solid.put(l.cols,l.floors,x,z,a);const ca=Math.cos(a),sa=Math.sin(a);for(const s of l.specs)lights.push({x:x+s.x*ca+s.z*sa,y:s.y,z:z-s.x*sa+s.z*ca,col:s.color,n:s.night,d:s.dist})}
+  for(const R of roads){if(R.e.type==='frontage'||R.P.total<40)continue;const sd=R.i%2?1:-1;let was=null;for(let s=8;s<R.P.total;s+=38){let ok=null;for(const o of [0,3,-3,6,-6]){const p=at(R.P,s+o),[x,z]=side(p,sd*(R.W+(R.t.walk?-.35:.75)));if(!inZone(x,z)||water(x,z)<1)continue;if(way.ends.some(e=>Math.hypot(e.x-x,e.z-z)<15))continue;if(open(x,z))continue;if(R.t.walk?better.onRoad(x,z)<-2.6:!free(x,z,.25))continue;ok=[x,z,-p.h+Math.PI/2];break}
       if(ok){thing(rnd()<.16?'poleT':'pole',...ok);if(was&&Math.hypot(was[0]-ok[0],was[1]-ok[1])<56)for(const k of [-1,-.45,.45,1]){const A=[was[0]+Math.cos(was[2])*k,was[1]-Math.sin(was[2])*k],B=[ok[0]+Math.cos(ok[2])*k,ok[1]-Math.sin(ok[2])*k];let q=null;for(let i=0;i<=8;i++){const t=i/8,v=[A[0]+(B[0]-A[0])*t,8-Math.sin(t*Math.PI)*.95,A[1]+(B[1]-A[1])*t];if(q)wires.push(...q,...v);q=v}}}was=ok}
-    if(R.t.walk)for(let s=20;s<R.P.total-14;s+=31){const w=rnd()<.5?1:-1,p=at(R.P,s),[x,z]=side(p,w*(R.W-.55));if(better.onRoad(x,z)<-1.3||!inZone(x,z))continue;thing(['hydrant','bench','phone','bench'][(s/31|0)%4],x,z,Math.atan2(Math.sin(p.h)*w,-Math.cos(p.h)*w))}}
+    if(R.t.walk)for(let s=20;s<R.P.total-14;s+=31){const w=rnd()<.5?1:-1,p=at(R.P,s),[x,z]=side(p,w*(R.W-.55));if(open(x,z)||better.onRoad(x,z)<-1.3||!inZone(x,z))continue;thing(['hydrant','bench','phone','bench'][(s/31|0)%4],x,z,Math.atan2(Math.sin(p.h)*w,-Math.cos(p.h)*w))}}
   {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(wires,3));const w=new T.LineBasicMaterial({color:0x1d1c1b,transparent:true,opacity:.8});w.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('void main() {','varying float vFar;\nvoid main() {').replace('#include <fog_vertex>','#include <fog_vertex>\nvFar=length(mvPosition.xyz);');q.fragmentShader=q.fragmentShader.replace('void main() {','varying float vFar;\nvoid main() {').replace('#include <opaque_fragment>','diffuseColor.a*=clamp(55./vFar,0.,1.);\n#include <opaque_fragment>')};   // a line is never thinner than a pixel, so let it fade instead
    scene.add(new T.LineSegments(g,w))}
   for(const R of roads.filter(R=>R.e.type==='frontage'))for(let s=60,k=0;s<R.P.total;s+=170){const p=at(R.P,s);for(const sd of [-1,1]){const [x,z]=side(p,sd*(R.W+4.5));if((z-midI(x))*Math.cos(p.h)*sd<0||!inZone(x,z)||!free(x,z,4.6))continue;thing(k++%2?'board':'board2',x,z,p.z>midI(x)?Math.PI*.82:-.55)}}
   const creek=[];for(const w of data.waterways){let run=0;for(let i=0;i<w.length-1;i++){const a=w[i],b=w[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=0;d<L;d+=4,run+=4){if(run<46)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,x=a[0]+ux*d,z=a[1]+uz*d;if(x<470||x>1470||z<-420||z>40)continue;for(const sd of [1,-1]){const bx=x-uz*sd*9.5,bz=z+ux*sd*9.5,k=creek.length;if(every(bx,bz)<9||pads.some(q=>!apart(rect(bx,bz,0,7,7,0),q))||taken.some(q=>!apart(rect(bx,bz,0,7,7,0),q)))continue;creek.push([bx,bz]);thing(['dockA','swamp','dockB','shack','swamp'][k%5],bx,bz,Math.atan2(uz*sd,-ux*sd));run=0;break}}}}
-  for(const [x,z,a] of [[1309,-835,Math.PI],[583,-838,Math.PI]])if(free(x,z,1))thing('welcome',x,z,a)
+  for(const [x,z,a] of [[1309,-835,Math.PI],[583,-838,Math.PI],[426.4,-813,Math.PI]])if(free(x,z,1))thing('welcome',x,z,a)
   S.finish()
+
+  // nothing left standing or parked at the kerb across a driveway
+  for(const o of better.curbCars||[])if(o.visible&&open(o.position.x,o.position.z,2.6)){o.visible=false;for(let i=better.solids.length;i--;)if(Math.hypot(better.solids[i][0]-o.position.x,better.solids[i][1]-o.position.z)<1.5&&better.solids[i][4]===1.6)better.solids.splice(i,1)}
+
+  // ---- boards that point the way, and a name board where each mission place meets its road
+  {const g=new T.Group(),post=new T.MeshStandardMaterial({color:0x8a7c66,roughness:.9});scene.add(g)
+    const board=(x,z,h,rows,w,lh,bg)=>{const H=rows.length*lh+.5,q=new T.Group();q.position.set(x,0,z);q.rotation.y=-h-Math.PI/2;g.add(q);for(const s of [-1,1]){const p=new T.Mesh(new T.BoxGeometry(.16,H+2.1,.16),post);p.position.set(s*(w/2-.4),(H+2.1)/2,-.12);p.castShadow=true;q.add(p)}
+      const back=new T.Mesh(new T.BoxGeometry(w,H,.1),post);back.position.set(0,2+H/2,-.02);back.castShadow=true;q.add(back)
+      const m=signArt(1024,Math.round(1024*H/w),rows.map((t,i)=>[t,rows.length>1?(i+.8)/(rows.length+.6):.5,Math.min(.66/(rows.length+.6),.4)]),{bg,fg:0xf6efd2,amount:60,font:'Arial,sans-serif'}).clone();m.emissive=new T.Color(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.22;const face=new T.Mesh(new T.PlaneGeometry(w-.1,H-.1),m);face.position.set(0,2+H/2,.05);q.add(face);solid.put([{x0:-w/2,z0:-.2,x1:w/2,z1:.1,y0:0,y1:2}],[],x,z,-h-Math.PI/2)}
+    for(const b of boards)board(b.x,b.z,b.h,b.list.slice(0,5).map(([n,arrow,m])=>`${arrow}  ${PLACES[n].name}  ${miles(m)}`),7,.8,0x1f4a35)
+    way.ends.forEach((e,i)=>{const dx=PLACES[i].x-e.x,dz=PLACES[i].z-e.z,L=Math.hypot(dx,dz)||1,R=better.roads.find(R=>R.e===e.edge),off=(R?.W||5)+7;let x=e.x+dx/L*off-dz/L*7.6,z=e.z+dz/L*off+dx/L*7.6;for(let k=0;k<12&&every(x,z)<.6;k++){x+=dx/L;z+=dz/L}board(x,z,Math.atan2(dz,dx),[PLACES[i].name],5.4,1.1,0x6d2f24)})
+    g.updateMatrixWorld(true);for(const q of g.children)for(const m of q.children)meshes.push({m,x:q.position.x,z:q.position.z,r:5,far:FAR})}
 
   // ---- lamps: every light is written down, the few nearest the car are real
   const pool=Array.from({length:7},()=>{const l=new T.PointLight(0xffb35c,0,18,1.6);scene.add(l);return l}),lampAt=lights.filter(l=>l.n>4)
@@ -122,9 +165,9 @@ export async function swampCrossing({better,data,scene,renderer,layout,groundMat
   const clearOf=[...taken,...pads]
   const cells=new Map(),ck=(i,j)=>i*100003+j;for(const q of clearOf){const r=Math.hypot(q.hw,q.hd)+8;for(let i=Math.floor((q.x-r)/40);i<=Math.floor((q.x+r)/40);i++)for(let j=Math.floor((q.z-r)/40);j<=Math.floor((q.z+r)/40);j++){const k=ck(i,j);(cells.get(k)||cells.set(k,[]).get(k)).push(q)}}
   const near=(x,z,m=0)=>{for(const q of cells.get(ck(Math.floor(x/40),Math.floor(z/40)))||[]){const dx=x-q.x,dz=z-q.z;if(Math.abs(dx*q.ux+dz*q.uz)<q.hw+m&&Math.abs(dx*q.vx+dz*q.vz)<q.hd+m)return true}return creek.some(q=>Math.hypot(q[0]-x,q[1]-z)<8)}
-  return{placed,kinds,missed,taken,pads,creek,solid,inside:near,lake,places:PLACES,
+  return{way,gates,open,start:{x:437.2,z:-824,h:-Math.PI/2},placed,kinds,missed,taken,pads,creek,solid,inside:(x,z,r)=>near(x,z,r)||r>2&&way.ends.some(e=>Math.hypot(e.x-x,e.z-z)<20),lake,places:PLACES,
     holes:lake.map(l=>[l.x0,l.z0,l.x1,l.z1]),
-    stats:{lots:placed.length,homes:count(p=>p.as==='home'||p.as==='creek'||p.as==='farm'),shops:count(p=>p.as==='shop'||p.as==='row'),solids:solid.count,seconds:Math.round((performance.now()-t0)/100)/10,places:PLACES.map(p=>p.name+' '+p.t)},
+    stats:{lots:placed.length,homes:count(p=>p.as==='home'||p.as==='creek'||p.as==='farm'),shops:count(p=>p.as==='shop'||p.as==='row'),strip:count(p=>p.as==='shop'&&Math.abs(p.x-437)<40),solids:solid.count,seconds:Math.round((performance.now()-t0)/100)/10,places:PLACES.map(p=>p.name+' '+p.t)},
     wet:(x,z)=>lake.find(l=>x>l.x0&&x<l.x1&&z>l.z0&&z<l.z1&&l.wet(x,z)),
     floor:(x,z,y)=>solid.floor(x,z,y),
     tick(t,cam,st,k){const see=Math.min(FAR,1.9/(scene.fog?.density||.004));S.tick(cam,see);   // no need to draw what the haze already hides

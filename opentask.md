@@ -57,6 +57,9 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [x] Delta Row roads: four roads leaving the map no longer cross other roads past the edge.
 - [ ] Delta Row roads: review by driving, then decide the exits (which crossroads get ramps), exit names, and where town streets with sidewalks should run.
 - [x] Swamp Crossing built as a full town on the Delta Row 3D page: eight mission places, homes, shops with parking lots, farms, fields and woods. Old main street is off the interstate.
+- [x] Swamp Crossing: shops and two plazas on the main road, signs to the eight mission places, the town on the M map with jumps, and a start at the town entrance.
+- [x] Swamp Crossing: parking lots redone with entrances, exits and lanes a car can use.
+- [ ] Check the parking lots on the separate mission-building pages (they use the older shared kit) for blocked entrances.
 - [ ] Drive through Swamp Crossing on Delta Row and list changes. The Hunting lodge sits north-east of its drawn spot because roads cover that spot.
 - [ ] Delta Row: get out of the car and walk into the Swamp Crossing buildings. The separate building pages already allow it.
 - [ ] Move two mission plots off the interstate on the planning map: Cold storage pier (already touched the old highway) and Boat repair shed (touches the new north frontage road).

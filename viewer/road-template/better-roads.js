@@ -248,7 +248,7 @@ export async function betterRoads(url,data,scene){
   const roof=(x,z,y)=>Math.min(1e9,...levels(x,z).filter(l=>l>y+3))-1.35    // underside of a bridge overhead
   const startP=at(I,I.total*.36),[sx,sz]=side(startP,7.7)
   let here=[]
-  return{net,roads,town,lamps,solids,deads,barriers:barrierMesh,ground,roof,verge:K.verge,
+  return{net,roads,town,lamps,curbCars:cars,solids,deads,barriers:barrierMesh,ground,roof,verge:K.verge,
     clear:[...flatRoads,...discs,...ramps.map(r=>({pts:flat(r.P),r:RW+1})),{pts:flat(I).filter((_,i)=>i%4===0||i===I.length-1),r:net.interstate.frontage},...data.rail.map(p=>({pts:p,r:3}))],
     onRoad:(x,z)=>all(x,z,6),start:{x:sx,z:sz,h:-startP.h},
     stats:{roads:roads.length,miles:Math.round((roads.reduce((n,r)=>n+Math.min(r.P.total,1e4),0)+I.total)/160.9344)/10,junctions:discs.length-deads.length,bridges:spans.length,creek:bridgeCount,rail:crossed,signals:signalled,stops:signs.stop.length},
