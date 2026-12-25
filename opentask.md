@@ -51,6 +51,9 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [ ] Decide how the six larger Main Street buildings fit the town, since the game's own lots are smaller.
 
 **Delta Row work**
+- [x] Redo the roads and build a proper interstate with the Roads tab pieces, following the old road lines (`build_better_roads.py`, `better-roads.js`).
+- [ ] Delta Row roads: review by driving, then decide the exits (which crossroads get ramps), exit names, and where town streets with sidewalks should run.
+- [ ] Move three mission plots off the interstate on the planning map: Old main street and Cold storage pier (both already touched the old highway) and Boat repair shed (touches the new north frontage road).
 - [ ] Use the map page's game-plan layer to lay out the towns on Delta Row (drag them, set the real sizes for Town at the Water, Levee Road, Rest Stops and Memphis, which are guesses now).
 - [ ] Decide what comes first on Delta Row: a custom layout over the template, buildings, or something else.
 - [ ] Walk through [compare.html](viewer/road-template/compare.html) and mark which differences are intended and which should be closed.

@@ -4,6 +4,7 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Rebuilt the Delta Row roads with the pieces from the Roads tab, following the old road lines. The highway is now a divided four-lane interstate with a grass median, barriers, three exits with ramps, overhead signs, traffic, and four bridges that crossroads pass under. One-way frontage roads collect the streets and driveways that used to open straight onto it. Every other road has real junctions, signals or stop signs, creek bridges and railroad crossings, and the tracks now show in 3D. The planning map draws the same network. The other six areas and the playable game are unchanged. Fourteen short driveways and stubs were left out.
 - Added a swamp lake for Town at the Water, with its own page: curved shore, moving water, shallows you can wade, five islands, boardwalks, three stilt cabins, a four-room fish camp, wildlife, mist and fireflies. New shared kit, lake.js. It is on the building list and the planning map.
 - Rebuilt the Fuel dock office as a full mission level, replacing the rough draft: 19 rooms and areas, upstairs lookout, walkable roof, boathouse with a loft and catwalk, long fuel dock, island hideout, tank yard, 10 parking spaces, and a plan for three waves (3, 3 and 4 people). A plan only, no combat.
 - Boat repair shed plot grew from 350 x 300 to 600 x 450 ft to fit a large lot of old and broken boats.

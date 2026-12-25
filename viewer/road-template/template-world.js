@@ -3,6 +3,10 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {vehicle,fleet} from '../fleet/vehicles.js'
+import {betterRoads} from './better-roads.js'
+
+// Areas with a <area>/better-roads.json are drawn by better-roads.js. The rest use the plain drawing below. Add &roads=old to see an area the old way.
+const BETTER=['indianola']
 
 const rnd=(()=>{let s=20261221;return()=>((s=Math.imul(s^s>>>15,2246822519)+1013904223|0)>>>0)/4294967296})()
 const hash=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
@@ -80,7 +84,8 @@ export async function templateWorld(canvas,hud){
   Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:1,far:420});sun.shadow.camera.updateProjectionMatrix()
   scene.add(hemi,sun,sun.target)
 
-  const roads=data.roads.map(r=>({...r,k:kindOf(r),pts:r.pts}))
+  const better=BETTER.includes(area)&&new URLSearchParams(location.search).get('roads')!=='old'?await betterRoads(new URL('./'+area+'/better-roads.json',import.meta.url),data,scene):null
+  const roads=better?[]:data.roads.map(r=>({...r,k:kindOf(r),pts:r.pts}))
   // Roads that run off the edge of the template box carry on 280 m, far enough that the fog hides where they stop.
   for(const r of roads){const p=r.pts,n=p.length
     for(const end of [0,1]){const E=end?p[n-1]:p[0];if(Math.abs(E[0])<1380&&Math.abs(E[1])<1330)continue
@@ -88,12 +93,15 @@ export async function templateWorld(canvas,hud){
       const l=P&&Math.hypot(E[0]-P[0],E[1]-P[1]);if(!l||l<1||(E[0]-P[0])*E[0]+(E[1]-P[1])*E[1]<=0)continue
       const X=[E[0]+(E[0]-P[0])/l*280,E[1]+(E[1]-P[1])/l*280];if(end)p.push(X);else p.unshift(X)}}
   const waters=data.waterways.map(pts=>({pts,r:9}))
-  const nearRoad=segHash(roads.map(r=>({pts:r.pts,r:r.width/2})))
+  const nearRoad=segHash(better?better.clear:roads.map(r=>({pts:r.pts,r:r.width/2})))
   const nearWater=segHash(waters,60)
 
   // ground: the game's flat olive (0x424c35), no texture
-  const SIZE=3600,ground=new T.PlaneGeometry(SIZE,SIZE);ground.rotateX(-Math.PI/2)
-  const groundMesh=new T.Mesh(ground,new T.MeshStandardMaterial({color:0x424c35,roughness:.9}));groundMesh.receiveShadow=true;groundMesh.renderOrder=-10;scene.add(groundMesh)
+  const SIZE=3600,ground=new T.PlaneGeometry(SIZE,SIZE,better?150:1,better?150:1);ground.rotateX(-Math.PI/2)
+  const groundMesh=new T.Mesh(ground,better?Object.assign(better.verge.clone(),{vertexColors:true}):new T.MeshStandardMaterial({color:0x424c35,roughness:.9}));if(better){const p=ground.attributes.position,u=ground.attributes.uv,[tu,tv]=better.verge.userData.tile;const col=new Float32Array(p.count*3);
+    // broad light and dark patches, so the grass does not look tiled from above
+    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=.72+noise(x/210+50,z/210+50)*.34+noise(x/60,z/60)*.2,d=noise(x/130+9,z/130)*.12;col.set([k+d,k,k-d*.6],i*3);u.setXY(i,x/tu,z/tv)}ground.setAttribute('color',new T.BufferAttribute(col,3))}
+  groundMesh.receiveShadow=true;groundMesh.renderOrder=-10;scene.add(groundMesh)
 
   // water: ribbons along the waterways plus irregular swamp pools
   const water=new T.MeshStandardMaterial({color:0x2f4a52,roughness:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
@@ -144,8 +152,8 @@ export async function templateWorld(canvas,hud){
   const TOP=2*roads.length+10
   // sidewalk strip along every paved road, like the game's kerb colour. Painted before all asphalt so junction mouths stay open.
   {const sw=bucket();for(const r of roads)if(PAVED.includes(r.k))ribbon(sw,r.pts,r.width+3,ROAD_Y-.03,12)
-   const m=new T.Mesh(geoOf(sw),new T.MeshStandardMaterial({color:0x8d8977,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))
-   m.renderOrder=-5;m.receiveShadow=true;scene.add(m)}
+   if(sw.p.length){const m=new T.Mesh(geoOf(sw),new T.MeshStandardMaterial({color:0x8d8977,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))
+   m.renderOrder=-5;m.receiveShadow=true;scene.add(m)}}
   // rounded kerb corners where a side road meets a bigger road
   {const fo={p:[],u:[],i:[]},up=ROAD_Y+.001
    const tri=(a,b,c)=>{const i0=fo.p.length/3;const cr=(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1]);const q=cr>0?[a,b,c]:[a,c,b]
@@ -173,9 +181,10 @@ export async function templateWorld(canvas,hud){
         barrierPts.push([x,z,ang])}}}
   const barriers=new T.InstancedMesh(new T.BoxGeometry(2.05,.85,.5).translate(0,.425,0),new T.MeshStandardMaterial({color:0xb8b29c,roughness:.95}),barrierPts.length)
   {const mm=new T.Matrix4();barrierPts.forEach(([x,z,a],i)=>{mm.compose(new T.Vector3(x,ROAD_Y,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),a),new T.Vector3(1,1,1));barriers.setMatrixAt(i,mm)})}
-  barriers.castShadow=barriers.receiveShadow=true;barriers.frustumCulled=false;scene.add(barriers)
+  barriers.castShadow=barriers.receiveShadow=true;barriers.frustumCulled=false;if(!better)scene.add(barriers)
+  const shownBarriers=better?better.barriers:barriers
   let barrierOn=true
-  const deads=[]
+  const deads=better?better.deads:[]
   // dead ends: a round turnaround pad with a kerb, instead of a bare cap
   {const disc=(o,x,z,rad,y)=>{const i0=o.p.length/3;o.p.push(x,y,z);o.u.push(.3,0);for(let k=0;k<=20;k++){const a=k/20*Math.PI*2;o.p.push(x+Math.cos(a)*rad,y,z+Math.sin(a)*rad);o.u.push(.3,0)}for(let k=0;k<20;k++)o.i.push(i0,i0+k+2,i0+k+1)}
    const pads=bucket(),kerbs=bucket()
@@ -205,7 +214,7 @@ export async function templateWorld(canvas,hud){
    mk(stripe,items,false);mk(line,lines,true)}
 
   // street lamps along the bigger roads, glow pools on the asphalt
-  const lamps=[]
+  const lamps=better?better.lamps:[]
   for(const r of roads){if(!['wide','two','one'].includes(r.k)||r.width<7)continue
     const gap=r.k==='wide'?48:r.k==='two'?64:90;let carry=gap/2
     for(let i=0;i<r.pts.length-1;i++){const [ax,az]=r.pts[i],[bx,bz]=r.pts[i+1],dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz)
@@ -215,14 +224,14 @@ export async function templateWorld(canvas,hud){
   const pole=new T.InstancedMesh(new T.CylinderGeometry(.11,.16,7.4,6).translate(0,3.7,0),new T.MeshStandardMaterial({color:0x272625,roughness:.7}),lamps.length)
   const head=new T.InstancedMesh(new T.BoxGeometry(1.5,.16,.5).translate(-.6,7.4,0),new T.MeshBasicMaterial({color:0xffd9a0}),lamps.length)
   const pg2=new T.PlaneGeometry(26,26);pg2.rotateX(-Math.PI/2)
-  const poolMat=new T.MeshBasicMaterial({map:glowTexture(),transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.8})
+  const poolMat=new T.MeshBasicMaterial({map:glowTexture(),transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.8,...(better?{polygonOffset:true,polygonOffsetFactor:-14,polygonOffsetUnits:-28}:{})})
   const glow=new T.InstancedMesh(pg2,poolMat,lamps.length)
-  lamps.forEach(([x,z,a,side],i)=>{const q=new T.Quaternion().setFromEuler(new T.Euler(0,-a+(side>0?Math.PI:0),0))
+  lamps.forEach(([x,z,a,side,y=0],i)=>{const q=new T.Quaternion().setFromEuler(new T.Euler(0,-a+(side>0?Math.PI:0),0))
     // lamp arm points toward the road: head local -x faces the road
-    m4.compose(new T.Vector3(x,0,z),q,new T.Vector3(1,1,1));pole.setMatrixAt(i,m4);head.setMatrixAt(i,m4)
+    m4.compose(new T.Vector3(x,y,z),q,new T.Vector3(1,1,1));pole.setMatrixAt(i,m4);head.setMatrixAt(i,m4)
     m4.compose(new T.Vector3(x-Math.cos(-a+(side>0?Math.PI:0))*0,0.16,z),new T.Quaternion(),new T.Vector3(1,1,1))
     const dirx=-Math.sin(a)*-side,dirz=Math.cos(a)*-side
-    m4.compose(new T.Vector3(x+dirx*5,.17,z+dirz*5),new T.Quaternion(),new T.Vector3(1,1,1));glow.setMatrixAt(i,m4)})
+    m4.compose(new T.Vector3(x+dirx*5,y+(better?.2:.17),z+dirz*5),new T.Quaternion(),new T.Vector3(1,1,1));glow.setMatrixAt(i,m4)})
   pole.castShadow=true;scene.add(pole,head,glow)
 
   // trees: cypress and live oak, thicker beside water. Reeds right at the water line.
@@ -279,11 +288,13 @@ export async function templateWorld(canvas,hud){
   const car=vehicle(fleet[0]),carRoot=car.root;carRoot.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(carRoot)
   const head1=new T.SpotLight(0xffe6b8,0,150,.42,.5,1.4),head2=head1.clone();for(const h of [head1,head2]){scene.add(h,h.target)}
   const main=[...roads].filter(r=>r.k==='wide'&&!r.kind.endsWith('_link')).sort((a,b)=>b.pts.length-a.pts.length)[0]||roads[0]
-  const mid=Math.floor(main.pts.length/2),[sx,sz]=main.pts[mid],[ex,ez]=main.pts[mid+1]||main.pts[mid-1]
-  const st={y:ROAD_Y,x:sx+3,z:sz,h:Math.atan2(-(ez-sz),ex-sx),v:0,steer:0,view:0}
+  const mid=main?Math.floor(main.pts.length/2):0,[sx,sz]=main?main.pts[mid]:[0,0],[ex,ez]=main?main.pts[mid+1]||main.pts[mid-1]:[1,0]
+  const st={y:ROAD_Y,x:sx+3,z:sz,h:Math.atan2(-(ez-sz),ex-sx),v:0,steer:0,view:0,pitch:0,fall:0}
+  if(better)Object.assign(st,better.start)
   const q=new URLSearchParams(location.search)
   if(q.get('view'))st.view=+q.get('view')
   if(/^-?[\d.]+,-?[\d.]+$/.test(q.get('at')||'')){const p=q.get('at').split(',').map(Number);st.x=p[0];st.z=p[1]}
+  if(q.get('h'))st.h=-q.get('h')*Math.PI/180                    // &h=90 faces south
   if(q.get('at')==='dead'&&deads.length){const d=deads[(+q.get('n')||0)%deads.length],p=d[1].pts,E=d[0],P=d[2]?p[p.length-2]:p[1],l=Math.hypot(P[0]-E[0],P[1]-E[1])||1;st.x=E[0]+(P[0]-E[0])/l*22;st.z=E[1]+(P[1]-E[1])/l*22;st.h=Math.atan2(-(E[1]-P[1]),E[0]-P[0])}
   if(q.get('at')==='mouth'&&mouths.length){const m=mouths[(+q.get('n')||0)%mouths.length];st.x=m.E[0]+m.u[0]*22;st.z=m.E[1]+m.u[1]*22;st.h=Math.atan2(m.u[1],-m.u[0])}
   if(q.get('at')==='water'){const w=waters[+q.get('n')||0].pts;const p=w[Math.floor(w.length/2)];st.x=p[0]+14;st.z=p[1]}
@@ -292,17 +303,23 @@ export async function templateWorld(canvas,hud){
   for(const [x,z] of spots)addOb(x,z,.9)
   for(const l of lamps)addOb(l[0],l[1],.4)
   for(const [x,z] of cyps)addOb(x,z,1.3)
+  const OBY=new Map();if(better)for(const o of better.solids){const k=okey(Math.floor(o[0]/ocell),Math.floor(o[1]/ocell));(OBY.get(k)||OBY.set(k,[]).get(k)).push(o)}
+  if(better)st.y=better.ground(st.x,st.z,q.get('under')?0:99)
+  let cars=[]
+  const three=k=>(q.get(k)||'').split(',').map(Number),fixed=q.get('cam')&&q.get('look')?[three('cam'),three('look')]:null
+  if(fixed){for(const b of document.querySelectorAll('.box'))b.style.display='none';st.x=fixed[1][0];st.z=fixed[1][2]}
   const OB2=new Map();for(const [x,z] of barrierPts){const k=okey(Math.floor(x/ocell),Math.floor(z/ocell));(OB2.get(k)||OB2.set(k,[]).get(k)).push([x,z,.55])}
   function collide(){
-    let hit=0,fx=Math.cos(st.h),fz=-Math.sin(st.h)
+    let hit=0,head=0,fx=Math.cos(st.h),fz=-Math.sin(st.h)
     for(const o of [-1.5,0,1.5]){
       let cx=st.x+fx*o,cz=st.z+fz*o
       for(let i=Math.floor((cx-4)/ocell);i<=Math.floor((cx+4)/ocell);i++)for(let j=Math.floor((cz-4)/ocell);j<=Math.floor((cz+4)/ocell);j++)
-        for(const [ox,oz,r] of [...(OB.get(okey(i,j))||[]),...(barrierOn?OB2.get(okey(i,j))||[]:[])]){const dx=cx-ox,dz=cz-oz,d=Math.hypot(dx,dz),m=r+1.05
-          if(d<m&&d>1e-4){const p=m-d;st.x+=dx/d*p;st.z+=dz/d*p;cx+=dx/d*p;cz+=dz/d*p;hit=1}}}
-    if(hit)st.v*=.82
+        for(const [ox,oz,r,y0,y1] of [...(OB.get(okey(i,j))||[]),...(barrierOn?OB2.get(okey(i,j))||[]:[]),...(OBY.get(okey(i,j))||[]),...(i===Math.floor(cx/ocell)&&j===Math.floor(cz/ocell)?cars:[])]){if(y1!==undefined&&(st.y>y1-.1||st.y+1.4<y0))continue;const dx=cx-ox,dz=cz-oz,d=Math.hypot(dx,dz),m=r+1.05
+          if(d<m&&d>1e-4){const p=m-d;st.x+=dx/d*p;st.z+=dz/d*p;cx+=dx/d*p;cz+=dz/d*p;hit=1;head=Math.max(head,-(dx*fx+dz*fz)/d*Math.sign(st.v||1))}}}
+    // on the better roads a glancing scrape along a barrier only rubs off a little speed; head-on still stops you
+    if(hit)st.v*=better&&head<.75?.992:.82
   }
-  const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;barriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')st.view=(st.view+1)%3;if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='Space')e.preventDefault()})
+  const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')st.view=(st.view+1)%3;if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='Space')e.preventDefault()})
   addEventListener('keyup',e=>keys[e.code]=0)
 
   // time of day
@@ -313,7 +330,7 @@ export async function templateWorld(canvas,hud){
   const ORDER=['golden hour','dusk','night']
   let timeName='golden hour',rainOn=0,nightK=0
   function cycleTime(){setTime(ORDER[(ORDER.indexOf(timeName)+1)%3])}
-  function setTime(n){if(!TIMES[n])n='golden hour';timeName=n;const t=TIMES[n];scene.background=new T.Color(t.sky);scene.fog=new T.FogExp2(t.fogc,t.fog+(rainOn?.0008:0))
+  function setTime(n){if(!TIMES[n])n='golden hour';timeName=n;const t=TIMES[n];scene.background=new T.Color(t.sky);scene.fog=new T.FogExp2(t.fogc,(t.fog+(rainOn?.0008:0))*(fixed?.2:1))
     hemi.intensity=t.hemi;hemi.color.setHex(t.hc);hemi.groundColor.setHex(t.hg);sun.intensity=t.sun;sun.color.setHex(t.sc)
     poolMat.opacity=.8*t.lamp;head.material.color.setHex(t.lamp>.3?0xffd9a0:0x8f8672)
     renderer.toneMappingExposure=t.exp;nightK=t.night;fmat.opacity=n==='golden hour'?0:.9;hud.time(n)}
@@ -329,7 +346,7 @@ export async function templateWorld(canvas,hud){
     const dt=Math.min(clock.getDelta(),.05);tt+=dt
     // drive
     const thr=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),str=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)
-    const gap=nearRoad(st.x,st.z,6),surf=gap<0?1:0,wd=nearWater(st.x,st.z,12),inWater=wd<0&&!surf
+    const gap=better?better.onRoad(st.x,st.z):nearRoad(st.x,st.z,6),surf=gap<0?1:0,wd=nearWater(st.x,st.z,12),inWater=wd<0&&!surf
     const vmax=surf?44:inWater?5:15
     st.v+=(thr>0?(st.v<vmax?15:0):thr<0?(st.v>0?-34:-9):0)*dt
     if(keys.Space)st.v-=Math.sign(st.v)*Math.min(Math.abs(st.v),36*dt)
@@ -339,17 +356,25 @@ export async function templateWorld(canvas,hud){
     st.h+=st.v/2.8*Math.tan(st.steer)*dt
     st.x+=Math.cos(st.h)*st.v*dt;st.z-=Math.sin(st.h)*st.v*dt
     collide();const lim=SIZE/2-60;st.x=Math.max(-lim,Math.min(lim,st.x));st.z=Math.max(-lim,Math.min(lim,st.z))
-    st.y+=((surf?ROAD_Y:inWater?-.05:0)-st.y)*(1-Math.exp(-14*dt));carRoot.position.set(st.x,st.y,st.z);carRoot.rotation.y=st.h
+    if(better){better.tick(tt,dt,st,nightK);cars=better.moving()
+      // stand on whatever is underfoot: road, bridge, bank or grass. Drop off an edge and you fall.
+      const g=inWater&&!surf?-.05:better.ground(st.x,st.z,st.y);if(g<st.y-.35){st.fall+=20*dt;st.y=Math.max(g,st.y-st.fall*dt)}else{st.fall=0;st.y+=(g-st.y)*(1-Math.exp(-35*dt))}
+      const cx=Math.cos(st.h)*1.5,cz=-Math.sin(st.h)*1.5,up=better.ground(st.x+cx,st.z+cz,st.y)-better.ground(st.x-cx,st.z-cz,st.y);st.pitch+=((Math.abs(up)<1.6?Math.atan2(up,3):0)-st.pitch)*(1-Math.exp(-12*dt))
+      carRoot.rotation.set(0,st.h,st.pitch)}
+    else{st.y+=((surf?ROAD_Y:inWater?-.05:0)-st.y)*(1-Math.exp(-14*dt));carRoot.rotation.y=st.h}
+    carRoot.position.set(st.x,st.y,st.z)
     car.update(tt,st.v,dt,nightK,false,false,{steer:-st.steer,throttle:thr,brake:keys.Space},0)
     const fx=Math.cos(st.h),fz=-Math.sin(st.h),px=-fz,pz=fx,hon=.25+nightK*1.2+(timeName==='dusk'?.5:0)
     head1.intensity=head2.intensity=timeName==='golden hour'?0:230*hon
-    head1.position.set(st.x+fx*2.2+px*.65,.8,st.z+fz*2.2+pz*.65);head2.position.set(st.x+fx*2.2-px*.65,.8,st.z+fz*2.2-pz*.65)
-    head1.target.position.set(st.x+fx*40+px*3,0,st.z+fz*40+pz*3);head2.target.position.set(st.x+fx*40-px*3,0,st.z+fz*40-pz*3)
+    const hy=better?st.y:0;head1.position.set(st.x+fx*2.2+px*.65,hy+.8,st.z+fz*2.2+pz*.65);head2.position.set(st.x+fx*2.2-px*.65,hy+.8,st.z+fz*2.2-pz*.65)
+    head1.target.position.set(st.x+fx*40+px*3,hy,st.z+fz*40+pz*3);head2.target.position.set(st.x+fx*40-px*3,hy,st.z+fz*40-pz*3)
     sun.position.set(st.x-21*3,102,st.z+15*3);sun.target.position.set(st.x,0,st.z)
     // camera: 0 chase, 1 high top-down (like the reference), 2 wide
     const v=st.view,back=[13,5,34][v],up=[5.5,40,60][v],ahead=[8,7,4][v]
-    cam.set(st.x-fx*back,up,st.z-fz*back);look.set(st.x+fx*ahead,0,st.z+fz*ahead)
+    const base=better?st.y:0,lid=better&&!v?Math.min(better.roof(st.x,st.z,st.y),better.roof(st.x-fx*back,st.z-fz*back,st.y),better.roof(st.x-fx*6,st.z-fz*6,st.y)):1e9
+    cam.set(st.x-fx*back,Math.min(base+up,lid-.5),st.z-fz*back);look.set(st.x+fx*ahead,base,st.z+fz*ahead)
     if(!st.snapped){camera.position.copy(cam);st.snapped=1}else camera.position.lerp(cam,1-Math.exp(-5*dt));camera.lookAt(look)
+    if(fixed){camera.position.set(...fixed[0]);camera.lookAt(...fixed[1])}      // &cam=x,y,z&look=x,y,z holds the camera still, for checking a spot
     // rain follows the camera
     if(rainOn){for(let i=0;i<RN;i++){const d=drops[i];d[1]-=38*dt;if(d[1]<0){d[1]=40;d[0]=(rnd()-.5)*90;d[2]=(rnd()-.5)*90}
       const x=camera.position.x+d[0],z=camera.position.z+d[2];rp.set([x,d[1],z,x-.12,d[1]+1.1,z-.04],i*6)}
@@ -360,5 +385,5 @@ export async function templateWorld(canvas,hud){
     hud.pos?.(st.x,st.z,st.h);hud.speed(Math.round(Math.abs(st.v)*2.23694))
     renderer.render(scene,camera)
   })
-  return {stats:{barriers:barrierPts.length,roads:roads.length,lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
+  return {st,better,stats:{...better?.stats,barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
 }

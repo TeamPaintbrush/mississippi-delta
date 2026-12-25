@@ -22,4 +22,8 @@ Each folder holds `osm-raw.json` (download), `road-template.json` (game-ready, l
 
 **Map page:** [road-map.html](road-map.html) draws all seven in the Swamp Crossing map style (500 ft grid, A–T by 1–20, toggles, click a cell for its roads, creek and a placement hint). Each folder's `road-template.png` and `.svg` are the same drawing. Rebuild with `python build_road_map.py` after `build_template.py`.
 
+**Better roads (Delta Row):** `build_better_roads.py` turns `indianola/road-template.json` into `indianola/better-roads.json`: the interstate, bridges, ramps, one-way frontage roads, junctions and road types. `better-roads.js` lays it in 3D with the kit in `../mission-buildings/roads/road.js`, and the planning map draws the same file. Choose which crossroads get a bridge or an exit in `PLAN` at the top of the script, then run `python build_better_roads.py` and `python build_road_map.py`. Afterwards save `road-template.svg` as `road-template.png` (1708 px) for the in-game map. Exit names on the signs are placeholders.
+
+Address options for the 3D page: `&roads=old` shows the plain roads, `&at=x,z&h=90` starts somewhere else facing south, `&cam=x,y,z&look=x,y,z` holds the camera still.
+
 **Highway barriers:** concrete barriers run along both edges of every highway and main road, with gaps where side roads and ramps join. They are a tick box on the map page, and in the 3D page (`index.html` in this folder) the `B` key turns them on and off. Barriers are solid when you drive into them.

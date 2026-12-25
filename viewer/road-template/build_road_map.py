@@ -33,7 +33,7 @@ def cell_of(x, z):
     return (chr(65 + c) + str(r + 1)) if 0 <= c < COLS and 0 <= r < ROWS else None
 
 CLASS = {'motorway': 'wide', 'trunk': 'wide', 'primary': 'wide', 'secondary': 'two', 'tertiary': 'two', 'unclassified': 'two',
-         'residential': 'one', 'service': 'plain', 'track': 'dirt'}
+         'residential': 'one', 'street': 'one', 'frontage': 'two', 'service': 'plain', 'track': 'dirt'}
 def kind_of(r):
     k = CLASS.get(r['kind'].replace('_link', ''), 'plain')
     if r['kind'].endswith('_link') and k == 'wide': return 'one'
@@ -98,7 +98,11 @@ def main_river(waters):
 def build(aid, folder, title, town, good):
     R = random.Random(sum(map(ord, aid)) * 31)
     data = json.loads((HERE / folder / 'road-template.json').read_text(encoding='utf-8'))
-    roads = [dict(r, k=kind_of(r)) for r in data['roads']]
+    plain = [dict(r, k=kind_of(r)) for r in data['roads']]
+    # areas with a better road network (build_better_roads.py) draw that one. The swamp and trees are still laid out from the
+    # plain roads, then cleared off the new ones, so nothing else on the map moves.
+    bf = HERE / folder / 'better-roads.json'; better = json.loads(bf.read_text(encoding='utf-8')) if bf.exists() else None
+    roads = [dict(r, k=kind_of(r)) for r in better['roads']] if better else plain
     waters, rails = data['waterways'], data['rail']
     L = {k: [] for k in ('ground', 'swamp', 'water', 'rail', 'roads', 'barriers', 'junctions', 'lamps', 'trees', 'cypress', 'reeds', 'grid', 'labels')}
     def poly(layer, pts, color, w, extra='', cap='round'):
@@ -111,7 +115,8 @@ def build(aid, folder, title, town, good):
         pts = [(cx + math.cos(a) * rx * (1 + R.uniform(-jit, jit)), cz + math.sin(a) * rz * (1 + R.uniform(-jit, jit))) for a in (i * 2 * math.pi / n for i in range(n))]
         return smooth(pts[-2:] + pts + pts[:2], 5)[10:-10]
 
-    road_h = Hash([(r['pts'], r['width'] / 2) for r in roads])
+    road_h = Hash([(r['pts'], r['width'] / 2) for r in plain]); new_h = Hash([(r['pts'], r['width'] / 2) for r in roads]) if better else None
+    clear = lambda x, z, d: not better or new_h.dist(x, z, d + 8) > d
     water_h = Hash([(w, 8) for w in waters], 60)
 
     L['ground'].append(f'<rect width="{W:.0f}" height="{H:.0f}" fill="#d3d99f"/>')
@@ -119,11 +124,11 @@ def build(aid, folder, title, town, good):
     L['ground'].append(f'<rect x="{X(-BX):.0f}" y="{Y(-BZ):.0f}" width="{2*BX*S:.0f}" height="{2*BZ*S:.0f}" fill="#dfe5b4" stroke="#9aa474" stroke-width="1.5"/>')
 
     # swamp patches and pools along the creeks
-    pools = 0; patches = []; cypress = []; reeds = []
+    pools = 0; patches = []; cypress = []; reeds = []; spare = []
     def cy_at(x, z):
-        if len(cypress) < 700 and road_h.dist(x, z, 14) > 6: cypress.append((round(x, 1), round(z, 1)))
+        if len(cypress) < 700 and road_h.dist(x, z, 14) > 6: (cypress if clear(x, z, 5) else spare).append((round(x, 1), round(z, 1)))
     def reed_at(x, z):
-        if len(reeds) < 4500 and road_h.dist(x, z, 10) > 4: reeds.append((round(x, 1), round(z, 1)))
+        if len(reeds) < 4500 and road_h.dist(x, z, 10) > 4: (reeds if clear(x, z, 2) else spare).append((round(x, 1), round(z, 1)))
     for w in waters:
         for k in range(0, len(w), 3):
             if R.random() > .55: continue
@@ -163,7 +168,11 @@ def build(aid, folder, title, town, good):
         s = ' '.join(f'{X(x):.1f},{Y(z):.1f}' for x, z in p)
         def line(color, ww, extra=''): return f'<polyline points="{s}" fill="none" stroke="{color}" stroke-width="{max(ww * S, .8):.1f}" stroke-linecap="round" stroke-linejoin="round" {extra}/>'
         if r['k'] == 'wide':
-            L['roads'].append(f'<g data-road="wide">{line("#4a5266", w + 1.8)}{line("#9aa3b5", w)}{line("#e8b854", .9, "stroke-dasharray=\"9 7\"")}{t}</g>')
+            L['roads'].append(f'<g data-road="wide">{line("#4a5266", w + 1.8)}{line("#9aa3b5", w)}{line("#dfe5b4", 4.4) if better else line("#e8b854", .9, "stroke-dasharray=\"9 7\"")}{t}</g>')
+        elif r['kind'] == 'frontage':
+            L['roads'].append(f'<g data-road="two">{line("#5a5a64", w * .8 + 1.4)}{line("#cfcbb4", w * .8)}<title>Frontage road, one way</title></g>')
+        elif better and r['kind'] == 'trunk_link':
+            L['roads'].append(f'<g data-road="wide">{line("#4a5266", w + 1.4)}{line("#9aa3b5", w)}<title>Interstate ramp</title></g>')
         elif r['k'] == 'two':
             L['roads'].append(f'<g data-road="two">{line("#5a5a64", w + 1.6)}{line("#b3b6bf", w)}{line("#e8b854", .6, "stroke-dasharray=\"8 7\"")}{t}</g>')
         elif r['k'] == 'dirt':
@@ -172,7 +181,7 @@ def build(aid, folder, title, town, good):
             L['roads'].append(f'<g data-road="{r["k"]}">{line("#7b6f49", w + 1.4)}{line("#ebdfb6", w)}{t}</g>')
 
     # highway barriers: concrete barrier along both edges of the big roads, with openings at side roads and ramps
-    side_h = Hash([(r['pts'], r['width'] / 2) for r in roads if r['k'] != 'wide'])
+    side_h = Hash([(r['pts'], r['width'] / 2) for r in roads if r['k'] != 'wide' and (not better or r['kind'] == 'trunk_link')])   # crossroads pass underneath the new bridges
     barrier_m = 0
     for r in roads:
         if r['k'] != 'wide': continue
@@ -197,11 +206,18 @@ def build(aid, folder, title, town, good):
             if len(run) > 1:
                 poly('barriers', run, '#f3ecd2', 4.2, cap='butt'); poly('barriers', run, '#6b685e', 2.2, cap='butt')
 
+    if better:
+        p = better['interstate']['pts']
+        for b in better['interstate']['bridges']:
+            i = min(range(1, len(p) - 1), key=lambda i: abs(p[i][0] - b['x'])); (ax, az, _), (bx, bz, _) = p[i - 1], p[i + 1]; l = math.hypot(bx - ax, bz - az); ux, uz = (bx - ax) / l, (bz - az) / l; cx, cz = p[i][0], p[i][1]
+            for sd in (-1, 1):
+                e = [(cx + ux * d - uz * sd * 17, cz + uz * d + ux * sd * 17) for d in (-14, 14)]; poly('barriers', e, '#2b2a1f', 4.6, cap='butt')
+            if b['exit']: L['labels'].append(f'<g><rect x="{X(cx)+14:.0f}" y="{Y(cz)-42:.0f}" width="44" height="16" rx="2" fill="#2f5a45" stroke="#eee8d8"/><text x="{X(cx)+36:.0f}" y="{Y(cz)-30:.0f}" font-size="11" font-weight="bold" fill="#eee8d8" text-anchor="middle">EXIT {b["exit"]}</text></g>')
     # junctions: where three or more ways meet
     ends = {}
     for r in roads:
         for q in (r['pts'][0], r['pts'][-1]): ends.setdefault((round(q[0] / 3), round(q[1] / 3)), []).append(r)
-    junc = [(k, v) for k, v in ends.items() if len(v) >= 3]
+    junc = [(k, v) for k, v in ends.items() if len(v) >= (4 if better else 3)]
     for (kx, kz), v in junc:
         big = any(r['k'] == 'wide' for r in v)
         L['junctions'].append(f'<circle cx="{X(kx*3):.1f}" cy="{Y(kz*3):.1f}" r="{5 if big else 3.2}" fill="#f3ecd2" stroke="#a3263a" stroke-width="1.6"><title>Junction · {len(v)} roads{" · highway" if big else ""}</title></circle>')
@@ -232,6 +248,7 @@ def build(aid, folder, title, town, good):
         p = (.55 - wd / 160) if wd < 70 else .07
         if R.random() > p: continue
         r = R.uniform(3.4, 6.2)
+        if not clear(x, z, 5): R.choice('abc'); continue
         L['trees'].append(f'<circle cx="{X(x):.0f}" cy="{Y(z):.0f}" r="{r*S*1.15:.1f}" fill="{R.choice(["#5f9150", "#4f8349", "#6aa05a"])}" stroke="#2e4a2a" stroke-width="1.2"/>')
         c = cell_of(x, z); tree_cells[c] = tree_cells.get(c, 0) + 1; n_trees += 1
 
@@ -285,7 +302,7 @@ def build(aid, folder, title, town, good):
                     'A few roads. Room to add buildings.' if m else
                     'Open field or woods. Room to build or expand.')
     mi = {k: round(sum(r['width'] and math.fsum(math.hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(r['pts'], r['pts'][1:])) for r in roads if r['k'] == k) / 1609.344, 1) for k in order}
-    stats = dict(cypress=len(cypress), reeds=len(reeds), barrier_mi=round(barrier_m / 1609.344, 1), roads=len(roads), mi=mi, junctions=len(junc), lamps=len(lamps), trees=n_trees, pools=pools,
+    stats = dict(cypress=len(cypress), reeds=len(reeds), barrier_mi=round(barrier_m / 1609.344, 1), roads=len(roads), mi=mi, junctions=sum(len(v) >= 3 for v in ends.values()) if better else len(junc), lamps=len(lamps), trees=n_trees, pools=pools,
                  water_mi=round(sum(math.fsum(math.hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(w, w[1:])) for w in waters) / 1609.344, 1),
                  rail_mi=round(sum(math.fsum(math.hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(w, w[1:])) for w in rails) / 1609.344, 1))
     layer_order = ['ground', 'swamp', 'water', 'rail', 'roads', 'barriers', 'junctions', 'lamps', 'trees', 'cypress', 'reeds', 'grid', 'labels']

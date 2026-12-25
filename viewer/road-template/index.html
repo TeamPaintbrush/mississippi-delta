@@ -29,6 +29,6 @@ $('mapbtn').onclick=e=>{e.target.blur();toggle()};$('map').onclick=toggle
 const CELL=152.4*20,X0=-1500,Z0=-1450,me=$('me')
 if(new URLSearchParams(location.search).get('map'))toggle()
 templateWorld($('c'),{toggleMap:toggle,pos:(x,z,h)=>{me.style.left=(x-X0)/CELL*100+'%';me.style.top=(z-Z0)/CELL*100+'%';me.style.transform='rotate('+(90-h*180/Math.PI)+'deg)'},speed:v=>$('kmh').textContent=v,time:n=>$('time').textContent=n,rain:v=>$('rain').textContent=v?'on':'off',barriers:v=>$('bar').textContent=v?'on':'off'})
- .then(w=>{$('load').remove();$('stats').textContent=`${w.stats.roads} roads · ${w.stats.lamps} lamps · ${w.stats.trees} trees`})
+ .then(w=>{window.world=w;$('load').remove();$('stats').textContent=w.stats.miles?`${w.stats.miles} miles of road · ${w.stats.junctions} junctions · ${w.stats.bridges} interstate bridges · ${w.stats.creek} creek bridges · ${w.stats.rail} rail crossings`:`${w.stats.roads} roads · ${w.stats.lamps} lamps · ${w.stats.trees} trees`;window.ready=1})
  .catch(e=>{$('load').textContent='Failed: '+e.message;console.error(e)})
 </script></body></html>
