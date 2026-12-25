@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hunting lodge · Mission building</title></head><body>
+<script type="module">
+import {shell} from '../../shared/shell.js'
+import {stage} from '../../shared/stage.js'
+import {options} from './build.js'
+shell('../../index.html')
+stage(options).catch(e=>{document.getElementById('load').textContent='Failed: '+e.message;console.error(e)})
+</script></body></html>

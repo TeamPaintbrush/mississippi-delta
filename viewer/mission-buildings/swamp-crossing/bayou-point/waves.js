@@ -1,0 +1,14 @@
+// Bayou Point: three waves of 4, 4 and 5. Positions are [x, z, floor height] in metres. See ../../shared/waves.js.
+export const FY = .57, Y2 = FY + 2.75 + .16, DK = .38, OVER = .43
+export const PLAN = {
+  note: 'Long views over water. On the piers there is nowhere to go but forward, back, or in. Clear the balconies before you walk out.',
+  list: [
+    { title: 'Along the shore road', color: 0xe0483a, zone: [-72, -24, -62, -16, 0], when: 'you pass the shut house.', warn: 'a shutter opens on the second floor.',
+      people: [{ id: '1A', who: 'Shut house balcony', from: [-96, -36, Y2], to: [-93, -29.6, Y2], how: 'from the middle room to the rail, behind you' }, { id: '1B', who: 'Under the trawler', from: [-46, 2, 0], to: [-55, -8, 0], how: 'round the bow of the trawler' }, { id: '1C', who: 'Crab shed', from: [-4, -8, .1], to: [-14, -12.6, 0], how: 'out of the shed to the crates' }, { id: '1D', who: 'Net house', from: [-10, -34, FY], to: [-24, -24.6, 0], how: 'out of the front door and up the road ditch' }], next: 'two piers. The west one has the light on.' },
+    { title: 'Out on the west pier', color: 0xe8902c, zone: [-32.4, 14, -27.6, 24, DK], when: 'you are well out on the west pier.', warn: 'the light at the end goes out.',
+      people: [{ id: '2A', who: 'West pier shed', from: [-30, 64, OVER], to: [-31, 53, DK], how: 'out of the shed to the stacked traps' }, { id: '2B', who: 'Boathouse', from: [-78, 18, OVER], to: [-68.2, 18, DK], how: 'to the landing on the east side. A long shot over the water' }, { id: '2C', who: 'East pier', from: [20, 50, DK], to: [20, 26, DK], how: 'along the other pier, level with you' }, { id: '2D', who: 'Shore', from: [-14, -4, 0], to: [-29, 4, 0], how: 'to the foot of the pier, behind you' }], next: 'the load is on the ferry barge, not here.' },
+    { title: 'The old ferry', color: 0x3f7fd0, zone: [79, -10, 89, -2, 0], when: 'you turn down to the ferry ramp.', warn: 'chain rattles on the barge.',
+      people: [{ id: '3A', who: 'Barge', from: [84, 38, .3], to: [82, 28, .3], how: 'to the car on the deck' }, { id: '3B', who: 'Ferry shack', from: [97, -4, FY], to: [91, 0, 0], how: 'out of the door to the sandbags' }, { id: '3C', who: 'Rooming house balcony', from: [60, -37, Y2], to: [64, -29.4, Y2], how: 'from the middle room to the rail' }, { id: '3D', who: 'East pier shed', from: [20, 62, OVER], to: [66, 3, 0], how: 'all the way back along the pier and round the shore' }, { id: '3E', who: 'Water tower', from: [36, -46, 0], to: [73, -22, 0], how: 'down past the rooming house' }], next: 'take a skiff west to the hunting lodge landing.' }],
+  after: 'the lone house on stilts keeps a log of every boat that passed. They will sell it, or trade it for being left alone.',
+}
+export const CAMS = [[[[-92, 30, 30], [-50, 0, -16]], {}], [[[-86, 34, 74], [-32, 0, 24]], { hide: ['r'] }], [[[44, 34, 50], [78, 0, -4]], { hide: ['r'] }]]

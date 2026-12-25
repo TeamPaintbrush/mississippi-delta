@@ -35,7 +35,7 @@ Full detail for each building is in [town-at-the-water/mission-buildings.md](tow
 
 ### 2. Swamp Crossing (Gator Boys, Russ Cade)
 
-Already set out in [mission-bases.md](swamp-crossing/mission-bases.md): gas station, tire and junk row, old main street, sunken quarter, hunting lodge (boss), plus the ghost hamlet and Bayou Point. Use that list as it stands. Open questions about it are in the same file.
+Already set out in [mission-bases.md](swamp-crossing/mission-bases.md): gas station, tire and junk row, old main street, sunken quarter, hunting lodge (boss), plus the ghost hamlet and Bayou Point. Use that list as it stands. Open questions about it are in the same file. All seven, plus the sheriff's sub station, have [standalone pages](../../../viewer/mission-buildings/README.md#status), not yet in the town.
 
 ### 3. Bayou Main Street (Piney Woods Outlaws, Inez Byrd)
 

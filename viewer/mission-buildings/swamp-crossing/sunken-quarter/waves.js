@@ -1,0 +1,14 @@
+// Sunken quarter: three waves of 4, 4 and 5. Positions are [x, z, floor height] in metres. See ../../shared/waves.js.
+export const G = -.62, WET = -.3, DRY = .36   // the street under the water, a flooded floor, a dry floor
+export const PLAN = {
+  note: 'Slow fighting. In the water you cannot run and everybody hears you. On the planks you are fast and easy to see. The reeds hide people on both sides.',
+  list: [
+    { title: 'The end of the road', color: 0xe0483a, zone: [-4, 34, 4, 42, -.02], when: 'you step onto the planks.', warn: 'a splash that is not you.',
+      people: [{ id: '1A', who: 'Porch house', from: [-28, 29, DRY], to: [-24, 26, -.02], how: 'off the porch to the plank corner' }, { id: '1B', who: 'Behind the car', from: [-14, 14, G], to: [-12, 17.4, G], how: 'low in the water behind the sedan' }, { id: '1C', who: 'Drowned house two', from: [30, 26, WET], to: [21, 25, -.02], how: 'out of the front door' }, { id: '1D', who: 'Reeds', from: [13, 13, G], to: [5, 17, G], how: 'wades in from the right' }], next: 'the planks split. The church is straight ahead.' },
+    { title: 'Round the church', color: 0xe8902c, zone: [-8, -8.4, 6, -5.8, -.02], when: 'you reach the church steps.', warn: 'the pigeons leave the roof.',
+      people: [{ id: '2A', who: 'In the nave', from: [-2, -22, DRY], to: [-3.4, -12, DRY], how: 'from the altar to the broken wall' }, { id: '2B', who: 'Behind the steeple', from: [17, -10, G], to: [12, -2, G], how: 'round the end of the steeple' }, { id: '2C', who: 'Drowned house four', from: [-27, -30, WET], to: [-21, -20, -.02], how: 'up the plank walk' }, { id: '2D', who: 'Holdout house, back side', from: [36, 6, G], to: [16.6, 0, -.02], how: 'round the holdouts, not through them. They have shut the door' }], next: 'a skiff motor starts by the pump shed.' },
+    { title: 'The pump shed', color: 0x3f7fd0, zone: [22, -46, 30, -44, -.02], when: 'you take the last plank walk east.', warn: 'the motor stops.',
+      people: [{ id: '3A', who: 'Creek house', from: [23, -38, DRY], to: [16.6, -31, -.02], how: 'behind you, off the porch' }, { id: '3B', who: 'Island blind', from: [48, -44, .2], to: [42, -45, .2], how: 'lying behind the reeds' }, { id: '3C', who: 'Pump shed', from: [43, -51, .42], to: [38, -47, .2], how: 'to the crates' }, { id: '3D', who: 'North house', from: [25, -16, WET], to: [16.6, -25, -.02], how: 'cuts the way back' }, { id: '3E', who: 'Off the planks', from: [14.8, -42, -.02], to: [21, -44, -.02], how: 'from the creek landing' }], next: 'a walkway leads on to the hunting lodge.' }],
+  after: 'the load in the pump shed has a truck number from the junk row list.',
+}
+export const CAMS = [[[[-30, 28, 60], [-2, 0, 22]], {}], [[[-26, 30, 18], [0, 0, -12]], { hide: ['r'] }], [[[10, 30, -14], [32, 0, -44]], { hide: ['r'] }]]

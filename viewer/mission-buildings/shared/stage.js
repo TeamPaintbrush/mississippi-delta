@@ -140,7 +140,7 @@ export async function stage(o) {
   // ---- time of day
   const order = Object.keys(TIMES); let tIx = Math.max(0, order.indexOf(q.get('time') || 'morning')), nightAmt = 0
   const refresh = () => { renderer.shadowMap.needsUpdate = true }
-  const setTime = () => { const t = TIMES[order[tIx]]; nightAmt = t.night; sky.material.uniforms.top.value.set(t.top); sky.material.uniforms.low.value.set(t.low); sky.material.uniforms.sun.value.set(...t.sun[2]).normalize(); sky.material.uniforms.glow.value.set(t.sun[0]); scene.fog.color.set(t.fog); scene.fog.far = t.fogFar
+  const setTime = () => { const t = TIMES[order[tIx]]; nightAmt = t.night; sky.material.uniforms.top.value.set(t.top); sky.material.uniforms.low.value.set(t.low); sky.material.uniforms.sun.value.set(...t.sun[2]).normalize(); sky.material.uniforms.glow.value.set(t.sun[0]); scene.fog.color.set(t.fog); scene.fog.far = t.fogFar * (o.fogScale || 1)
     hemi.color.set(t.hemi[0]); hemi.groundColor.set(t.hemi[1]); hemi.intensity = t.hemi[2]; sun.color.set(t.sun[0]); sun.intensity = t.sun[1]; sun.position.set(...t.sun[2]); renderer.toneMappingExposure = t.exp
     for (const r of roomLights) r.l.intensity = r.day + (r.night - r.day) * t.night; for (const g of glows) g.m.emissiveIntensity = g.day + (g.night - g.day) * t.night; if (bloom) bloom.strength = .06 + .3 * t.night; $('time').textContent = order[tIx]; refresh()
     skyScene.add(sky); renderer.clippingPlanes = []; env?.dispose(); env = pm.fromScene(skyScene, .02, .1, 1000); scene.add(sky); renderer.clippingPlanes = cut ? [plane] : []; scene.environment = env.texture; scene.environmentIntensity = .32 }

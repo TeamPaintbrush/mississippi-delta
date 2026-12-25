@@ -89,7 +89,8 @@ Main Street now has playable versions of both Chapter One side stories, all four
 ## Decisions since the last sync (2026-12-21)
 - District roads backup and exits: local units join on their own, B calls county and state units, arrivals come from road ends out of view. Two exits leave the loop, a levee road to a boat ramp (bailout) and a mill service road (rejoins). Code is in `viewer/town/backup.js` and `grid.js`.
 - The `references/hometown-heat/` screenshots are another game's night pursuit. They are a high-level reference only. `opentask.md` now says so.
-- Swamp Crossing now has a planning map and [mission bases note](../world/locations/swamp-crossing/mission-bases.md). 122 of 160 lots are free and room is reserved west, east and south. Bus, ghost hamlet side and lodge size are still to decide.
+- Swamp Crossing now has a planning map and [mission bases note](../world/locations/swamp-crossing/mission-bases.md). 122 of 160 lots are free and room is reserved west, east and south. Bus and ghost hamlet side are still to decide.
+- The Swamp Crossing hunting lodge is a compound: twelve lodges, three with two storeys, some abandoned, with traps, dead ends and roadblocks (900 x 750 ft). All eight Swamp Crossing sites have standalone pages; the game's own town is unchanged.
 
 ## Still open
 - Names for the Deputy and the Investigator. The informant's name is a placeholder.

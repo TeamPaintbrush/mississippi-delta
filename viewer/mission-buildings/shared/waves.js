@@ -8,7 +8,7 @@ const ST = .25
 export function route(S, a, b) {
   const were = S.doors.map(d => d.col.off); S.doors.forEach(d => { d.col.off = true })
   try {
-    const at = p => { const x = Math.round(p[0] / ST), z = Math.round(p[1] / ST); return { x, z, y: S.floorAt(x * ST, z * ST, p[2]) } }, A = at(a), B = at(b), key = n => n.x + ',' + n.z + ',' + Math.round(n.y * 3)
+    const at = p => { const x = Math.round(p[0] / ST), z = Math.round(p[1] / ST); return { x, z, y: S.floorAt(x * ST, z * ST, p[2]) } }, free = n => n.y !== null && !S.hit(n.x * ST, n.z * ST, n.y), snap = p => { const n = at(p); if (free(n)) return n; for (let r = 1; r < 9; r++) for (let i = -r; i <= r; i++) for (const [u, v] of [[i, -r], [i, r], [-r, i], [r, i]]) { const m = at([p[0] + u * ST, p[1] + v * ST, p[2]]); if (free(m) && Math.abs(m.y - p[2]) < .4) return m } return n } /* a chair in the way: use the nearest clear spot */, A = snap(a), B = snap(b), key = n => n.x + ',' + n.z + ',' + Math.round(n.y * 3)
     if (A.y === null || B.y === null || S.hit(A.x * ST, A.z * ST, A.y) || S.hit(B.x * ST, B.z * ST, B.y)) return null
     const heur = n => Math.hypot(n.x - B.x, n.z - B.z), buckets = [], push = n => { (buckets[Math.floor(n.g + heur(n))] ||= []).push(n) }, best = new Map([[key(A), 0]]); A.g = 0; push(A)
     for (let i = 0; i < buckets.length; i++) while (buckets[i]?.length) { const n = buckets[i].pop(); if (n.g > best.get(key(n))) continue

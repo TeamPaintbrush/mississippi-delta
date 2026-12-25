@@ -21,6 +21,8 @@ mission-buildings/
     lake.js         a swamp lake: shore, islands, moving water, piers, work boat, skiffs, wildlife
     boats.js        old boats: on stands or trailers, split, burnt, holed, upside down, down to the ribs
     freight.js      boxcars, tracks, trailers, crate stacks, forklifts, a yard engine
+    swamp-site.js   every kit a swamp site needs, made in one call
+    town-kit.js     log lodges, board houses, flat-roof stores, ruins, towers, traps, hides and wrecks
     waves.js        wave plan overlay: starts, routes, cover and triggers
     cars.js         cars from the game's fleet, parked and solid
     parking.js      parking lots, painted or gravel, with stalls, lights and cars
@@ -56,6 +58,14 @@ mission-buildings/
 | [Closed mill](town-at-the-water/closed-mill/README.md) | Town at the Water | Built, with a wave plan |
 | [Cold storage pier](town-at-the-water/cold-storage-pier/README.md) | Town at the Water, boss site | Built, with a wave plan |
 | [Swamp lake](town-at-the-water/swamp-lake/README.md) | Town at the Water | Built. The lake the town stands on |
+| [Gas station](swamp-crossing/gas-station/README.md) | Swamp Crossing | Built, with a wave plan |
+| [Tire and junk row](swamp-crossing/tire-and-junk-row/README.md) | Swamp Crossing | Built, with a wave plan |
+| [Old main street](swamp-crossing/old-main-street/README.md) | Swamp Crossing | Built, with a wave plan |
+| [Sunken quarter](swamp-crossing/sunken-quarter/README.md) | Swamp Crossing | Built, with a wave plan |
+| [Hunting lodge](swamp-crossing/hunting-lodge/README.md) | Swamp Crossing, boss site | Built, with a wave plan |
+| [Ghost hamlet](swamp-crossing/ghost-hamlet/README.md) | Swamp Crossing | Built, with a wave plan |
+| [Bayou Point](swamp-crossing/bayou-point/README.md) | Swamp Crossing | Built, with a wave plan |
+| [Sheriff's sub station](swamp-crossing/sheriffs-sub-station/README.md) | Swamp Crossing | Built. No waves |
 | Everything else | | Not built |
 
 ## Using the pieces

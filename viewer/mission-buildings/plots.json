@@ -1,7 +1,7 @@
 {
   "note": "Plot sizes in feet, [name, width east-west, depth north-south, parking spaces, boss]. The one place to change them: the hub list and the planning map both read this. Keep each town's order, because saved map layouts go by position in the list. After a change run: python viewer/road-template/build_road_map.py",
   "water": [["Cold storage pier", 800, 600, 24, 1], ["Fuel dock office", 450, 350, 10], ["Boat repair shed", 600, 450, 24], ["Closed mill", 500, 450, 20], ["Constable's post", 200, 180, 4], ["Swamp lake", 900, 700, 0]],
-  "swamp": [["Gas station", 669, 262, 8], ["Tire and junk row", 630, 262, 0], ["Old main street", 315, 525, 0], ["Sunken quarter", 472, 525, 0], ["Hunting lodge", 630, 525, 12, 1], ["Ghost hamlet", 630, 262, 0], ["Bayou Point", 945, 531, 0], ["Sheriff's sub station", 200, 180, 4]],
+  "swamp": [["Gas station", 669, 262, 8], ["Tire and junk row", 630, 262, 0], ["Old main street", 315, 525, 0], ["Sunken quarter", 472, 525, 0], ["Hunting lodge", 900, 750, 12, 1], ["Ghost hamlet", 630, 262, 0], ["Bayou Point", 945, 531, 0], ["Sheriff's sub station", 200, 180, 4]],
   "main": [["Sheriff's Office", 260, 230, 0], ["Moss Motor", 240, 230, 0], ["Picture House", 260, 230, 0], ["Laundry yards", 300, 200, 0], ["Warehouse 41", 400, 320, 20], ["Freight depot", 600, 300, 20]],
   "levee": [["Floodwall garage", 750, 550, 20, 1], ["Cotton gin", 450, 350, 16], ["Grain elevator", 500, 400, 10], ["Pump house", 180, 180, 0], ["Barn pair", 700, 500, 0], ["Sheriff's sub station", 200, 180, 6]],
   "rest": [["Truck stop diner and store", 700, 500, 50], ["Motel", 400, 300, 24], ["Repair bay", 350, 300, 10], ["Weigh office", 350, 250, 6], ["Restroom block", 200, 150, 12], ["Sheriff's sub station", 220, 180, 8]],

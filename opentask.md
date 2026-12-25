@@ -34,8 +34,8 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [ ] Review the laundry yards, Warehouse 41 and the freight depot, and list changes.
 - [x] Wave plan on the Warehouse 41 page.
 - [ ] Review the Warehouse 41 wave plan, then plan waves for Moss Motor, the Picture House, the laundry yards and the freight depot. The Sheriff's Office has none.
-- [ ] Build the [sheriff's sub stations](docs/world/locations/sheriffs-sub-stations.md): Swamp Crossing, Levee Road, Rest Stops, and Memphis. The constable's post at Town at the Water is built.
-- [ ] Check frame rate on the freight depot, Warehouse 41, swamp lake and fuel dock, boat repair shed, constable's post, closed mill and cold storage pier pages. They are the heaviest so far.
+- [ ] Build the [sheriff's sub stations](docs/world/locations/sheriffs-sub-stations.md): Levee Road, Rest Stops, and Memphis. The constable's post at Town at the Water and the stilt cabin at Swamp Crossing are built.
+- [ ] Check frame rate on the freight depot, Warehouse 41, swamp lake and fuel dock, boat repair shed, constable's post, closed mill, cold storage pier, hunting lodge and Bayou Point pages. They are the heaviest so far.
 - [x] Swamp lake for Town at the Water, with its own page and a shared lake kit.
 - [x] Fuel dock office, Town at the Water: full interior level with three waves. Replaces the draft.
 - [ ] Review the swamp lake and the fuel dock office, and list changes.
@@ -46,6 +46,8 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [x] Closed mill, Town at the Water: three floors and a roof, catwalk, conveyor, two warehouses, log yard and three waves.
 - [x] Cold storage pier, Town at the Water (boss site): walkway, platform, cold rooms, freezer, office, back hatch, boats and four waves.
 - [ ] Review the closed mill and the cold storage pier. Decide what happens to Vera Holt at the end.
+- [x] All eight Swamp Crossing pages: gas station, tire and junk row, old main street, sunken quarter, hunting lodge (twelve lodges), ghost hamlet, Bayou Point and the sheriff's sub station.
+- [ ] Review the eight Swamp Crossing pages. Decide what happens to Russ Cade, and find room on the game map for the 900 x 750 ft lodge compound.
 - [ ] Decide how the six larger Main Street buildings fit the town, since the game's own lots are smaller.
 
 **Delta Row work**
