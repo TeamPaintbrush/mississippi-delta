@@ -4,6 +4,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {vehicle,fleet} from '../fleet/vehicles.js'
 import {betterRoads} from './better-roads.js'
+import {DriveAudio} from './drive-audio.js'
 
 // Areas with a <area>/better-roads.json are drawn by better-roads.js. The rest use the plain drawing below. Add &roads=old to see an area the old way.
 const BETTER=['indianola']
@@ -328,15 +329,17 @@ export async function templateWorld(canvas,hud){
     else if(Math.abs(face)>.6){bump(closing);st.v*=closing>3?-.18:0;st.spin+=push*.6}                        // square on: bounce back
     else{if(closing>4&&st.scrape>.4)bump(closing*.6);st.scrape=0;st.v*=Math.exp(-(.5+2.5*Math.abs(face))*dt);st.h+=yaw*2.6*dt}   // glancing: rub along and straighten up
   }
-  function bump(c){if(c<2)return;st.shake=Math.max(st.shake,Math.min(1,c/16));st.damage=Math.min(100,st.damage+Math.max(0,c-4)*1.6);hud.damage?.(Math.round(st.damage))}
+  function bump(c){if(c<2)return;sound.crash(c/18);st.shake=Math.max(st.shake,Math.min(1,c/16));st.damage=Math.min(100,st.damage+Math.max(0,c-4)*1.6);hud.damage?.(Math.round(st.damage))}
   // F puts the car back on the road where it last drove cleanly. Press again within three seconds to go further back.
   const trail=[]
   function rescue(){
     if(tt-st.rescued>3)st.back=1;else st.back+=2
     const p=trail[Math.max(0,trail.length-1-st.back)]||{...home};Object.assign(st,p,{v:0,turn:0,steer:0,spin:0,fall:0,shake:0,damage:0,rescued:tt,camH:p.h,camY:better?p.y:0,snapped:0});hud.damage?.(0)
   }
-  const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')st.view=(st.view+1)%3;if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='KeyF'&&!e.repeat)rescue();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()})
-  addEventListener('keyup',e=>keys[e.code]=0)
+  const sound=new DriveAudio();addEventListener('pointerdown',()=>sound.start())
+  const signal=n=>{st.signal=n%3;hud.signal?.(['off','lights','lights + siren'][st.signal])}
+  const keys={};addEventListener('keydown',e=>{sound.start();keys[e.code]=1;keys.shift=e.shiftKey;if(e.code==='KeyL'&&!e.repeat)signal((st.signal||0)+1);if(e.code==='KeyN'&&!e.repeat)hud.sound?.(!sound.mute());if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')st.view=(st.view+1)%3;if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='KeyF'&&!e.repeat)rescue();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()})
+  addEventListener('keyup',e=>{keys[e.code]=0;keys.shift=e.shiftKey})
 
   // time of day
   const TIMES={
@@ -361,6 +364,7 @@ export async function templateWorld(canvas,hud){
   const cam=new T.Vector3(),look=new T.Vector3(),clock=new T.Clock()
   camera.position.set(st.x-Math.cos(st.h)*13,5.5,st.z+Math.sin(st.h)*13)
   let tt=0,crumb=0
+  const flash=[0xff3024,0x2f5cff].map(col=>{const l=new T.PointLight(col,0,38,1.4);scene.add(l);return l})
   // smoke from the hood once the car is badly knocked about
   const puffs=Array.from({length:12},(_,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:smokeTexture(),color:0x55524d,transparent:true,depthWrite:false,opacity:0}));s.userData.t=i/12;s.visible=false;scene.add(s);return s})
   renderer.setAnimationLoop(()=>{
@@ -368,7 +372,7 @@ export async function templateWorld(canvas,hud){
     // drive
     const thr=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),str=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)
     const gap=better?better.onRoad(st.x,st.z):nearRoad(st.x,st.z,6),surf=gap<0?1:0,wd=nearWater(st.x,st.z,12),inWater=wd<0&&!surf
-    const fast=keys.ShiftLeft||keys.ShiftRight,hurt=1-.3*Math.max(0,st.damage-50)/50,vmax=(surf?(fast?56:31.4):inWater?5:15)*hurt   // 70 mph on the gas alone, 125 with Shift held
+    const fast=keys.shift||keys.ShiftLeft||keys.ShiftRight,hurt=1-.3*Math.max(0,st.damage-50)/50,vmax=(surf?(fast?56:31.4):inWater?5:15)*hurt   // 70 mph on the gas alone, 125 with Shift held
     // what the tires can hold: dry road, wet road, grass
     const hold=(surf?1:.7)*(rainOn?.66:1)
     st.v+=(thr>0?(st.v<vmax?((fast?13:11)-(fast?7.5:6.5)*Math.max(0,st.v)/vmax)*(rainOn?.85:1):0):thr<0?(st.v>0?-Math.min(st.v/dt,10.5*hold):st.v>-12?-6:0):0)*dt
@@ -392,7 +396,11 @@ export async function templateWorld(canvas,hud){
       carRoot.rotation.set(0,st.h,st.pitch)}
     else{st.y+=((surf?ROAD_Y:inWater?-.05:0)-st.y)*(1-Math.exp(-14*dt));carRoot.rotation.y=st.h}
     carRoot.position.set(st.x,st.y,st.z)
-    car.update(tt,st.v,dt,nightK,false,false,{steer:-st.steer,throttle:thr,brake:keys.Space},0)
+    car.update(tt,st.v,dt,nightK,!!st.signal,false,{steer:-st.steer,throttle:thr,brake:keys.Space},0)
+    {const pull=Math.abs(st.v*st.v/2.8*Math.tan(st.steer)),lim=10.5*hold,stop=(keys.Space||thr<0&&st.v>14)&&Math.abs(st.v)>4?(keys.Space?.8:.35):0
+     sound.update(dt,{speed:st.v,throttle:thr,boost:fast,skid:Math.min(1,Math.max(stop,Math.abs(st.v)>7?(pull/lim-.86)*4.5:0,Math.abs(st.spin)>.4?.7:0)),siren:st.signal===2,rain:!!rainOn,road:!!surf})}
+    // red and blue thrown on the road and trees around the car
+    {const on=st.signal?(6+nightK*34)*(timeName==='dusk'?1.6:1):0,ph=tt*2.4%1;flash[0].intensity=ph<.5?on:0;flash[1].intensity=ph<.5?0:on;flash.forEach((l,i)=>l.position.set(st.x+Math.sin(st.h)*(i?.7:-.7),st.y+2.3,st.z+Math.cos(st.h)*(i?.7:-.7)))}
     const fx=Math.cos(st.h),fz=-Math.sin(st.h),px=-fz,pz=fx,hon=.25+nightK*1.2+(timeName==='dusk'?.5:0)
     head1.intensity=head2.intensity=timeName==='golden hour'?0:230*hon
     const hy=better?st.y:0;head1.position.set(st.x+fx*2.2+px*.65,hy+.8,st.z+fz*2.2+pz*.65);head2.position.set(st.x+fx*2.2-px*.65,hy+.8,st.z+fz*2.2-pz*.65)
@@ -423,5 +431,5 @@ export async function templateWorld(canvas,hud){
     hud.pos?.(st.x,st.z,st.h);hud.speed(Math.round(Math.abs(st.v)*2.23694))
     renderer.render(scene,camera)
   })
-  return {st,better,stats:{...better?.stats,barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
+  return {st,better,sound,stats:{...better?.stats,barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
 }
