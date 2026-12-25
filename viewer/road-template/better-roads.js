@@ -159,9 +159,17 @@ export async function betterRoads(url,data,scene){
 
   // ---- roads between them
   const roads=[]
+  // a road that leaves the map runs on 280 m so it fades out of sight. One that would cross another road out there curves away from it.
+  const inMap=E=>Math.abs(E[0])<1380&&Math.abs(E[1])<1330,tails=new Map()
+  {const tail=(E,P,turn)=>{let h=Math.atan2(E[1]-P[1],E[0]-P[0]),p=E;const out=[],n=turn?6:0;for(let k=0;k<n;k++){h+=turn/n;p=[p[0]+Math.cos(h)*14,p[1]+Math.sin(h)*14];out.push(p)}const l=280-n*14;out.push([p[0]+Math.cos(h)*l,p[1]+Math.sin(h)*l]);return out}
+   const list=[];net.edges.forEach((e,i)=>{for(const end of [0,1]){const n=end?e.b:e.a,q=e.pts,E=end?q[q.length-1]:q[0],P=end?q[q.length-2]:q[1];if(n<0||ways[n].length>1||e.type==='frontage'||inMap(E)||(E[0]-P[0])*E[0]+(E[1]-P[1])*E[1]<=0)continue;list.push({i,end,E,P,w:wide(TYPE[e.type]),pts:tail(E,P,0)})}})
+   const others=me=>[...net.edges.flatMap((e,i)=>i===me.i?[]:[{pts:e.pts,r:wide(TYPE[e.type])}]),...list.filter(t=>t!==me).map(t=>({pts:[t.E,...t.pts],r:t.w})),{pts:flat(I),r:W}],path=t=>finish([t.E,...t.pts]),hits=(P,O)=>O.some(o=>crossings(P,o.pts).length)
+   for(const t of list){const O=others(t);if(!hits(path(t),O))continue
+     const gap=near(O);let best=null,score=-1e9;for(let a=5;a<=70;a+=5)for(const s of [1,-1]){const T1={...t,pts:tail(t.E,t.P,s*a*D2R)},P=path(T1);if(hits(P,O))continue;let room=20;for(let d=50;d<P.total;d+=8){const p=at(P,d);room=Math.min(room,gap(p.x,p.z,20)-t.w)}const k=room*4-a;if(k>score){score=k;best=T1.pts}}if(best)t.pts=best}
+   for(const t of list)tails.set(t.i*2+t.end,t.pts)}
   net.edges.forEach((e,i)=>{const t=TYPE[e.type];let q=e.pts.map(p=>[...p]);const t0=trim[i]
-    const stops=[0,1].map(end=>{const n=end?e.b:e.a;if(n<0||ways[n].length>1)return null;const E=end?q[q.length-1]:q[0],P=end?q[q.length-2]:q[1];if(Math.abs(E[0])<1380&&Math.abs(E[1])<1330||e.type==='frontage')return e.type==='frontage'?null:'dead'
-      const l=Math.hypot(E[0]-P[0],E[1]-P[1])||1;if((E[0]-P[0])*E[0]+(E[1]-P[1])*E[1]<=0)return 'dead';const X=[E[0]+(E[0]-P[0])/l*280,E[1]+(E[1]-P[1])/l*280];end?q.push(X):q.unshift(X);return null})
+    const stops=[0,1].map(end=>{const n=end?e.b:e.a;if(n<0||ways[n].length>1)return null;const E=end?q[q.length-1]:q[0],P=end?q[q.length-2]:q[1];if(inMap(E)||e.type==='frontage')return e.type==='frontage'?null:'dead'
+      const X=tails.get(i*2+end);if(!X)return 'dead';if(end)q.push(...X);else q.unshift(...[...X].reverse());return null})
     const L=len(q),ta=t0[0]?.d||0,tb=t0[1]?.d||0,list=[];if(L-ta-tb<1.5)return
     const from=(p,o)=>o?[p[0]+Math.cos(o.a)*o.d,p[1]+Math.sin(o.a)*o.d]:p;list.push(from(q[0],t0[0]));let s=0;for(let k=1;k<q.length-1;k++){s+=Math.hypot(q[k][0]-q[k-1][0],q[k][1]-q[k-1][1]);if(s>ta+5&&s<L-tb-5)list.push(q[k])}list.push(from(q[q.length-1],t0[1]))
     let P=finish(rounded(list,BEND[e.type]));if(P.length<2)return;const R={i,e,t,P,W:wide(t),bridges:[],stops,parked:[]};roads.push(R)
@@ -222,9 +230,9 @@ export async function betterRoads(url,data,scene){
   const specs=[olderSedan,farmPickup,stationWagon,workVan,coupe,fleet[6]],lights=new Set()
   const models=specs.map(s=>{const r=vehicle(s).root;r.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;if(o.material.blending!==T.NormalBlending)o.visible=false}});const b=bake(r,0,false);b.traverse(o=>{const m=o.material;if(m&&m.emissive&&m.emissive.getHex()&&'emissiveIntensity'in m)lights.add(m)});return b})
   const traffic=[],cars=[],corners=near(discs)
-  for(let i=0;i<20;i++){const car=models[i%models.length].clone(),dir=i%2?1:-1,lane=i%4<2?7.7:4;scene.add(car);cars.push(car);traffic.push({car,dir,lane,s:I.total*((i*.381)%1),v0:lane>5?22+i%3:27+i%4,v:24,o:0,oh:0,lv:0,sp:0,crash:0,fx:1,fz:0,pull:false,notice:0,rest:0,react:.3+(i*.37)%1.1,me:null})}
+  for(let i=0;i<20;i++){const car=models[i%5].clone(),dir=i%2?1:-1,lane=i%4<2?7.7:4;scene.add(car);traffic.push({car,dir,lane,s:I.total*((i*.381)%1),v0:lane>5?22+i%3:27+i%4,v:24,o:0,oh:0,lv:0,sp:0,crash:0,fx:1,fz:0,pull:false,notice:0,rest:0,react:.3+(i*.37)%1.1,me:null})}
   for(const R of roads)if(R.t.park)for(const sd of [-1,1])for(let s=5.2;s<R.P.total-5;s+=6.4)if(rnd()<.3){const p=at(R.P,s),[x,z]=side(p,sd*(half(R.t)-1.25));if(corners(x,z,6)<3)continue;const car=models[rnd(models.length)|0].clone();car.position.set(x,Y0+.03,z);car.rotation.y=-p.h+(sd>0?0:Math.PI);scene.add(car);cars.push(car);R.parked.push([s,sd]);for(const o of [-1.3,1.3])solids.push([x+Math.cos(p.h)*o,z+Math.sin(p.h)*o,.95,0,1.6])}
-  const town=townTraffic({roads,juncs,net,models:models.slice(0,5),scene,finish})   // no patrol cars in the civilian mix
+  const town=townTraffic({roads,juncs,net,models:models.slice(0,5),scene,finish,crossings,freeway:{I,traffic,lane:7.7,ramps:ramps.map(r=>({...r,t:TYPE.ramp}))}})   // no patrol cars in the civilian mix
 
   // one quieter grass everywhere: banks, medians and the open ground
   const grassMap=K.verge.map;root.traverse(o=>{if(o.isMesh&&o.material.map===grassMap)o.material.color.setHex(0xb2ae86)});K.verge.color.setHex(0xb2ae86)
@@ -247,7 +255,8 @@ export async function betterRoads(url,data,scene){
     tick(t,dt,st,night){
       const siren=st.signal===2,SHOULDER=10.55
       const k=t%16;LAMP.forEach((L,ph)=>{const q=(k+ph*8)%16,on=q<6.5?2:q<8?1:0;L.forEach((m,i)=>m.emissiveIntensity=i===on?3:0)});for(const m of lights)m.emissiveIntensity=night*2.2
-      for(const v of traffic){
+      const joining=town.ghosts()
+      for(const v of [...traffic]){const before=v.s
         if(v.crash>0){       // knocked loose: slide, spin and stop, then sit a while before pulling away
           const slow=(q,by)=>Math.sign(q)*Math.max(0,Math.abs(q)-by*dt);v.v=slow(v.v,6);v.lv=slow(v.lv,6);v.sp*=Math.exp(-1.6*dt);v.o+=v.lv*dt;v.oh+=v.sp*dt
           const lo=1.6-v.lane,hi=EDGE-1.3-v.lane;if(v.o<lo||v.o>hi){v.o=Math.max(lo,Math.min(hi,v.o));v.lv*=-.3;v.v*=.8}
@@ -260,13 +269,15 @@ export async function betterRoads(url,data,scene){
           const aim=v.v>.5?Math.max(-.16,Math.min(.16,rate/Math.max(5,v.v))):0;v.oh+=(aim-v.oh)*(1-Math.exp(-3*dt));if(!rate&&Math.abs(v.oh)<.002)v.oh=0}
         const p=at(I,v.dir>0?v.s:I.total-v.s),[x,z]=side(p,v.dir*(v.lane+v.o));let want=v.v0
         for(const o of traffic)if(o!==v&&o.dir===v.dir&&Math.abs(o.lane+o.o-v.lane-v.o)<2.2){const g=((o.s-v.s)%I.total+I.total)%I.total;if(g<24)want=Math.min(want,g<9?0:o.v)}
+        if(v.lane>5)for(const [d,s,q] of joining)if(d===v.dir){const g=s-v.s;if(g>0&&g<50)want=Math.min(want,Math.max(0,q+(g-9)*.45))}      // someone joining from a ramp, or slowing to leave
         const fx=Math.cos(p.h)*v.dir,fz=Math.sin(p.h)*v.dir,ax=st.x-x,az=st.z-z,f=ax*fx+az*fz;if(f>0&&f<30&&Math.abs(-ax*fz+az*fx)<2.4&&Math.abs(st.y-p.y)<2)want=f<9?0:Math.min(want,Math.max(0,(f-8)*1.2))
         // siren behind: each driver takes a moment to notice, slows, and stops on the shoulder until you are past or switch it off
         {const lat=v.lane+v.o+(-ax*fz+az*fx),along=Math.cos(st.h)*fx-Math.sin(st.h)*fz,here=lat>0&&lat<14&&Math.abs(st.y-p.y)<3;v.me=here?{f}:null
          if(siren&&here&&along>.3&&f<6&&f>-150){v.notice+=dt;v.rest=1.6;if(v.notice>v.react)v.pull=true}
          else{v.notice=0;if(v.pull&&(f>22||!siren||!here||f<-190)&&(v.rest-=dt)<=0)v.pull=false}
          if(v.crash)v.pull=false;if(v.pull)want=Math.min(want,Math.abs(SHOULDER-v.lane-v.o)<.35?0:11)}
-        if(!v.crash)v.v+=Math.max(-9*dt,Math.min(4*dt,want-v.v));v.s=((v.s+v.v*dt)%I.total+I.total)%I.total;const e=at(I,v.dir>0?v.s+3:I.total-v.s-3);v.car.position.set(x,p.y+.04,z);v.car.rotation.set(0,-p.h+(v.dir>0?0:Math.PI)-v.oh,v.oh?0:Math.atan2(e.y-p.y,3));v.fx=fx;v.fz=fz}
+        if(!v.crash)v.v+=Math.max(-9*dt,Math.min(4*dt,want-v.v));v.s=((v.s+v.v*dt)%I.total+I.total)%I.total;if(town.exit(v,before))continue
+        const e=at(I,v.dir>0?v.s+3:I.total-v.s-3);v.car.position.set(x,p.y+.04,z);v.car.rotation.set(0,-p.h+(v.dir>0?0:Math.PI)-v.oh,v.oh?0:Math.atan2(e.y-p.y,3));v.fx=fx;v.fz=fz;v.car.visible=(x-st.x)**2+(z-st.z)**2<640*640}
       for(const q of cars)q.visible=(q.position.x-st.x)**2+(q.position.z-st.z)**2<640*640
       town.tick(t,dt,st);here=town.near(st.x,st.z)},
     moving:()=>[...traffic,...here].flatMap(v=>[-1.3,1.3].map(o=>[v.car.position.x+Math.cos(v.car.rotation.y)*o,v.car.position.z-Math.sin(v.car.rotation.y)*o,.95,v.car.position.y,v.car.position.y+1.5,{v,o,vx:v.fx*v.v-v.fz*v.lv,vz:v.fz*v.v+v.fx*v.lv}])),

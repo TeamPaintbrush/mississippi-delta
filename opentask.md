@@ -53,7 +53,8 @@ Planning first, then work with the Opus model. Everything below is for the road-
 **Delta Row work**
 - [x] Redo the roads and build a proper interstate with the Roads tab pieces, following the old road lines (`build_better_roads.py`, `better-roads.js`).
 - [x] Delta Row: moving traffic on the town, main, county and frontage roads, with siren pull-over.
-- [ ] Delta Row traffic: cars on the interstate ramps.
+- [x] Delta Row traffic: cars on the interstate ramps.
+- [x] Delta Row roads: four roads leaving the map no longer cross other roads past the edge.
 - [ ] Delta Row roads: review by driving, then decide the exits (which crossroads get ramps), exit names, and where town streets with sidewalks should run.
 - [ ] Move three mission plots off the interstate on the planning map: Old main street and Cold storage pier (both already touched the old highway) and Boat repair shed (touches the new north frontage road).
 - [ ] Use the map page's game-plan layer to lay out the towns on Delta Row (drag them, set the real sizes for Town at the Water, Levee Road, Rest Stops and Memphis, which are guesses now).
