@@ -62,7 +62,8 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [ ] Check the parking lots on the separate mission-building pages (they use the older shared kit) for blocked entrances.
 - [ ] Drive through Swamp Crossing on Delta Row and list changes. The Hunting lodge sits north-east of its drawn spot because roads cover that spot.
 - [x] Delta Row: get out of the car, walk, and go inside the Gas station plot.
-- [ ] Delta Row: one complete fight at the Gas station, with enemies, cover, arrests and saving. Then play it and fix the feel.
+- [x] Delta Row: Running on Empty at the Gas station with enemies, cover, arrests and wave saves.
+- [ ] Playtest the approach from the bridge and rooftop route on target hardware. Tune aiming and difficulty. Link the radio log to the tire shop, custody and county responses. Add physical boat arrivals and controller inputs.
 - [ ] Delta Row: townspeople, police calls and suspicion.
 - [x] Delta Row: walk into the sheriff's sub station, tire and junk row, sunken quarter, ghost hamlet and hunting lodge.
 - [x] Delta Row: open Old main street and Bayou Point on foot.

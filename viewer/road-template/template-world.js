@@ -1,3 +1,4 @@
+import {gasFight} from './gas-fight.js'
 // Drivable study of a real-road template: roads, swamp, water, trees and lighting only. No buildings.
 // Road shapes: road-template.json, built from OpenStreetMap data (c) OpenStreetMap contributors, ODbL.
 import {onFoot} from './on-foot.js'
@@ -358,6 +359,7 @@ export async function templateWorld(canvas,hud){
   // the officer, once out of the car
   const around=(M,x,z)=>{const l=[],a=Math.floor(x/ocell),b=Math.floor(z/ocell);for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++)l.push(...(M.get(okey(i,j))||[]));return l}
   const foot=place&&!fixed?onFoot({scene,canvas:renderer.domElement,st,hud,sound,who:q.get('officer'),world:{place,better,water:(x,z)=>nearWater(x,z,12),cars:()=>cars,posts:(x,z)=>[...around(OB,x,z).map(o=>[o[0],o[1],o[2]*.5]),...(barrierOn?around(OB2,x,z):[]),...around(OBY,x,z)]}}):null
+  const gas=foot?gasFight(scene,camera,canvas,foot,place,sound,q.get('officer')||'deputy'):null
   const held={};addEventListener('keydown',e=>{sound.start();held[e.code]=1;held.shift=e.shiftKey;if(e.code==='KeyL'&&!e.repeat)signal((st.signal||0)+1);if(e.code==='KeyN'&&!e.repeat)hud.sound?.(!sound.mute());if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')foot?.me.on?foot.view():st.view=(st.view+1)%3;if(e.code==='KeyE'&&!e.repeat)foot?.act();if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='KeyF'&&!e.repeat&&!foot?.me.on)rescue();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()})
   addEventListener('keyup',e=>{held[e.code]=0;held.shift=e.shiftKey})
 
@@ -453,10 +455,11 @@ export async function templateWorld(canvas,hud){
     for(let i=0;i<flies.length;i++){const f=flies[i];fp[i*3]=f[0]+Math.sin(tt*.5+f[2])*5;fp[i*3+1]=1.5+Math.sin(tt*.9+f[2]*2)*.9;fp[i*3+2]=f[1]+Math.cos(tt*.4+f[2])*5}
     fg.attributes.position.needsUpdate=true;fmat.size=.55+.25*Math.sin(tt*3)
     hud.pos?.(eye.x,eye.z,eye.h);hud.speed(Math.round(Math.abs(st.v)*2.23694))
+    gas?.frame(dt,held)
     renderer.render(scene,camera)
   })
   // stand the car where place i meets its road, nose to the gate
   const goTo=i=>{if(foot?.me.on)foot.enter();const e=place.way.ends[i],p=place.places[i],l=p.links[0],[x,z]=l?[p.x+l[1][0],p.z+l[1][1]]:[p.x,p.z],a=Math.atan2(z-e.z,x-e.x);Object.assign(st,{x:e.x+Math.cos(a)*8.5,z:e.z+Math.sin(a)*8.5,h:-a,v:0,turn:0,steer:0,spin:0,fall:0,shake:0,damage:0,snapped:0,camH:-a});st.y=st.camY=better.ground(st.x,st.z,0);hud.damage?.(0)}
   if(foot)await foot.ready
-  return {goTo,foot,camera,st,better,place,sound,renderer,stats:{...better?.stats,...(place?{lots:place.stats.lots}:{}),barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
+  return {goTo,foot,gas,camera,st,better,place,sound,renderer,stats:{...better?.stats,...(place?{lots:place.stats.lots}:{}),barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
 }

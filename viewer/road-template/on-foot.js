@@ -73,7 +73,7 @@ export function onFoot({scene,canvas,st,hud,sound,world,who='deputy'}){
   const blocksDoor=d=>{const x=me.x-near.w.x,z=me.z-near.w.z,c=d.col;return x>c.x0-R&&x<c.x1+R&&z>c.z0-R&&z<c.z1+R&&me.y<c.y1&&me.y+TALL>c.y0}
 
   // ---- the camera is turned by dragging, or by Q and Z
-  let drag=null;canvas.addEventListener('pointerdown',e=>{if(me.on){drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}})
+  let drag=null;canvas.addEventListener('pointerdown',e=>{if(me.on&&(canvas.style.cursor!=="crosshair"||e.button!==0)){drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}})
   canvas.addEventListener('pointermove',e=>{if(!drag||!me.on)return;cam.yaw-=(e.clientX-drag[0])*.006;cam.tilt=Math.max(-.35,Math.min(.4,(cam.tilt||0)+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]})
   for(const n of ['pointerup','pointercancel'])canvas.addEventListener(n,()=>drag=null)
   canvas.addEventListener('wheel',e=>{if(me.on){cam.zoom=Math.max(.55,Math.min(1.7,cam.zoom*Math.exp(e.deltaY*.0011)));e.preventDefault()}},{passive:false})
@@ -118,5 +118,5 @@ export function onFoot({scene,canvas,st,hud,sound,world,who='deputy'}){
     aim.set(me.x,me.y+1.15,me.z);cam.look.lerp(aim,cam.fresh?1:1-Math.exp(-14*dt));cam.fresh=false
     const c=Math.cos(cam.pitch);eye.set(cam.look.x-Math.cos(cam.yaw)*c*cam.far,cam.look.y+Math.sin(cam.pitch)*cam.far,cam.look.z+Math.sin(cam.yaw)*c*cam.far);C.position.copy(eye);C.lookAt(cam.look)
     if(Math.abs(C.fov-50)>.02){C.fov=50;C.updateProjectionMatrix()}}
-  return{me,cam,ready,tick,camera,act,enter,leave,floor,hits,walkAt,view:()=>{cam.view=(cam.view+1)%VIEWS.length;cam.zoom=1;cam.tilt=0},get near(){return near}}
+  return{me,body,cam,ready,tick,camera,act,enter,leave,floor,hits,walkAt,view:()=>{cam.view=(cam.view+1)%VIEWS.length;cam.zoom=1;cam.tilt=0},get near(){return near}}
 }

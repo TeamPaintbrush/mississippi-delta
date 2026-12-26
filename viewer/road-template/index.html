@@ -3,6 +3,7 @@
 html,body{margin:0;height:100%;background:#070c12;color:#e8e2d0;font:14px/1.4 system-ui,sans-serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .box{position:fixed;background:#0a1016d9;border:1px solid #ffffff22;padding:.7rem 1rem;border-radius:4px}
+#title,#credit,#footkeys{pointer-events:none}
 #title{left:1rem;top:1rem}#title b{display:block;font-size:1.1rem;letter-spacing:.05em}#title small{color:#9ab}
 #speed{right:1rem;bottom:1rem;text-align:right;font-size:2.4rem;font-weight:700}#speed small{display:block;font-size:.75rem;color:#9ab;font-weight:400}
 #keys{left:1rem;bottom:1rem;max-width:calc(100vw - 15rem);color:#bcd}kbd{background:#223;border:1px solid #556;border-radius:3px;padding:0 .35em;margin-right:.3em}
@@ -14,6 +15,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #town{position:absolute;inset:0;width:100%;height:100%}#town .p{cursor:pointer}#town .p:hover circle{fill:#ffd36a}
 #places{position:absolute;left:1rem;top:5rem;display:none;width:15.5rem}#places button{display:block;width:100%;text-align:left;background:#1b2630;color:#e8e2d0;border:1px solid #ffffff22;border-radius:3px;padding:.4rem .6rem;margin:.3rem 0;font:inherit;cursor:pointer}#places button:hover{background:#2b3c4a}#places small{color:#9ab}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:1.2rem;background:#070c12}
+#runningEmpty{position:fixed;top:6.5rem;left:1rem;background:#101918ec;border-left:3px solid #e6ac55;color:#fff2d8;padding:.85rem 1rem;pointer-events:none;max-width:22rem}#runningEmpty>*{display:block}#runningEmpty b{font:700 11px monospace;color:#efbe72;letter-spacing:.09em}#runningEmpty strong{font-size:17px;margin:.45rem 0}#runningEmpty small{margin-top:.4rem;color:#c9cfcb}.gasTarget{position:fixed;pointer-events:none;transform:translate(-50%,-180%);padding:3px 6px;background:#1b1714df;color:#ffdbab;font:600 11px monospace;border-bottom:1px solid #eeaf63}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="load">Building the swamp…</div>

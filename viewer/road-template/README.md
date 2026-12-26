@@ -33,3 +33,14 @@ Address options for the 3D page: `&town=0` leaves the town out and loads fast, `
 **Highway barriers:** concrete barriers run along both edges of every highway and main road, with gaps where side roads and ramps join. They are a tick box on the map page, and in the 3D page (`index.html` in this folder) the `B` key turns them on and off. Barriers are solid when you drive into them.
 
 Run `python3 viewer/road-template/walk-test.py` from the repository root with Vite running. Pass the Vite base URL as the first argument if the port differs from 5173. The Playwright test uses Chromium and exercises movement and collision geometry with drawing disabled.
+
+## Running on Empty
+
+Open [Delta Row](./?area=indianola), press **M** and select **Gas station**. Stop, press **E** to step out, then walk onto the station plot until the case card appears. **F** starts the encounter. You can explore without starting it.
+
+- Aim the pointer at a visible suspect. A cross appears on the target label. Click to fire. **Space** reloads the 15-round pistol. Hold **V** to crouch behind cover. Drag with the right button to rotate the camera during the fight, or use **Q** and **Z**.
+- **X** orders visible suspects to surrender. A close command works within 9 m. A wounded suspect or lookout can comply from up to 14 m. Move within 2 m and press **F** to cuff one suspect at a time. **E** remains available for doors and the car.
+- The lookout calls from the canopy after spotting you or hearing a shot. Stop the call within 12 seconds to keep the two boat crew out of the last wave. Use the back stairs and roof plank to reach the canopy. The reinforcements appear on land.
+- **F** advances after a wave or retries after defeat. The browser saves each cleared wave for the selected officer, including the radio outcome and arrest count. **Shift + F** replays after completion. The tire shop lead is a local result. It does not start the next mission or transfer arrests to Chapter One.
+
+Run `node --test viewer/road-template/gas-case.test.js` for both radio branches and checkpoint rules. With Vite running, `python3 viewer/road-template/gas-test.py` stages the officer at each suspect and checks the encounter controls with Chromium rendering skipped.

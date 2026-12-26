@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added Running on Empty at the Delta Row gas station. The three-wave encounter supports cover, pistol fire, surrender, cuffs, a timed radio call and local wave checkpoints. Stopping the call keeps two reinforcements out of the final wave.
+
 - Opened Old Main Street and Bayou Point on foot in Delta Row. All eight Swamp Crossing plots now have working doors. Separated roofs and upper stories from walls and floors so the camera can see into downstairs rooms.
 
 - Delta Row 3D page: the sheriff's sub station, tire and junk row, sunken quarter, ghost hamlet and hunting lodge can now be entered on foot. Plank walks in the sunken quarter hold you up instead of letting you wade through them.
