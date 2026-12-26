@@ -64,7 +64,11 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [x] Delta Row: get out of the car, walk, and go inside the Gas station plot.
 - [ ] Delta Row: one complete fight at the Gas station, with enemies, cover, arrests and saving. Then play it and fix the feel.
 - [ ] Delta Row: townspeople, police calls and suspicion.
-- [ ] Delta Row: open the other seven Swamp Crossing places, ending with the Hunting lodge boss.
+- [x] Delta Row: walk into the sheriff's sub station, tire and junk row, sunken quarter, ghost hamlet and hunting lodge.
+- [ ] Delta Row: open Old main street and Bayou Point on foot.
+- [x] Swamp Crossing storyline written: [Count the Tires](docs/story/swamp-crossing.md). Review it.
+- [x] Tire and junk row: the tire shop is a full business.
+- [ ] Sunken quarter search: the suspect's house picked at random, clues and warnings.
 - [ ] Move Chapter One to Delta Row last. Keep the original game playable until then.
 - [ ] Gas station's own page: the roof stairs block the back door. Fixed on Delta Row only; ask before changing the finished building.
 - [ ] Move two mission plots off the interstate on the planning map: Cold storage pier (already touched the old highway) and Boat repair shed (touches the new north frontage road).

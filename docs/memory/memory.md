@@ -93,7 +93,7 @@ Main Street now has playable versions of both Chapter One side stories, all four
 - The Swamp Crossing hunting lodge is a compound: twelve lodges, three with two storeys, some abandoned, with traps, dead ends and roadblocks (900 x 750 ft). All eight Swamp Crossing sites have standalone pages; the game's own town is unchanged.
 
 ## Decisions since the last sync (2026-12-25)
-- Swamp Crossing is the first full town on Delta Row (the road-template 3D page, not the game): eight mission places plus homes, shops, farms and woods. The main road carries 16 businesses including two plazas, and signs, the M map and G lead to the mission places. You can get out and walk, and go inside the Gas station plot; the other seven places are closed. The game's own Swamp Crossing is unchanged.
+- Swamp Crossing is the first full town on Delta Row (the road-template 3D page, not the game): eight mission places plus homes, shops, farms and woods. The main road carries 16 businesses including two plazas, and signs, the M map and G lead to the mission places. You can get out and walk, and go inside six places; Old main street and Bayou Point are closed. The storyline is [Count the Tires](../story/swamp-crossing.md): the user asked for the sub station entrance level, ghost hamlet hideout and stash, enterable lodge and sunken quarter houses for investigation, and a full tire shop business. The game's own Swamp Crossing is unchanged.
 - The playable game moves onto Delta Row one piece at a time, with the original kept playable. Order: walking and the Gas station (done), one full fight there, feel, townspeople with police calls and suspicion, the other seven places, then Chapter One. Measure frame rate at each step.
 
 ## Still open

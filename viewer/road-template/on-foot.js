@@ -35,7 +35,7 @@ export function onFoot({scene,canvas,st,hud,sound,world,who='deputy'}){
     else{const f=place?.floor(x,z,y)||0;if(f>0)best=f}
     if(best!==null&&best>0)return best
     if(better.onRoad(x,z)<0)return Math.max(best??0,better.ground(x,z,y))
-    const pool=place?.wet(x,z);if(pool){const h=pool.height?.(x,z)??-1.6;if(h<-.85)return null;if(h<-.1)me.wade=-h;return h}
+    const pool=place?.wet(x,z);if(pool){const h=pool.height?.(x,z)??-1.6;if(best!==null&&best>=h)return best;if(h<-.85)return null;if(h<-.1)me.wade=-h;return h}
     if(water(x,z)<-1.2)return null
     return Math.max(best??0,better.ground(x,z,y))}
   const free=(x,z,y)=>{const f=floor(x,z,y);return f!==null&&!hits(x,z,f)}

@@ -17,7 +17,8 @@ Cover everywhere, and none of it lets you see far.
 
 | Place | Use in a mission |
 | --- | --- |
-| Two tire shops | Roofs you can stand on |
+| Tire shop | A working business: front counter and waiting area, office with the plate book, restroom, tire stock, two service bays with lifts, open front lot |
+| Shut tire shop | Roof you can stand on |
 | Drive-through garage | Cuts from the main road to the alley |
 | Welding shop, scrap shed, trailer | Side rooms with stolen parts |
 | Tire maze | The last fight |

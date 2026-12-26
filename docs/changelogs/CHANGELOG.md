@@ -4,6 +4,9 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Delta Row 3D page: the sheriff's sub station, tire and junk row, sunken quarter, ghost hamlet and hunting lodge can now be entered on foot. Plank walks in the sunken quarter hold you up instead of letting you wade through them.
+- The open tire shop on tire and junk row is now a full business: front counter and waiting area, office, restroom, tire stock room, two service bays with lifts and an open front lot.
+- Added the Swamp Crossing storyline, "Count the Tires": six missions, side stories, road events and endings.
 - Delta Row 3D page: press `E` when stopped to get out of the car. Walk or run anywhere in Swamp Crossing, open doors, and go inside the Gas station, bait shop and the houses on that plot. Climb to the station roof and wade at the bank. Traffic stops for you. The other seven mission places are still closed, and there is no fighting yet.
 - Swamp Crossing on the Delta Row 3D page now shows itself: 16 businesses, two of them shopping plazas, line the main road; the drive starts at the town entrance; green boards at the corners and red name boards point to the eight mission places; `M` maps the whole town and jumps to any place, and `G` picks the next one to drive to.
 - Swamp Crossing parking lots on the Delta Row 3D page can be driven: every lot has clear driveways with in and out lanes, two on most lots, open lanes and free stalls. Poles, street lamps, kerb cars and signs no longer stand in a driveway.

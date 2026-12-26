@@ -21,13 +21,13 @@ import {options as sub} from '../mission-buildings/swamp-crossing/sheriffs-sub-s
 // links: its tracks carried on to the nearest road, [kind, from, to] in its own space. Order follows plots.json.
 export const PLACES=[
   {name:'Gas station',walk:true,o:gas,x:1209,z:-767,keep:[-102,-40,103,39.6],links:[['gravel',[102,14],[107,14]],['gravel',[-101,14],[-213,15]]]},
-  {name:'Tire and junk row',o:tire,x:837,z:-974,keep:[-99,-58,99,42.6],links:[['gravel',[-98,26],[-102,26]],['gravel',[98,26],[102,26]]]},
+  {name:'Tire and junk row',walk:true,o:tire,x:837,z:-974,keep:[-99,-58,99,42.6],links:[['gravel',[-98,26],[-102,26]],['gravel',[98,26],[102,26]]]},
   {name:'Old main street',o:main,x:1067,z:-607,keep:[-49,-103,48,81],links:[['street',[0,80],[0,83]]]},
-  {name:'Sunken quarter',o:sunken,x:1391,z:-585,keep:[-66,-84,72,82],links:[['dirt',[-65,66],[-69.5,66]]]},
-  {name:'Hunting lodge',o:lodge,x:1342,z:-1162.5,keep:[-137,-113,137,109.5],links:[['dirt',[8.6,108.5],[8.6,116.6]]]},
-  {name:'Ghost hamlet',o:ghost,x:1100,z:-1385,keep:[-96,-62,96,40],links:[['dirt',[95,12],[147,11]]]},
+  {name:'Sunken quarter',walk:true,o:sunken,x:1391,z:-585,keep:[-66,-84,72,82],links:[['dirt',[-65,66],[-69.5,66]]]},
+  {name:'Hunting lodge',walk:true,o:lodge,x:1342,z:-1162.5,keep:[-137,-113,137,109.5],links:[['dirt',[8.6,108.5],[8.6,116.6]]]},
+  {name:'Ghost hamlet',walk:true,o:ghost,x:1100,z:-1385,keep:[-96,-62,96,40],links:[['dirt',[95,12],[147,11]]]},
   {name:'Bayou Point',o:bayou,x:1168,z:-346,keep:[-136,-81,116,80],links:[['gravel',[-135,-20],[-156.5,-20]]]},
-  {name:"Sheriff's sub station",o:sub,x:650,z:-545,keep:[-30.5,-30,30.5,20],links:[]},
+  {name:"Sheriff's sub station",walk:true,o:sub,x:650,z:-545,keep:[-30.5,-30,30.5,20],links:[]},
 ]
 // The main road off exit 2: which shops stand on it, north to south, [west side, east side]. A shop that does not fit a block waits for the next.
 const STRIP={x0:335,x1:545,z0:-1175,z1:-195,west:['motel','plaza2','burger','cars','liquor','market','parts','clinic','shopsB','garage','chicken','bank'],east:['plaza1','bank','diner','chicken','shops','parts','burger','market','cars','liquor','garage']}
