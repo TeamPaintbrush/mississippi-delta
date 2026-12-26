@@ -66,6 +66,8 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [ ] Playtest the approach from the bridge and rooftop route on target hardware. Tune aiming and difficulty. Link the radio log to the tire shop, custody and county responses. Add physical boat arrivals.
 - [x] Delta Row standard controller support for driving, travel, walking and Running on Empty. Cull vegetation by view, fog and shadow range.
 - [ ] Check stick feel on physical Xbox and PlayStation pads. Measure GPU frame times in rain, including fast travel and the canopy fight.
+- [x] Delta Row: The Lodge, four connected encounters, 22 opponents, Cade and hijack list decisions, checkpoints by officer.
+- [ ] Walk The Lodge from the gate through the waterfront and both floors on hardware. Check sentry visibility, door access, balance and performance. Add alternate starts from water and woods, generator, Cade escape and county consequences later.
 - [ ] Delta Row: townspeople, police calls and suspicion.
 - [x] Delta Row: walk into the sheriff's sub station, tire and junk row, sunken quarter, ghost hamlet and hunting lodge.
 - [x] Delta Row: open Old main street and Bayou Point on foot.

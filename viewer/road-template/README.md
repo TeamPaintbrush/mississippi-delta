@@ -68,3 +68,22 @@ Use a browser with standard Gamepad API support on localhost or HTTPS. Press a b
 Outside combat the right stick turns the camera on foot. In combat, point it toward an on-screen suspect to select a clear target. Center it to aim at the nearest visible suspect in range. The cross marks the selected suspect.
 
 Run `node --test viewer/road-template/controller.test.js` for input and vegetation checks. Use `python3 viewer/road-template/gas-test.py --pad` with Vite on port 5173 to simulate a standard pad through the map and three waves. The test skips rasterization and stages the officer next to each suspect. Check aim, frame times and audio on a physical PC separately.
+
+## The Lodge · Count the Tires, case 6
+
+On [Delta Row](./?area=indianola), open the map and pick **5 · Hunting lodge**. Stop and exit at the south gate. Walk to the gold marker. Press **F / Y / △** to start each scene. You can visit this case directly without a gas station save.
+
+| Scene | Opposition | Route |
+|---|---:|---|
+| South gate | 5 | Pass the wrecks and check the south tower. |
+| Cabin yard | 5 | Cross the dog run and check the crew lodge balcony to the northwest. |
+| Waterfront | 6 | Go around the big lodge toward the boat shed. Watch both sides of the bank. |
+| Cade’s lodge | 6 | Enter through the south door, check the great room and kitchen, then take the stairs. Cade guards the downstairs gun room. |
+
+Use the same controls as Running on Empty. Arrows beside names indicate a different floor. Clear every suspect by gunfire or by ordering surrender and cuffing. Approach the next marker on foot. Each scene starts with full health and a fresh magazine. Defeat allows a retry at the current position. A reload resumes at the last cleared scene with the selected officer's arrest and casualty counts.
+
+Cade resists until he has two health points or less. Give a close surrender order, then approach within two metres. **F / Y / △** arrests him. **Shift + F / LB + Y / L1 + △** takes his deal. You can also bring him down in the shootout. Once both floors are clear, approach the hijack list in the downstairs gun room. Use the ordinary action to secure it or the modified action to burn it. The modified action on the results card resets this case for replay.
+
+The browser saves the decisions separately per officer. County review, trial, suspicion and business changes remain story plans. This playable route starts at the gate. The standalone wave viewer illustrates additional proposed routes.
+
+Run `node --test viewer/road-template/lodge.test.js` for all six decision combinations. With Vite running, run `python3 viewer/road-template/lodge-test.py http://localhost:5173` with and without `--shoot`. The browser tests stage positions and skip rasterization. They do not verify an uninterrupted walk through the compound.

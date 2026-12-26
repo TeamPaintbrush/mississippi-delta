@@ -1,3 +1,4 @@
+import {lodge,objective,outcome} from './lodge.js'
 import {aimScore} from './controller.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -6,8 +7,8 @@ import {prepare} from '../people/models.js'
 import {members} from '../people/crews.js'
 import {gasCase,clearShot,live,gap} from './gas-case.js'
 
-export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
-  const plot=place.walks.find(w=>w.name==='Gas station')
+export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy',compound=false){
+  const plot=place.walks.find(w=>w.name===(compound?'Hunting lodge':'Gas station'))
   if(!plot)return null
   // Decks carry the officer but aren't part of the wall collider list.
   const cover=[...plot.cols,...plot.floors.filter(f=>f.y>2.5).map(f=>({...f,y0:f.y-.12,y1:f.y}))]
@@ -15,11 +16,14 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
   group.position.set(plot.x,0,plot.z)
   scene.add(group)
   const hud=document.createElement('aside')
-  hud.id='runningEmpty'
+  hud.id=compound?'theLodge':'runningEmpty';hud.className='caseHud'
   hud.innerHTML='<b>COUNT THE TIRES &nbsp; / &nbsp; RUNNING ON EMPTY</b><strong></strong><span></span><small></small>'
   document.body.append(hud)
   const [,title,info,help]=hud.children
-  const key='delta.runningEmpty.v1.'+actor
+  if(compound)hud.firstChild.textContent='COUNT THE TIRES   /   06   /   THE LODGE'
+  const waypoint=document.createElement('div')
+  if(compound){waypoint.className='gasTarget waypoint';waypoint.hidden=true;document.body.append(waypoint)}
+  const key=(compound?'delta.theLodge.v1.':'delta.runningEmpty.v1.')+actor
   const me=foot.me,local=(x,z,y)=>({x:x-plot.x,z:z-plot.z,y})
   const inside=()=>me.on&&foot.walkAt(me.x,me.z)===plot
   const paused=()=>document.hidden||document.getElementById('map').classList.contains('on')
@@ -48,7 +52,7 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
   }
   function spawn(p){
     // The two boat starts are beyond the trimmed shoreline. Meet them on the bank.
-    const [x,z,y]=p.id.startsWith('3')?p.to:p.from
+    const [x,z,y]=compound?(lodge.posts[p.id]||p.from):p.id.startsWith('3')?p.to:p.from
     for(let r=0;r<5;r+=.4)for(let i=0;i<12;i++){
       const at=ground(x+r*Math.cos(i*Math.PI/6),z+r*Math.sin(i*Math.PI/6),y)
       if(at)return at
@@ -56,10 +60,12 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
     return {x,z,y}
   }
   function move(a,b,dt){
-    const target=gap(a,b)>16?{x:a.to[0],z:a.to[1]}:b
+    const target=!compound&&gap(a,b)>16?{x:a.to[0],z:a.to[1]}:b
     if(Math.hypot(a.x-target.x,a.z-target.z)<.4)return
+    if(compound&&gap(a,b)>29)return
     const h=Math.atan2(target.x-a.x,target.z-a.z)
-    for(const turn of [0,.65,-.65,1.25,-1.25]){
+    const flank=compound&&gap(a,b)>9?({'1E':.6,'2C':-.5,'3B':.7,'3E':-.7}[a.id]||0):0
+    for(const turn of [flank,.65,-.65,1.25,-1.25]){
       const p=ground(a.x+Math.sin(h+turn)*dt*1.65,a.z+Math.cos(h+turn)*dt*1.65,a.y)
       if(!p||s.foes.some(o=>o!==a&&gap(o,p)<.85))continue
       Object.assign(a,p,{pace:1.65,stride:h+turn})
@@ -75,7 +81,7 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
     sound.puff('lowpass',540,.95*v,.28)
     sound.puff('highpass',1500,.42*v,.085)
   }
-  const fight=gasCase({spawn,move,shot,notice,clear:(a,b)=>clearShot(a,b,cover),
+  const fight=gasCase({compound,spawn,move,shot,notice,clear:(a,b)=>clearShot(a,b,cover),
     read(){try{return JSON.parse(localStorage.getItem(key))}catch{return null}},
     write(data){try{localStorage.setItem(key,JSON.stringify(data))}catch{storage=false}}
   })
@@ -86,18 +92,20 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
     const hero=fighter(group,rigs[Number(actor==='investigator')],null,{actor})
     rigs.forEach(g=>prepare(g.scene))
     const gang=members.filter(m=>m.crew==='Gator Boys'&&m.rank!=='Boss')
-    const foes=Array.from({length:4},(_,i)=>{
+    const foes=Array.from({length:compound?6:4},(_,i)=>{
       const c=gang[i%gang.length]
       const tag=document.createElement('div')
       tag.className='gasTarget';document.body.append(tag);markers.push(tag)
       return fighter(group,rigs[c.base],c,{})
     })
-    return {hero,foes}
+    const boss=compound&&members.find(m=>m.name==='Russ Cade')
+    return {hero,foes,cade:boss&&fighter(group,rigs[boss.base],boss,{})}
   }
   function action(e){
     if(!inside()||paused()||e.repeat||e.ctrlKey||e.metaKey)return
     if(e.code==='KeyF'){
-      if(s.mode==='fight')fight.cuff()
+      if(s.mode==='evidence')fight.evidence(e.shiftKey)
+      else if(s.mode==='fight')fight.cuff(e.shiftKey)
       else if(s.mode!=='complete'||e.shiftKey){
         if(models)fight.begin(s.mode==='complete')
         else if(!loading)loading=load().then(result=>{
@@ -119,8 +127,10 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
     const active=inside()&&!paused()
     hud.hidden=!active
     group.visible=active&&s.mode==='fight'
-    foot.body.visible=me.on&&!group.visible
-    canvas.style.cursor=group.visible?'crosshair':''
+    if(compound){
+      waypoint.hidden=true
+      hud.classList.toggle('hit',group.visible&&player.hurt>0)
+    }
     markers.forEach(m=>m.hidden=true)
     if(!active){click=false;return}
     const pad=held.pad
@@ -147,9 +157,10 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
         tag.hidden=false
         tag.style.left=(50+p.x*k*50)+'%'
         tag.style.top=(50-p.y*k*50)+'%'
-        tag.textContent=(a.outcome?(d<2?'F · Cuff':'Hands up'):a.who)+(visible?'':' · Cover')+' · '+Math.round(d*3.281)+' ft'
+        const floor=compound&&Math.abs(a.y-here.y)>2?(a.y>here.y?' ↑':' ↓'):''
+        tag.textContent=(a.outcome?(d<2?'F · Cuff':'Hands up'):a.who)+floor+(visible?'':' · Cover')+' · '+Math.round(d*3.281)+' ft'
       })
-      if(aim)markers[s.foes.indexOf(aim)].textContent='✛ '+aim.who
+      if(aim)markers[s.foes.indexOf(aim)].textContent='✛ '+aim.who+(aim.id==='4F'?' · '+aim.hp+'/5':'')
       const ray=new T.Raycaster()
       ray.setFromCamera(pointer,camera)
       const point=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-me.y-1),new T.Vector3())
@@ -160,13 +171,53 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
       fight.tick(dt)
       me.wade=wade
       draw(player,models.hero,dt)
+      if(models.cade)models.cade.pivot.visible=false
       models.foes.forEach((m,i)=>{
         const a=s.foes[i]
-        m.pivot.visible=!!a
+        m.pivot.visible=!!a&&a.id!=='4F'
+        if(a?.id==='4F'){m=models.cade;m.pivot.visible=true}
         if(a)draw(a,m,dt)
       })
       flashTime-=dt
       if(flashTime<=0){line.visible=false;light.intensity=0}
+    }
+    if(compound){
+      const key=pad?'Y/△':'F',alt=pad?'LB+Y / L1+△':'Shift+F'
+      const stats=s.cuffs+' cuffed · '+s.down+' down'+(storage?'':' · Session only')
+      if(s.mode==='complete'){
+        title.textContent=outcome(s)
+        info.textContent='Hijack list '+s.list.toLowerCase()+' · '+stats
+        help.textContent=(s.list==='Burned'?'Investigator alerted':'Evidence filed')+' · '+alt+' replay'
+        return
+      }
+      const step=objective(s,here)
+      const scene='Scene '+(s.wave+1)+'/4 · '
+      if(s.mode==='fight'){
+        const left=s.foes.filter(fight.active).length
+        title.textContent=scene+lodge.plan.list[s.wave].title
+        info.textContent='Health '+player.hp+' · '+(player.reload?'Reloading':player.ammo+'/15')+' · '+left+' left'
+        const deal=s.foes.some(a=>a.id==='4F'&&a.outcome==='Surrendered')
+        const cade=s.foes.find(a=>a.id==='4F'&&live(a)&&a.hp<=2)
+        help.textContent=deal?key+' arrest Cade · '+alt+' take deal':cade?(pad?'LB/L1':'X')+' · Demand Cade’s surrender up close':performance.now()<until?message.replace(/\bF\b/g,pad?'Y/△':'F').replace('Space',pad?'X/□':'Space'):
+          pad?'RT/R2 fire · X/□ reload · B/○ crouch · LB/L1 command · Y/△ cuff':'Click fire · Space reload · V crouch · X command · F cuff'
+      }else if(s.mode==='failed'){
+        title.textContent='Officer down · '+key+' retry scene'
+        info.textContent=step.name
+        help.textContent='Retry restores the last checkpoint.'
+      }else{
+        title.textContent=(s.mode==='evidence'?'Evidence · ':scene)+step.name
+        info.textContent=(s.mode==='evidence'?outcome(s):stats)
+        help.textContent=!models&&performance.now()<until?message:loading&&!models?'Loading crew…':step.ready?
+          (s.mode==='evidence'?key+' secure list · '+alt+' burn list':key+' begin · '+step.hint):
+          'Reach the marker · '+step.hint
+        camera.updateMatrixWorld()
+        const p=project(step),k=Math.min(1,.8/Math.abs(p.x),.6/Math.abs(p.y))*(p.z>1?-1:1)
+        waypoint.hidden=step.ready
+        waypoint.style.left=(50+p.x*k*50)+'%'
+        waypoint.style.top=(50-p.y*k*50)+'%'
+        waypoint.textContent='◆ '+step.name+' · '+Math.round(step.distance*3.281)+' ft'
+      }
+      return
     }
     const done=s.mode==='complete'
     title.textContent=done?'Radio log recovered · Tire and Junk Row':s.mode==='failed'?'Officer down · F retry wave':s.mode==='fight'?
@@ -183,5 +234,5 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
       else if(s.mode==='fight')help.textContent='RS aim · RT/R2 fire · X/□ reload · B/○ crouch · LB/L1 command · Y/△ cuff'
     }
   }
-  return {frame,state:s,player,fighting:()=>inside()&&s.mode==='fight'}
+  return {frame,state:s,player,rendering:()=>group.visible,fighting:()=>inside()&&s.mode==='fight'}
 }

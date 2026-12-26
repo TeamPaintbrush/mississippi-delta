@@ -1,5 +1,7 @@
 import {PLAN} from '../mission-buildings/swamp-crossing/gas-station/waves.js'
 
+import {lodge,objective} from './lodge.js'
+
 export const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y)
 export const live=a=>!a.outcome
 const active=a=>live(a)||a.outcome==='Surrendered'
@@ -24,26 +26,37 @@ export function clearShot(a,b,cols){
   return true
 }
 
-export function gasCase({read,write,spawn,clear,move,shot,notice}){
-  const fresh=()=>({wave:0,radio:false,shots:false,cuffs:0,down:0})
+export function gasCase({read,write,spawn,clear,move,shot,notice,compound=false}){
+  const plan=compound?lodge.plan:PLAN
+  const total=plan.list.length
+  const fresh=()=>({wave:0,radio:false,shots:false,cuffs:0,down:0,cade:null,list:null})
   let saved=read()
-  if(!saved||![0,1,2,3].includes(saved.wave))saved=fresh()
-  const s={...saved,mode:saved.wave===3?'complete':'ready',foes:[]}
+  if(!saved||!Number.isInteger(saved.wave)||saved.wave<0||saved.wave>total)saved=fresh()
+  const s={...saved,mode:saved.wave===total?(compound&&!saved.list?'evidence':'complete'):'ready',foes:[]}
   const player={hp:100,ammo:15,gun:{length:1,color:0x333940,reload:1.5}}
   function begin(reset=false){
     if(reset){saved=fresh();write(saved)}
-    if(saved.wave===3)return
+    if(saved.wave===total)return
+    if(compound&&s.mode!=='failed'&&!objective(saved,player).ready){
+      Object.assign(s,saved,{mode:'ready',foes:[]})
+      return notice('Move to '+objective(saved,player).name)
+    }
     Object.assign(s,saved,{mode:'fight',clock:0,alarm:0})
     Object.assign(player,{hp:100,ammo:15,kick:0,hurt:0,down:0,reload:0,cuffing:0})
-    s.foes=PLAN.list[s.wave].people.filter(p=>s.radio||!['3A','3B'].includes(p.id)).map((p,i)=>({
-      ...spawn(p),id:p.id,who:p.who,to:p.to,hp:2,kick:0,hurt:0,down:0,pace:0,delay:1.6+i*.55
+    s.foes=plan.list[s.wave].people.filter(p=>compound||s.radio||!['3A','3B'].includes(p.id)).map((p,i)=>({
+      ...spawn(p),id:p.id,who:p.who,to:p.to,hp:compound&&p.id==="4F"?5:2,kick:0,hurt:0,down:0,pace:0,delay:1.6+i*.55
     }))
-    notice(s.wave===2&&!s.radio?'Radio silent · Only the road crew arrived':PLAN.list[s.wave].title)
+    notice(!compound&&s.wave===2&&!s.radio?'Radio silent · Only the road crew arrived':plan.list[s.wave].title)
   }
   function finish(){
     if(s.foes.some(active))return
-    saved={wave:s.wave+1,radio:s.radio,shots:s.shots,cuffs:s.cuffs,down:s.down}
+    saved={wave:s.wave+1,radio:s.radio,shots:s.shots,cuffs:s.cuffs,down:s.down,cade:s.cade,list:null}
     write(saved)
+    if(compound){
+      Object.assign(s,saved,{mode:saved.wave===total?'evidence':'ready',foes:[]})
+      notice('Checkpoint · '+lodge.steps[s.wave][0])
+      return
+    }
     s.mode=saved.wave===3?'complete':'cleared'
     notice(s.mode==='complete'?'Radio log recovered · Lead at Tire and Junk Row':'Area secured · Checkpoint saved')
   }
@@ -55,7 +68,7 @@ export function gasCase({read,write,spawn,clear,move,shot,notice}){
     shot(player,hit?a:null)
     if(hit){
       a.hp--;a.hurt=.6;a.delay=1.4
-      if(!a.hp){a.outcome='Down';s.down++;finish()}
+      if(!a.hp){a.outcome='Down';if(a.id==='4F')s.cade='Down';s.down++;finish()}
     }
   }
   function command(){
@@ -63,15 +76,29 @@ export function gasCase({read,write,spawn,clear,move,shot,notice}){
     let count=0
     for(const a of s.foes){
       if(!live(a)||gap(player,a)>14||!clear(player,a))continue
-      if(a.hp===1||gap(player,a)<9||a.id==='1A'){
+      if(compound&&a.id==='4F'&&a.hp>2)continue
+      if(a.hp===1||gap(player,a)<9||(!compound&&a.id==='1A')){
         a.outcome='Surrendered';a.pace=0;count++
       }
     }
     notice(count?'Hands up · Move within 2 m and press F':'No compliance · Get closer with a clear view')
   }
-  function cuff(){
-    const a=s.foes.find(a=>a.outcome==='Surrendered'&&gap(player,a)<2&&clear(player,a))
+  function evidence(burn){
+    if(s.mode!=='evidence'||!objective(s,player).ready)return
+    s.list=burn?'Burned':'Secured'
+    saved={...saved,list:s.list}
+    write(saved)
+    s.mode='complete'
+    notice(burn?'List burned · Investigator alerted':'Hijack list secured')
+  }
+  function cuff(deal=false){
+    if(s.mode!=='fight')return
+    const a=s.foes.find(a=>(!deal||!compound||a.id==='4F')&&a.outcome==='Surrendered'&&gap(player,a)<2&&clear(player,a))
     if(!a)return notice('Move within 2 m of a surrendered suspect')
+    if(a.id==='4F'){
+      s.cade=deal?'Deal':'Arrested'
+      if(deal){a.outcome='Deal';notice('Cade walks free');finish();return}
+    }
     a.outcome='Arrested';s.cuffs++;player.cuffing=.6
     notice('In custody · '+a.who)
     finish()
@@ -89,23 +116,27 @@ export function gasCase({read,write,spawn,clear,move,shot,notice}){
       if(a.outcome==='Down')a.down+=dt
       if(!live(a))continue
       a.heading=Math.atan2(player.x-a.x,player.z-a.z)
-      const d=gap(player,a),seen=d<24&&clear(a,player)
-      if(a.id==='1A'&&!s.radio){
+      const sentry=compound&&(a.id==='1C'||a.id==='2E')
+      const d=gap(player,a),seen=d<(sentry?31:24)&&clear(a,player)
+      if(!compound&&a.id==='1A'&&!s.radio){
         if(seen||s.shots||s.alarm)s.alarm+=dt
         a.mode=s.alarm?'Calling':'Watch'
         if(s.alarm>=12){s.radio=true;a.mode='Guard';notice('Radio call sent · Boat crew alerted')}
         continue
       }
       a.pace=0
-      if(a.y<2&&d>5&&!a.hurt&&!seen)move(a,player,dt)
+      // A pair closes on the flanks while the other guards hold a clear shot.
+      const rush=compound&&['1E','2C','3B','3E'].includes(a.id)
+      if((!compound||s.wave<3)&&a.y<2&&d>5&&!a.hurt&&(!seen||rush))move(a,player,dt)
       a.delay=Math.max(.65*(seen?0:1),a.delay-dt)
       if(seen&&!a.delay&&!a.hurt){
-        a.kick=.145;a.delay=2.5
+        const boss=compound&&a.id==='4F'
+        a.kick=.145;a.delay=boss?1.6:sentry?3.6:2.5
         shot(a,player)
-        player.hp=Math.max(0,player.hp-9);player.hurt=.4
+        player.hp=Math.max(0,player.hp-(boss?14:sentry?16:9));player.hurt=.4
         if(!player.hp){s.mode='failed';return}
       }
     }
   }
-  return {s,player,begin,fire,command,cuff,tick,active}
+  return {s,player,begin,fire,command,cuff,evidence,tick,active}
 }

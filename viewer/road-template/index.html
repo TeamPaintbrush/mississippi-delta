@@ -15,10 +15,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #town{position:absolute;inset:0;width:100%;height:100%}#town .p{cursor:pointer}#town .p:hover circle{fill:#ffd36a}
 #places{position:absolute;left:1rem;top:5rem;display:none;width:15.5rem}#places button{display:block;width:100%;text-align:left;background:#1b2630;color:#e8e2d0;border:1px solid #ffffff22;border-radius:3px;padding:.4rem .6rem;margin:.3rem 0;font:inherit;cursor:pointer}#places button:hover{background:#2b3c4a}#places small{color:#9ab}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:1.2rem;background:#070c12}
-#runningEmpty{position:fixed;top:6.5rem;left:1rem;background:#101918ec;border-left:3px solid #e6ac55;color:#fff2d8;padding:.85rem 1rem;pointer-events:none;max-width:22rem}#runningEmpty>*{display:block}#runningEmpty b{font:700 11px monospace;color:#efbe72;letter-spacing:.09em}#runningEmpty strong{font-size:17px;margin:.45rem 0}#runningEmpty small{margin-top:.4rem;color:#c9cfcb}.gasTarget{position:fixed;pointer-events:none;transform:translate(-50%,-180%);padding:3px 6px;background:#1b1714df;color:#ffdbab;font:600 11px monospace;border-bottom:1px solid #eeaf63}
+.caseHud{position:fixed;top:6.5rem;left:1rem;background:#101918ec;border-left:3px solid #e6ac55;color:#fff2d8;padding:.85rem 1rem;pointer-events:none;max-width:22rem}.caseHud>*{display:block}.caseHud b{font:700 11px monospace;color:#efbe72;letter-spacing:.09em}.caseHud strong{font-size:17px;margin:.45rem 0}.caseHud small{margin-top:.4rem;color:#c9cfcb}.gasTarget{position:fixed;pointer-events:none;transform:translate(-50%,-180%);padding:3px 6px;background:#1b1714df;color:#ffdbab;font:600 11px monospace;border-bottom:1px solid #eeaf63}
 #padhelp{display:none;bottom:1rem;left:1rem;max-width:calc(100vw - 12rem);pointer-events:none}
 .pad #padhelp{display:block}.pad #keys,.pad #footkeys,.pad #guide kbd,.pad #guide small kbd{display:none}
 #places button.selected{outline:2px solid #ffd36a;color:#ffd36a}
+.caseHud.hit{border-color:#ff603a;background:#521c14ed}.waypoint{background:#342710ef;color:#ffe6a1;border:1px solid #e6ac55;padding:.5rem}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="load">Building the swamp…</div>
