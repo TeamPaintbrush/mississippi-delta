@@ -36,7 +36,7 @@ export function recorder(land={x0:-60,z0:-60,x1:60,z1:60},extra={}){
     lamp(x,y,z,p=root){c.cyl(.06,3.6,x,y,z,PAL.dark,p,6);c.light(x,y+3.5,z,0xffb85c,0,26,20)}}
   // the town kit swaps c.light for its own pool of lights. Here every light is only written down; the world lights the nearest few.
   // a place you can walk into keeps what the car does not need: roofs on their own, rooms, and doors that swing (same rules as stage.js)
-  if(extra.walk){c.roof=new T.Group();c.doors=[];c.layer=(k,l,on=true)=>{const g=new T.Group();g.userData.layer=true;if(on)(k==='r'?c.roof:root).add(g);return g}
+  if(extra.walk){c.roof=new T.Group();c.upper=new T.Group();c.doors=[];c.layer=(k,l,on=true)=>{const g=new T.Group();g.userData.layer=true;if(on)(k==='r'?c.roof:k==='u'?c.upper:root).add(g);return g}
     c.room=(name,x0,z0,x1,z1,y=0,h=3.2)=>c.rooms.push({name,x0,z0,x1,z1,y,h})
     c.door=({x,z,axis='x',y=0,w=.95,h=2.1,hinge=-1,swing=1,name='Door',make})=>{const g=new T.Group(),X=axis==='x',leaf=new T.Group();g.position.set(x+(X?hinge*w/2:0),y,z+(X?0:hinge*w/2));g.rotation.y=X?0:-Math.PI/2;leaf.position.x=-hinge*w/2;g.add(leaf);make(leaf,w,h)
       const s=X?[w/2,.05]:[.05,w/2],d={g,base:g.rotation.y,a:0,open:false,dir:-hinge*swing*(X?-1:1),col:c.block(x-s[0],z-s[1],x+s[0],z+s[1],y,y+h),x,z,y,name};c.doors.push(d);return d}

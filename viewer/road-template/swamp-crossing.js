@@ -22,11 +22,11 @@ import {options as sub} from '../mission-buildings/swamp-crossing/sheriffs-sub-s
 export const PLACES=[
   {name:'Gas station',walk:true,o:gas,x:1209,z:-767,keep:[-102,-40,103,39.6],links:[['gravel',[102,14],[107,14]],['gravel',[-101,14],[-213,15]]]},
   {name:'Tire and junk row',walk:true,o:tire,x:837,z:-974,keep:[-99,-58,99,42.6],links:[['gravel',[-98,26],[-102,26]],['gravel',[98,26],[102,26]]]},
-  {name:'Old main street',o:main,x:1067,z:-607,keep:[-49,-103,48,81],links:[['street',[0,80],[0,83]]]},
+  {name:'Old main street',walk:true,o:main,x:1067,z:-607,keep:[-49,-103,48,81],links:[['street',[0,80],[0,83]]]},
   {name:'Sunken quarter',walk:true,o:sunken,x:1391,z:-585,keep:[-66,-84,72,82],links:[['dirt',[-65,66],[-69.5,66]]]},
   {name:'Hunting lodge',walk:true,o:lodge,x:1342,z:-1162.5,keep:[-137,-113,137,109.5],links:[['dirt',[8.6,108.5],[8.6,116.6]]]},
   {name:'Ghost hamlet',walk:true,o:ghost,x:1100,z:-1385,keep:[-96,-62,96,40],links:[['dirt',[95,12],[147,11]]]},
-  {name:'Bayou Point',o:bayou,x:1168,z:-346,keep:[-136,-81,116,80],links:[['gravel',[-135,-20],[-156.5,-20]]]},
+  {name:'Bayou Point',walk:true,o:bayou,x:1168,z:-346,keep:[-136,-81,116,80],links:[['gravel',[-135,-20],[-156.5,-20]]]},
   {name:"Sheriff's sub station",walk:true,o:sub,x:650,z:-545,keep:[-30.5,-30,30.5,20],links:[]},
 ]
 // The main road off exit 2: which shops stand on it, north to south, [west side, east side]. A shop that does not fit a block waits for the next.
@@ -72,8 +72,8 @@ export async function swampCrossing({better,data,scene,renderer,layout,groundMat
   let pond=null;const shiny=new Map()
   const swap=m=>{if(m.normalMap&&m.transparent){if(!pond){pond=m.clone();pond.color.setHex(0x3f4a34);pond.metalness=.1;pond.roughness=.16;pond.envMap=env;pond.envMapIntensity=.9;pond.opacity=.92}return pond}
     if(m.isMeshStandardMaterial&&!m.map&&m.roughness<.08){if(!shiny.has(m)){const q=m.clone();q.envMap=env;q.envMapIntensity=.9;shiny.set(m,q)}return shiny.get(m)}}
-  const show=(parts,batches,g)=>{for(const p of parts){const m=new T.Mesh(p.geo,p.mat);m.castShadow=p.cast;m.receiveShadow=true;m.userData.fine=p.fine;if(p.mat===pond)m.renderOrder=2;g.add(m)}for(const b of batches){b.userData.fine=0;g.add(b)}
-    g.updateMatrixWorld(true);for(const m of g.children){const s=(m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere).clone().applyMatrix4(m.matrixWorld);m.matrixAutoUpdate=false;meshes.push({m,x:s.center.x,z:s.center.z,r:s.radius,far:m.material===groundMat||m.material===pond?1e9:[FAR,CLOSE,CLOSE*2][m.userData.fine]})}}
+  const show=(parts,batches,g)=>{const first=g.children.length;for(const p of parts){const m=new T.Mesh(p.geo,p.mat);m.castShadow=p.cast;m.receiveShadow=true;m.userData.fine=p.fine;if(p.mat===pond)m.renderOrder=2;g.add(m)}for(const b of batches){b.userData.fine=0;g.add(b)}
+    g.updateMatrixWorld(true);for(const m of g.children.slice(first)){const s=(m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere).clone().applyMatrix4(m.matrixWorld);m.matrixAutoUpdate=false;meshes.push({m,x:s.center.x,z:s.center.z,r:s.radius,far:m.material===groundMat||m.material===pond?1e9:[FAR,CLOSE,CLOSE*2][m.userData.fine]})}}
 
   // ---- the eight mission places
   for(const p of PLACES){await wait(`Building Swamp Crossing: ${p.name}…`)
@@ -86,10 +86,18 @@ export async function swampCrossing({better,data,scene,renderer,layout,groundMat
     if(p.walk){c.root.updateMatrixWorld(true);const B=new T.Box3(),high=c.floors.filter(f=>f.y>2.5);for(const o of [...c.root.children]){if(o.userData.layer||B.setFromObject(o).isEmpty()||B.min.y<2.5)continue;const x=(B.min.x+B.max.x)/2,z=(B.min.z+B.max.z)/2;if(high.some(f=>x>f.x0&&x<f.x1&&z>f.z0&&z<f.z1&&B.min.y>f.y-.3))c.roof.attach(o)}}
     const J=join(c.root,{keep:k,cell:CELL,glows:c.glows,swap,ground:{cell:24,ox:-p.x,oz:-p.z,mat:groundMat,paint:q=>groundColour(q,p.x,p.z)}});show(J.parts,J.batches,g)
     if(p.links.length){const c2=recorder(),Q=roadKit(c2,props(c2));for(const [type,a,b] of p.links){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);Q.road(path([['line',L]],{x:a[0],z:a[1],h:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI}),type==='street'?{lanes:[1,1],lane:3.4,park:2.4,surface:'asphaltOld',centre:'none'}:type)}const j=join(c2.root,{swap});show(j.parts,[],g)}
-    if(p.walk){const from=meshes.length,R=join(c.roof,{keep:k,glows:c.glows,swap});show(R.parts,[],g);const roof=meshes.splice(from).map(o=>o.m)
+    if(p.walk){
+      // Keep cutaways separate from the distance culler and from earlier wall batches.
+      const layer=root=>{
+        const from=meshes.length
+        const cut=join(root,{keep:k,glows:c.glows,swap})
+        show(cut.parts,cut.batches,g)
+        return meshes.slice(from).map(o=>o.m)
+      }
+      const roof=layer(c.roof),upper=layer(c.upper)
       const inside=q=>q.x1>k[0]&&q.x0<k[2]&&q.z1>k[1]&&q.z0<k[3],doors=c.doors.filter(d=>d.x>k[0]&&d.x<k[2]&&d.z>k[1]&&d.z<k[3])
       for(const d of doors){const at=d.g.position.clone(),turn=d.g.rotation.y,size=d.g.scale.y;d.g.position.set(0,0,0);d.g.rotation.y=0;d.g.scale.y=1;const D=join(d.g,{glows:c.glows});d.g.clear();for(const q of D.parts){const m=new T.Mesh(q.geo,q.mat);m.castShadow=q.cast;m.receiveShadow=true;d.g.add(m)}d.g.position.copy(at);d.g.rotation.y=turn;d.g.scale.y=size;g.add(d.g);meshes.push({m:d.g,x:p.x+d.x,z:p.z+d.z,r:2,far:CLOSE*2})}
-      walks.push({id:walks.length+1,name:p.name,x:p.x,z:p.z,keep:k,cols:c.colliders.filter(inside).map(headroom(c.floors)),floors:c.floors.filter(inside),rooms:c.rooms,doors,roof})}
+      walks.push({id:walks.length+1,name:p.name,x:p.x,z:p.z,keep:k,cols:c.colliders.filter(inside).map(headroom(c.floors)),floors:c.floors.filter(inside),rooms:c.rooms,doors,roof,upper})}
     solid.put(c.colliders,c.floors,p.x,p.z,0,k,p.walk?walks.length:0);glows.push(...c.glows);for(const s of c.specs)if(s.x>k[0]&&s.x<k[2]&&s.z>k[1]&&s.z<k[3])lights.push({x:p.x+s.x,y:s.y,z:p.z+s.z,col:s.color,n:s.night,d:s.dist})
     for(const l of c.lakes)lake.push({x0:p.x+k[0],z0:p.z+k[1],x1:p.x+k[2],z1:p.z+k[3],y:l.y,wet:(x,z)=>l.inside(x-p.x,z-p.z),height:(x,z)=>l.height(x-p.x,z-p.z)})
     taken.push(rect(p.x+(k[0]+k[2])/2,p.z+(k[1]+k[3])/2,0,(k[2]-k[0])/2,(k[3]-k[1])/2,0));p.t=Math.round(performance.now()-p.t)
@@ -181,7 +189,7 @@ export async function swampCrossing({better,data,scene,renderer,layout,groundMat
     tick(t,cam,st,k){const see=Math.min(FAR,1.9/(scene.fog?.density||.004));S.tick(cam,see);   // no need to draw what the haze already hides
       if(pond){pond.normalMap.offset.set(t*.008,t*.013)}
       if(k!==night){night=k;for(const g of glows)g.m.emissiveIntensity=g.day*(1-k)*.6+g.night*k}
-      if(f++%10===0){const e=cam.position;for(const o of meshes){const d=Math.hypot(o.x-e.x,o.z-e.z)-o.r;o.m.visible=d<(o.far>1e8?o.far:Math.min(o.far,see))}
+      if(f++%10===0){const e=cam.position;for(const o of meshes){const d=Math.hypot(o.x-e.x,o.z-e.z)-o.r;o.m.visible=!o.m.userData.cutaway&&d<(o.far>1e8?o.far:Math.min(o.far,see))}
         seen=k?lampAt.map(l=>[((l.x-st.x)**2+(l.z-st.z)**2)/(l.n+6),l]).filter(q=>q[0]<700).sort((a,b)=>a[0]-b[0]).slice(0,pool.length).map(q=>q[1]):[]
         for(const p of pool)if(!seen.includes(p.spec)){p.spec=null;p.intensity=0}for(const l of seen)if(!pool.some(p=>p.spec===l)){const p=pool.find(p=>!p.spec);p.spec=l;p.color.copy(l.col);p.position.set(l.x,l.y,l.z);p.distance=l.d}}
       for(const p of pool)if(p.spec)p.intensity+=(p.spec.n*k*1.2-p.intensity)*.15}}

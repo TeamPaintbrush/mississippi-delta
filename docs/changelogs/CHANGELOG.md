@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Opened Old Main Street and Bayou Point on foot in Delta Row. All eight Swamp Crossing plots now have working doors. Separated roofs and upper stories from walls and floors so the camera can see into downstairs rooms.
+
 - Delta Row 3D page: the sheriff's sub station, tire and junk row, sunken quarter, ghost hamlet and hunting lodge can now be entered on foot. Plank walks in the sunken quarter hold you up instead of letting you wade through them.
 - The open tire shop on tire and junk row is now a full business: front counter and waiting area, office, restroom, tire stock room, two service bays with lifts and an open front lot.
 - Added the Swamp Crossing storyline, "Count the Tires": six missions, side stories, road events and endings.

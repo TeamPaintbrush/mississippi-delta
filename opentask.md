@@ -65,7 +65,7 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [ ] Delta Row: one complete fight at the Gas station, with enemies, cover, arrests and saving. Then play it and fix the feel.
 - [ ] Delta Row: townspeople, police calls and suspicion.
 - [x] Delta Row: walk into the sheriff's sub station, tire and junk row, sunken quarter, ghost hamlet and hunting lodge.
-- [ ] Delta Row: open Old main street and Bayou Point on foot.
+- [x] Delta Row: open Old main street and Bayou Point on foot.
 - [x] Swamp Crossing storyline written: [Count the Tires](docs/story/swamp-crossing.md). Review it.
 - [x] Tire and junk row: the tire shop is a full business.
 - [ ] Sunken quarter search: the suspect's house picked at random, clues and warnings.

@@ -49,7 +49,26 @@ export function onFoot({scene,canvas,st,hud,sound,world,who='deputy'}){
     cam.yaw=st.camH;cam.view=0;cam.zoom=1;cam.pitch=VIEWS[0][1];cam.far=VIEWS[0][0];cam.fresh=true;body.visible=true;sound.door?.();hud.foot?.(true);return true}
   function enter(){me.on=false;body.visible=false;roofs(null);st.snapped=0;st.camH=st.h;sound.door?.();hud.prompt?.('');hud.foot?.(false)}
   const byCar=()=>{const c=Math.cos(st.h),s=-Math.sin(st.h),dx=me.x-st.x,dz=me.z-st.z,u=Math.max(-2.3,Math.min(2.3,dx*c+dz*s)),v=Math.max(-.95,Math.min(.95,-dx*s+dz*c));return Math.hypot(dx-c*u+s*v,dz-s*u-c*v)<1.5&&Math.abs(me.y-st.y)<1.4}
-  const roofs=w=>{if(roofOff===w)return;if(roofOff)for(const m of roofOff.roof)m.visible=true;roofOff=w;if(w)for(const m of w.roof)m.visible=false}
+  // Distance culling runs every ten frames and must respect the active cutaway.
+  function reveal(mesh,visible){
+    mesh.userData.cutaway=!visible
+    mesh.visible=visible
+  }
+  const roofs=w=>{
+    if(roofOff!==w){
+      if(roofOff){
+        for(const m of [...roofOff.roof,...roofOff.upper])reveal(m,true)
+        for(const d of roofOff.doors)if(d.y>2.5)reveal(d.g,true)
+      }
+      roofOff=w
+      if(w)for(const m of w.roof)reveal(m,false)
+    }
+    if(w?.upper.length){
+      const upstairs=me.y>2.5
+      for(const m of w.upper)reveal(m,upstairs)
+      for(const d of w.doors)if(d.y>2.5)reveal(d.g,upstairs)
+    }
+  }
   const act=()=>{if(!me.on)return leave();if(out>0)return;if(near?.door){const d=near.door;if(d.open&&blocksDoor(d))return hud.say?.('You are standing in the doorway');d.open=!d.open;d.col.off=d.open;sound.door?.(d.apply?1.5:.7)}else if(near?.car)enter()}
   const blocksDoor=d=>{const x=me.x-near.w.x,z=me.z-near.w.z,c=d.col;return x>c.x0-R&&x<c.x1+R&&z>c.z0-R&&z<c.z1+R&&me.y<c.y1&&me.y+TALL>c.y0}
 
