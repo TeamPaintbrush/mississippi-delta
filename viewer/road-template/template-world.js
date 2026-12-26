@@ -1,5 +1,6 @@
 // Drivable study of a real-road template: roads, swamp, water, trees and lighting only. No buildings.
 // Road shapes: road-template.json, built from OpenStreetMap data (c) OpenStreetMap contributors, ODbL.
+import {onFoot} from './on-foot.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {vehicle,fleet} from '../fleet/vehicles.js'
@@ -354,8 +355,11 @@ export async function templateWorld(canvas,hud){
   }
   const sound=new DriveAudio();addEventListener('pointerdown',()=>sound.start())
   const signal=n=>{st.signal=n%3;hud.signal?.(['off','lights','lights + siren'][st.signal])}
-  const keys={};addEventListener('keydown',e=>{sound.start();keys[e.code]=1;keys.shift=e.shiftKey;if(e.code==='KeyL'&&!e.repeat)signal((st.signal||0)+1);if(e.code==='KeyN'&&!e.repeat)hud.sound?.(!sound.mute());if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')st.view=(st.view+1)%3;if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='KeyF'&&!e.repeat)rescue();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()})
-  addEventListener('keyup',e=>{keys[e.code]=0;keys.shift=e.shiftKey})
+  // the officer, once out of the car
+  const around=(M,x,z)=>{const l=[],a=Math.floor(x/ocell),b=Math.floor(z/ocell);for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++)l.push(...(M.get(okey(i,j))||[]));return l}
+  const foot=place&&!fixed?onFoot({scene,canvas:renderer.domElement,st,hud,sound,who:q.get('officer'),world:{place,better,water:(x,z)=>nearWater(x,z,12),cars:()=>cars,posts:(x,z)=>[...around(OB,x,z).map(o=>[o[0],o[1],o[2]*.5]),...(barrierOn?around(OB2,x,z):[]),...around(OBY,x,z)]}}):null
+  const held={};addEventListener('keydown',e=>{sound.start();held[e.code]=1;held.shift=e.shiftKey;if(e.code==='KeyL'&&!e.repeat)signal((st.signal||0)+1);if(e.code==='KeyN'&&!e.repeat)hud.sound?.(!sound.mute());if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')foot?.me.on?foot.view():st.view=(st.view+1)%3;if(e.code==='KeyE'&&!e.repeat)foot?.act();if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='KeyF'&&!e.repeat&&!foot?.me.on)rescue();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()})
+  addEventListener('keyup',e=>{held[e.code]=0;held.shift=e.shiftKey})
 
   // time of day
   const TIMES={
@@ -376,15 +380,15 @@ export async function templateWorld(canvas,hud){
   addEventListener('resize',resize);resize()
   const home={x:st.x,z:st.z,h:st.h,y:st.y}
   Object.assign(st,{spin:0,shake:0,damage:0,touch:9,scrape:9,rescued:-9,back:1,quick:0,turn:0,camH:st.h,camY:better?st.y:0,settle:0,lastView:st.view})
-  addEventListener('blur',()=>{for(const k in keys)keys[k]=0})   // no stuck keys after switching windows
+  addEventListener('blur',()=>{for(const k in held)held[k]=0})   // no stuck keys after switching windows
   const cam=new T.Vector3(),look=new T.Vector3(),clock=new T.Clock()
   camera.position.set(st.x-Math.cos(st.h)*13,5.5,st.z+Math.sin(st.h)*13)
-  let tt=0,crumb=0
+  let tt=0,crumb=0;const PARKED={}
   const flash=[0xff3024,0x2f5cff].map(col=>{const l=new T.PointLight(col,0,38,1.4);scene.add(l);return l})
   // smoke from the hood once the car is badly knocked about
   const puffs=Array.from({length:12},(_,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:smokeTexture(),color:0x55524d,transparent:true,depthWrite:false,opacity:0}));s.userData.t=i/12;s.visible=false;scene.add(s);return s})
   renderer.setAnimationLoop(()=>{
-    const dt=Math.min(clock.getDelta(),.05);tt+=dt
+    const dt=Math.min(clock.getDelta(),.05);tt+=dt;const walking=!!foot?.me.on,keys=walking?PARKED:held;if(walking)st.v=0
     // drive
     const thr=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),str=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)
     const gap=better?better.onRoad(st.x,st.z):nearRoad(st.x,st.z,6),surf=gap<0?1:0,wd=nearWater(st.x,st.z,12),ponds=place&&!surf&&place.wet(st.x,st.z),deck=ponds?place.floor(st.x,st.z,st.y):0,inWater=(wd<0||ponds&&!deck)&&!surf
@@ -405,7 +409,7 @@ export async function templateWorld(canvas,hud){
     for(let n=Math.max(1,Math.ceil(Math.abs(st.v)*dt/.6)),k=0;k<n;k++){st.x+=Math.cos(st.h)*st.v*dt/n;st.z-=Math.sin(st.h)*st.v*dt/n;collide(dt/n)}
     if((crumb+=dt)>.5&&surf&&st.touch>1&&Math.abs(st.v)>3&&Math.abs(st.spin)<.1){crumb=0;trail.push({x:st.x,z:st.z,h:st.h,y:st.y});if(trail.length>60)trail.shift()}
     const lim=SIZE/2-60;st.x=Math.max(-lim,Math.min(lim,st.x));st.z=Math.max(-lim,Math.min(lim,st.z))
-    if(better){better.tick(tt,dt,st,nightK);cars=better.moving()
+    st.walker=walking?foot.me:null;if(better){better.tick(tt,dt,st,nightK);cars=better.moving()
       // stand on whatever is underfoot: road, bridge, bank or grass. Drop off an edge and you fall.
       const g=inWater&&!surf?(ponds?ponds.y-.25:-.05):Math.max(better.ground(st.x,st.z,st.y),place?place.floor(st.x,st.z,st.y):0);if(g<st.y-.35){st.fall+=20*dt;st.y=Math.max(g,st.y-st.fall*dt)}else{st.fall=0;st.y+=(g-st.y)*(1-Math.exp(-35*dt))}
       const cx=Math.cos(st.h)*1.5,cz=-Math.sin(st.h)*1.5,up=better.ground(st.x+cx,st.z+cz,st.y)-better.ground(st.x-cx,st.z-cz,st.y);st.pitch+=((Math.abs(up)<1.6?Math.atan2(up,3):0)-st.pitch)*(1-Math.exp(-12*dt))
@@ -414,14 +418,14 @@ export async function templateWorld(canvas,hud){
     carRoot.position.set(st.x,st.y,st.z)
     car.update(tt,st.v,dt,nightK,!!st.signal,false,{steer:-st.steer,throttle:thr,brake:keys.Space},0)
     {const pull=Math.abs(st.v*st.v/2.8*Math.tan(st.steer)),lim=10.5*hold,stop=(keys.Space||thr<0&&st.v>14)&&Math.abs(st.v)>4?(keys.Space?.8:.35):0
-     sound.update(dt,{speed:st.v,throttle:thr,boost:fast,skid:Math.min(1,Math.max(stop,Math.abs(st.v)>7?(pull/lim-.86)*4.5:0,Math.abs(st.spin)>.4?.7:0)),siren:st.signal===2,rain:!!rainOn,road:!!surf})}
+     sound.update(dt,{speed:st.v,throttle:thr,boost:fast,skid:Math.min(1,Math.max(stop,Math.abs(st.v)>7?(pull/lim-.86)*4.5:0,Math.abs(st.spin)>.4?.7:0)),siren:st.signal===2,rain:!!rainOn,road:!!surf,inside:walking?.35:1})}
     // red and blue thrown on the road and trees around the car
     {const on=st.signal?(6+nightK*34)*(timeName==='dusk'?1.6:1):0,ph=tt*2.4%1;flash[0].intensity=ph<.5?on:0;flash[1].intensity=ph<.5?0:on;flash.forEach((l,i)=>l.position.set(st.x+Math.sin(st.h)*(i?.7:-.7),st.y+2.3,st.z+Math.cos(st.h)*(i?.7:-.7)))}
     const fx=Math.cos(st.h),fz=-Math.sin(st.h),px=-fz,pz=fx,hon=.25+nightK*1.2+(timeName==='dusk'?.5:0)
     head1.intensity=head2.intensity=timeName==='golden hour'?0:230*hon
     const hy=better?st.y:0;head1.position.set(st.x+fx*2.2+px*.65,hy+.8,st.z+fz*2.2+pz*.65);head2.position.set(st.x+fx*2.2-px*.65,hy+.8,st.z+fz*2.2-pz*.65)
     head1.target.position.set(st.x+fx*40+px*3,hy,st.z+fz*40+pz*3);head2.target.position.set(st.x+fx*40-px*3,hy,st.z+fz*40-pz*3)
-    sun.position.set(st.x-21*3,102,st.z+15*3);sun.target.position.set(st.x,0,st.z)
+    foot?.tick(dt,tt,held);const eye=walking?foot.me:st;sun.position.set(eye.x-21*3,102,eye.z+15*3);sun.target.position.set(eye.x,0,eye.z)
     // camera: 0 chase, 1 high top-down (like the reference), 2 wide
     {let d=st.h-st.camH;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;st.camH+=d*(1-Math.exp(-5*dt));st.camY+=((better?st.y:0)-st.camY)*(1-Math.exp(-9*dt))}
     const cfx=Math.cos(st.camH),cfz=-Math.sin(st.camH),ease3=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)}
@@ -437,7 +441,10 @@ export async function templateWorld(canvas,hud){
     if(st.shake>.01){const a=st.shake*st.shake,w=tt*47;camera.position.x+=Math.sin(w)*a*.45;camera.position.y+=Math.sin(w*1.3+1)*a*.35;camera.rotation.z+=Math.sin(w*.9+2)*a*.035}
     for(const s of puffs){s.visible=st.damage>55;if(!s.visible)continue;const u=s.userData;u.t+=dt*.7;if(u.t>1){u.t%=1;u.x=st.x+fx*1.7+(rnd()-.5)*.6;u.z=st.z+fz*1.7+(rnd()-.5)*.6;u.y=st.y+1}if(u.x===undefined){s.visible=false;continue}s.position.set(u.x,u.y+.4+u.t*3.6,u.z);s.scale.setScalar(1+u.t*3);s.material.opacity=(1-u.t)*Math.min(.9,(st.damage-35)/50)}
     if(fixed){camera.position.set(...fixed[0]);camera.lookAt(...fixed[1])}      // &cam=x,y,z&look=x,y,z holds the camera still, for checking a spot
-    place?.tick(tt,camera,st,nightK)
+    if(walking){foot.camera(camera,dt);scene.fog.density=st.fog
+      // at night one headlight becomes the officer's flashlight
+      if(nightK){const m=foot.me,a=Math.cos(m.h),b=-Math.sin(m.h);head2.intensity=60;head2.position.set(m.x+a*.4,m.y+1.35,m.z+b*.4);head2.target.position.set(m.x+a*9,m.y+.2,m.z+b*9)}}
+    place?.tick(tt,camera,eye,nightK)
     // rain follows the camera
     if(rainOn){for(let i=0;i<RN;i++){const d=drops[i];d[1]-=38*dt;if(d[1]<0){d[1]=40;d[0]=(rnd()-.5)*90;d[2]=(rnd()-.5)*90}
       const x=camera.position.x+d[0],z=camera.position.z+d[2];rp.set([x,d[1],z,x-.12,d[1]+1.1,z-.04],i*6)}
@@ -445,10 +452,11 @@ export async function templateWorld(canvas,hud){
     // fireflies drift
     for(let i=0;i<flies.length;i++){const f=flies[i];fp[i*3]=f[0]+Math.sin(tt*.5+f[2])*5;fp[i*3+1]=1.5+Math.sin(tt*.9+f[2]*2)*.9;fp[i*3+2]=f[1]+Math.cos(tt*.4+f[2])*5}
     fg.attributes.position.needsUpdate=true;fmat.size=.55+.25*Math.sin(tt*3)
-    hud.pos?.(st.x,st.z,st.h);hud.speed(Math.round(Math.abs(st.v)*2.23694))
+    hud.pos?.(eye.x,eye.z,eye.h);hud.speed(Math.round(Math.abs(st.v)*2.23694))
     renderer.render(scene,camera)
   })
   // stand the car where place i meets its road, nose to the gate
-  const goTo=i=>{const e=place.way.ends[i],p=place.places[i],l=p.links[0],[x,z]=l?[p.x+l[1][0],p.z+l[1][1]]:[p.x,p.z],a=Math.atan2(z-e.z,x-e.x);Object.assign(st,{x:e.x+Math.cos(a)*8.5,z:e.z+Math.sin(a)*8.5,h:-a,v:0,turn:0,steer:0,spin:0,fall:0,shake:0,damage:0,snapped:0,camH:-a});st.y=st.camY=better.ground(st.x,st.z,0);hud.damage?.(0)}
-  return {goTo,st,better,place,sound,renderer,stats:{...better?.stats,...(place?{lots:place.stats.lots}:{}),barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
+  const goTo=i=>{if(foot?.me.on)foot.enter();const e=place.way.ends[i],p=place.places[i],l=p.links[0],[x,z]=l?[p.x+l[1][0],p.z+l[1][1]]:[p.x,p.z],a=Math.atan2(z-e.z,x-e.x);Object.assign(st,{x:e.x+Math.cos(a)*8.5,z:e.z+Math.sin(a)*8.5,h:-a,v:0,turn:0,steer:0,spin:0,fall:0,shake:0,damage:0,snapped:0,camH:-a});st.y=st.camY=better.ground(st.x,st.z,0);hud.damage?.(0)}
+  if(foot)await foot.ready
+  return {goTo,foot,camera,st,better,place,sound,renderer,stats:{...better?.stats,...(place?{lots:place.stats.lots}:{}),barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
 }

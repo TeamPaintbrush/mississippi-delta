@@ -20,7 +20,7 @@ import {options as sub} from '../mission-buildings/swamp-crossing/sheriffs-sub-s
 // Where each place stands. x, z: its middle. keep: the piece of its own ground that is used, in its own space.
 // links: its tracks carried on to the nearest road, [kind, from, to] in its own space. Order follows plots.json.
 export const PLACES=[
-  {name:'Gas station',o:gas,x:1209,z:-767,keep:[-102,-40,103,39.6],links:[['gravel',[102,14],[107,14]],['gravel',[-101,14],[-213,15]]]},
+  {name:'Gas station',walk:true,o:gas,x:1209,z:-767,keep:[-102,-40,103,39.6],links:[['gravel',[102,14],[107,14]],['gravel',[-101,14],[-213,15]]]},
   {name:'Tire and junk row',o:tire,x:837,z:-974,keep:[-99,-58,99,42.6],links:[['gravel',[-98,26],[-102,26]],['gravel',[98,26],[102,26]]]},
   {name:'Old main street',o:main,x:1067,z:-607,keep:[-49,-103,48,81],links:[['street',[0,80],[0,83]]]},
   {name:'Sunken quarter',o:sunken,x:1391,z:-585,keep:[-66,-84,72,82],links:[['dirt',[-65,66],[-69.5,66]]]},
@@ -42,6 +42,8 @@ const inPoly=(x,z,p)=>{let k=false;for(let i=0,j=p.length-1;i<p.length;j=i++){co
 const rect=(x,z,a,hw,hd,back)=>{const c=Math.cos(a),s=Math.sin(a);return{x:x-s*back,z:z-c*back,ux:c,uz:-s,vx:s,vz:c,hw,hd}}
 const apart=(p,q)=>{for(const [ax,az] of [[p.ux,p.uz],[p.vx,p.vz],[q.ux,q.uz],[q.vx,q.vz]]){const r=o=>o.hw*Math.abs(o.ux*ax+o.uz*az)+o.hd*Math.abs(o.vx*ax+o.vz*az);if(Math.abs((p.x-q.x)*ax+(p.z-q.z)*az)>=r(p)+r(q))return true}return false}
 
+/** Stair blocks reach the ground. Where a tread is high enough to walk beneath, only the tread itself stops you. Doors keep their own box, since it opens. */
+const headroom=floors=>q=>q.y0<.3&&q.y1>2.3&&q.x1-q.x0<1.3&&q.z1-q.z0<1.3&&Math.min(q.x1-q.x0,q.z1-q.z0)<.4&&floors.some(f=>Math.abs(f.x0-q.x0)<.02&&Math.abs(f.x1-q.x1)<.02&&Math.abs(f.z0-q.z0)<.02&&Math.abs(f.z1-q.z1)<.02&&f.y>q.y1&&f.y-q.y1<.4)?{...q,y0:q.y1-.1}:q
 const miles=m=>(m/1609.344).toFixed(1)+' mi'
 /** Roads as a net: the way from anywhere to each place. ends: where each place meets its road. */
 function wayfinder(net,places){
@@ -64,7 +66,7 @@ function wayfinder(net,places){
 
 export async function swampCrossing({better,data,scene,renderer,layout,groundMat,groundColour,say=()=>{}}){
   const wait=t=>{say(t);return new Promise(r=>setTimeout(r,16))},t0=performance.now()
-  const zone=layout.shape.swamp.map(p=>[layout.pos.swamp[0]+p[0],layout.pos.swamp[1]+p[1]]),solid=boxes(),meshes=[],lights=[],glows=[],ponds=[],taken=[],lake=[],tracks=[]
+  const zone=layout.shape.swamp.map(p=>[layout.pos.swamp[0]+p[0],layout.pos.swamp[1]+p[1]]),solid=boxes(),meshes=[],lights=[],glows=[],walks=[],ponds=[],taken=[],lake=[],tracks=[]
   // a soft sky for still water and puddles to mirror
   const pm=new T.PMREMGenerator(renderer),sky=new T.Scene();sky.add(new T.Mesh(new T.SphereGeometry(10,24,12),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){float h=clamp(normalize(d).y,0.,1.);gl_FragColor=vec4(mix(vec3(.62,.5,.36),vec3(.3,.36,.4),pow(h,.5)),1.);}'})));const env=pm.fromScene(sky,.02,.1,100).texture
   let pond=null;const shiny=new Map()
@@ -75,15 +77,21 @@ export async function swampCrossing({better,data,scene,renderer,layout,groundMat
 
   // ---- the eight mission places
   for(const p of PLACES){await wait(`Building Swamp Crossing: ${p.name}…`)
-    const k=p.keep,c=recorder({x0:k[0],z0:k[1],x1:k[2],z1:k[3]},{lakeClip:[k[0]+3.5,k[1]+3.5,k[2]-3.5,k[3]-3.5]});p.t=performance.now()
+    const k=p.keep,c=recorder({x0:k[0],z0:k[1],x1:k[2],z1:k[3]},{walk:p.walk,lakeClip:[k[0]+3.5,k[1]+3.5,k[2]-3.5,k[3]-3.5]});p.t=performance.now()
     await p.o.build(c);for(const f of c.ticks.splice(0))try{f(0,0)}catch{}
     // its tracks, carried out to the road
     for(const [,a,b] of p.links)tracks.push({pts:[[p.x+a[0],p.z+a[1]],[p.x+b[0],p.z+b[1]]],r:4.4})
     const g=new T.Group();g.position.set(p.x,0,p.z);scene.add(g)
+    // whatever stands on a roof lifts away with it
+    if(p.walk){c.root.updateMatrixWorld(true);const B=new T.Box3(),high=c.floors.filter(f=>f.y>2.5);for(const o of [...c.root.children]){if(o.userData.layer||B.setFromObject(o).isEmpty()||B.min.y<2.5)continue;const x=(B.min.x+B.max.x)/2,z=(B.min.z+B.max.z)/2;if(high.some(f=>x>f.x0&&x<f.x1&&z>f.z0&&z<f.z1&&B.min.y>f.y-.3))c.roof.attach(o)}}
     const J=join(c.root,{keep:k,cell:CELL,glows:c.glows,swap,ground:{cell:24,ox:-p.x,oz:-p.z,mat:groundMat,paint:q=>groundColour(q,p.x,p.z)}});show(J.parts,J.batches,g)
     if(p.links.length){const c2=recorder(),Q=roadKit(c2,props(c2));for(const [type,a,b] of p.links){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);Q.road(path([['line',L]],{x:a[0],z:a[1],h:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI}),type==='street'?{lanes:[1,1],lane:3.4,park:2.4,surface:'asphaltOld',centre:'none'}:type)}const j=join(c2.root,{swap});show(j.parts,[],g)}
-    solid.put(c.colliders,c.floors,p.x,p.z,0,k);glows.push(...c.glows);for(const s of c.specs)if(s.x>k[0]&&s.x<k[2]&&s.z>k[1]&&s.z<k[3])lights.push({x:p.x+s.x,y:s.y,z:p.z+s.z,col:s.color,n:s.night,d:s.dist})
-    for(const l of c.lakes)lake.push({x0:p.x+k[0],z0:p.z+k[1],x1:p.x+k[2],z1:p.z+k[3],y:l.y,wet:(x,z)=>l.inside(x-p.x,z-p.z)})
+    if(p.walk){const from=meshes.length,R=join(c.roof,{keep:k,glows:c.glows,swap});show(R.parts,[],g);const roof=meshes.splice(from).map(o=>o.m)
+      const inside=q=>q.x1>k[0]&&q.x0<k[2]&&q.z1>k[1]&&q.z0<k[3],doors=c.doors.filter(d=>d.x>k[0]&&d.x<k[2]&&d.z>k[1]&&d.z<k[3])
+      for(const d of doors){const at=d.g.position.clone(),turn=d.g.rotation.y,size=d.g.scale.y;d.g.position.set(0,0,0);d.g.rotation.y=0;d.g.scale.y=1;const D=join(d.g,{glows:c.glows});d.g.clear();for(const q of D.parts){const m=new T.Mesh(q.geo,q.mat);m.castShadow=q.cast;m.receiveShadow=true;d.g.add(m)}d.g.position.copy(at);d.g.rotation.y=turn;d.g.scale.y=size;g.add(d.g);meshes.push({m:d.g,x:p.x+d.x,z:p.z+d.z,r:2,far:CLOSE*2})}
+      walks.push({id:walks.length+1,name:p.name,x:p.x,z:p.z,keep:k,cols:c.colliders.filter(inside).map(headroom(c.floors)),floors:c.floors.filter(inside),rooms:c.rooms,doors,roof})}
+    solid.put(c.colliders,c.floors,p.x,p.z,0,k,p.walk?walks.length:0);glows.push(...c.glows);for(const s of c.specs)if(s.x>k[0]&&s.x<k[2]&&s.z>k[1]&&s.z<k[3])lights.push({x:p.x+s.x,y:s.y,z:p.z+s.z,col:s.color,n:s.night,d:s.dist})
+    for(const l of c.lakes)lake.push({x0:p.x+k[0],z0:p.z+k[1],x1:p.x+k[2],z1:p.z+k[3],y:l.y,wet:(x,z)=>l.inside(x-p.x,z-p.z),height:(x,z)=>l.height(x-p.x,z-p.z)})
     taken.push(rect(p.x+(k[0]+k[2])/2,p.z+(k[1]+k[3])/2,0,(k[2]-k[0])/2,(k[3]-k[1])/2,0));p.t=Math.round(performance.now()-p.t)
   }
   for(const t of tracks){const [a,b]=t.pts;taken.push(rect((a[0]+b[0])/2,(a[1]+b[1])/2,-Math.atan2(b[1]-a[1],b[0]-a[0]),Math.hypot(b[0]-a[0],b[1]-a[1])/2,5,0))}
@@ -165,7 +173,7 @@ export async function swampCrossing({better,data,scene,renderer,layout,groundMat
   const clearOf=[...taken,...pads]
   const cells=new Map(),ck=(i,j)=>i*100003+j;for(const q of clearOf){const r=Math.hypot(q.hw,q.hd)+8;for(let i=Math.floor((q.x-r)/40);i<=Math.floor((q.x+r)/40);i++)for(let j=Math.floor((q.z-r)/40);j<=Math.floor((q.z+r)/40);j++){const k=ck(i,j);(cells.get(k)||cells.set(k,[]).get(k)).push(q)}}
   const near=(x,z,m=0)=>{for(const q of cells.get(ck(Math.floor(x/40),Math.floor(z/40)))||[]){const dx=x-q.x,dz=z-q.z;if(Math.abs(dx*q.ux+dz*q.uz)<q.hw+m&&Math.abs(dx*q.vx+dz*q.vz)<q.hd+m)return true}return creek.some(q=>Math.hypot(q[0]-x,q[1]-z)<8)}
-  return{way,gates,open,start:{x:437.2,z:-824,h:-Math.PI/2},placed,kinds,missed,taken,pads,creek,solid,inside:(x,z,r)=>near(x,z,r)||r>2&&way.ends.some(e=>Math.hypot(e.x-x,e.z-z)<20),lake,places:PLACES,
+  return{way,gates,open,walks,start:{x:437.2,z:-824,h:-Math.PI/2},placed,kinds,missed,taken,pads,creek,solid,inside:(x,z,r)=>near(x,z,r)||r>2&&way.ends.some(e=>Math.hypot(e.x-x,e.z-z)<20),lake,places:PLACES,
     holes:lake.map(l=>[l.x0,l.z0,l.x1,l.z1]),
     stats:{lots:placed.length,homes:count(p=>p.as==='home'||p.as==='creek'||p.as==='farm'),shops:count(p=>p.as==='shop'||p.as==='row'),strip:count(p=>p.as==='shop'&&Math.abs(p.x-437)<40),solids:solid.count,seconds:Math.round((performance.now()-t0)/100)/10,places:PLACES.map(p=>p.name+' '+p.t)},
     wet:(x,z)=>lake.find(l=>x>l.x0&&x<l.x1&&z>l.z0&&z<l.z1&&l.wet(x,z)),

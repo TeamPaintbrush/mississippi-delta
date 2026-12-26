@@ -124,6 +124,7 @@ export function townTraffic({roads,juncs,net,models,scene,finish,freeway,crossin
           else if(v.held>2.5&&Math.abs(st.v)<.5&&f>0&&f<14&&g.stop-v.s>45&&!cars.some(o=>o.on&&(o.on.to===other||o.next?.to===other&&o.on.stop-o.s<30))&&![...(other?.cars||[])].some(o=>{const d=L.path.total-o.s-v.s;return d>-8&&d<75})&&!cars.some(o=>o.on===g&&(o.pass||o.s>v.s&&o.s<v.s+34)))v.pass=true}
         // anything solid in the way: the player, a wreck, a car coming round
         const foes=[];if(level&&dx*dx+dz*dz<3600)foes.push([player,Math.max(0,along*st.v),1]);for(const o of moving)if(o!==v&&(o.crash>0||o.pass)&&(o.car.position.x-x0)**2+(o.car.position.z-z0)**2<2500)foes.push([circles(o.car.position.x,o.car.position.z,Math.cos(o.car.rotation.y),-Math.sin(o.car.rotation.y)),0,0])
+        {const w=st.walker;if(w&&Math.abs(w.y-v.car.position.y)<2&&(w.x-x0)**2+(w.z-z0)**2<2500)foes.push([[[w.x,w.z]],0,0])}      // someone on foot in the road
         if(g.src&&v.s<45)for(const o of g.src.cars)if(o.s>g.src.fork.s0)foes.push([circles(o.car.position.x,o.car.position.z,o.fx,o.fz),Math.max(0,o.v),0])   // still beside the lane it left
         let blocked=false;if(foes.length)for(let a=2.5;a<12+v.v*2;a+=1.6){const p=ahead(v,a);if(!p)break;const [px,pz]=side(p,v.o+(to-v.o)*Math.min(1,a/7));let hit=false
           for(const [cs,sp,me] of foes)if(cs.some(c=>(c[0]-px)**2+(c[1]-pz)**2<2.1*2.1)){limit(Math.max(0,sp+(a-8)*.8),'player');hit=true;if(me)blocked=true}if(hit)break}

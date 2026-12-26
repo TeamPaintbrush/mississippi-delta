@@ -35,6 +35,12 @@ export function recorder(land={x0:-60,z0:-60,x1:60,z1:60},extra={}){
       const tri=new T.Shape();tri.moveTo(-d/2,0);tri.lineTo(d/2,0);tri.lineTo(0,rise*d/2/half);tri.closePath();for(const sx of [x0,x1]){const t=put(new T.Mesh(new T.ExtrudeGeometry(tri,{depth:.15,bevelEnabled:false}),end),sx-.075,y,cz,parent);t.rotation.y=Math.PI/2}},
     lamp(x,y,z,p=root){c.cyl(.06,3.6,x,y,z,PAL.dark,p,6);c.light(x,y+3.5,z,0xffb85c,0,26,20)}}
   // the town kit swaps c.light for its own pool of lights. Here every light is only written down; the world lights the nearest few.
+  // a place you can walk into keeps what the car does not need: roofs on their own, rooms, and doors that swing (same rules as stage.js)
+  if(extra.walk){c.roof=new T.Group();c.doors=[];c.layer=(k,l,on=true)=>{const g=new T.Group();g.userData.layer=true;if(on)(k==='r'?c.roof:root).add(g);return g}
+    c.room=(name,x0,z0,x1,z1,y=0,h=3.2)=>c.rooms.push({name,x0,z0,x1,z1,y,h})
+    c.door=({x,z,axis='x',y=0,w=.95,h=2.1,hinge=-1,swing=1,name='Door',make})=>{const g=new T.Group(),X=axis==='x',leaf=new T.Group();g.position.set(x+(X?hinge*w/2:0),y,z+(X?0:hinge*w/2));g.rotation.y=X?0:-Math.PI/2;leaf.position.x=-hinge*w/2;g.add(leaf);make(leaf,w,h)
+      const s=X?[w/2,.05]:[.05,w/2],d={g,base:g.rotation.y,a:0,open:false,dir:-hinge*swing*(X?-1:1),col:c.block(x-s[0],z-s[1],x+s[0],z+s[1],y,y+h),x,z,y,name};c.doors.push(d);return d}
+    c.shutter=({x,z,axis='x',y=0,w=3.6,h=3.3,open=false,name='Bay door',make})=>{const g=new T.Group(),X=axis==='x';g.position.set(x,y+h,z);g.rotation.y=X?0:-Math.PI/2;make(g,w,h);const s=X?[w/2,.06]:[.06,w/2],d={g,a:open?1:0,open,col:c.block(x-s[0],z-s[1],x+s[0],z+s[1],y,y+h),x,z,y,name,reach:2.9,speed:1.1,apply(a){g.scale.y=1-a*.93}};d.col.off=open;d.apply(d.a);c.doors.push(d);return d}}
   const light=(x,y,z,color,day,night,dist=9)=>{const s={x,y,z,color:new T.Color(color),day,night,dist,distance:dist,position:new T.Vector3(x,y,z)};if(y>-20)specs.push(s);return s}
   Object.defineProperty(c,'light',{get:()=>light,set(){},enumerable:true})
   return c
@@ -114,7 +120,7 @@ export function boxes(cell=20){
   let count=0
   return{
     /** Copy a builder's walls and floors to (x, z), turned by a. */
-    put(cols,floors,x,z,a,keep){for(const q of cols){if(q.off||!(q.y1>.22)||q.y0>2||keep&&((q.x0+q.x1)/2<keep[0]||(q.x0+q.x1)/2>keep[2]||(q.z0+q.z1)/2<keep[1]||(q.z0+q.z1)/2>keep[3]))continue;const o=place(q,x,z,a);o.push(q.y0,q.y1);add(G,o,o);count++}
+    put(cols,floors,x,z,a,keep,id){for(const q of cols){if(q.off||!(q.y1>.22)||q.y0>2||keep&&((q.x0+q.x1)/2<keep[0]||(q.x0+q.x1)/2>keep[2]||(q.z0+q.z1)/2<keep[1]||(q.z0+q.z1)/2>keep[3]))continue;const o=place(q,x,z,a);o.push(q.y0,q.y1,id);add(G,o,o);count++}
       for(const f of floors){if(f.y<.02||f.y>1.4)continue;const o=place(f,x,z,a);o.push(f.y);add(F,o,o)}},
     get count(){return count},
     near:(x,z)=>G.get(key(Math.floor(x/cell),Math.floor(z/cell)))||[],

@@ -36,6 +36,10 @@ export class DriveAudio{
     set(this.rain.g,rain?.035+.05*fast:0,.3);set(this.skidGain.gain,skid*.035*(rain?.35:1)*(road?1:0));set(this.skidAir.g,skid*(road?.13:.07));this.skid.forEach((o,i)=>set(o.frequency,[870,1013][i]*(.86+.2*skid)))
     this.wail=siren?this.wail+dt:0;const p=this.wail/4.6%1,climb=p<.42?1-(1-p/.42)**2:1-((p-.42)/.58)**1.3;for(const o of this.siren)set(o.frequency,560+900*Math.max(0,climb),.02);set(this.sirenGain.gain,siren?.19:0,.06)
   }
+  /** One short burst of filtered noise. */
+  puff(type,f,peak,len,rate=1){if(!this.ctx||this.ctx.state!=='running')return;const c=this.ctx,t=c.currentTime,g=c.createGain(),n=c.createBufferSource(),h=c.createBiquadFilter();h.type=type;h.frequency.value=f*(.9+Math.random()*.2);n.buffer=this.noise;n.playbackRate.value=rate;g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(.0006,t+len);n.connect(h);h.connect(g);g.connect(this.master);n.start(t,Math.random()*2,len+.05)}
+  step(on,run){const k=run?1.5:1;if(on==='wood'){this.puff('lowpass',260,.3*k,.11);this.puff('bandpass',900,.05*k,.05)}else if(on==='road')this.puff('bandpass',1300,.11*k,.07);else if(on==='water'){this.puff('bandpass',700,.24*k,.24);this.puff('highpass',2200,.05*k,.3)}else this.puff('bandpass',2600,.075*k,.12)}
+  door(k=1){this.puff('lowpass',240*k+60,.55,.16);this.puff('bandpass',1500,.1,.05)}
   /** power 0..1 */
   crash(power){
     if(!this.ctx||this.ctx.state!=='running')return;const c=this.ctx,t=c.currentTime,p=Math.max(.15,Math.min(1,power)),env=(peak,len)=>{const g=c.createGain();g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);g.connect(this.master);return g}

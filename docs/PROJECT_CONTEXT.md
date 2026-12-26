@@ -14,6 +14,7 @@ The district driving prototype has six road blocks and twelve intersections. It 
 
 ## Current direction
 
+- The playable game is moving onto the Delta Row level (`viewer/road-template/`) one piece at a time, starting with the Swamp Crossing Gas station. Chapter One moves last, and the original game stays playable until then. This does not settle the engine or final world size.
 - Finish the [Chapter One remaining-work checklist](../opentask.md#current-focus--finish-chapter-one) before expanding the broader PC roadmap. The Picture House warrant, patrol economy and paired animation pass have playable first versions. The other calls still have their own outcomes.
 
 - Create an original game set in the Mississippi Delta, drawing on swamps, bayous, levees, farmland, rural roads, bridges, flooding, and small communities.

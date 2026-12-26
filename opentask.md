@@ -61,7 +61,12 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [x] Swamp Crossing: parking lots redone with entrances, exits and lanes a car can use.
 - [ ] Check the parking lots on the separate mission-building pages (they use the older shared kit) for blocked entrances.
 - [ ] Drive through Swamp Crossing on Delta Row and list changes. The Hunting lodge sits north-east of its drawn spot because roads cover that spot.
-- [ ] Delta Row: get out of the car and walk into the Swamp Crossing buildings. The separate building pages already allow it.
+- [x] Delta Row: get out of the car, walk, and go inside the Gas station plot.
+- [ ] Delta Row: one complete fight at the Gas station, with enemies, cover, arrests and saving. Then play it and fix the feel.
+- [ ] Delta Row: townspeople, police calls and suspicion.
+- [ ] Delta Row: open the other seven Swamp Crossing places, ending with the Hunting lodge boss.
+- [ ] Move Chapter One to Delta Row last. Keep the original game playable until then.
+- [ ] Gas station's own page: the roof stairs block the back door. Fixed on Delta Row only; ask before changing the finished building.
 - [ ] Move two mission plots off the interstate on the planning map: Cold storage pier (already touched the old highway) and Boat repair shed (touches the new north frontage road).
 - [ ] Use the map page's game-plan layer to lay out the towns on Delta Row (drag them, set the real sizes for Town at the Water, Levee Road, Rest Stops and Memphis, which are guesses now).
 - [ ] Decide what comes first on Delta Row: a custom layout over the template, buildings, or something else.
