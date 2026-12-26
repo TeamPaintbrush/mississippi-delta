@@ -16,12 +16,16 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #places{position:absolute;left:1rem;top:5rem;display:none;width:15.5rem}#places button{display:block;width:100%;text-align:left;background:#1b2630;color:#e8e2d0;border:1px solid #ffffff22;border-radius:3px;padding:.4rem .6rem;margin:.3rem 0;font:inherit;cursor:pointer}#places button:hover{background:#2b3c4a}#places small{color:#9ab}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:1.2rem;background:#070c12}
 #runningEmpty{position:fixed;top:6.5rem;left:1rem;background:#101918ec;border-left:3px solid #e6ac55;color:#fff2d8;padding:.85rem 1rem;pointer-events:none;max-width:22rem}#runningEmpty>*{display:block}#runningEmpty b{font:700 11px monospace;color:#efbe72;letter-spacing:.09em}#runningEmpty strong{font-size:17px;margin:.45rem 0}#runningEmpty small{margin-top:.4rem;color:#c9cfcb}.gasTarget{position:fixed;pointer-events:none;transform:translate(-50%,-180%);padding:3px 6px;background:#1b1714df;color:#ffdbab;font:600 11px monospace;border-bottom:1px solid #eeaf63}
+#padhelp{display:none;bottom:1rem;left:1rem;max-width:calc(100vw - 12rem);pointer-events:none}
+.pad #padhelp{display:block}.pad #keys,.pad #footkeys,.pad #guide kbd,.pad #guide small kbd{display:none}
+#places button.selected{outline:2px solid #ffd36a;color:#ffd36a}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="load">Building the swamp…</div>
 <div class="box" id="title"><b>ROAD TEMPLATE · <span id="area"></span></b><small>Roads and swamp. <span id="stats"></span></small></div>
 <div class="box" id="credit">Road shapes from OpenStreetMap contributors (ODbL). Names removed. All places in the game are fictional.</div>
 <div class="box" id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: <kbd>A</kbd> left, <kbd>D</kbd> right &nbsp; <kbd>Left Shift</kbd> hold to speed &nbsp; <kbd>Space</kbd> hard brake &nbsp; <kbd>E</kbd> get out &nbsp; <kbd>F</kbd> back on road &nbsp; <kbd>L</kbd> police lights: <span id="sig">off</span> &nbsp; <kbd>N</kbd> sound: <span id="snd">on</span> &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>T</kbd> time: <span id="time">night</span> &nbsp; <kbd>R</kbd> rain: <span id="rain">on</span> &nbsp; <kbd>B</kbd> barriers: <span id="bar">on</span><button class="m" id="mapbtn"><kbd>M</kbd>Map</button></div>
+<div class="box" id="padhelp"></div>
 <div id="map"><div id="maphelp" class="box">YOU ARE THE RED ARROW · north is up · 500 ft grid · <kbd>M</kbd> or click to close</div><div id="mapbox"><img id="mapimg" alt="Area map"><div id="me"><svg viewBox="-12 -12 24 24"><path d="M0 -11 L8 9 L0 5 L-8 9 Z" fill="#e0242e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div><div class="box" id="places"></div></div>
 <div class="box" id="guide"><svg viewBox="-12 -12 24 24"><path id="garrow" d="M0 -11 L8 9 L0 5 L-8 9 Z" fill="#ffd36a"/></svg><span><b id="gname"></b><br><small><span id="gmi"></span> &nbsp; <kbd>G</kbd> next place</small></span></div>
 <div class="box" id="prompt"><kbd>E</kbd> <span id="ptext"></span></div><div class="box" id="say"></div>
@@ -34,12 +38,31 @@ document.getElementById('area').textContent=(NAMES[areaId]||areaId.toUpperCase()
 const $=id=>document.getElementById(id)
 const area=new URLSearchParams(location.search).get('area')||'clarksdale'
 $('mapimg').src='./'+area+'/road-template.png'
-const toggle=()=>$('map').classList.toggle('on')
+let selected=0,target=0
+function select(step,confirm){
+  const buttons=$('places').querySelectorAll('button')
+  if(!buttons.length)return
+  selected=(selected+step+buttons.length)%buttons.length
+  buttons.forEach((b,i)=>b.classList.toggle('selected',i===selected))
+  buttons[selected].scrollIntoView({block:'nearest'})
+  if(confirm)buttons[selected].click()
+}
+const toggle=()=>{if($('map').classList.toggle('on')){selected=target;select(0)}}
+let lastHint=''
+function controller(on){
+  const walking=document.body.classList.contains('foot'),hint=on?(walking?'walk':'drive'):'keys'
+  if(lastHint===hint)return
+  lastHint=hint
+  document.body.classList.toggle('pad',on)
+  $('prompt').querySelector('kbd').textContent=on?'A / ×':'E'
+  $('maphelp').textContent=on?'D-pad ↑ ↓ select · A / × travel · B / ○ close':'YOU ARE THE RED ARROW · north is up · 500 ft grid · M or click to close'
+  $('padhelp').textContent=(walking?'LS walk · L3 run · A/× door or car · D-pad turn / zoom':'LS steer · RT/R2 gas · LT/L2 brake or reverse · B/○ hard brake · A/× exit · X/□ recover · LB/L1 lights')+' · R3 camera · Menu/Options map'
+}
 $('mapbtn').onclick=e=>{e.target.blur();toggle()};$('map').onclick=toggle
 const CELL=152.4*20,X0=-1500,Z0=-1450,me=$('me')
 if(new URLSearchParams(location.search).get('map'))toggle()
 // Swamp Crossing: where everything is, and the way to the next mission place
-let target=0,last=0,line=null
+let last=0,line=null
 const W=()=>window.world,mi=m=>(m/1609.344).toFixed(1)+' mi'
 function guide(x,z,h){const w=W();if(!w?.place?.way||performance.now()-last<200)return;last=performance.now()
   const r=w.place.way.to(x,z,target);let left=45,p=r.path[r.path.length-1];for(let i=1;i<r.path.length;i++){const d=Math.hypot(r.path[i][0]-r.path[i-1][0],r.path[i][1]-r.path[i-1][1]);if(d>=left){const k=left/d;p=[r.path[i-1][0]+(r.path[i][0]-r.path[i-1][0])*k,r.path[i-1][1]+(r.path[i][1]-r.path[i-1][1])*k];break}left-=d}
@@ -58,7 +81,7 @@ function townMap(w){const NS='http://www.w3.org/2000/svg',svg=document.createEle
   t.places.forEach((p,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+p.name;b.onclick=()=>{b.blur();go(i)};box.append(b)})
   $('guide').style.display='flex';addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat)pick((target+1)%t.places.length)});pick(0)}
 let hush=0;const say=t=>{$('say').textContent=t;$('say').style.display='block';clearTimeout(hush);hush=setTimeout(()=>$('say').style.display='none',2200)}
-templateWorld($('c'),{toggleMap:toggle,say,foot:on=>{document.body.classList.toggle('foot',on);if(!on)$('unit').textContent='MPH'},prompt:(t,room)=>{$('prompt').style.display=t?'block':'none';$('ptext').textContent=t;$('unit').textContent=room?room.toUpperCase():'ON FOOT'},loading:t=>$('load').textContent=t,pos:(x,z,h)=>{me.style.left=(x-X0)/CELL*100+'%';me.style.top=(z-Z0)/CELL*100+'%';me.style.transform='rotate('+(90-h*180/Math.PI)+'deg)';guide(x,z,h)},speed:v=>$('kmh').textContent=v,signal:v=>$('sig').textContent=v,sound:v=>$('snd').textContent=v?'on':'off',damage:v=>$('dmg').textContent=v?' · damage '+v+'%':'',time:n=>$('time').textContent=n,rain:v=>$('rain').textContent=v?'on':'off',barriers:v=>$('bar').textContent=v?'on':'off'})
+templateWorld($('c'),{controller,select,mapOpen:()=>$('map').classList.contains('on'),toggleMap:toggle,say,foot:on=>{document.body.classList.toggle('foot',on);if(!on)$('unit').textContent='MPH'},prompt:(t,room)=>{$('prompt').style.display=t?'block':'none';$('ptext').textContent=t;$('unit').textContent=room?room.toUpperCase():'ON FOOT'},loading:t=>$('load').textContent=t,pos:(x,z,h)=>{me.style.left=(x-X0)/CELL*100+'%';me.style.top=(z-Z0)/CELL*100+'%';me.style.transform='rotate('+(90-h*180/Math.PI)+'deg)';guide(x,z,h)},speed:v=>$('kmh').textContent=v,signal:v=>$('sig').textContent=v,sound:v=>$('snd').textContent=v?'on':'off',damage:v=>$('dmg').textContent=v?' · damage '+v+'%':'',time:n=>$('time').textContent=n,rain:v=>$('rain').textContent=v?'on':'off',barriers:v=>$('bar').textContent=v?'on':'off'})
  .then(w=>{window.world=w;$('load').remove();if(w.place?.way)townMap(w);$('stats').textContent=w.stats.miles?`${w.stats.lots?w.stats.lots+' lots in Swamp Crossing · ':''}${w.stats.miles} miles of road · ${w.stats.junctions} junctions · ${w.stats.bridges} interstate bridges · ${w.stats.creek} creek bridges · ${w.stats.rail} rail crossings`:`${w.stats.roads} roads · ${w.stats.lamps} lamps · ${w.stats.trees} trees`;window.ready=1})
  .catch(e=>{$('load').textContent='Failed: '+e.message;console.error(e)})
 </script></body></html>

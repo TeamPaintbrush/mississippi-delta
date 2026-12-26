@@ -1,3 +1,4 @@
+import {aimScore} from './controller.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {fighter} from '../combat/actor.js'
@@ -122,10 +123,17 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
     canvas.style.cursor=group.visible?'crosshair':''
     markers.forEach(m=>m.hidden=true)
     if(!active){click=false;return}
+    const pad=held.pad
     const here=local(me.x,me.z,me.y)
     Object.assign(player,here,{pace:me.v,stride:me.h+Math.PI/2,crouch:!!held.KeyV})
+    if(pad){
+      if(pad.press(3))action({code:'KeyF',shiftKey:pad.down[4]})
+      if(pad.press(2))action({code:'Space'})
+      if(pad.press(4))action({code:'KeyX'})
+    }
     if(group.visible){
       camera.updateMatrixWorld()
+      const origin=project(player)
       let best=Infinity
       aim=null
       s.foes.forEach((a,i)=>{
@@ -133,8 +141,8 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
         if(!fight.active(a))return
         const d=gap(a,player),visible=clearShot(player,a,cover)
         const px=(p.x-pointer.x)*innerWidth/2,py=(p.y-pointer.y)*innerHeight/2
-        const error=Math.hypot(px,py*.6)
-        if(live(a)&&visible&&p.z<1&&error<Math.max(18,innerHeight/Math.max(8,d)*.5)&&error<best){best=error;aim=a}
+        const error=pad?aimScore(pad,(p.x-origin.x)*innerWidth,(origin.y-p.y)*innerHeight,d):Math.hypot(px,py*.6)
+        if(live(a)&&visible&&p.z<1&&(pad?Math.abs(p.x)<1&&Math.abs(p.y)<1:error<Math.max(18,innerHeight/Math.max(8,d)*.5))&&error<best){best=error;aim=a}
         const k=Math.min(1,.81/Math.abs(p.x),.68/Math.abs(p.y))*(p.z>1?-1:1)
         tag.hidden=false
         tag.style.left=(50+p.x*k*50)+'%'
@@ -147,7 +155,7 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
       const point=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-me.y-1),new T.Vector3())
       player.heading=aim?Math.atan2(aim.x-here.x,aim.z-here.z):point?Math.atan2(point.x-me.x,point.z-me.z):player.stride
       const wade=me.wade
-      if(click)fight.fire(aim)
+      if(click||pad?.press(7))fight.fire(aim)
       click=false
       fight.tick(dt)
       me.wade=wade
@@ -168,6 +176,12 @@ export function gasFight(scene,camera,canvas,foot,place,sound,actor='deputy'){
       (s.radio?'Radio sent':s.alarm&&live(s.foes[0])?'Radio in '+Math.ceil(12-s.alarm)+' s':'Radio silent')+
       ' · '+s.cuffs+' cuffed · '+s.down+' down'+(s.shots?' · Shots reported':'')+(storage?'':' · Session only')
     help.textContent=done?'Shift + F  Replay':s.mode==='fight'?'Click fire · Space reload · V crouch · X command · F cuff':s.mode==='cleared'?'Checkpoint saved · Ready for the next wave':'Stop the lookout before the call. Use cover or order surrender.'
+    if(pad){
+      title.textContent=title.textContent.replace(/\bF\b/g,'Y / △')
+      info.textContent=info.textContent.replace(/\bF\b/g,'Y / △').replace('Space','X / □')
+      if(done)help.textContent='LB + Y / L1 + △  Replay'
+      else if(s.mode==='fight')help.textContent='RS aim · RT/R2 fire · X/□ reload · B/○ crouch · LB/L1 command · Y/△ cuff'
+    }
   }
-  return {frame,state:s,player}
+  return {frame,state:s,player,fighting:()=>inside()&&s.mode==='fight'}
 }

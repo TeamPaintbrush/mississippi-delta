@@ -44,3 +44,27 @@ Open [Delta Row](./?area=indianola), press **M** and select **Gas station**. Sto
 - **F** advances after a wave or retries after defeat. The browser saves each cleared wave for the selected officer, including the radio outcome and arrest count. **Shift + F** replays after completion. The tire shop lead is a local result. It does not start the next mission or transfer arrests to Chapter One.
 
 Run `node --test viewer/road-template/gas-case.test.js` for both radio branches and checkpoint rules. With Vite running, `python3 viewer/road-template/gas-test.py` stages the officer at each suspect and checks the encounter controls with Chromium rendering skipped.
+
+### Xbox and PlayStation
+
+Use a browser with standard Gamepad API support on localhost or HTTPS. Press a button with the game focused. If the browser blocks audio, click the page once. A keyboard press or mouse movement returns the prompts to keyboard mode.
+
+| Action | Xbox | PlayStation |
+| --- | --- | --- |
+| Map and destination | Menu, D-pad up/down, A | Options, D-pad up/down, × |
+| Exit map | B | ○ |
+| Steer or walk | Left stick | Left stick |
+| Run or drive faster | Hold LS click | Hold L3 |
+| Accelerate, brake/reverse | RT, LT | R2, L2 |
+| Hard brake, recover, lights | B, X, LB | ○, □, L1 |
+| Doors, enter or exit car | A | × |
+| Change camera height | RS click | R3 |
+| Rotate and zoom on foot | D-pad left/right and up/down | D-pad left/right and up/down |
+| Start, cuff, advance, retry | Y | △ |
+| Aim and fire once | Right stick, RT | Right stick, R2 |
+| Crouch, reload, command | Hold B, X, LB | Hold ○, □, L1 |
+| Replay after completion | LB + Y | L1 + △ |
+
+Outside combat the right stick turns the camera on foot. In combat, point it toward an on-screen suspect to select a clear target. Center it to aim at the nearest visible suspect in range. The cross marks the selected suspect.
+
+Run `node --test viewer/road-template/controller.test.js` for input and vegetation checks. Use `python3 viewer/road-template/gas-test.py --pad` with Vite on port 5173 to simulate a standard pad through the map and three waves. The test skips rasterization and stages the officer next to each suspect. Check aim, frame times and audio on a physical PC separately.

@@ -1,3 +1,5 @@
+import {controller} from './controller.js'
+import {vegetation} from './vegetation.js'
 import {gasFight} from './gas-fight.js'
 // Drivable study of a real-road template: roads, swamp, water, trees and lighting only. No buildings.
 // Road shapes: road-template.json, built from OpenStreetMap data (c) OpenStreetMap contributors, ODbL.
@@ -294,6 +296,8 @@ export async function templateWorld(canvas,hud){
   cyps.forEach(([x,z],i)=>{const sc=.7+rnd()*.55,yaw=rnd()*6;for(const m of [cTrunk,cCrownA,cCrownB,cKnees,cMoss])put(m,i,x,z,sc,0,yaw)})
   for(const m of [cTrunk,cCrownA,cCrownB,cKnees,cMoss]){m.castShadow=m!==cMoss;scene.add(m)}
 
+  const plants=[vegetation([trunks,...crowns]),vegetation([reedMesh]),vegetation([cTrunk,cCrownA,cCrownB,cKnees,cMoss])]
+  const view=new T.Frustum(),projection=new T.Matrix4(),shadowCenter=new T.Vector3()
   // fireflies over the swamp
   const flies=[];for(const w of waters)for(let k=0;k<w.pts.length;k+=3)if(rnd()<.7)flies.push([w.pts[k][0]+(rnd()-.5)*40,w.pts[k][1]+(rnd()-.5)*40,rnd()*6])
   const fp=new Float32Array(flies.length*3),fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(fp,3))
@@ -360,6 +364,35 @@ export async function templateWorld(canvas,hud){
   const around=(M,x,z)=>{const l=[],a=Math.floor(x/ocell),b=Math.floor(z/ocell);for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++)l.push(...(M.get(okey(i,j))||[]));return l}
   const foot=place&&!fixed?onFoot({scene,canvas:renderer.domElement,st,hud,sound,who:q.get('officer'),world:{place,better,water:(x,z)=>nearWater(x,z,12),cars:()=>cars,posts:(x,z)=>[...around(OB,x,z).map(o=>[o[0],o[1],o[2]*.5]),...(barrierOn?around(OB2,x,z):[]),...around(OBY,x,z)]}}):null
   const gas=foot?gasFight(scene,camera,canvas,foot,place,sound,q.get('officer')||'deputy'):null
+  const gamepad=controller()
+  for(const event of ['keydown','pointerdown','pointermove'])addEventListener(event,gamepad.keyboard)
+  let blocked=false
+  function input(){
+    let devices=[]
+    // Embedded pages may deny gamepad access through Permissions Policy.
+    if(!blocked&&document.hasFocus()){
+      try{devices=navigator.getGamepads?.()||[]}catch{blocked=true}
+    }
+    const pad=gamepad.poll(devices)
+    hud.controller?.(!!pad)
+    if(!pad)return held
+    const {press,down}=pad
+    if(press(8)||press(9)){hud.toggleMap?.();return {}}
+    if(hud.mapOpen?.()){
+      if(press(12)||press(13)||press(0))hud.select?.(press(12)?-1:press(13)?1:0,press(0))
+      if(press(1))hud.toggleMap?.()
+      return {}
+    }
+    if(press(0)){foot?.act();return {}}
+    if(press(11))foot?.me.on?foot.view():st.view=(st.view+1)%3
+    if(!foot?.me.on){
+      if(press(2))rescue()
+      if(press(4))signal((st.signal||0)+1)
+      return {pad,Space:down[1],shift:down[10]}
+    }
+    pad.aiming=gas?.fighting()
+    return {pad,KeyV:down[1],shift:down[10],KeyQ:down[14],KeyZ:down[15]}
+  }
   const held={};addEventListener('keydown',e=>{sound.start();held[e.code]=1;held.shift=e.shiftKey;if(e.code==='KeyL'&&!e.repeat)signal((st.signal||0)+1);if(e.code==='KeyN'&&!e.repeat)hud.sound?.(!sound.mute());if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')foot?.me.on?foot.view():st.view=(st.view+1)%3;if(e.code==='KeyE'&&!e.repeat)foot?.act();if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='KeyF'&&!e.repeat&&!foot?.me.on)rescue();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()})
   addEventListener('keyup',e=>{held[e.code]=0;held.shift=e.shiftKey})
 
@@ -390,14 +423,14 @@ export async function templateWorld(canvas,hud){
   // smoke from the hood once the car is badly knocked about
   const puffs=Array.from({length:12},(_,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:smokeTexture(),color:0x55524d,transparent:true,depthWrite:false,opacity:0}));s.userData.t=i/12;s.visible=false;scene.add(s);return s})
   renderer.setAnimationLoop(()=>{
-    const dt=Math.min(clock.getDelta(),.05);tt+=dt;const walking=!!foot?.me.on,keys=walking?PARKED:held;if(walking)st.v=0
+    const dt=Math.min(clock.getDelta(),.05);tt+=dt;const controls=input(),walking=!!foot?.me.on,keys=walking?PARKED:controls;if(walking)st.v=0
     // drive
-    const thr=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),str=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)
+    const thr=keys.pad?keys.pad.throttle:(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),str=keys.pad?-keys.pad.x:(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)
     const gap=better?better.onRoad(st.x,st.z):nearRoad(st.x,st.z,6),surf=gap<0?1:0,wd=nearWater(st.x,st.z,12),ponds=place&&!surf&&place.wet(st.x,st.z),deck=ponds?place.floor(st.x,st.z,st.y):0,inWater=(wd<0||ponds&&!deck)&&!surf
     const fast=keys.shift||keys.ShiftLeft||keys.ShiftRight,hurt=1-.3*Math.max(0,st.damage-50)/50,vmax=(surf?(fast?56:31.4):inWater?5:15)*hurt   // 70 mph on the gas alone, 125 with Shift held
     // what the tires can hold: dry road, wet road, grass
     const hold=(surf?1:.7)*(rainOn?.66:1)
-    st.v+=(thr>0?(st.v<vmax?((fast?13:11)-(fast?7.5:6.5)*Math.max(0,st.v)/vmax)*(rainOn?.85:1):0):thr<0?(st.v>0?-Math.min(st.v/dt,10.5*hold):st.v>-12?-6:0):0)*dt
+    st.v+=(thr>0?(st.v<vmax?((fast?13:11)-(fast?7.5:6.5)*Math.max(0,st.v)/vmax)*(rainOn?.85:1):0):thr<0?(st.v>0?-Math.min(st.v/dt,10.5*hold):st.v>-12?-6:0):0)*dt*Math.abs(thr)
     if(keys.Space)st.v-=Math.sign(st.v)*Math.min(Math.abs(st.v),(thr<0&&st.v>0?3.5:14)*hold*dt)
     st.v*=Math.exp(-(surf?.06:inWater?1.6:.55)*dt)
     if(st.v>vmax)st.v-=(st.v-vmax)*Math.min(1,(surf?.8:2)*dt)
@@ -427,7 +460,7 @@ export async function templateWorld(canvas,hud){
     head1.intensity=head2.intensity=timeName==='golden hour'?0:230*hon
     const hy=better?st.y:0;head1.position.set(st.x+fx*2.2+px*.65,hy+.8,st.z+fz*2.2+pz*.65);head2.position.set(st.x+fx*2.2-px*.65,hy+.8,st.z+fz*2.2-pz*.65)
     head1.target.position.set(st.x+fx*40+px*3,hy,st.z+fz*40+pz*3);head2.target.position.set(st.x+fx*40-px*3,hy,st.z+fz*40-pz*3)
-    foot?.tick(dt,tt,held);const eye=walking?foot.me:st;sun.position.set(eye.x-21*3,102,eye.z+15*3);sun.target.position.set(eye.x,0,eye.z)
+    foot?.tick(dt,tt,controls);const eye=walking?foot.me:st;sun.position.set(eye.x-21*3,102,eye.z+15*3);sun.target.position.set(eye.x,0,eye.z)
     // camera: 0 chase, 1 high top-down (like the reference), 2 wide
     {let d=st.h-st.camH;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;st.camH+=d*(1-Math.exp(-5*dt));st.camY+=((better?st.y:0)-st.camY)*(1-Math.exp(-9*dt))}
     const cfx=Math.cos(st.camH),cfz=-Math.sin(st.camH),ease3=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)}
@@ -455,7 +488,12 @@ export async function templateWorld(canvas,hud){
     for(let i=0;i<flies.length;i++){const f=flies[i];fp[i*3]=f[0]+Math.sin(tt*.5+f[2])*5;fp[i*3+1]=1.5+Math.sin(tt*.9+f[2]*2)*.9;fp[i*3+2]=f[1]+Math.cos(tt*.4+f[2])*5}
     fg.attributes.position.needsUpdate=true;fmat.size=.55+.25*Math.sin(tt*3)
     hud.pos?.(eye.x,eye.z,eye.h);hud.speed(Math.round(Math.abs(st.v)*2.23694))
-    gas?.frame(dt,held)
+    gas?.frame(dt,controls)
+    camera.updateMatrixWorld()
+    view.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    shadowCenter.set(eye.x,0,eye.z)
+    // Beyond this distance exponential fog obscures over 99.9% of the colour.
+    for(const update of plants)update(view,shadowCenter,camera,2.7/scene.fog.density)
     renderer.render(scene,camera)
   })
   // stand the car where place i meets its road, nose to the gate

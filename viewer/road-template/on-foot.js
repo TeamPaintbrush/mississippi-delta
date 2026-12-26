@@ -82,8 +82,13 @@ export function onFoot({scene,canvas,st,hud,sound,world,who='deputy'}){
     for(const w of place?.walks||[])for(const d of w.doors){const to=d.open?1:0;if(d.a!==to){d.a+=Math.sign(to-d.a)*Math.min(Math.abs(to-d.a),dt*(d.speed||3.2));d.apply?d.apply(d.a):d.g.rotation.y=d.base+d.dir*d.a*1.75}}
     if(!me.on)return
     let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(keys.KeyQ)cam.yaw+=1.9*dt;if(keys.KeyZ)cam.yaw-=1.9*dt
+    if(keys.pad){
+      f=-keys.pad.y;s=keys.pad.x
+      if(!keys.pad.aiming)cam.yaw-=keys.pad.rx*2.2*dt
+      cam.zoom=Math.max(.55,Math.min(1.7,cam.zoom+dt*(Number(!!keys.pad.down[13])-Number(!!keys.pad.down[12]))))
+    }
     if(out>0){out=Math.max(0,out-dt);f=s=0}
-    const n=Math.hypot(f,s),run=keys.shift||keys.ShiftLeft||keys.ShiftRight,want=n?(run?RUN:WALK)*(me.wade>.3?.5:1):0;me.v+=(want-me.v)*(1-Math.exp(-(n?11:16)*dt))
+    const n=Math.hypot(f,s),run=keys.shift||keys.ShiftLeft||keys.ShiftRight,want=n?Math.min(n,1)*(run?RUN:WALK)*(me.wade>.3?.5:1):0;me.v+=(want-me.v)*(1-Math.exp(-(n?11:16)*dt))
     if(n){const h=cam.yaw+Math.atan2(-s,f);let d=h-me.h;d=Math.atan2(Math.sin(d),Math.cos(d));me.h+=d*(1-Math.exp(-13*dt));me.to=h}
     // short steps, sliding along whatever is hit
     let went=0;if(me.v>.05){const L=me.v*dt,k=Math.max(1,Math.ceil(L/.1)),a=Math.cos(me.to)*L/k,b=-Math.sin(me.to)*L/k,x0=me.x,z0=me.z

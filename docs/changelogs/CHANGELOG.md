@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Delta Row accepts standard Xbox and PlayStation layouts for driving, map travel, walking and gas station combat. Trees and reeds outside the view and shadow area now skip rendering.
+
 - Added Running on Empty at the Delta Row gas station. The three-wave encounter supports cover, pistol fire, surrender, cuffs, a timed radio call and local wave checkpoints. Stopping the call keeps two reinforcements out of the final wave.
 
 - Opened Old Main Street and Bayou Point on foot in Delta Row. All eight Swamp Crossing plots now have working doors. Separated roofs and upper stories from walls and floors so the camera can see into downstairs rooms.
