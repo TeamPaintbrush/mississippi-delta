@@ -1,5 +1,7 @@
 # Memory
 
+Every Swamp Crossing mission has a dedicated record under `docs/story/missions/`, indexed by `docs/story/missions/README.md`. The existing area README pages now carry the detailed building and mission record together. `running-on-empty.md` is the narrative record for the gas station combat prototype.
+
 Delta Row map stop 2 is Count the Tires case 3. tire-row.js defines three pairs of starts. traps.js and trap-models.js serve the gas station, lodge and tire yard during combat only. The MS 714 plate points to Finn Lowe. This stays local to the officer until Which Porch is connected.
 
 Delta Row case 6, The Lodge, uses lodge.js and the shared gas-case.js / gas-fight.js. Map destination 5 opens the south approach. Clear four scenes, then decide the fate of the hijack list in the downstairs gun room. Separate local saves per officer. County consequences remain planned.

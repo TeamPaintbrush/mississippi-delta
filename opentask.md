@@ -63,6 +63,7 @@ Planning first, then work with the Opus model. Everything below is for the road-
 - [ ] Drive through Swamp Crossing on Delta Row and list changes. The Hunting lodge sits north-east of its drawn spot because roads cover that spot.
 - [x] Delta Row: get out of the car, walk, and go inside the Gas station plot.
 - [x] Delta Row: Running on Empty at the Gas station with enemies, cover, arrests and wave saves.
+- [x] Log Running on Empty in the existing gas station area README and link it from the mission registry.
 - [ ] Playtest the approach from the bridge and rooftop route on target hardware. Tune aiming and difficulty. Link the radio log to the tire shop, custody and county responses. Add physical boat arrivals.
 - [x] Delta Row standard controller support for driving, travel, walking and Running on Empty. Cull vegetation by view, fog and shadow range.
 - [ ] Check stick feel on physical Xbox and PlayStation pads. Measure GPU frame times in rain, including fast travel and the canopy fight.

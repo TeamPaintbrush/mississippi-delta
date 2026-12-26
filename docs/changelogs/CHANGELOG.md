@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added the complete Running on Empty mission record to the existing gas station area README. It now documents the objective, scenes, routes, decisions, hazards, saves, controls and remaining integration work alongside the building plan.
+
 - Added Tire and Junk Row with three fights, alternate guard positions for each entrance, 13 suspects, a plate book check and officer checkpoints. Added 31 avoidable hazards across the tire yard, gas station and lodge.
 
 - Added The Lodge to Delta Row with 22 Gator Boys across the south gate, cabin yard, waterfront and two-story lodge. Includes scene saves, keyboard and gamepad actions, three outcomes for Russ Cade and two choices for the hijack list.

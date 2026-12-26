@@ -29,6 +29,8 @@ Cars and loads that go into Swamp Crossing come out as parts. The tire shop's bo
 | 5 | **Nobody Lives Here** | Ghost hamlet | Follow what Finn said to the stash and the papers under the bed | No witnesses, one road out |
 | 6 | **The Lodge** | Hunting lodge | Reach Russ Cade: quietly by water, through the trap wood, or up the drive | Two towers, and Cade's list of paid deputies |
 
+Dedicated mission records are maintained in the [mission log](missions/README.md).
+
 Old main street and Bayou Point stay as they are: the road through, and the back way by water.
 
 ### 1. Sheriff's sub station: the way in
