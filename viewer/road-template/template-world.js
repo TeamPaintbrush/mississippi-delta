@@ -364,7 +364,9 @@ export async function templateWorld(canvas,hud){
   const around=(M,x,z)=>{const l=[],a=Math.floor(x/ocell),b=Math.floor(z/ocell);for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++)l.push(...(M.get(okey(i,j))||[]));return l}
   const foot=place&&!fixed?onFoot({scene,canvas:renderer.domElement,st,hud,sound,who:q.get('officer'),world:{place,better,water:(x,z)=>nearWater(x,z,12),cars:()=>cars,posts:(x,z)=>[...around(OB,x,z).map(o=>[o[0],o[1],o[2]*.5]),...(barrierOn?around(OB2,x,z):[]),...around(OBY,x,z)]}}):null
   const gas=foot?gasFight(scene,camera,canvas,foot,place,sound,q.get('officer')||'deputy'):null
-  const lodge=foot?gasFight(scene,camera,canvas,foot,place,sound,q.get('officer')||'deputy',true):null
+  const lodge=foot?gasFight(scene,camera,canvas,foot,place,sound,q.get('officer')||'deputy','lodge'):null
+  const tire=foot?gasFight(scene,camera,canvas,foot,place,sound,q.get('officer')||'deputy','tire'):null
+  const fights=[gas,lodge,tire].filter(Boolean)
   const gamepad=controller()
   for(const event of ['keydown','pointerdown','pointermove'])addEventListener(event,gamepad.keyboard)
   let blocked=false
@@ -391,7 +393,7 @@ export async function templateWorld(canvas,hud){
       if(press(4))signal((st.signal||0)+1)
       return {pad,Space:down[1],shift:down[10]}
     }
-    pad.aiming=gas?.fighting()||lodge?.fighting()
+    pad.aiming=fights.some(f=>f.fighting())
     return {pad,KeyV:down[1],shift:down[10],KeyQ:down[14],KeyZ:down[15]}
   }
   const held={};addEventListener('keydown',e=>{sound.start();held[e.code]=1;held.shift=e.shiftKey;if(e.code==='KeyL'&&!e.repeat)signal((st.signal||0)+1);if(e.code==='KeyN'&&!e.repeat)hud.sound?.(!sound.mute());if(e.code==='KeyM')hud.toggleMap?.();if(e.code==='KeyB'){barrierOn=!barrierOn;shownBarriers.visible=barrierOn;hud.barriers?.(barrierOn)};if(e.code==='KeyC')foot?.me.on?foot.view():st.view=(st.view+1)%3;if(e.code==='KeyE'&&!e.repeat)foot?.act();if(e.code==='KeyR')setRain(rainOn?0:1);if(e.code==='KeyT')cycleTime();if(e.code==='KeyF'&&!e.repeat&&!foot?.me.on)rescue();if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()})
@@ -461,7 +463,7 @@ export async function templateWorld(canvas,hud){
     head1.intensity=head2.intensity=timeName==='golden hour'?0:230*hon
     const hy=better?st.y:0;head1.position.set(st.x+fx*2.2+px*.65,hy+.8,st.z+fz*2.2+pz*.65);head2.position.set(st.x+fx*2.2-px*.65,hy+.8,st.z+fz*2.2-pz*.65)
     head1.target.position.set(st.x+fx*40+px*3,hy,st.z+fz*40+pz*3);head2.target.position.set(st.x+fx*40-px*3,hy,st.z+fz*40-pz*3)
-    foot?.tick(dt,tt,controls);const eye=walking?foot.me:st;sun.position.set(eye.x-21*3,102,eye.z+15*3);sun.target.position.set(eye.x,0,eye.z)
+    foot?.tick(dt,tt,controls,fights.some(f=>f.slowed()));const eye=walking?foot.me:st;sun.position.set(eye.x-21*3,102,eye.z+15*3);sun.target.position.set(eye.x,0,eye.z)
     // camera: 0 chase, 1 high top-down (like the reference), 2 wide
     {let d=st.h-st.camH;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;st.camH+=d*(1-Math.exp(-5*dt));st.camY+=((better?st.y:0)-st.camY)*(1-Math.exp(-9*dt))}
     const cfx=Math.cos(st.camH),cfz=-Math.sin(st.camH),ease3=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)}
@@ -489,9 +491,8 @@ export async function templateWorld(canvas,hud){
     for(let i=0;i<flies.length;i++){const f=flies[i];fp[i*3]=f[0]+Math.sin(tt*.5+f[2])*5;fp[i*3+1]=1.5+Math.sin(tt*.9+f[2]*2)*.9;fp[i*3+2]=f[1]+Math.cos(tt*.4+f[2])*5}
     fg.attributes.position.needsUpdate=true;fmat.size=.55+.25*Math.sin(tt*3)
     hud.pos?.(eye.x,eye.z,eye.h);hud.speed(Math.round(Math.abs(st.v)*2.23694))
-    gas?.frame(dt,controls)
-    lodge?.frame(dt,controls)
-    const combat=gas?.rendering()||lodge?.rendering()
+    for(const f of fights)f.frame(dt,controls)
+    const combat=fights.some(f=>f.rendering())
     if(foot)foot.body.visible=walking&&!combat
     canvas.style.cursor=combat?'crosshair':''
     camera.updateMatrixWorld()
@@ -504,5 +505,5 @@ export async function templateWorld(canvas,hud){
   // stand the car where place i meets its road, nose to the gate
   const goTo=i=>{if(foot?.me.on)foot.enter();const e=place.way.ends[i],p=place.places[i],l=p.links[0],[x,z]=l?[p.x+l[1][0],p.z+l[1][1]]:[p.x,p.z],a=Math.atan2(z-e.z,x-e.x);Object.assign(st,{x:e.x+Math.cos(a)*8.5,z:e.z+Math.sin(a)*8.5,h:-a,v:0,turn:0,steer:0,spin:0,fall:0,shake:0,damage:0,snapped:0,camH:-a});st.y=st.camY=better.ground(st.x,st.z,0);hud.damage?.(0)}
   if(foot)await foot.ready
-  return {goTo,foot,gas,lodge,camera,st,better,place,sound,renderer,stats:{...better?.stats,...(place?{lots:place.stats.lots}:{}),barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
+  return {goTo,foot,gas,lodge,tire,camera,st,better,place,sound,renderer,stats:{...better?.stats,...(place?{lots:place.stats.lots}:{}),barriers:barrierPts.length,...(better?{}:{roads:roads.length}),lamps:lamps.length,trees:spots.length,cypress:cyps.length,reeds:reeds.length,pools:pools.length}}
 }

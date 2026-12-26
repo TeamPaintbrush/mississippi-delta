@@ -1,3 +1,5 @@
+import {tireRow,tireObjective} from './tire-row.js'
+import {traps,checkTraps} from './traps.js'
 import {PLAN} from '../mission-buildings/swamp-crossing/gas-station/waves.js'
 
 import {lodge,objective} from './lodge.js'
@@ -26,35 +28,41 @@ export function clearShot(a,b,cols){
   return true
 }
 
-export function gasCase({read,write,spawn,clear,move,shot,notice,compound=false}){
-  const plan=compound?lodge.plan:PLAN
+export function gasCase({read,write,spawn,clear,move,shot,notice,compound=false,tire=false}){
+  const staged=compound||tire
+  const site=tire?'tire':compound?'lodge':'gas'
+  const target=tire?tireObjective:objective
+  const plan=tire?tireRow.plan:compound?lodge.plan:PLAN
   const total=plan.list.length
-  const fresh=()=>({wave:0,radio:false,shots:false,cuffs:0,down:0,cade:null,list:null})
+  const fresh=()=>({wave:0,radio:false,shots:false,cuffs:0,down:0,cade:null,list:null,tripped:0,routes:[]})
   let saved=read()
   if(!saved||!Number.isInteger(saved.wave)||saved.wave<0||saved.wave>total)saved=fresh()
-  const s={...saved,mode:saved.wave===total?(compound&&!saved.list?'evidence':'complete'):'ready',foes:[]}
+  const s={...fresh(),...saved,site,mode:saved.wave===total?(staged&&!saved.list?'evidence':'complete'):'ready',foes:[]}
   const player={hp:100,ammo:15,gun:{length:1,color:0x333940,reload:1.5}}
   function begin(reset=false){
     if(reset){saved=fresh();write(saved)}
     if(saved.wave===total)return
-    if(compound&&s.mode!=='failed'&&!objective(saved,player).ready){
+    if(staged&&s.mode!=='failed'&&!target(saved,player).ready){
       Object.assign(s,saved,{mode:'ready',foes:[]})
-      return notice('Move to '+objective(saved,player).name)
+      return notice('Move to '+target(saved,player).name)
     }
-    Object.assign(s,saved,{mode:'fight',clock:0,alarm:0})
-    Object.assign(player,{hp:100,ammo:15,kick:0,hurt:0,down:0,reload:0,cuffing:0})
-    s.foes=plan.list[s.wave].people.filter(p=>compound||s.radio||!['3A','3B'].includes(p.id)).map((p,i)=>({
-      ...spawn(p),id:p.id,who:p.who,to:p.to,hp:compound&&p.id==="4F"?5:2,kick:0,hurt:0,down:0,pace:0,delay:1.6+i*.55
+    const route=tire?(s.mode==='failed'?s.routes[s.wave]:target(saved,player).route):0
+    Object.assign(s,saved,{mode:'fight',clock:0,alarm:0,traps:traps(site,saved.wave),warning:'',tripped:saved.tripped||0})
+    if(tire)s.routes=[...(saved.routes||[]),route]
+    Object.assign(player,{slip:0,hp:100,ammo:15,kick:0,hurt:0,down:0,reload:0,cuffing:0})
+    s.foes=plan.list[s.wave].people.filter(p=>staged||s.radio||!['3A','3B'].includes(p.id)).map((p,i)=>({
+      ...spawn(p,route),id:p.id,who:p.who,to:p.to,hp:compound&&p.id==="4F"?5:2,kick:0,hurt:0,down:0,pace:0,delay:1.6+i*.55
     }))
-    notice(!compound&&s.wave===2&&!s.radio?'Radio silent · Only the road crew arrived':plan.list[s.wave].title)
+    if(tire&&s.wave===0)return notice(route?'Clerk · “MS 714. The book is in back. They saw you.”':'Dispatch · Hijacked truck MS 714. Check the plate book.')
+    notice(!staged&&s.wave===2&&!s.radio?'Radio silent · Only the road crew arrived':plan.list[s.wave].title)
   }
   function finish(){
     if(s.foes.some(active))return
-    saved={wave:s.wave+1,radio:s.radio,shots:s.shots,cuffs:s.cuffs,down:s.down,cade:s.cade,list:null}
+    saved={wave:s.wave+1,radio:s.radio,shots:s.shots,cuffs:s.cuffs,down:s.down,cade:s.cade,list:null,tripped:s.tripped,routes:s.routes}
     write(saved)
-    if(compound){
+    if(staged){
       Object.assign(s,saved,{mode:saved.wave===total?'evidence':'ready',foes:[]})
-      notice('Checkpoint · '+lodge.steps[s.wave][0])
+      notice('Checkpoint · '+target(s,player).name)
       return
     }
     s.mode=saved.wave===3?'complete':'cleared'
@@ -77,19 +85,20 @@ export function gasCase({read,write,spawn,clear,move,shot,notice,compound=false}
     for(const a of s.foes){
       if(!live(a)||gap(player,a)>14||!clear(player,a))continue
       if(compound&&a.id==='4F'&&a.hp>2)continue
-      if(a.hp===1||gap(player,a)<9||(!compound&&a.id==='1A')){
+      if(a.hp===1||gap(player,a)<9||(!staged&&a.id==='1A')){
         a.outcome='Surrendered';a.pace=0;count++
       }
     }
     notice(count?'Hands up · Move within 2 m and press F':'No compliance · Get closer with a clear view')
   }
   function evidence(burn){
-    if(s.mode!=='evidence'||!objective(s,player).ready)return
-    s.list=burn?'Burned':'Secured'
+    if(s.mode!=='evidence'||!target(s,player).ready)return
+    if(tire&&burn)return notice('MS 741 is a decoy · Check the dispatch plate')
+    s.list=tire?'MS 714':burn?'Burned':'Secured'
     saved={...saved,list:s.list}
     write(saved)
     s.mode='complete'
-    notice(burn?'List burned · Investigator alerted':'Hijack list secured')
+    notice(tire?'Plate matched · Finn Lowe, Sunken Quarter':burn?'List burned · Investigator alerted':'Hijack list secured')
   }
   function cuff(deal=false){
     if(s.mode!=='fight')return
@@ -106,6 +115,9 @@ export function gasCase({read,write,spawn,clear,move,shot,notice,compound=false}
   function tick(dt){
     if(s.mode!=='fight')return
     s.clock+=dt
+    player.slip=Math.max(0,player.slip-dt)
+    checkTraps(s,player,notice)
+    if(s.mode==='failed')return
     for(const k of ['kick','hurt','cuffing'])player[k]=Math.max(0,player[k]-dt)
     if(player.reload){
       player.reload=Math.max(0,player.reload-dt)
@@ -116,9 +128,9 @@ export function gasCase({read,write,spawn,clear,move,shot,notice,compound=false}
       if(a.outcome==='Down')a.down+=dt
       if(!live(a))continue
       a.heading=Math.atan2(player.x-a.x,player.z-a.z)
-      const sentry=compound&&(a.id==='1C'||a.id==='2E')
+      const sentry=(tire&&['1D','3D'].includes(a.id))||compound&&(a.id==='1C'||a.id==='2E')
       const d=gap(player,a),seen=d<(sentry?31:24)&&clear(a,player)
-      if(!compound&&a.id==='1A'&&!s.radio){
+      if(!staged&&a.id==='1A'&&!s.radio){
         if(seen||s.shots||s.alarm)s.alarm+=dt
         a.mode=s.alarm?'Calling':'Watch'
         if(s.alarm>=12){s.radio=true;a.mode='Guard';notice('Radio call sent · Boat crew alerted')}

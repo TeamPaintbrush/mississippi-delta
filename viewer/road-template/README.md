@@ -87,3 +87,29 @@ Cade resists until he has two health points or less. Give a close surrender orde
 The browser saves the decisions separately per officer. County review, trial, suspicion and business changes remain story plans. This playable route starts at the gate. The standalone wave viewer illustrates additional proposed routes.
 
 Run `node --test viewer/road-template/lodge.test.js` for all six decision combinations. With Vite running, run `python3 viewer/road-template/lodge-test.py http://localhost:5173` with and without `--shoot`. The browser tests stage positions and skip rasterization. They do not verify an uninterrupted walk through the compound.
+
+## Tire and Junk Row · Count the Tires, case 3
+
+Open [Delta Row](./?area=indianola), pick **2 · Tire and junk row** on the map, stop and get out. Choose an approach by walking to it. The nearest entrance gets the gold marker and the HUD names the alternative. Press **F / Y / △** to start each scene. No previous case save is required.
+
+| Scene | First approach | Second approach | Suspects |
+|---|---|---|---:|
+| Among the wrecks | Roadblock on the main road | Inside the shop at the front counter | 4 |
+| Repair yard | Center bay of the drive-through garage | Junk Alley behind the shop | 4 |
+| Tire maze | West entrance near the fence | South gap between tire walls | 5 |
+
+You can switch approaches between scenes. The entry changes guard positions. Clear each encounter by shooting or ordering surrender and cuffing. Return to the working shop's office after the maze. Compare the dispatch number with the two plate book entries. **F / Y / △** logs the first plate. **Shift + F / LB + Y / L1 + △** logs the second. A wrong entry can be corrected. The match identifies Finn Lowe in the Sunken Quarter. This is a lead only. Use the modified action on the result screen to replay.
+
+Checkpoints save the selected officer's cleared encounters, route choices, triggered traps, arrests, casualties and the final match in this browser. Retrying after defeat restores the start of the encounter and rearms its traps.
+
+### Hazard warnings
+
+During fights at all three locations, nearby hazards display a warning. Walk around them or hold **V / B / ○** as you cross to bypass them once. A spent hazard disappears. Free exploration remains safe.
+
+| Hazard | Effect |
+|---|---|
+| Tin alarm | Shortens guards' firing delay. At the gas station it can also advance the lookout's radio call. |
+| Broken glass | Costs 15 health. |
+| Oil slick | Slows movement for 2.5 seconds. |
+
+Run `node --test viewer/road-template/*.test.js` for route, checkpoint and hazard tests. With Vite running, `python3 viewer/road-template/tire-test.py http://localhost:5173` checks trap positions across the three plots, then stages the officer at each encounter and suspect on both sets of approaches. It skips rasterization and travel between positions.

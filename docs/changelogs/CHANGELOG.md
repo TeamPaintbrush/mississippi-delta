@@ -4,6 +4,8 @@ All notable changes to Mississippi Delta. Format based on [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Added Tire and Junk Row with three fights, alternate guard positions for each entrance, 13 suspects, a plate book check and officer checkpoints. Added 31 avoidable hazards across the tire yard, gas station and lodge.
+
 - Added The Lodge to Delta Row with 22 Gator Boys across the south gate, cabin yard, waterfront and two-story lodge. Includes scene saves, keyboard and gamepad actions, three outcomes for Russ Cade and two choices for the hijack list.
 
 - Delta Row accepts standard Xbox and PlayStation layouts for driving, map travel, walking and gas station combat. Trees and reeds outside the view and shadow area now skip rendering.
